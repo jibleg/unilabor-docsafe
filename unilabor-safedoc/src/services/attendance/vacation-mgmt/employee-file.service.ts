@@ -4,6 +4,7 @@ import { attendanceToday } from '../vacation-periods.service';
 import { hasActivePrivilege, loadEmployeeProfile, type EmployeeVacationProfile } from './context.service';
 import { listRequests, type RequestListItem } from './requests-query.service';
 import { loadAllotmentStatus, semesterLabel, type AllotmentStatus } from './semesters.service';
+import { loadYearSummaries, vacationYears, type YearSummary } from './year-summary.service';
 
 /** Ficha de vacaciones de un colaborador: derecho, cupos por semestre, solicitudes, dias y avisos. */
 
@@ -38,7 +39,11 @@ export interface NoticeTrace {
 
 export interface EmployeeVacationFile {
   profile: EmployeeVacationProfile;
+  /** Periodos por aniversario (constancia del art. 81). El saldo que se usa es el del año: `years`. */
   legal: EmployeeVacations;
+  /** Saldo por año, del arranque al vigente (cada año inicia en 0). */
+  years: YearSummary[];
+  current_year: number;
   privileged: boolean;
   privilege: { id: number; reason: string; valid_until: string | null; granted_at: string } | null;
   allotments: SemesterAllotment[];
@@ -99,9 +104,17 @@ export const getEmployeeVacationFile = async (employeeId: number): Promise<Emplo
     ),
   ]);
   const iso = (value: Date | null) => (value ? value.toISOString() : null);
+  const { current, years: yearList } = await vacationYears();
+  const years: YearSummary[] = [];
+  for (const year of yearList) {
+    const summary = (await loadYearSummaries(year, employeeId)).get(employeeId);
+    if (summary) years.push(summary);
+  }
   return {
     profile,
     legal,
+    years,
+    current_year: current,
     privileged,
     privilege: privilege.rows[0]
       ? {

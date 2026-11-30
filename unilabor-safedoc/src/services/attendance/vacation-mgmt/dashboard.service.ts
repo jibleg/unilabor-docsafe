@@ -2,9 +2,11 @@ import pool from '../../../config/db';
 import { addDays } from '../engine/time';
 import { normalizePositionKey } from '../engine/vacation-rules';
 import { getAttendanceSettings } from '../attendance-settings.service';
-import { attendanceToday, vacationExpiryCutoff } from '../vacation-periods.service';
+import { attendanceToday } from '../vacation-periods.service';
 import { buildCalendarGrid, type MonthGridDay } from './calendar.service';
-import { getSemester, listWithoutRequest, loadAllotmentStatus } from './semesters.service';
+import { POSITION_LABEL_SQL, PRIMARY_POSITION_JOIN } from './context.service';
+import { getSemester, listUnscheduled, listWithoutRequest, loadAllotmentStatus, type UnscheduledEmployee } from './semesters.service';
+import { loadYearSummaries } from './year-summary.service';
 
 /** Tablero integral de vacaciones: panorama general, lista por colaborador y calendario. */
 
@@ -29,10 +31,12 @@ export interface DashboardSummary {
   totals: { eligible: number; quota: number; used: number; pending: number; available: number };
   without_request: number;
   art81_overdue: Array<{ employee_id: number; full_name: string; anniversary: string; pending_days: number }>;
-  accumulated: Array<{ employee_id: number; full_name: string; balance: number }>;
+  /** Con derecho y dias del cupo sin programar en el semestre: RH los asigna al cerrar la ventana. */
+  unscheduled: UnscheduledEmployee[];
   readiness: {
     active_employees: number;
     without_hire_date: number;
+    without_primary_position: number;
     without_schedule: number;
     holidays_in_semester: number;
     collective_days: number;
@@ -48,10 +52,11 @@ const loadOnLeave = async (from: string, to: string, branchId: number | null): P
   const { rows } = await pool.query<{
     employee_id: string; full_name: string; branch_name: string | null; position: string | null; start_date: string; end_date: string; code: string;
   }>(
-    `SELECT i.employee_id::text, e.full_name, u.name AS branch_name, e.position, i.start_date::text, i.end_date::text, t.code
+    `SELECT i.employee_id::text, e.full_name, u.name AS branch_name, ${POSITION_LABEL_SQL} AS position, i.start_date::text, i.end_date::text, t.code
        FROM attendance.incidents i
        JOIN attendance.incident_types t ON t.id = i.incident_type_id
        JOIN public.employees e ON e.id = i.employee_id AND e.is_active
+       ${PRIMARY_POSITION_JOIN}
        LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
       WHERE i.incident_status = 'authorized' AND (t.deducts_vacation OR t.code = 'company_rest') AND NOT t.is_hourly
         AND i.start_date <= $2::date AND i.end_date >= $1::date ${branchFilter(branchId)}
@@ -72,7 +77,7 @@ const loadOnLeave = async (from: string, to: string, branchId: number | null): P
 export const getDashboardSummary = async (semesterId: number, branchId: number | null): Promise<DashboardSummary> => {
   const today = await attendanceToday();
   const semester = await getSemester(semesterId);
-  const [onToday, next7, pending, statuses, without, art81, accumulated, readiness] = await Promise.all([
+  const [onToday, next7, pending, statuses, without, art81, unscheduled, readiness] = await Promise.all([
     loadOnLeave(today, today, branchId),
     loadOnLeave(addDays(today, 1), addDays(today, 7), branchId),
     pool.query<{ kind: string; count: string; oldest: number | null }>(
@@ -83,7 +88,7 @@ export const getDashboardSummary = async (semesterId: number, branchId: number |
     loadAllotmentStatus(semesterId),
     listWithoutRequest(semesterId),
     loadArt81Overdue(today, branchId),
-    loadAccumulated(branchId),
+    semester.window_status === 'draft' ? Promise.resolve([] as UnscheduledEmployee[]) : listUnscheduled(semesterId),
     loadReadiness(semester.start_date, semester.end_date, semesterId),
   ]);
   const branchEmployees = branchId
@@ -117,48 +122,38 @@ export const getDashboardSummary = async (semesterId: number, branchId: number |
     },
     without_request: without.filter(inScope).length,
     art81_overdue: art81,
-    accumulated,
+    unscheduled: unscheduled.filter((row) => inScope(row.employee_id)),
     readiness,
   };
 };
 
-/** Periodos cuyo aniversario paso hace mas de 6 meses y aun tienen dias sin disfrutar (art. 81 LFT). */
+/**
+ * Periodos cuyo aniversario paso hace mas de 6 meses y aun tienen dias sin
+ * disfrutar (art. 81 LFT). Solo desde el año de arranque: lo anterior no cuenta.
+ */
 const loadArt81Overdue = async (today: string, branchId: number | null) => {
+  const settings = await getAttendanceSettings();
   const { rows } = await pool.query<{ employee_id: string; full_name: string; anniversary: string; pending_days: number }>(
     `SELECT vp.employee_id::text, e.full_name, vp.period_start_date::text AS anniversary,
             (vp.days_entitled + vp.days_adjustment - vp.days_taken)::float8 AS pending_days
        FROM attendance.vacation_periods vp JOIN public.employees e ON e.id = vp.employee_id AND e.is_active
       WHERE vp.period_start_date + INTERVAL '6 months' < $1::date
+        AND vp.period_start_date >= make_date($2::int, 1, 1)
         AND vp.days_entitled + vp.days_adjustment - vp.days_taken > 0 ${branchFilter(branchId)}
       ORDER BY vp.period_start_date LIMIT 50`,
-    [today],
+    [today, settings.vacations_start_year],
   );
   return rows.map((row) => ({ employee_id: Number(row.employee_id), full_name: row.full_name, anniversary: row.anniversary, pending_days: row.pending_days }));
 };
 
-/** Saldos legales mas altos (dias acumulados que no se pierden). */
-const loadAccumulated = async (branchId: number | null) => {
-  const cutoff = await vacationExpiryCutoff();
-  const { rows } = await pool.query<{ employee_id: string; full_name: string; balance: number }>(
-    `SELECT vp.employee_id::text, e.full_name,
-            SUM(vp.days_entitled + vp.days_adjustment - vp.days_taken)::float8 AS balance
-       FROM attendance.vacation_periods vp JOIN public.employees e ON e.id = vp.employee_id AND e.is_active
-      WHERE vp.period_due_date >= $1::date ${branchFilter(branchId)}
-      GROUP BY vp.employee_id, e.full_name
-     HAVING SUM(vp.days_entitled + vp.days_adjustment - vp.days_taken) > 0
-      ORDER BY balance DESC LIMIT 10`,
-    [cutoff],
-  );
-  return rows.map((row) => ({ employee_id: Number(row.employee_id), full_name: row.full_name, balance: row.balance }));
-};
-
 const loadReadiness = async (from: string, to: string, semesterId: number) => {
   const { rows } = await pool.query<{
-    active: string; without_hire: string; without_schedule: string; holidays: string; collective: string; applied: boolean;
+    active: string; without_hire: string; without_position: string; without_schedule: string; holidays: string; collective: string; applied: boolean;
     window_status: string; signed: boolean;
   }>(
     `SELECT (SELECT COUNT(*) FROM public.employees WHERE is_active)::text AS active,
             (SELECT COUNT(*) FROM public.employees WHERE is_active AND hire_date IS NULL)::text AS without_hire,
+            (SELECT COUNT(*) FROM public.employees WHERE is_active AND primary_position_id IS NULL)::text AS without_position,
             (SELECT COUNT(*) FROM public.employees e WHERE e.is_active AND NOT EXISTS (
                SELECT 1 FROM attendance.shift_assignments a WHERE a.employee_id = e.id
                   AND a.start_date <= $2::date AND (a.end_date IS NULL OR a.end_date >= $1::date)))::text AS without_schedule,
@@ -174,6 +169,7 @@ const loadReadiness = async (from: string, to: string, semesterId: number) => {
   return {
     active_employees: Number(row.active),
     without_hire_date: Number(row.without_hire),
+    without_primary_position: Number(row.without_position),
     without_schedule: Number(row.without_schedule),
     holidays_in_semester: Number(row.holidays),
     collective_days: Number(row.collective),
@@ -190,9 +186,12 @@ export interface EmployeeRow {
   branch_id: number | null;
   branch_name: string | null;
   position: string | null;
+  primary_position_id: number | null;
   hire_date: string | null;
   has_schedule: boolean;
   eligible: boolean;
+  /** Cupo proyectado: RH aun no abre la ventana del semestre. */
+  projected: boolean;
   seniority_years: number;
   annual_entitlement: number;
   quota_days: number;
@@ -201,7 +200,8 @@ export interface EmployeeRow {
   used_days: number;
   pending_days: number;
   available_days: number;
-  legal_balance: number;
+  /** Saldo del año del semestre (cada año inicia en 0). */
+  year_balance: number;
   requests: number;
   privileged: boolean;
 }
@@ -218,8 +218,7 @@ export interface EmployeesFilter {
 
 export const listEmployeesForSemester = async (filter: EmployeesFilter) => {
   const semester = await getSemester(filter.semesterId);
-  const cutoff = await vacationExpiryCutoff();
-  const params: unknown[] = [semester.id, semester.start_date, semester.end_date, cutoff];
+  const params: unknown[] = [semester.id, semester.start_date, semester.end_date];
   const where: string[] = ['e.is_active'];
   if (filter.branchId) {
     params.push(filter.branchId);
@@ -230,7 +229,7 @@ export const listEmployeesForSemester = async (filter: EmployeesFilter) => {
     where.push(`(e.full_name ILIKE $${params.length} OR e.employee_code ILIKE $${params.length})`);
   }
   if (filter.onlyMissingData) {
-    where.push(`(e.hire_date IS NULL OR NOT EXISTS (SELECT 1 FROM attendance.shift_assignments a WHERE a.employee_id = e.id
+    where.push(`(e.hire_date IS NULL OR e.primary_position_id IS NULL OR NOT EXISTS (SELECT 1 FROM attendance.shift_assignments a WHERE a.employee_id = e.id
                   AND a.start_date <= $3::date AND (a.end_date IS NULL OR a.end_date >= $2::date)))`);
   }
   if (filter.onlyWithoutRequest) {
@@ -238,37 +237,39 @@ export const listEmployeesForSemester = async (filter: EmployeesFilter) => {
                   AND r.kind IN ('request', 'direct_assignment') AND r.status <> 'cancelled')`);
   }
   const whereSql = where.join(' AND ');
-  // Los cuatro primeros parametros (semestre, fechas, corte) solo los usan algunos filtros: se referencian siempre.
+  // Los tres primeros parametros (semestre y fechas) solo los usan algunos filtros: se referencian siempre.
   const total = await pool.query<{ count: string }>(
     `SELECT COUNT(*) FROM public.employees e
-      WHERE ${whereSql} AND ($1::bigint > 0 OR $2::date IS NULL OR $3::date IS NULL OR $4::date IS NULL)`,
+      WHERE ${whereSql} AND ($1::bigint > 0 OR $2::date IS NULL OR $3::date IS NULL)`,
     params,
   );
   params.push(filter.limit, (filter.page - 1) * filter.limit);
   const { rows } = await pool.query<{
     employee_id: string; full_name: string; employee_code: string; branch_id: string | null; branch_name: string | null; position: string | null;
-    hire_date: string | null; has_schedule: boolean; legal_balance: number; requests: number; privileged: boolean;
+    primary_position_id: string | null; hire_date: string | null; has_schedule: boolean; requests: number; privileged: boolean;
   }>(
-    `SELECT e.id::text AS employee_id, e.full_name, e.employee_code, e.branch_id::text, u.name AS branch_name, e.position,
-            e.hire_date::text AS hire_date,
+    `SELECT e.id::text AS employee_id, e.full_name, e.employee_code, e.branch_id::text, u.name AS branch_name,
+            ${POSITION_LABEL_SQL} AS position, e.primary_position_id::text, e.hire_date::text AS hire_date,
             EXISTS (SELECT 1 FROM attendance.shift_assignments a WHERE a.employee_id = e.id
                      AND a.start_date <= $3::date AND (a.end_date IS NULL OR a.end_date >= $2::date)) AS has_schedule,
-            COALESCE((SELECT SUM(vp.days_entitled + vp.days_adjustment - vp.days_taken) FROM attendance.vacation_periods vp
-                       WHERE vp.employee_id = e.id AND vp.period_due_date >= $4::date), 0)::float8 AS legal_balance,
             (SELECT COUNT(*) FROM attendance.vacation_requests r WHERE r.employee_id = e.id AND r.semester_id = $1
                AND r.kind <> 'collective' AND r.status <> 'cancelled')::int AS requests,
             EXISTS (SELECT 1 FROM attendance.vacation_privileges p WHERE p.employee_id = e.id AND p.revoked_at IS NULL
                      AND (p.valid_until IS NULL OR p.valid_until >= CURRENT_DATE)) AS privileged
        FROM public.employees e LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
-      WHERE ${whereSql} AND ($4::date IS NULL OR TRUE)
+       ${PRIMARY_POSITION_JOIN}
+      WHERE ${whereSql}
       ORDER BY e.full_name
       LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params,
   );
   const statuses = await loadAllotmentStatus(semester.id);
+  const years = await loadYearSummaries(semester.year);
   const count = Number(total.rows[0]?.count ?? 0);
   const data: EmployeeRow[] = rows.map((row) => {
-    const status = statuses.get(Number(row.employee_id));
+    const year = years.get(Number(row.employee_id));
+    // Sin foto del semestre (ventana sin abrir) se muestra el cupo proyectado.
+    const status = statuses.get(Number(row.employee_id)) ?? year?.semesters[semester.half - 1];
     return {
       employee_id: Number(row.employee_id),
       full_name: row.full_name,
@@ -276,9 +277,11 @@ export const listEmployeesForSemester = async (filter: EmployeesFilter) => {
       branch_id: row.branch_id === null ? null : Number(row.branch_id),
       branch_name: row.branch_name,
       position: row.position,
+      primary_position_id: row.primary_position_id === null ? null : Number(row.primary_position_id),
       hire_date: row.hire_date,
       has_schedule: row.has_schedule,
       eligible: status?.eligible ?? false,
+      projected: !statuses.has(Number(row.employee_id)),
       seniority_years: status?.seniority_years ?? 0,
       annual_entitlement: status?.annual_entitlement ?? 0,
       quota_days: status?.quota_days ?? 0,
@@ -287,7 +290,7 @@ export const listEmployeesForSemester = async (filter: EmployeesFilter) => {
       used_days: status?.used_days ?? 0,
       pending_days: status?.pending_days ?? 0,
       available_days: status?.available_days ?? 0,
-      legal_balance: row.legal_balance,
+      year_balance: year?.available_days ?? 0,
       requests: row.requests,
       privileged: row.privileged,
     };
@@ -318,9 +321,11 @@ export const getSemesterCalendar = async (semesterId: number, branchId: number |
   const semester = await getSemester(semesterId);
   const days = await buildCalendarGrid(semester.start_date, semester.end_date);
   const { rows } = await pool.query<{
-    day: string; employee_id: string; full_name: string; branch_id: string | null; branch_name: string | null; position: string | null; status: CalendarPerson['status'];
+    day: string; employee_id: string; full_name: string; branch_id: string | null; branch_name: string | null; position: string | null;
+    position_code: string | null; status: CalendarPerson['status'];
   }>(
-    `SELECT x.day, x.employee_id::text, e.full_name, e.branch_id::text, u.name AS branch_name, e.position, x.status FROM (
+    `SELECT x.day, x.employee_id::text, e.full_name, e.branch_id::text, u.name AS branch_name, ${POSITION_LABEL_SQL} AS position,
+            pp.code AS position_code, x.status FROM (
        SELECT d::date::text AS day, i.employee_id,
               CASE WHEN r.kind = 'collective' OR t.code = 'company_rest' THEN 'collective' ELSE 'approved' END AS status
          FROM attendance.incidents i
@@ -335,25 +340,29 @@ export const getSemesterCalendar = async (semesterId: number, branchId: number |
         WHERE r.status = 'submitted' AND d.operation = 'add' AND d.day_date BETWEEN $1::date AND $2::date
      ) x
      JOIN public.employees e ON e.id = x.employee_id AND e.is_active
+     ${PRIMARY_POSITION_JOIN}
      LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
-     WHERE ($3::bigint IS NULL OR e.branch_id = $3)
      ORDER BY x.day, e.full_name`,
-    [semester.start_date, semester.end_date, branchId],
+    [semester.start_date, semester.end_date],
   );
-  const quotas = await pool.query<{ position_key: string; branch_id: string | null; max_simultaneous: number }>(
-    'SELECT position_key, branch_id::text, max_simultaneous FROM attendance.vacation_position_quotas',
+  // El cupo por puesto es global: se cuenta en todas las sucursales aunque se filtre la vista por una.
+  const quotas = await pool.query<{ position_key: string; max_simultaneous: number }>(
+    'SELECT position_key, max_simultaneous FROM attendance.vacation_position_quotas WHERE branch_id IS NULL',
   );
   const settings = await getAttendanceSettings();
-  const quotaOf = (key: string, branch: string | null): number =>
-    quotas.rows.find((q) => q.position_key === key && q.branch_id === branch)?.max_simultaneous ??
-    quotas.rows.find((q) => q.position_key === key && q.branch_id === null)?.max_simultaneous ??
-    settings.vacations_default_position_quota;
+  const quotaOf = (key: string): number =>
+    quotas.rows.find((q) => q.position_key === key)?.max_simultaneous ?? settings.vacations_default_position_quota;
 
   const people: Record<string, CalendarPerson[]> = {};
   const counter = new Map<string, number>();
   for (const row of rows) {
-    const key = normalizePositionKey(row.position);
+    const key = normalizePositionKey(row.position_code);
     if (positionKey && key !== positionKey) continue;
+    if (row.status !== 'collective' && key) {
+      const counterKey = `${row.day}|${key}`;
+      counter.set(counterKey, (counter.get(counterKey) ?? 0) + 1);
+    }
+    if (branchId && Number(row.branch_id) !== branchId) continue;
     (people[row.day] ??= []).push({
       employee_id: Number(row.employee_id),
       full_name: row.full_name,
@@ -361,15 +370,11 @@ export const getSemesterCalendar = async (semesterId: number, branchId: number |
       position: row.position,
       status: row.status,
     });
-    if (row.status !== 'collective' && key) {
-      const counterKey = `${row.day}|${key}|${row.branch_id ?? ''}`;
-      counter.set(counterKey, (counter.get(counterKey) ?? 0) + 1);
-    }
   }
   const overQuota: Record<string, string[]> = {};
   for (const [counterKey, count] of counter) {
-    const [day, key, branch] = counterKey.split('|') as [string, string, string];
-    if (count > quotaOf(key, branch || null)) (overQuota[day] ??= []).push(key);
+    const [day, key] = counterKey.split('|') as [string, string];
+    if (count > quotaOf(key)) (overQuota[day] ??= []).push(key);
   }
   return { days, people, over_quota: overQuota };
 };

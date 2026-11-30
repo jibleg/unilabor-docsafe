@@ -6,11 +6,11 @@ import { getApiErrorMessage } from '../api/service.parsers';
 import { DrawerShell } from '../components/attendance/schedule/DrawerShell';
 import { cardClass, iconButtonClass } from '../components/attendance/employees/ui';
 import { AnnualSummaryCard } from '../components/attendance/vacations/my/AnnualSummaryCard';
-import { LegalPeriodsTable } from '../components/attendance/vacations/my/LegalPeriodsTable';
 import { MyRequestPanel, type MyKind } from '../components/attendance/vacations/my/MyRequestPanel';
+import { YearSemestersTable } from '../components/attendance/vacations/my/YearSemestersTable';
 import { RequestsTable } from '../components/attendance/vacations/RequestsTable';
 import { SemesterCalendar } from '../components/attendance/vacations/SemesterCalendar';
-import { WINDOW_LABELS, fmtDate, toggleInSet } from '../components/attendance/vacations/vacationFormat';
+import { WINDOW_LABELS, fmtDate, toggleInSet, windowRangeText } from '../components/attendance/vacations/vacationFormat';
 import type { MyCalendar, MyVacationsOverview, VacationNotice } from '../types/vacations';
 import { confirmAction } from '../utils/confirm';
 import { notifyError, notifySuccess } from '../utils/notify';
@@ -121,6 +121,7 @@ export const MyVacationsPage = () => {
   if (!overview) return null;
   const current = overview.semesters.find((item) => item.semester.id === semesterId) ?? overview.semesters[0];
   const year = Number(overview.today.slice(0, 4));
+  const currentYear = overview.year_summaries.years.find((item) => item.year === overview.year_summaries.current_year);
 
   return (
     <div className="space-y-4">
@@ -154,9 +155,11 @@ export const MyVacationsPage = () => {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className={cardClass}>
-          <p className="text-xs uppercase text-[var(--unilabor-neutral)]">Saldo de vacaciones</p>
-          <p className="text-2xl font-bold text-[var(--color-brand-700)]">{overview.legal_balance.balance}</p>
-          <p className="text-[11px] text-[var(--unilabor-neutral)]">Días que la ley te reconoce y no has tomado.</p>
+          <p className="text-xs uppercase text-[var(--unilabor-neutral)]">Saldo {overview.year_summaries.current_year}</p>
+          <p className="text-2xl font-bold text-[var(--color-brand-700)]">{currentYear?.available_days ?? 0}</p>
+          <p className="text-[11px] text-[var(--unilabor-neutral)]">
+            Días de {overview.year_summaries.current_year} que aún puedes solicitar. Cada año inicia en 0.
+          </p>
         </div>
         {overview.semesters.map(({ semester, allotment }) => (
           <button
@@ -183,7 +186,7 @@ export const MyVacationsPage = () => {
             )}
             <p className="mt-1 text-[11px] font-semibold text-[var(--color-brand-600)]">
               Ventana: {WINDOW_LABELS[semester.window_status]}
-              {semester.window_opens_on ? ` · del ${fmtDate(semester.window_opens_on)} al ${fmtDate(semester.window_closes_on)}` : ''}
+              {semester.window_opens_on ? ` · ${windowRangeText(semester)}` : ''}
             </p>
           </button>
         ))}
@@ -227,11 +230,11 @@ export const MyVacationsPage = () => {
 
       <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
         <div className={cardClass}>
-          <AnnualSummaryCard periods={overview.legal_periods ?? []} />
+          <AnnualSummaryCard years={overview.year_summaries.years} currentYear={overview.year_summaries.current_year} />
         </div>
         <div className={cardClass}>
-          <h2 className="mb-2 text-sm font-bold text-[var(--color-brand-700)]">Periodos anuales</h2>
-          <LegalPeriodsTable periods={overview.legal_periods ?? []} />
+          <h2 className="mb-2 text-sm font-bold text-[var(--color-brand-700)]">Mis vacaciones por semestre</h2>
+          <YearSemestersTable years={overview.year_summaries.years} currentYear={overview.year_summaries.current_year} />
         </div>
       </div>
 

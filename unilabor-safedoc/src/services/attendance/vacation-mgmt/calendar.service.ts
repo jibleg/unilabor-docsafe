@@ -157,17 +157,20 @@ export const buildCalendarGrid = async (from: string, to: string, db: Queryable 
   return days;
 };
 
-/** Puestos del expediente (normalizados) de los colaboradores activos, para elegir a quien aplica un bloqueo. */
-export const listPositionKeys = async (): Promise<Array<{ key: string; label: string; employees: number }>> => {
-  const { rows } = await pool.query<{ position: string | null }>(
-    "SELECT position FROM public.employees WHERE is_active AND COALESCE(TRIM(position), '') <> ''",
+/**
+ * Puestos del catalogo (rh_positions) para elegir a quien aplica un bloqueo o
+ * un cupo por puesto. La clave es el codigo normalizado y se compara con el
+ * puesto principal de cada colaborador.
+ */
+export const listPositionKeys = async (): Promise<Array<{ id: number; key: string; label: string; employees: number }>> => {
+  const { rows } = await pool.query<{ id: string; code: string; name: string; employees: number }>(
+    `SELECT p.id::text, p.code, p.name,
+            (SELECT COUNT(*) FROM public.employees e WHERE e.is_active AND e.primary_position_id = p.id)::int AS employees
+       FROM public.rh_positions p
+      WHERE p.is_active
+      ORDER BY p.sort_order NULLS LAST, p.code`,
   );
-  const counts = new Map<string, { label: string; employees: number }>();
-  for (const row of rows) {
-    const key = normalizePositionKey(row.position);
-    if (!key) continue;
-    const current = counts.get(key);
-    counts.set(key, { label: current?.label ?? key, employees: (current?.employees ?? 0) + 1 });
-  }
-  return [...counts.entries()].map(([key, value]) => ({ key, ...value })).sort((a, b) => a.key.localeCompare(b.key));
+  return rows
+    .map((row) => ({ id: Number(row.id), key: normalizePositionKey(row.code) ?? '', label: `${row.code} · ${row.name}`, employees: row.employees }))
+    .filter((row) => row.key !== '');
 };

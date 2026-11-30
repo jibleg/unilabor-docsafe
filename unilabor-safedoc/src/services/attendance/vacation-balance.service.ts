@@ -50,15 +50,20 @@ interface PeriodRow {
   expired: boolean;
 }
 
+/**
+ * Periodos por aniversario del colaborador. Solo cuentan los que inician desde
+ * el año de arranque (`vacations_start_year`): lo anterior no se acumula.
+ */
 const loadPeriods = async (employeeId: number, today: string, db: Queryable = pool): Promise<VacationPeriodView[]> => {
+  const settings = await getAttendanceSettings();
   const { rows } = await db.query<PeriodRow>(
     `SELECT id::text, seniority_year, period_start_date::text, period_due_date::text,
             days_entitled::float8, days_adjustment::float8, adjustment_reason, days_taken::float8,
             (period_due_date < $2::date) AS expired
        FROM attendance.vacation_periods
-      WHERE employee_id = $1
+      WHERE employee_id = $1 AND period_start_date >= make_date($3::int, 1, 1)
       ORDER BY seniority_year`,
-    [employeeId, today],
+    [employeeId, today, settings.vacations_start_year],
   );
   return rows.map((row) => ({
     id: Number(row.id),
@@ -253,6 +258,8 @@ export const listVacationBalances = async (filter: BalancesFilter) => {
   );
   params.push(today, filter.limit, (filter.page - 1) * filter.limit);
   const todayRef = `$${params.length - 2}`;
+  // Solo periodos desde el año de arranque (entero validado en los parametros).
+  const startSql = `make_date(${Number((await getAttendanceSettings()).vacations_start_year)}, 1, 1)`;
   const { rows } = await pool.query<{
     employee_id: string; full_name: string; employee_code: string; branch_id: string | null; branch_name: string | null;
     hire_date: string | null; entitled: number; adjustment: number; taken: number; balance: number;
@@ -265,15 +272,17 @@ export const listVacationBalances = async (filter: BalancesFilter) => {
             COALESCE(SUM(vp.days_taken) FILTER (WHERE vp.period_due_date >= ${todayRef}::date), 0)::float8 AS taken,
             COALESCE(SUM(vp.days_entitled + vp.days_adjustment - vp.days_taken) FILTER (WHERE vp.period_due_date >= ${todayRef}::date), 0)::float8 AS balance,
             (SELECT (x.days_entitled + x.days_adjustment - x.days_taken)::float8 FROM attendance.vacation_periods x
-              WHERE x.employee_id = e.id AND x.period_due_date >= ${todayRef}::date AND x.days_entitled + x.days_adjustment - x.days_taken > 0
+              WHERE x.employee_id = e.id AND x.period_start_date >= ${startSql} AND x.period_due_date >= ${todayRef}::date
+                AND x.days_entitled + x.days_adjustment - x.days_taken > 0
               ORDER BY x.seniority_year LIMIT 1) AS expiring_days,
             (SELECT x.period_due_date::text FROM attendance.vacation_periods x
-              WHERE x.employee_id = e.id AND x.period_due_date >= ${todayRef}::date AND x.days_entitled + x.days_adjustment - x.days_taken > 0
+              WHERE x.employee_id = e.id AND x.period_start_date >= ${startSql} AND x.period_due_date >= ${todayRef}::date
+                AND x.days_entitled + x.days_adjustment - x.days_taken > 0
               ORDER BY x.seniority_year LIMIT 1) AS expiring_due_date
        FROM public.employees e
        JOIN attendance.employee_profiles p ON p.employee_id = e.id
        LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
-       LEFT JOIN attendance.vacation_periods vp ON vp.employee_id = e.id
+       LEFT JOIN attendance.vacation_periods vp ON vp.employee_id = e.id AND vp.period_start_date >= ${startSql}
       WHERE ${whereSql}
       GROUP BY e.id, u.name
       ORDER BY e.full_name

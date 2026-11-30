@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowRightLeft, CalendarPlus, FileBadge, FilePen, Loader2, ShieldCheck, ShieldOff, SlidersHorizontal } from 'lucide-react';
-import { adjustAllotment, getEmployeeFile, grantPrivilege, revokePrivilege, VACATION_PATHS } from '../../../../api/service.api-vacations';
+import { adjustAllotment, getEmployeeFile, grantPrivilege, listPositionKeys, revokePrivilege, VACATION_PATHS } from '../../../../api/service.api-vacations';
 import { downloadAttendanceFile, openAttendanceFile } from '../../../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import type { EmployeeVacationFile, Semester } from '../../../../types/vacations';
 import { notifyError, notifySuccess } from '../../../../utils/notify';
 import { DrawerShell } from '../../schedule/DrawerShell';
-import { VacationAdjustModal } from '../../employees/VacationAdjustModal';
 import { iconButtonClass, inputClass, labelClass } from '../../employees/ui';
 import { ReasonModal } from '../ReasonModal';
 import { RequestsTable } from '../RequestsTable';
 import { KIND_LABELS, fmtDate } from '../vacationFormat';
+import type { SearchableOption } from '../../../SearchableSelect';
 import { ActionDrawer, type ActionMode } from './ActionDrawer';
+import { PrimaryPositionField } from './PrimaryPositionField';
 
 interface EmployeeDrawerProps {
   employeeId: number | null;
@@ -24,7 +25,7 @@ interface EmployeeDrawerProps {
   onOpenRequest: (requestId: number) => void;
 }
 
-type Modal = { type: 'privilege' } | { type: 'revoke' } | { type: 'allotment'; allotmentId: number; current: number } | { type: 'legal' } | null;
+type Modal = { type: 'privilege' } | { type: 'revoke' } | { type: 'allotment'; allotmentId: number; current: number } | null;
 
 const NOTICE_LABELS: Record<string, string> = {
   window_opened: 'Ventana abierta',
@@ -45,6 +46,14 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
   const [modal, setModal] = useState<Modal>(null);
   const [validUntil, setValidUntil] = useState('');
   const [adjustDays, setAdjustDays] = useState('0');
+  const [positions, setPositions] = useState<SearchableOption[]>([]);
+
+  useEffect(() => {
+    if (!employeeId) return;
+    void listPositionKeys()
+      .then((list) => setPositions(list.map((item) => ({ value: String(item.id), label: item.label }))))
+      .catch(() => setPositions([]));
+  }, [employeeId]);
 
   const load = useCallback(() => {
     if (!employeeId) return;
@@ -89,9 +98,6 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
                 >
                   {shown.privileged ? <ShieldCheck size={15} aria-hidden="true" /> : <ShieldOff size={15} aria-hidden="true" />}
                 </button>
-                <button type="button" className={iconButtonClass} title="Ajustar el saldo legal por periodo (saldo inicial, correcciones)" onClick={() => setModal({ type: 'legal' })} disabled={shown.legal.periods.length === 0}>
-                  <SlidersHorizontal size={15} aria-hidden="true" />
-                </button>
               </>
             ) : null}
             <button
@@ -103,8 +109,22 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
               <FileBadge size={15} aria-hidden="true" />
             </button>
             <span className="text-xs text-[var(--unilabor-neutral)]">
-              Ingreso {fmtDate(shown.profile.hire_date)} · saldo legal <b>{shown.legal.balance.balance}</b> día(s)
+              Ingreso {fmtDate(shown.profile.hire_date)} · saldo {shown.current_year}{' '}
+              <b>{shown.years.find((item) => item.year === shown.current_year)?.available_days ?? 0}</b> día(s)
             </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-semibold text-[var(--color-brand-700)]">Puesto principal</span>
+            <PrimaryPositionField
+              employeeId={shown.profile.id}
+              employeeName={shown.profile.full_name}
+              positionId={shown.profile.primary_position_id}
+              positionLabel={shown.profile.position}
+              options={positions}
+              editable={canManage}
+              onSaved={changed}
+            />
+            <span className="text-[11px] text-[var(--unilabor-neutral)]">Nadie más con este puesto puede estar de vacaciones a la vez, en ninguna sucursal.</span>
           </div>
 
           <section>
@@ -257,12 +277,6 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
             <input id="allotment-days" type="number" step="0.5" min={-60} max={60} className={inputClass} value={adjustDays} onChange={(event) => setAdjustDays(event.target.value)} />
           </div>
         </ReasonModal>
-      ) : null}
-      {shown && modal?.type === 'legal' ? (
-        <VacationAdjustModal periods={shown.legal.periods} onClose={() => setModal(null)} onSaved={() => {
-          setModal(null);
-          changed();
-        }} />
       ) : null}
     </DrawerShell>
   );

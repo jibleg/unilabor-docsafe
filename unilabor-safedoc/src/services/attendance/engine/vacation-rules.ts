@@ -347,12 +347,12 @@ export const evaluateDraft = (input: DraftInput): DraftEvaluation => {
     );
   }
   if (net > 0 && net > input.legalAvailable) {
-    warnings.push(`Excede el saldo legal de vacaciones (${Math.max(0, input.legalAvailable)} dias).`);
+    warnings.push(`Excede el saldo de vacaciones del año (${Math.max(0, input.legalAvailable)} dias).`);
   }
   const crowded = addWorking.filter((date) => (input.sameRoleAbsences.get(date) ?? 0) >= input.positionQuota);
   if (crowded.length) {
     warnings.push(
-      `En ${listDates(crowded)} ya hay ${input.positionQuota === 1 ? 'otra persona' : `${input.positionQuota} personas`} del mismo puesto y sucursal de vacaciones: RH decide.`,
+      `En ${listDates(crowded)} ya hay ${input.positionQuota === 1 ? 'otra persona' : `${input.positionQuota} personas`} con el mismo puesto principal de vacaciones (en cualquier sucursal): RH decide.`,
     );
   }
 
@@ -375,7 +375,8 @@ export interface RankCandidate {
   employeeId: number;
   hireDate: string | null;
   submittedAt: string;
-  onTime: boolean;
+  /** 1 = 1.a subventana (antiguedad), 2 = 2.a subventana (fecha de solicitud), 3 = fuera de la ventana. */
+  tier: 1 | 2 | 3;
 }
 
 export interface RankedCandidate extends RankCandidate {
@@ -385,24 +386,29 @@ export interface RankedCandidate extends RankCandidate {
 }
 
 /**
- * Orden de preferencia entre solicitudes del mismo puesto que se cruzan:
- * primero las entregadas a tiempo, luego mayor antiguedad (ingreso mas antiguo),
- * luego orden de llegada. El empate de antiguedad lo decide RH.
+ * Orden de preferencia entre solicitudes del mismo puesto que se cruzan: primero
+ * las de la 1.a subventana por antiguedad (ingreso mas antiguo; el empate lo
+ * decide RH), luego las de la 2.a subventana por fecha de solicitud y al final
+ * las extemporaneas, tambien por fecha de solicitud.
  */
 export const rankBySeniority = (candidates: readonly RankCandidate[]): RankedCandidate[] => {
+  const byArrival = (a: RankCandidate, b: RankCandidate): number =>
+    a.submittedAt < b.submittedAt ? -1 : a.submittedAt > b.submittedAt ? 1 : a.requestId - b.requestId;
   const sorted = [...candidates].sort((a, b) => {
-    if (a.onTime !== b.onTime) return a.onTime ? -1 : 1;
-    const ha = a.hireDate ?? '9999-12-31';
-    const hb = b.hireDate ?? '9999-12-31';
-    if (ha !== hb) return ha < hb ? -1 : 1;
-    return a.submittedAt < b.submittedAt ? -1 : a.submittedAt > b.submittedAt ? 1 : a.requestId - b.requestId;
+    if (a.tier !== b.tier) return a.tier - b.tier;
+    if (a.tier === 1) {
+      const ha = a.hireDate ?? '9999-12-31';
+      const hb = b.hireDate ?? '9999-12-31';
+      if (ha !== hb) return ha < hb ? -1 : 1;
+    }
+    return byArrival(a, b);
   });
   return sorted.map((candidate, index) => ({
     ...candidate,
     rank: index + 1,
-    tie: sorted.some(
-      (other) => other.requestId !== candidate.requestId && other.onTime === candidate.onTime && other.hireDate !== null && other.hireDate === candidate.hireDate,
-    ),
+    tie:
+      candidate.tier === 1 &&
+      sorted.some((other) => other.requestId !== candidate.requestId && other.tier === 1 && other.hireDate !== null && other.hireDate === candidate.hireDate),
   }));
 };
 

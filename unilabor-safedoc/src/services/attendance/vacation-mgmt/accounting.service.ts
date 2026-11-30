@@ -45,11 +45,12 @@ export const nextFortnight = (today: string): { from: string; to: string } => {
 
 const loadRows = async (from: string, to: string): Promise<AccountingRow[]> => {
   const { rows } = await pool.query<AccountingRow & { days: number | null }>(
-    `SELECT e.employee_code, e.full_name, u.name AS branch_name, e.position, i.start_date::text, i.end_date::text,
+    `SELECT e.employee_code, e.full_name, u.name AS branch_name, COALESCE(pp.name, e.position) AS position, i.start_date::text, i.end_date::text,
             COALESCE(i.days, 0)::float8 AS days, r.folio
        FROM attendance.incidents i
        JOIN attendance.incident_types t ON t.id = i.incident_type_id
        JOIN public.employees e ON e.id = i.employee_id
+       LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
        LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
        LEFT JOIN attendance.vacation_requests r ON r.id = i.vacation_request_id
       WHERE i.incident_status = 'authorized' AND t.deducts_vacation AND NOT t.is_hourly

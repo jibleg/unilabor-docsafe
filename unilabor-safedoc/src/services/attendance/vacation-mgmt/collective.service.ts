@@ -29,8 +29,10 @@ export const applyCollectiveDays = async (semesterId: number, userId: string): P
   const semester = await getSemester(semesterId);
   const marks = (await listCalendarMarks(semester.start_date, semester.end_date)).filter((mark) => mark.kind === 'collective');
   if (marks.length === 0) conflict('El semestre no tiene dias colectivos en el catalogo.');
-  const employees = await pool.query<{ id: string; hire_date: string | null; branch_id: string | null; position: string | null }>(
-    'SELECT id::text, hire_date::text AS hire_date, branch_id::text, position FROM public.employees WHERE is_active ORDER BY id',
+  const employees = await pool.query<{ id: string; hire_date: string | null; branch_id: string | null; position_code: string | null }>(
+    `SELECT e.id::text, e.hire_date::text AS hire_date, e.branch_id::text, pp.code AS position_code
+       FROM public.employees e LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
+      WHERE e.is_active ORDER BY e.id`,
   );
   const summary: CollectiveSummary = { employees: 0, vacation_days: 0, company_rest_days: 0, skipped_existing: 0 };
   const ranges: AffectedRange[] = [];
@@ -41,7 +43,7 @@ export const applyCollectiveDays = async (semesterId: number, userId: string): P
   for (const employee of employees.rows) {
     const employeeId = Number(employee.id);
     const branchId = employee.branch_id === null ? null : Number(employee.branch_id);
-    const positionKey = normalizePositionKey(employee.position);
+    const positionKey = normalizePositionKey(employee.position_code);
     const dates = [...new Set(marks.filter((mark) => markApplies(mark, positionKey, branchId)).map((mark) => mark.date))].sort();
     if (dates.length === 0) continue;
     const [working, existing] = await Promise.all([

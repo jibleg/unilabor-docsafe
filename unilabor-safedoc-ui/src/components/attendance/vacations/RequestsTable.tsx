@@ -1,7 +1,7 @@
 import { Eye, FileText, Undo2 } from 'lucide-react';
 import type { VacationRequestItem } from '../../../types/vacations';
 import { iconButtonClass, thClass } from '../employees/ui';
-import { STATUS_CLASSES, STATUS_LABELS, fmtDate } from './vacationFormat';
+import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate } from './vacationFormat';
 
 interface RequestsTableProps {
   items: VacationRequestItem[];
@@ -52,6 +52,11 @@ export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCa
             <td className="px-4 py-2 text-xs">
               {item.kind_label}
               {item.is_extemporaneous ? <span className="ml-1 rounded bg-slate-100 px-1 text-[10px]">fuera de ventana</span> : null}
+              {item.window_tier ? (
+                <span className="ml-1 rounded bg-sky-100 px-1 text-[10px] text-sky-800" title={TIER_LABELS[item.window_tier]}>
+                  {item.window_tier === 1 ? '1.ª subv.' : '2.ª subv.'}
+                </span>
+              ) : null}
               {item.is_privileged ? <span className="ml-1 rounded bg-violet-100 px-1 text-[10px] text-violet-800">privilegio</span> : null}
             </td>
             <td className="whitespace-nowrap px-4 py-2 text-xs">

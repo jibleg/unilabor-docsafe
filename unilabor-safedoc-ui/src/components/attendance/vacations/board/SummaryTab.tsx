@@ -64,6 +64,16 @@ export const SummaryTab = ({ summary, onOpenEmployee, onGo }: SummaryTabProps) =
             onClick={() => onGo('employees')}
           />
           <Check
+            ok={readiness.without_primary_position === 0}
+            label="Puesto principal"
+            hint={
+              readiness.without_primary_position
+                ? `${readiness.without_primary_position} sin puesto principal: no se revisa que coincidan con otra persona del mismo puesto.`
+                : 'Todos tienen puesto principal.'
+            }
+            onClick={() => onGo('employees')}
+          />
+          <Check
             ok={readiness.without_schedule === 0}
             label="Turnos asignados"
             hint={readiness.without_schedule ? `${readiness.without_schedule} sin turno en el semestre: se supone lunes a viernes.` : 'Todos tienen turno.'}
@@ -111,12 +121,14 @@ export const SummaryTab = ({ summary, onOpenEmployee, onGo }: SummaryTabProps) =
               </li>
             ))}
           </ul>
-          <h2 className="mb-1 mt-3 text-sm font-bold text-[var(--color-brand-700)]">Saldos más altos</h2>
-          <ul className="space-y-1">
-            {summary.accumulated.map((row) => (
+          <h2 className="mb-1 mt-3 text-sm font-bold text-[var(--color-brand-700)]">Días sin programar</h2>
+          <p className="mb-2 text-[11px] text-[var(--unilabor-neutral)]">Con derecho y días del cupo sin programar: al cerrar la ventana RH les asigna las fechas.</p>
+          {summary.unscheduled.length === 0 ? <p className="text-sm text-[var(--unilabor-neutral)]">Nadie.</p> : null}
+          <ul className="max-h-48 space-y-1 overflow-y-auto">
+            {summary.unscheduled.map((row) => (
               <li key={row.employee_id}>
                 <button type="button" className="w-full rounded-lg px-2 py-1 text-left text-xs hover:bg-[rgba(191,212,230,0.2)]" onClick={() => onOpenEmployee(row.employee_id)}>
-                  <span className="font-semibold">{row.full_name}</span> · {row.balance} día(s) acumulados
+                  <span className="font-semibold">{row.full_name}</span> · {row.available_days} día(s) libres{row.has_request ? '' : ' · sin solicitud'}
                 </button>
               </li>
             ))}

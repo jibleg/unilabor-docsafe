@@ -4,7 +4,6 @@ import {
   aniosCumplidos,
   countWorkingDays,
   diasPorAntiguedad,
-  distribuirPendientes,
   distribuirTomados,
   evaluateRequest,
   fechaAniversario,
@@ -54,21 +53,6 @@ describe('fechas de antiguedad', () => {
     expect(plans.map((p) => p.seniorityYear)).toEqual([1, 2, 3]);
     expect(plans[0]).toMatchObject({ startDate: '2024-05-10', dueDate: '2025-11-10', daysEntitled: 12 });
     expect(plans[2]).toMatchObject({ startDate: '2026-05-10', daysEntitled: 14 });
-  });
-});
-
-describe('distribuirPendientes', () => {
-  const p = (balance: number, expired = false) => ({ balance, expired });
-  it('reparte del mas antiguo al mas nuevo sobre el saldo', () => {
-    expect(distribuirPendientes([p(2), p(14)], 5)).toEqual([2, 3]);
-  });
-  it('los vencidos no reciben y el remanente va al ultimo vigente', () => {
-    expect(distribuirPendientes([p(4), p(3), p(5, true)], 10)).toEqual([4, 6, 0]);
-  });
-  it('sin pendientes o sin periodos vigentes no reparte', () => {
-    expect(distribuirPendientes([p(12)], 0)).toEqual([0]);
-    expect(distribuirPendientes([p(12, true)], 3)).toEqual([0]);
-    expect(distribuirPendientes([], 3)).toEqual([]);
   });
 });
 

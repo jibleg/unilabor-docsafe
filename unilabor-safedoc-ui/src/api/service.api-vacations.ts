@@ -11,10 +11,12 @@ import type {
   MyCalendar,
   MyVacationsOverview,
   Paged,
+  PositionOption,
   PositionQuota,
   Privilege,
   Semester,
   SemesterCalendarView,
+  UnscheduledEmployee,
   VacationDocument,
   VacationNotice,
   VacationRequestDetail,
@@ -32,11 +34,16 @@ const clean = (params: Record<string, unknown>) =>
 
 export const listSemesters = async (): Promise<Semester[]> => (await api.get(`${BASE}/semesters`)).data;
 export const createSemester = async (year: number, half: 1 | 2): Promise<Semester> => (await api.post(`${BASE}/semesters`, { year, half })).data;
-export const saveWindow = async (id: number, body: { window_opens_on: string; window_closes_on: string; share_percent?: number; notes?: string }) =>
+export const saveWindow = async (
+  id: number,
+  body: { window_opens_on: string; window_closes_on: string; window2_opens_on: string | null; window2_closes_on: string | null; share_percent?: number; notes?: string },
+) =>
   (await api.put(`${BASE}/semesters/${id}/window`, body)).data as Semester;
 export const openWindow = async (id: number) => (await api.post(`${BASE}/semesters/${id}/open`)).data as { semester: Semester; notified: number };
 export const closeWindow = async (id: number) => (await api.post(`${BASE}/semesters/${id}/close`)).data as Semester;
 export const remindWindow = async (id: number) => (await api.post(`${BASE}/semesters/${id}/remind`)).data as { notified: number };
+/** Con derecho y dias del cupo sin programar en el semestre (RH los asigna al cerrar la ventana). */
+export const listUnscheduled = async (id: number): Promise<UnscheduledEmployee[]> => (await api.get(`${BASE}/semesters/${id}/unscheduled`)).data;
 export const recomputeAllotments = async (id: number) => (await api.post(`${BASE}/semesters/${id}/allotments`)).data as { employees: number };
 export const applyCollective = async (id: number) =>
   (await api.post(`${BASE}/semesters/${id}/collective`)).data as { employees: number; vacation_days: number; company_rest_days: number; skipped_existing: number };
@@ -82,13 +89,16 @@ export const createCalendarDays = async (body: {
   day_date: string; end_date?: string; kind: MarkKind; label: string; position_keys?: string[]; branch_ids?: number[];
 }) => (await api.post(`${BASE}/calendar-days`, body)).data as CalendarMarkRow[];
 export const retireCalendarDay = async (id: number) => (await api.post(`${BASE}/calendar-days/${id}/retire`)).data;
-export const listPositionKeys = async (): Promise<Array<{ key: string; label: string; employees: number }>> => (await api.get(`${BASE}/position-keys`)).data;
+export const listPositionKeys = async (): Promise<PositionOption[]> => (await api.get(`${BASE}/position-keys`)).data;
+/** Puesto principal del colaborador (catalogo); null lo quita. */
+export const setPrimaryPosition = async (employeeId: number, positionId: number | null) =>
+  (await api.put(`${BASE}/employees/${employeeId}/primary-position`, { position_id: positionId })).data;
 
 export const listPrivileges = async (): Promise<Privilege[]> => (await api.get(`${BASE}/privileges`)).data;
 export const grantPrivilege = async (body: { employee_id: number; reason: string; valid_until?: string }) => (await api.post(`${BASE}/privileges`, body)).data;
 export const revokePrivilege = async (id: number, reason: string) => (await api.post(`${BASE}/privileges/${id}/revoke`, { reason })).data;
 export const listPositionQuotas = async (): Promise<PositionQuota[]> => (await api.get(`${BASE}/position-quotas`)).data;
-export const savePositionQuota = async (body: { position_key: string; branch_id?: number; max_simultaneous: number }) =>
+export const savePositionQuota = async (body: { position_key: string; max_simultaneous: number }) =>
   (await api.put(`${BASE}/position-quotas`, body)).data;
 
 export const listDocuments = async (semesterId: number): Promise<VacationDocument[]> => (await api.get(`${BASE}/semesters/${semesterId}/documents`)).data;

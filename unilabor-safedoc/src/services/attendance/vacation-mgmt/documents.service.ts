@@ -126,11 +126,12 @@ const loadVacationRows = async (semester: SemesterView, db: Queryable): Promise<
     employee_id: string; full_name: string; employee_code: string; position: string | null; branch_name: string | null;
     start_date: string; end_date: string; days: number | null; collective: boolean;
   }>(
-    `SELECT i.employee_id::text, e.full_name, e.employee_code, e.position, u.name AS branch_name,
+    `SELECT i.employee_id::text, e.full_name, e.employee_code, COALESCE(pp.name, e.position) AS position, u.name AS branch_name,
             i.start_date::text, i.end_date::text, i.days::float8, (r.kind = 'collective' OR t.code = 'company_rest') AS collective
        FROM attendance.incidents i
        JOIN attendance.incident_types t ON t.id = i.incident_type_id
        JOIN public.employees e ON e.id = i.employee_id AND e.is_active
+       LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
        LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
        LEFT JOIN attendance.vacation_requests r ON r.id = i.vacation_request_id
       WHERE i.incident_status = 'authorized' AND (t.deducts_vacation OR t.code = 'company_rest') AND NOT t.is_hourly
@@ -161,12 +162,13 @@ const loadUndocumentedChanges = async (semesterId: number, db: Queryable): Promi
     id: string; folio: string | null; kind: keyof typeof KIND_LABELS; full_name: string; position: string | null; branch_name: string | null;
     approved_days: number | null; resolved_at: Date | null; resolution_notes: string | null; added: string[]; removed: string[];
   }>(
-    `SELECT r.id::text, r.folio, r.kind, e.full_name, e.position, u.name AS branch_name, r.approved_days::float8, r.resolved_at,
+    `SELECT r.id::text, r.folio, r.kind, e.full_name, COALESCE(pp.name, e.position) AS position, u.name AS branch_name, r.approved_days::float8, r.resolved_at,
             r.resolution_notes,
             ARRAY(SELECT d.day_date::text FROM attendance.vacation_request_days d WHERE d.request_id = r.id AND d.operation = 'add' AND d.decision = 'approved' ORDER BY d.day_date) AS added,
             ARRAY(SELECT d.day_date::text FROM attendance.vacation_request_days d WHERE d.request_id = r.id AND d.operation = 'remove' AND d.decision = 'approved' ORDER BY d.day_date) AS removed
        FROM attendance.vacation_requests r
        JOIN public.employees e ON e.id = r.employee_id
+       LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
        LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
       WHERE r.semester_id = $1 AND r.addendum_document_id IS NULL
         AND r.status IN ('approved', 'partially_approved', 'applied')

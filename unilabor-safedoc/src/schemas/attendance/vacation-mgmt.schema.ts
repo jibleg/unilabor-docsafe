@@ -90,6 +90,8 @@ export const createSemesterSchema = z.object({
 export const windowSchema = z.object({
   window_opens_on: dateString,
   window_closes_on: dateString,
+  window2_opens_on: z.union([dateString, z.null()]).optional(),
+  window2_closes_on: z.union([dateString, z.null()]).optional(),
   share_percent: optional(z.coerce.number().int().min(1).max(100)),
   notes: optional(z.string().trim().max(1000)),
 });
@@ -120,10 +122,15 @@ export const reasonSchema = z.object({
   reason: z.string().trim().min(5, 'Escribe el motivo (minimo 5 caracteres)').max(500),
 });
 
+/** Cupo por puesto: global (todas las sucursales). */
 export const positionQuotaSchema = z.object({
   position_key: z.string().trim().min(1).max(200),
-  branch_id: optional(positiveId),
   max_simultaneous: z.coerce.number().int().min(1).max(50),
+});
+
+/** Puesto principal del colaborador (catalogo); null lo quita. */
+export const primaryPositionSchema = z.object({
+  position_id: z.union([positiveId, z.null()]),
 });
 
 export const documentSchema = z.object({

@@ -12,6 +12,7 @@ import {
   createSemesterSchema,
   documentSchema,
   positionQuotaSchema,
+  primaryPositionSchema,
   previewOnBehalfSchema,
   privilegeSchema,
   reasonSchema,
@@ -48,6 +49,7 @@ router.put(`${base}/semesters/:id/window`, manage, validate(windowSchema), setup
 router.post(`${base}/semesters/:id/open`, manage, setup.openWindowHandler);
 router.post(`${base}/semesters/:id/close`, manage, setup.closeWindowHandler);
 router.post(`${base}/semesters/:id/remind`, manage, setup.remind);
+router.get(`${base}/semesters/:id/unscheduled`, read, setup.unscheduled);
 router.post(`${base}/semesters/:id/allotments`, manage, setup.recomputeAllotments);
 router.post(`${base}/semesters/:id/collective`, manage, setup.applyCollective);
 router.get(`${base}/semesters/:id/documents`, read, setup.documents);
@@ -67,6 +69,7 @@ router.post(`${base}/privileges`, manage, validate(privilegeSchema), setup.grant
 router.post(`${base}/privileges/:id/revoke`, manage, validate(reasonSchema), setup.revokePrivilegeHandler);
 router.get(`${base}/position-quotas`, read, setup.positionQuotas);
 router.put(`${base}/position-quotas`, manage, validate(positionQuotaSchema), setup.upsertPositionQuotaHandler);
+router.put(`${base}/employees/:id/primary-position`, manage, validate(primaryPositionSchema), setup.setPrimaryPositionHandler);
 
 router.get(`${base}/accounting`, read, setup.accountingReports);
 router.post(`${base}/accounting`, manage, validate(accountingSchema), setup.generateAccounting);

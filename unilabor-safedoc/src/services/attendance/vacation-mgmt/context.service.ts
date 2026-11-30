@@ -12,10 +12,10 @@ import {
   type VacationRequestKind,
 } from '../engine/vacation-rules';
 import { roundTo } from '../engine/time';
-import { evaluateVacationRequest } from '../vacation-balance.service';
 import { getWorkingDaySet } from '../working-days.service';
 import { listCalendarMarks, loadAdjacentBlocks, loadHolidayMap } from './calendar.service';
 import { ensureSemesterFor, getEmployeeAllotment, type AllotmentStatus, type SemesterView } from './semesters.service';
+import { loadYearSummaries } from './year-summary.service';
 import { attendanceToday } from '../vacation-periods.service';
 
 /**
@@ -24,6 +24,16 @@ import { attendanceToday } from '../vacation-periods.service';
  * motor puro (engine/vacation-rules.ts).
  */
 
+/**
+ * Puesto principal del colaborador (catalogo rh_positions). La regla de
+ * vacaciones por puesto se aplica sobre el y en todas las sucursales; las
+ * asignaciones de rh_employee_positions son puestos autorizados (varios por
+ * persona) y no cuentan. `e` es el alias de public.employees.
+ */
+export const PRIMARY_POSITION_JOIN = 'LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id';
+/** Nombre del puesto para mostrar: el principal o, si no tiene, el texto del expediente. */
+export const POSITION_LABEL_SQL = 'COALESCE(pp.name, e.position)';
+
 export interface EmployeeVacationProfile {
   id: number;
   full_name: string;
@@ -31,7 +41,10 @@ export interface EmployeeVacationProfile {
   hire_date: string | null;
   branch_id: number | null;
   branch_name: string | null;
+  /** Nombre del puesto principal (o el texto del expediente si aun no lo tiene). */
   position: string | null;
+  primary_position_id: number | null;
+  /** Clave normalizada del puesto principal; null = sin puesto principal (no aplica la regla por puesto). */
   position_key: string | null;
   user_id: string | null;
   is_active: boolean;
@@ -40,11 +53,14 @@ export interface EmployeeVacationProfile {
 export const loadEmployeeProfile = async (employeeId: number, db: Queryable = pool): Promise<EmployeeVacationProfile> => {
   const { rows } = await db.query<{
     id: string; full_name: string; employee_code: string; hire_date: string | null; branch_id: string | null;
-    branch_name: string | null; position: string | null; user_id: string | null; is_active: boolean;
+    branch_name: string | null; position: string | null; primary_position_id: string | null; position_code: string | null;
+    user_id: string | null; is_active: boolean;
   }>(
     `SELECT e.id::text, e.full_name, e.employee_code, e.hire_date::text AS hire_date, e.branch_id::text,
-            u.name AS branch_name, e.position, e.user_id::text, e.is_active
+            u.name AS branch_name, ${POSITION_LABEL_SQL} AS position, e.primary_position_id::text, pp.code AS position_code,
+            e.user_id::text, e.is_active
        FROM public.employees e LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
+       ${PRIMARY_POSITION_JOIN}
       WHERE e.id = $1`,
     [employeeId],
   );
@@ -58,7 +74,8 @@ export const loadEmployeeProfile = async (employeeId: number, db: Queryable = po
     branch_id: row.branch_id === null ? null : Number(row.branch_id),
     branch_name: row.branch_name,
     position: row.position,
-    position_key: normalizePositionKey(row.position),
+    primary_position_id: row.primary_position_id === null ? null : Number(row.primary_position_id),
+    position_key: normalizePositionKey(row.position_code),
     user_id: row.user_id,
     is_active: row.is_active,
   };
@@ -129,8 +146,9 @@ const loadRejectedDays = async (employeeId: number, semesterId: number, db: Quer
 };
 
 /**
- * Ausencias de otras personas del mismo puesto y sucursal por fecha: vacaciones
- * autorizadas (no colectivas) y dias de solicitudes sin resolver.
+ * Ausencias de otras personas con el mismo puesto principal, en todas las
+ * sucursales, por fecha: vacaciones autorizadas (no colectivas) y dias de
+ * solicitudes sin resolver.
  */
 export const loadSameRoleAbsences = async (
   profile: EmployeeVacationProfile,
@@ -140,13 +158,12 @@ export const loadSameRoleAbsences = async (
 ): Promise<{ byDate: Map<string, number>; people: Map<string, string[]> }> => {
   const byDate = new Map<string, number>();
   const people = new Map<string, string[]>();
-  if (!profile.position_key) return { byDate, people };
-  const colleagues = await db.query<{ id: string; position: string | null }>(
-    `SELECT id::text, position FROM public.employees
-      WHERE is_active AND id <> $1 AND branch_id IS NOT DISTINCT FROM $2`,
-    [profile.id, profile.branch_id],
+  if (!profile.primary_position_id) return { byDate, people };
+  const colleagues = await db.query<{ id: string }>(
+    'SELECT id::text FROM public.employees WHERE is_active AND id <> $1 AND primary_position_id = $2',
+    [profile.id, profile.primary_position_id],
   );
-  const ids = colleagues.rows.filter((row) => normalizePositionKey(row.position) === profile.position_key).map((row) => Number(row.id));
+  const ids = colleagues.rows.map((row) => Number(row.id));
   if (ids.length === 0) return { byDate, people };
   const { rows } = await db.query<{ day: string; full_name: string }>(
     `SELECT DISTINCT x.day, e.full_name FROM (
@@ -175,11 +192,10 @@ export const loadSameRoleAbsences = async (
 export const loadPositionQuota = async (profile: EmployeeVacationProfile, db: Queryable = pool): Promise<number> => {
   const settings = await getAttendanceSettings();
   if (!profile.position_key) return settings.vacations_default_position_quota;
+  // El cupo por puesto es global (todas las sucursales).
   const { rows } = await db.query<{ max_simultaneous: number }>(
-    `SELECT max_simultaneous FROM attendance.vacation_position_quotas
-      WHERE position_key = $1 AND (branch_id IS NULL OR branch_id IS NOT DISTINCT FROM $2)
-      ORDER BY branch_id NULLS LAST LIMIT 1`,
-    [profile.position_key, profile.branch_id],
+    'SELECT max_simultaneous FROM attendance.vacation_position_quotas WHERE position_key = $1 AND branch_id IS NULL LIMIT 1',
+    [profile.position_key],
   );
   return rows[0]?.max_simultaneous ?? settings.vacations_default_position_quota;
 };
@@ -235,12 +251,9 @@ export const evaluateEmployeeDraft = async (draft: DraftRequest, db: Queryable =
     applicable.set(mark.date, [...(applicable.get(mark.date) ?? []), mark]);
   }
 
-  const legal = await evaluateVacationRequest(
-    { employeeId: profile.id, type: { deducts_vacation: true, is_hourly: false }, startDate: from, endDate: from, workingDays: 0 },
-    db,
-  );
-  // El pendiente del saldo legal sale de incidencias capturadas; sumamos las solicitudes sin resolver.
-  const legalAvailable = roundTo(legal.available - Math.max(0, allotment.pending_days), 1);
+  // Saldo del año (cada año inicia en 0): cupos de sus dos semestres menos lo usado y lo que esta en analisis.
+  const yearSummary = (await loadYearSummaries(semester.year, profile.id, db)).get(profile.id);
+  const legalAvailable = yearSummary?.available_days ?? 0;
   const pendingSelf = draft.excludeRequestId
     ? await db.query<{ requested_days: number }>(
         'SELECT GREATEST(requested_days, 0)::float8 AS requested_days FROM attendance.vacation_requests WHERE id = $1 AND status = $2',
@@ -276,6 +289,9 @@ export const evaluateEmployeeDraft = async (draft: DraftRequest, db: Queryable =
       privilegedNoticeDays: settings.vacations_privileged_notice_days,
     },
   });
+  if (!profile.primary_position_id && draft.addDays.length > 0) {
+    evaluation.warnings.push('El colaborador no tiene puesto principal: no se revisa que coincida con otra persona del mismo puesto. RH debe asignarlo.');
+  }
   const sameRoleDays: Record<string, string[]> = {};
   for (const date of draft.addDays) {
     const names = sameRole.people.get(date);

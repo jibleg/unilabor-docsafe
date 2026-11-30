@@ -179,16 +179,20 @@ describe('vacationBlocks', () => {
 });
 
 describe('rankBySeniority', () => {
-  it('a tiempo primero, luego mayor antiguedad, luego orden de llegada; marca empates', () => {
+  it('1.a subventana por antiguedad, 2.a por fecha de solicitud, extemporaneas al final; empates solo en la 1.a', () => {
     const ranked = rankBySeniority([
-      { requestId: 1, employeeId: 10, hireDate: '2020-01-01', submittedAt: '2026-12-12T10:00:00Z', onTime: false },
-      { requestId: 2, employeeId: 11, hireDate: '2022-05-01', submittedAt: '2026-12-11T10:00:00Z', onTime: true },
-      { requestId: 3, employeeId: 12, hireDate: '2019-03-01', submittedAt: '2026-12-13T10:00:00Z', onTime: true },
-      { requestId: 4, employeeId: 13, hireDate: '2019-03-01', submittedAt: '2026-12-12T09:00:00Z', onTime: true },
+      { requestId: 1, employeeId: 10, hireDate: '2015-01-01', submittedAt: '2026-12-20T10:00:00Z', tier: 3 },
+      { requestId: 2, employeeId: 11, hireDate: '2022-05-01', submittedAt: '2026-12-02T10:00:00Z', tier: 1 },
+      { requestId: 3, employeeId: 12, hireDate: '2019-03-01', submittedAt: '2026-12-05T10:00:00Z', tier: 1 },
+      { requestId: 4, employeeId: 13, hireDate: '2019-03-01', submittedAt: '2026-12-03T09:00:00Z', tier: 1 },
+      { requestId: 5, employeeId: 14, hireDate: '2010-01-01', submittedAt: '2026-12-12T10:00:00Z', tier: 2 },
+      { requestId: 6, employeeId: 15, hireDate: '2024-01-01', submittedAt: '2026-12-10T10:00:00Z', tier: 2 },
     ]);
-    expect(ranked.map((r) => r.requestId)).toEqual([4, 3, 2, 1]);
+    // 1.a: 2019 (llego primero el 4) antes que 2022; 2.a: el 6 solicito antes que el 5 aunque tiene menos antiguedad.
+    expect(ranked.map((r) => r.requestId)).toEqual([4, 3, 2, 6, 5, 1]);
     expect(ranked.find((r) => r.requestId === 4)?.tie).toBe(true);
     expect(ranked.find((r) => r.requestId === 2)?.tie).toBe(false);
+    expect(ranked.find((r) => r.requestId === 5)?.tie).toBe(false);
   });
 });
 

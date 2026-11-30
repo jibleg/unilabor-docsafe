@@ -1,6 +1,5 @@
-import { useMemo, useState } from 'react';
-import type { MyLegalPeriod } from '../../../../types/vacations';
-import { fmtDate } from '../vacationFormat';
+import { useState } from 'react';
+import type { YearSummary } from '../../../../types/vacations';
 
 /** Colores validados (CVD y vision normal) para el orden ocupados → en espera → disponibles. */
 const SEGMENTS = [
@@ -12,26 +11,6 @@ const SEGMENTS = [
 type SegmentKey = (typeof SEGMENTS)[number]['key'];
 
 const num = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
-
-interface Summary {
-  title: string;
-  subtitle: string;
-  total: number;
-  values: Record<SegmentKey, number>;
-}
-
-const summarize = (periods: MyLegalPeriod[], title: string, subtitle: string): Summary => {
-  const sum = (pick: (period: MyLegalPeriod) => number) => periods.reduce((acc, period) => acc + pick(period), 0);
-  return {
-    title,
-    subtitle,
-    total: sum((p) => p.days_entitled),
-    values: { taken: sum((p) => p.days_taken), pending: sum((p) => p.days_pending), available: sum((p) => p.days_available) },
-  };
-};
-
-/** Año desde el que se muestran botones por periodo en el resumen. */
-const FIRST_CHIP_YEAR = 2023;
 
 const SIZE = 200;
 const STROKE = 26;
@@ -109,60 +88,52 @@ const Donut = ({ values, total, base, hover, onHover }: DonutProps) => {
 };
 
 /**
- * Tarjeta con el resumen anual de vacaciones: total de dias del periodo y su
- * reparto en ocupados, en espera y disponibles (dona con el total al centro).
- * Si hay varios periodos vigentes se elige el año o el total.
+ * Tarjeta con el resumen anual de vacaciones: total de dias del año (cupos de
+ * sus dos semestres) y su reparto en ocupados, en espera y disponibles. Cada
+ * año inicia en 0; si hay varios años se elige con los botones.
  */
-export const AnnualSummaryCard = ({ periods }: { periods: MyLegalPeriod[] }) => {
-  const current = useMemo(() => periods.filter((period) => !period.expired), [periods]);
-  /** Botones solo de los periodos que inician desde FIRST_CHIP_YEAR (el Total sigue sumando todos los vigentes). */
-  const recent = useMemo(() => {
-    const list = current.filter((period) => Number(period.period_start_date.slice(0, 4)) >= FIRST_CHIP_YEAR);
-    return list.length > 0 ? list : current.slice(0, 1);
-  }, [current]);
-  const [choice, setChoice] = useState<number | 'all' | null>(null);
+export const AnnualSummaryCard = ({ years, currentYear }: { years: YearSummary[]; currentYear: number }) => {
+  const [choice, setChoice] = useState<number | null>(null);
   const [hover, setHover] = useState<SegmentKey | null>(null);
 
-  if (current.length === 0) {
+  if (years.length === 0) {
     return (
       <div>
         <h2 className="text-sm font-bold text-[var(--color-brand-700)]">Resumen anual</h2>
-        <p className="mt-2 text-xs text-[var(--unilabor-neutral)]">Sin periodo vigente todavía.</p>
+        <p className="mt-2 text-xs text-[var(--unilabor-neutral)]">Sin vacaciones calculadas todavía.</p>
       </div>
     );
   }
 
-  const selected = choice ?? recent[0]!.seniority_year;
-  const period = recent.find((item) => item.seniority_year === selected);
-  const summary =
-    selected === 'all' || !period
-      ? summarize(current, 'Total vigente', `${current.length} periodos`)
-      : summarize([period], `Año ${period.seniority_year} de servicio`, `Desde ${fmtDate(period.period_start_date)}`);
-  const overdraft = summary.values.available < 0 ? -summary.values.available : 0;
-  const shown: Record<SegmentKey, number> = { ...summary.values, available: Math.max(0, summary.values.available) };
-  const base = Math.max(summary.total, shown.taken + shown.pending + shown.available, 1);
+  const selected = years.find((item) => item.year === (choice ?? currentYear)) ?? years[years.length - 1]!;
+  const projected = selected.semesters.some((semester) => semester.projected);
+  const values: Record<SegmentKey, number> = { taken: selected.used_days, pending: selected.pending_days, available: selected.available_days };
+  const overdraft = values.available < 0 ? -values.available : 0;
+  const shown: Record<SegmentKey, number> = { ...values, available: Math.max(0, values.available) };
+  const base = Math.max(selected.total_days, shown.taken + shown.pending + shown.available, 1);
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-sm font-bold text-[var(--color-brand-700)]">Resumen anual</h2>
+          <h2 className="text-sm font-bold text-[var(--color-brand-700)]">Resumen {selected.year}</h2>
           <p className="text-[11px] text-[var(--unilabor-neutral)]">
-            {summary.title} · {summary.subtitle}
+            {selected.semesters.map((semester) => `${semester.half === 1 ? 'Ene–Jun' : 'Jul–Dic'}: ${num(semester.quota_days + semester.adjustment_days)}`).join(' · ')}
+            {projected ? ' · proyección hasta que RH abra la ventana' : ''}
           </p>
         </div>
-        {current.length > 1 ? (
+        {years.length > 1 ? (
           <div className="flex flex-wrap gap-1">
-            {[...recent.map((item) => [item.seniority_year, `Año ${item.seniority_year}`] as const), ['all', 'Total'] as const].map(([value, label]) => (
+            {years.map((item) => (
               <button
-                key={String(value)}
+                key={item.year}
                 type="button"
-                onClick={() => setChoice(value)}
+                onClick={() => setChoice(item.year)}
                 className={`rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${
-                  selected === value ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.35)] text-[var(--color-brand-700)]'
+                  selected.year === item.year ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.35)] text-[var(--color-brand-700)]'
                 }`}
               >
-                {label}
+                {item.year}
               </button>
             ))}
           </div>
@@ -170,7 +141,7 @@ export const AnnualSummaryCard = ({ periods }: { periods: MyLegalPeriod[] }) => 
       </div>
 
       <div className="space-y-3">
-        <Donut values={shown} total={summary.total} base={base} hover={hover} onHover={setHover} />
+        <Donut values={shown} total={selected.total_days} base={base} hover={hover} onHover={setHover} />
         <ul className="grid grid-cols-3 gap-2">
           {SEGMENTS.map((segment) => (
             <li

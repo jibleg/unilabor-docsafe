@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Check, Loader2, ShieldCheck } from 'lucide-react';
-import { listEmployees } from '../../../../api/service.api-vacations';
+import { listEmployees, listPositionKeys } from '../../../../api/service.api-vacations';
 import { patchAttendanceEmployee } from '../../../../api/service.api-attendance-employees';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import { Pagination } from '../../../Pagination';
 import type { EmployeeSemesterRow, Paged } from '../../../../types/vacations';
 import { notifyError, notifySuccess } from '../../../../utils/notify';
 import { cardClass, iconButtonClass, inputClass, thClass } from '../../employees/ui';
+import type { SearchableOption } from '../../../SearchableSelect';
+import { PrimaryPositionField } from './PrimaryPositionField';
 
 interface EmployeesTabProps {
   semesterId: number;
+  /** Año del semestre: el saldo que se muestra es el de ese año (cada año inicia en 0). */
+  year: number;
   branchId: string;
   canManage: boolean;
   canEditHireDate: boolean;
@@ -62,8 +66,8 @@ const HireDateCell = ({ row, editable, onSaved }: { row: EmployeeSemesterRow; ed
   );
 };
 
-/** Colaboradores del semestre: derecho, cupo, usado, libre, saldo legal y datos que faltan. */
-export const EmployeesTab = ({ semesterId, branchId, canEditHireDate, reloadKey, onOpenEmployee, onChanged }: EmployeesTabProps) => {
+/** Colaboradores del semestre: puesto principal, derecho, cupo, usado, libre, saldo del año y datos que faltan. */
+export const EmployeesTab = ({ semesterId, year, branchId, canManage, canEditHireDate, reloadKey, onOpenEmployee, onChanged }: EmployeesTabProps) => {
   const [search, setSearch] = useState('');
   const [missing, setMissing] = useState(false);
   const [withoutRequest, setWithoutRequest] = useState(false);
@@ -72,6 +76,16 @@ export const EmployeesTab = ({ semesterId, branchId, canEditHireDate, reloadKey,
   const [result, setResult] = useState<(Paged<EmployeeSemesterRow> & { computed: boolean }) | null>(null);
   const [loading, setLoading] = useState(false);
   const [localReload, setLocalReload] = useState(0);
+  const [positions, setPositions] = useState<SearchableOption[]>([]);
+  useEffect(() => {
+    void listPositionKeys()
+      .then((list) => setPositions(list.map((item) => ({ value: String(item.id), label: item.label, hint: `${item.employees} con este puesto principal` }))))
+      .catch(() => setPositions([]));
+  }, [localReload]);
+  const refresh = () => {
+    setLocalReload((value) => value + 1);
+    onChanged();
+  };
   const [scope, setScope] = useState(`${semesterId}|${branchId}`);
   // Al cambiar de semestre o sucursal se vuelve a la primera pagina (ajuste durante el render).
   if (scope !== `${semesterId}|${branchId}`) {
@@ -107,13 +121,14 @@ export const EmployeesTab = ({ semesterId, branchId, canEditHireDate, reloadKey,
         {loading ? <Loader2 size={16} className="animate-spin text-[var(--unilabor-neutral)]" aria-hidden="true" /> : null}
       </div>
       {result && !result.computed ? (
-        <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Los cupos se calculan al abrir la ventana del semestre; mientras tanto se muestran en cero.</p>
+        <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">La ventana del semestre aún no se abre: el cupo que se muestra es una proyección y se fija al abrirla.</p>
       ) : null}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-[rgba(0,65,106,0.08)]">
             <tr>
               <th className={thClass}>Colaborador</th>
+              <th className={thClass}>Puesto principal</th>
               <th className={thClass}>Ingreso</th>
               <th className={thClass}>Antig.</th>
               <th className={thClass}>Derecho</th>
@@ -121,7 +136,7 @@ export const EmployeesTab = ({ semesterId, branchId, canEditHireDate, reloadKey,
               <th className={thClass}>Usado</th>
               <th className={thClass}>Análisis</th>
               <th className={thClass}>Libre</th>
-              <th className={thClass}>Saldo legal</th>
+              <th className={thClass} title={`Días de ${year} que le quedan (cupos de los dos semestres menos usado y en análisis)`}>Saldo {year}</th>
               <th className={thClass}>Solic.</th>
             </tr>
           </thead>
@@ -134,28 +149,39 @@ export const EmployeesTab = ({ semesterId, branchId, canEditHireDate, reloadKey,
                     {row.privileged ? <ShieldCheck size={13} className="text-violet-700" aria-label="Con privilegio" /> : null}
                   </p>
                   <p className="text-xs text-[var(--unilabor-neutral)]">
-                    {[row.position, row.branch_name].filter(Boolean).join(' · ')}
+                    {row.branch_name ?? 'Sin sucursal'}
                     {!row.has_schedule ? <span className="ml-1 text-amber-700" title="Sin turno: se supone lunes a viernes">· sin turno</span> : null}
                   </p>
                 </td>
                 <td className="px-4 py-2 text-xs">
-                  <HireDateCell row={row} editable={canEditHireDate} onSaved={() => {
-                    setLocalReload((value) => value + 1);
-                    onChanged();
-                  }} />
+                  <PrimaryPositionField
+                    employeeId={row.employee_id}
+                    employeeName={row.full_name}
+                    positionId={row.primary_position_id}
+                    positionLabel={row.position}
+                    options={positions}
+                    editable={canManage}
+                    onSaved={refresh}
+                  />
+                </td>
+                <td className="px-4 py-2 text-xs">
+                  <HireDateCell row={row} editable={canEditHireDate} onSaved={refresh} />
                 </td>
                 <td className="px-4 py-2 text-xs">{row.seniority_years}</td>
                 <td className="px-4 py-2 text-xs">{row.annual_entitlement}</td>
-                <td className="px-4 py-2 text-xs">{row.quota_days + row.carried_in_days + row.adjustment_days}</td>
+                <td className="px-4 py-2 text-xs" title={row.projected ? 'Proyección: se fija al abrir la ventana' : undefined}>
+                  {row.quota_days + row.carried_in_days + row.adjustment_days}
+                  {row.projected ? <span className="text-[var(--unilabor-neutral)]">*</span> : null}
+                </td>
                 <td className="px-4 py-2 text-xs">{row.used_days}</td>
                 <td className="px-4 py-2 text-xs">{row.pending_days}</td>
                 <td className="px-4 py-2 text-xs font-bold">{row.eligible ? row.available_days : '—'}</td>
-                <td className="px-4 py-2 text-xs">{row.legal_balance}</td>
+                <td className="px-4 py-2 text-xs font-semibold">{row.year_balance}</td>
                 <td className="px-4 py-2 text-xs">{row.requests}</td>
               </tr>
             ))}
             {result && result.data.length === 0 ? (
-              <tr><td colSpan={10} className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">Sin colaboradores con estos filtros.</td></tr>
+              <tr><td colSpan={11} className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">Sin colaboradores con estos filtros.</td></tr>
             ) : null}
           </tbody>
         </table>

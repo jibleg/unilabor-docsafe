@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { BellRing, CalendarCheck2, Calculator, DoorClosed, DoorOpen, Loader2, Save, Sun } from 'lucide-react';
-import { applyCollective, closeWindow, openWindow, recomputeAllotments, remindWindow, saveWindow } from '../../../../api/service.api-vacations';
+import { applyCollective, closeWindow, listUnscheduled, openWindow, recomputeAllotments, remindWindow, saveWindow } from '../../../../api/service.api-vacations';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
-import type { Semester } from '../../../../types/vacations';
+import type { Semester, UnscheduledEmployee } from '../../../../types/vacations';
 import { confirmAction } from '../../../../utils/confirm';
 import { notifyError, notifySuccess } from '../../../../utils/notify';
 import { cardClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../employees/ui';
-import { WINDOW_LABELS, fmtDate } from '../vacationFormat';
+import { WINDOW_LABELS, fmtDate, windowRangeText } from '../vacationFormat';
 import { AccountingPanel } from './AccountingPanel';
 import { DocumentsPanel } from './DocumentsPanel';
 
@@ -16,17 +16,36 @@ interface SemestersTabProps {
   onChanged: () => void;
 }
 
-/** Ventana de solicitud del semestre (la abre y publica RH), cupos, dias colectivos, REH-REG-014 y Contabilidad. */
+/**
+ * Ventana de solicitud del semestre (la abre y publica RH) con sus dos
+ * subventanas: en la 1.a gana la antiguedad y en la 2.a la fecha de solicitud.
+ * Cupos, dias colectivos, quien tiene dias sin programar, REH-REG-014 y Contabilidad.
+ */
 export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabProps) => {
   const [opens, setOpens] = useState(semester.window_opens_on ?? '');
   const [closes, setCloses] = useState(semester.window_closes_on ?? '');
+  const [opens2, setOpens2] = useState(semester.window2_opens_on ?? '');
+  const [closes2, setCloses2] = useState(semester.window2_closes_on ?? '');
   const [percent, setPercent] = useState(String(semester.share_percent));
   const [busy, setBusy] = useState('');
+  const [unscheduled, setUnscheduled] = useState<UnscheduledEmployee[]>([]);
 
   useEffect(() => {
     setOpens(semester.window_opens_on ?? '');
     setCloses(semester.window_closes_on ?? '');
+    setOpens2(semester.window2_opens_on ?? '');
+    setCloses2(semester.window2_closes_on ?? '');
     setPercent(String(semester.share_percent));
+  }, [semester]);
+
+  useEffect(() => {
+    if (semester.window_status === 'draft') {
+      setUnscheduled([]);
+      return;
+    }
+    void listUnscheduled(semester.id)
+      .then(setUnscheduled)
+      .catch(() => setUnscheduled([]));
   }, [semester]);
 
   const run = async (key: string, fn: () => Promise<string>) => {
@@ -41,7 +60,13 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
     }
   };
 
-  const dirty = opens !== (semester.window_opens_on ?? '') || closes !== (semester.window_closes_on ?? '') || percent !== String(semester.share_percent);
+  const dirty =
+    opens !== (semester.window_opens_on ?? '') ||
+    closes !== (semester.window_closes_on ?? '') ||
+    opens2 !== (semester.window2_opens_on ?? '') ||
+    closes2 !== (semester.window2_closes_on ?? '') ||
+    percent !== String(semester.share_percent);
+  const secondIncomplete = Boolean(opens2) !== Boolean(closes2);
 
   return (
     <div className="space-y-4">
@@ -51,6 +76,7 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
             <h2 className="text-sm font-bold text-[var(--color-brand-700)]">{semester.label}</h2>
             <p className="text-xs text-[var(--unilabor-neutral)]">
               Del {fmtDate(semester.start_date)} al {fmtDate(semester.end_date)} · Ventana: <b>{WINDOW_LABELS[semester.window_status]}</b>
+              {semester.window_opens_on ? ` · ${windowRangeText(semester)}` : ''}
               {semester.window_published_at ? ` · publicada ${fmtDate(semester.window_published_at)}` : ''}
               {semester.collective_applied_at ? ` · colectivos aplicados ${fmtDate(semester.collective_applied_at)}` : ''}
             </p>
@@ -58,15 +84,29 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
         </div>
         {canManage ? (
           <>
-            <div className="mt-3 flex flex-wrap items-end gap-3">
-              <div>
-                <label className={labelClass} htmlFor="win-open">Abre</label>
-                <input id="win-open" type="date" className={inputClass} value={opens} onChange={(event) => setOpens(event.target.value)} />
-              </div>
-              <div>
-                <label className={labelClass} htmlFor="win-close">Cierra</label>
-                <input id="win-close" type="date" className={inputClass} value={closes} onChange={(event) => setCloses(event.target.value)} />
-              </div>
+            <div className="mt-3 flex flex-wrap items-end gap-4">
+              <fieldset className="flex items-end gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] px-3 pb-2 pt-1">
+                <legend className="px-1 text-[11px] font-semibold text-[var(--color-brand-700)]" title="Las solicitudes que llegan en esta subventana se ordenan por antigüedad">1.ª subventana · antigüedad</legend>
+                <div>
+                  <label className={labelClass} htmlFor="win-open">Abre</label>
+                  <input id="win-open" type="date" className={inputClass} value={opens} onChange={(event) => setOpens(event.target.value)} />
+                </div>
+                <div>
+                  <label className={labelClass} htmlFor="win-close">Cierra</label>
+                  <input id="win-close" type="date" className={inputClass} value={closes} onChange={(event) => setCloses(event.target.value)} />
+                </div>
+              </fieldset>
+              <fieldset className="flex items-end gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] px-3 pb-2 pt-1">
+                <legend className="px-1 text-[11px] font-semibold text-[var(--color-brand-700)]" title="Las solicitudes que llegan en esta subventana se ordenan por fecha de solicitud">2.ª subventana · fecha de solicitud</legend>
+                <div>
+                  <label className={labelClass} htmlFor="win2-open">Abre</label>
+                  <input id="win2-open" type="date" className={inputClass} value={opens2} onChange={(event) => setOpens2(event.target.value)} />
+                </div>
+                <div>
+                  <label className={labelClass} htmlFor="win2-close">Cierra</label>
+                  <input id="win2-close" type="date" className={inputClass} value={closes2} onChange={(event) => setCloses2(event.target.value)} />
+                </div>
+              </fieldset>
               <div>
                 <label className={labelClass} htmlFor="win-percent">Cupo (% del derecho)</label>
                 <input id="win-percent" type="number" min={1} max={100} className={`${inputClass} max-w-[6rem]`} value={percent} disabled={semester.window_status !== 'draft'} onChange={(event) => setPercent(event.target.value)} />
@@ -74,9 +114,16 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
               <button
                 type="button"
                 className={secondaryButtonClass}
-                disabled={!dirty || !opens || !closes || busy !== ''}
+                disabled={!dirty || !opens || !closes || secondIncomplete || busy !== ''}
+                title={secondIncomplete ? 'Indica apertura y cierre de la 2.ª subventana, o deja ambas vacías' : undefined}
                 onClick={() => void run('save', async () => {
-                  await saveWindow(semester.id, { window_opens_on: opens, window_closes_on: closes, share_percent: semester.window_status === 'draft' ? Number(percent) : undefined });
+                  await saveWindow(semester.id, {
+                    window_opens_on: opens,
+                    window_closes_on: closes,
+                    window2_opens_on: opens2 || null,
+                    window2_closes_on: closes2 || null,
+                    share_percent: semester.window_status === 'draft' ? Number(percent) : undefined,
+                  });
                   return 'Fechas de la ventana guardadas.';
                 })}
               >
@@ -91,7 +138,7 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
                   disabled={dirty || !semester.window_opens_on || busy !== ''}
                   title="Publica la ventana: fija los cupos y avisa a todos los que tienen derecho"
                   onClick={() => void (async () => {
-                    if (!(await confirmAction('Abrir y publicar la ventana', `Se fijan los cupos del semestre y se avisa a todos los colaboradores con derecho que pueden y deben enviar su solicitud del ${fmtDate(semester.window_opens_on)} al ${fmtDate(semester.window_closes_on)}.`, 'Abrir ventana', 'primary'))) return;
+                    if (!(await confirmAction('Abrir y publicar la ventana', `Se fijan los cupos del semestre y se avisa a todos los colaboradores con derecho que pueden y deben enviar su solicitud (${windowRangeText(semester)}).`, 'Abrir ventana', 'primary'))) return;
                     await run('open', async () => `Ventana abierta. Se avisó a ${(await openWindow(semester.id)).notified} colaborador(es).`);
                   })()}
                 >
@@ -111,7 +158,11 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
                       if (!(await confirmAction('Cerrar la ventana', 'Después de cerrarla, a quien no solicitó le asignas sus días desde su ficha (asignación directa).', 'Cerrar ventana', 'primary'))) return;
                       await run('close', async () => {
                         await closeWindow(semester.id);
-                        return 'Ventana cerrada.';
+                        const pending = await listUnscheduled(semester.id);
+                        setUnscheduled(pending);
+                        return pending.length
+                          ? `Ventana cerrada. ${pending.length} colaborador(es) tienen días sin programar: asígnales sus fechas.`
+                          : 'Ventana cerrada. Todos tienen sus días programados.';
                       });
                     })()}
                   >
@@ -139,13 +190,33 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
               </button>
               {semester.window_open_today ? (
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                  <CalendarCheck2 size={14} aria-hidden="true" /> Recibiendo solicitudes hoy
+                  <CalendarCheck2 size={14} aria-hidden="true" /> Recibiendo solicitudes hoy · {semester.window_tier_today === 2 ? '2.ª subventana' : '1.ª subventana'}
                 </span>
               ) : null}
             </div>
           </>
         ) : null}
       </div>
+      {semester.window_status !== 'draft' ? (
+        <div className={cardClass}>
+          <h2 className="text-sm font-bold text-[var(--color-brand-700)]">Días sin programar ({unscheduled.length})</h2>
+          <p className="mb-2 text-[11px] text-[var(--unilabor-neutral)]">
+            Con derecho y días del cupo que aún no están aprobados ni en análisis. Al cerrar la ventana, asígnales sus fechas desde su ficha (Colaboradores › Asignación directa).
+          </p>
+          {unscheduled.length === 0 ? <p className="text-sm text-[var(--unilabor-neutral)]">Todos tienen sus días programados.</p> : null}
+          <ul className="grid gap-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
+            {unscheduled.map((row) => (
+              <li key={row.employee_id} className="rounded-lg bg-[rgba(248,251,253,0.95)] px-2 py-1">
+                <span className="font-semibold">{row.full_name}</span> · {row.available_days} día(s)
+                <span className="block text-[11px] text-[var(--unilabor-neutral)]">
+                  {[row.position, row.branch_name].filter(Boolean).join(' · ')}
+                  {row.has_request ? '' : ' · sin solicitud'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <DocumentsPanel semester={semester} canManage={canManage} onChanged={onChanged} />
       <AccountingPanel canManage={canManage} />
     </div>

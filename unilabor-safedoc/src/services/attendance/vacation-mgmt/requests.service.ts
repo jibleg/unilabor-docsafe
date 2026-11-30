@@ -120,13 +120,15 @@ export const submitRequest = async (input: SubmitInput): Promise<SubmitResult> =
       `INSERT INTO attendance.vacation_requests
          (folio, employee_id, semester_id, kind, status, parent_request_id, is_extemporaneous, is_privileged, captured_on_behalf,
           submitted_by_user_id, employee_signature_path, employee_signature_sha256, reason, substitute_employee_id,
-          requested_days, evaluation)
-       VALUES ($1, $2, $3, $4, 'submitted', $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+          requested_days, evaluation, window_tier)
+       VALUES ($1, $2, $3, $4, 'submitted', $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
        RETURNING id::text`,
       [
         folio, input.employeeId, context.semester.id, input.kind, input.parentRequestId ?? null, context.evaluation.extemporaneous,
         context.privileged, input.onBehalf, input.userId, signaturePath, sha, reason, input.substituteEmployeeId ?? null,
         context.evaluation.net_days, JSON.stringify({ ...evaluationSnapshot(context), warnings }),
+        // Subventana en que llega (define su prioridad); solo compiten las solicitudes dentro de la ventana.
+        input.kind === 'request' && !context.evaluation.extemporaneous ? context.semester.window_tier_today : null,
       ],
     );
     const id = Number(rows[0]?.id);

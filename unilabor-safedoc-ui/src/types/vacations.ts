@@ -13,14 +13,19 @@ export interface Semester {
   start_date: string;
   end_date: string;
   share_percent: number;
+  /** 1.a subventana: prioridad por antiguedad. */
   window_opens_on: string | null;
   window_closes_on: string | null;
+  /** 2.a subventana: prioridad por fecha de solicitud. */
+  window2_opens_on: string | null;
+  window2_closes_on: string | null;
   window_status: WindowStatus;
   window_published_at: string | null;
   window_closed_at: string | null;
   collective_applied_at: string | null;
   notes: string | null;
   window_open_today: boolean;
+  window_tier_today: 1 | 2 | null;
 }
 
 export interface Allotment {
@@ -104,6 +109,8 @@ export interface VacationRequestItem {
   requested_days: number;
   approved_days: number | null;
   is_extemporaneous: boolean;
+  /** Subventana en que se envio: 1 (antiguedad), 2 (fecha de solicitud) o null. */
+  window_tier: 1 | 2 | null;
   is_privileged: boolean;
   captured_on_behalf: boolean;
   warnings: number;
@@ -116,7 +123,8 @@ export interface Competitor {
   employee_name: string;
   hire_date: string | null;
   submitted_at: string;
-  on_time: boolean;
+  /** 1 = 1.a subventana (antiguedad), 2 = 2.a (fecha de solicitud), 3 = fuera de la ventana. */
+  tier: 1 | 2 | 3;
   status: VacationStatus;
   overlap_days: string[];
   rank: number;
@@ -162,10 +170,11 @@ export interface DashboardSummary {
   totals: { eligible: number; quota: number; used: number; pending: number; available: number };
   without_request: number;
   art81_overdue: Array<{ employee_id: number; full_name: string; anniversary: string; pending_days: number }>;
-  accumulated: Array<{ employee_id: number; full_name: string; balance: number }>;
+  unscheduled: UnscheduledEmployee[];
   readiness: {
     active_employees: number;
     without_hire_date: number;
+    without_primary_position: number;
     without_schedule: number;
     holidays_in_semester: number;
     collective_days: number;
@@ -181,11 +190,61 @@ export interface EmployeeSemesterRow extends Omit<Allotment, 'allotment_id' | 'a
   branch_id: number | null;
   branch_name: string | null;
   position: string | null;
+  primary_position_id: number | null;
   hire_date: string | null;
   has_schedule: boolean;
-  legal_balance: number;
+  /** Cupo proyectado: RH aun no abre la ventana del semestre. */
+  projected: boolean;
+  /** Saldo del año del semestre (cada año inicia en 0). */
+  year_balance: number;
   requests: number;
   privileged: boolean;
+}
+
+/** Con derecho y dias del cupo sin programar en el semestre. */
+export interface UnscheduledEmployee {
+  employee_id: number;
+  full_name: string;
+  position: string | null;
+  branch_name: string | null;
+  available_days: number;
+  has_request: boolean;
+}
+
+/** Semestre dentro del resumen del año. */
+export interface YearSemesterSummary {
+  semester_id: number | null;
+  half: 1 | 2;
+  label: string;
+  window_status: WindowStatus | null;
+  projected: boolean;
+  eligible: boolean;
+  seniority_years: number;
+  annual_entitlement: number;
+  quota_days: number;
+  carried_in_days: number;
+  adjustment_days: number;
+  used_days: number;
+  pending_days: number;
+  available_days: number;
+}
+
+/** Saldo de vacaciones de un año (cada año inicia en 0). */
+export interface YearSummary {
+  year: number;
+  semesters: YearSemesterSummary[];
+  total_days: number;
+  used_days: number;
+  pending_days: number;
+  available_days: number;
+}
+
+/** Puesto del catalogo (para el puesto principal, bloqueos y cupos). */
+export interface PositionOption {
+  id: number;
+  key: string;
+  label: string;
+  employees: number;
 }
 
 export interface Paged<T> {
@@ -240,6 +299,7 @@ export interface EmployeeProfile {
   branch_id: number | null;
   branch_name: string | null;
   position: string | null;
+  primary_position_id: number | null;
   position_key: string | null;
   is_active: boolean;
 }
@@ -247,6 +307,8 @@ export interface EmployeeProfile {
 export interface EmployeeVacationFile {
   profile: EmployeeProfile;
   legal: { hire_date: string | null; periods: LegalPeriod[]; balance: { entitled: number; adjustment: number; taken: number; balance: number } };
+  years: YearSummary[];
+  current_year: number;
   privileged: boolean;
   privilege: { id: number; reason: string; valid_until: string | null; granted_at: string } | null;
   allotments: Array<Allotment & { semester_id: number; label: string; start_date: string; end_date: string }>;
@@ -287,8 +349,6 @@ export interface Privilege {
 export interface PositionQuota {
   id: number;
   position_key: string;
-  branch_id: number | null;
-  branch_name: string | null;
   max_simultaneous: number;
   updated_at: string;
 }
@@ -316,24 +376,11 @@ export interface VacationNotice {
   read_at: string | null;
 }
 
-/** Periodo anual (aniversario) visto por el colaborador; lo en analisis se reparte del mas antiguo al mas nuevo. */
-export interface MyLegalPeriod {
-  seniority_year: number;
-  period_start_date: string;
-  period_due_date: string;
-  /** Derecho de ley mas ajustes de RH. */
-  days_entitled: number;
-  days_taken: number;
-  days_pending: number;
-  days_available: number;
-  expired: boolean;
-}
-
 export interface MyVacationsOverview {
   today: string;
   profile: EmployeeProfile;
-  legal_balance: { entitled: number; adjustment: number; taken: number; balance: number };
-  legal_periods: MyLegalPeriod[];
+  /** Saldo por año, del arranque al vigente (cada año inicia en 0). */
+  year_summaries: { current_year: number; years: YearSummary[] };
   hire_date: string | null;
   privileged: boolean;
   semesters: Array<{ semester: Semester; allotment: Allotment | null }>;

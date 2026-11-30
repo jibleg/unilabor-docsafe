@@ -1,0 +1,89 @@
+import { useState } from 'react';
+import type { YearSummary } from '../../../../types/vacations';
+import { thClass } from '../../employees/ui';
+import { WINDOW_LABELS } from '../vacationFormat';
+
+const num = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
+
+/**
+ * Vacaciones del año por semestre: antigüedad al inicio del semestre, días que
+ * da la ley, cupo, lo que pasó del 1.er semestre, ocupados, en espera y
+ * disponibles. Cada año inicia en 0 (lo no usado no pasa al año siguiente).
+ */
+export const YearSemestersTable = ({ years, currentYear }: { years: YearSummary[]; currentYear: number }) => {
+  const [choice, setChoice] = useState<number | null>(null);
+  const selected = years.find((item) => item.year === (choice ?? currentYear)) ?? years[years.length - 1];
+  if (!selected) return <p className="text-sm text-[var(--unilabor-neutral)]">Sin vacaciones calculadas todavía.</p>;
+  return (
+    <div className="space-y-2">
+      {years.length > 1 ? (
+        <div className="flex flex-wrap gap-1">
+          {years.map((item) => (
+            <button
+              key={item.year}
+              type="button"
+              onClick={() => setChoice(item.year)}
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${
+                selected.year === item.year ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.35)] text-[var(--color-brand-700)]'
+              }`}
+            >
+              {item.year}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-[rgba(0,65,106,0.08)]">
+            <tr>
+              <th className={thClass}>Semestre</th>
+              <th className={`${thClass} text-right`} title="Años cumplidos al inicio del semestre">Antig.</th>
+              <th className={`${thClass} text-right`} title="Días al año que da la ley con esa antigüedad">Por ley</th>
+              <th className={`${thClass} text-right`} title="Parte del derecho para el semestre (con ajustes de RH)">Cupo</th>
+              <th className={`${thClass} text-right`} title="Lo que no usaste del 1.er semestre del mismo año">Pasa</th>
+              <th className={`${thClass} text-right`} title="Días ya autorizados y descontados">Ocupados</th>
+              <th className={`${thClass} text-right`} title="Días solicitados que RH aún analiza">En espera</th>
+              <th className={`${thClass} text-right`}>Disponibles</th>
+            </tr>
+          </thead>
+          <tbody>
+            {selected.semesters.map((semester) => (
+              <tr key={semester.half} className="border-b border-[rgba(0,65,106,0.05)]">
+                <td className="px-4 py-2 text-xs">
+                  <span className="font-semibold text-[var(--color-brand-700)]">{semester.half === 1 ? 'Ene–Jun' : 'Jul–Dic'} {selected.year}</span>
+                  <span className="block text-[10px] text-[var(--unilabor-neutral)]">
+                    {semester.eligible
+                      ? semester.projected
+                        ? 'Proyección: se fija cuando RH abre la ventana'
+                        : `Ventana ${WINDOW_LABELS[semester.window_status ?? 'draft'].toLowerCase()}`
+                      : 'Sin vacaciones: aún no cumples un año de servicio'}
+                  </span>
+                </td>
+                <td className="px-4 py-2 text-right text-xs">{semester.seniority_years}</td>
+                <td className="px-4 py-2 text-right text-xs">{num(semester.annual_entitlement)}</td>
+                <td className="px-4 py-2 text-right text-xs">{num(semester.quota_days + semester.adjustment_days)}</td>
+                <td className="px-4 py-2 text-right text-xs">{num(semester.carried_in_days)}</td>
+                <td className="px-4 py-2 text-right text-xs text-emerald-700">{num(semester.used_days)}</td>
+                <td className="px-4 py-2 text-right text-xs text-amber-700">{num(semester.pending_days)}</td>
+                <td className={`px-4 py-2 text-right text-sm font-bold ${semester.available_days < 0 ? 'text-rose-700' : 'text-[var(--color-brand-700)]'}`}>
+                  {num(semester.available_days)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="font-semibold">
+              <td className="px-4 py-2 text-xs" colSpan={3}>Total {selected.year}</td>
+              <td className="px-4 py-2 text-right text-xs">{num(selected.total_days)}</td>
+              <td />
+              <td className="px-4 py-2 text-right text-xs text-emerald-700">{num(selected.used_days)}</td>
+              <td className="px-4 py-2 text-right text-xs text-amber-700">{num(selected.pending_days)}</td>
+              <td className="px-4 py-2 text-right text-sm text-[var(--color-brand-700)]">{num(selected.available_days)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p className="text-[11px] text-[var(--unilabor-neutral)]">Cada año inicia en 0: los días que no uses en el año no pasan al siguiente.</p>
+    </div>
+  );
+};

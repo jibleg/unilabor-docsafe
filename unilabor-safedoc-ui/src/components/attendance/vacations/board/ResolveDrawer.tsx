@@ -7,7 +7,7 @@ import type { VacationRequestDetail } from '../../../../types/vacations';
 import { notifyError, notifySuccess, notifyWarning } from '../../../../utils/notify';
 import { DrawerShell } from '../../schedule/DrawerShell';
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../employees/ui';
-import { STATUS_CLASSES, STATUS_LABELS, fmtDate } from '../vacationFormat';
+import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate } from '../vacationFormat';
 
 interface ResolveDrawerProps {
   requestId: number | null;
@@ -109,7 +109,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
 
             {detail.competitors.length > 0 ? (
               <div>
-                <h3 className="mb-1 text-xs font-bold uppercase text-[var(--color-brand-700)]">Mismo puesto y sucursal: orden de preferencia</h3>
+                <h3 className="mb-1 text-xs font-bold uppercase text-[var(--color-brand-700)]">Mismo puesto principal (todas las sucursales): orden de preferencia</h3>
                 <table className="w-full text-xs">
                   <thead className="text-left text-[10px] uppercase text-[var(--unilabor-neutral)]">
                     <tr><th className="py-1">#</th><th>Colaborador</th><th>Ingreso</th><th>Entrega</th><th>Días que se cruzan</th><th>Estado</th></tr>
@@ -120,7 +120,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                         <td className="py-1">{row.rank}{row.tie ? ' =' : ''}</td>
                         <td>{row.employee_name}</td>
                         <td>{fmtDate(row.hire_date)}</td>
-                        <td>{row.on_time ? 'A tiempo' : 'Fuera de ventana'}</td>
+                        <td title={new Date(row.submitted_at).toLocaleString('es-MX')}>{TIER_LABELS[row.tier]} · {fmtDate(row.submitted_at)}</td>
                         <td>{row.overlap_days.map(fmtDate).join(', ')}</td>
                         <td>{STATUS_LABELS[row.status]}</td>
                       </tr>

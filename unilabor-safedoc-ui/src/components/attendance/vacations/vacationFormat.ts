@@ -38,6 +38,25 @@ export const MARK_LABELS: Record<MarkKind, string> = {
 
 export const WINDOW_LABELS = { draft: 'Sin abrir', open: 'Abierta', closed: 'Cerrada' } as const;
 
+/** Subventana en que llego una solicitud (define su prioridad). */
+export const TIER_LABELS: Record<1 | 2 | 3, string> = {
+  1: '1.ª subventana (antigüedad)',
+  2: '2.ª subventana (fecha de solicitud)',
+  3: 'Fuera de ventana',
+};
+
+/** Texto de las subventanas de un semestre: «del 01/12 al 07/12 · 2.ª del 08/12 al 15/12». */
+export const windowRangeText = (semester: {
+  window_opens_on: string | null;
+  window_closes_on: string | null;
+  window2_opens_on: string | null;
+  window2_closes_on: string | null;
+}): string => {
+  if (!semester.window_opens_on) return '';
+  const first = `1.ª del ${fmtDate(semester.window_opens_on)} al ${fmtDate(semester.window_closes_on)}`;
+  return semester.window2_opens_on ? `${first} · 2.ª del ${fmtDate(semester.window2_opens_on)} al ${fmtDate(semester.window2_closes_on)}` : first;
+};
+
 export type DayTone = 'holiday' | 'collective' | 'position' | 'blocked' | null;
 
 /** Color del dia segun el REH-REG-014 (amarillo, azul, rojo, gris). */

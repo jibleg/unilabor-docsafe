@@ -152,7 +152,7 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
           </ul>
         </div>
       </div>
-      <PrivilegesQuotasPanel branches={branches} positions={positions} canManage={canManage} onChanged={onChanged} />
+      <PrivilegesQuotasPanel positions={positions} canManage={canManage} onChanged={onChanged} />
     </div>
   );
 };

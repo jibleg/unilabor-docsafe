@@ -154,7 +154,7 @@ export const AttendanceVacationsPage = () => {
           {tab === 'requests' ? <RequestsTab semesterId={semester.id} branchId={branchId} canManage={canManage} reloadKey={reloadKey} onChanged={changed} /> : null}
           {tab === 'calendar' ? <CalendarTab semesterId={semester.id} branchId={branchId} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} /> : null}
           {tab === 'employees' ? (
-            <EmployeesTab semesterId={semester.id} branchId={branchId} canManage={canManage} canEditHireDate={canEditHireDate} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} onChanged={changed} />
+            <EmployeesTab semesterId={semester.id} year={semester.year} branchId={branchId} canManage={canManage} canEditHireDate={canEditHireDate} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} onChanged={changed} />
           ) : null}
           {tab === 'semesters' ? <SemestersTab semester={semester} canManage={canManage} onChanged={changed} /> : null}
           {tab === 'catalog' ? <CatalogTab semester={semester} branches={branches} canManage={canManage} onChanged={changed} /> : null}

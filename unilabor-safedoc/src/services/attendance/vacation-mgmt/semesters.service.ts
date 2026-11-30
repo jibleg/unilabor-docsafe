@@ -10,9 +10,11 @@ import { notifyMany } from './notices.service';
 
 /**
  * Semestres de vacaciones (ene-jun, jul-dic) y su ventana de solicitud, que abre
- * y publica RH con fechas libres. Al abrirla se fija el cupo de cada colaborador
+ * y publica RH con fechas libres. Cada ventana tiene dos subventanas con fechas
+ * propias: en la 1.a la prioridad es la antiguedad, en la 2.a la fecha de
+ * solicitud. Al abrirla se fija el cupo de cada colaborador
  * (vacation_allotments): porcentaje del derecho vigente al inicio del semestre,
- * mas lo que no uso del semestre anterior (los dias no se pierden).
+ * mas lo que no uso del 1.er semestre del MISMO año (cada año inicia en 0).
  */
 
 export type WindowStatus = 'draft' | 'open' | 'closed';
@@ -25,31 +27,52 @@ export interface SemesterView {
   start_date: string;
   end_date: string;
   share_percent: number;
+  /** 1.a subventana: prioridad por antiguedad. */
   window_opens_on: string | null;
   window_closes_on: string | null;
+  /** 2.a subventana: prioridad por fecha de solicitud (opcional). */
+  window2_opens_on: string | null;
+  window2_closes_on: string | null;
   window_status: WindowStatus;
   window_published_at: string | null;
   window_closed_at: string | null;
   collective_applied_at: string | null;
   notes: string | null;
-  /** La ventana esta abierta hoy (estado open y dentro de sus fechas). */
+  /** La ventana esta abierta hoy (estado open y dentro de alguna subventana). */
   window_open_today: boolean;
+  /** Subventana vigente hoy (1 o 2); null si hoy no se recibe dentro de la ventana. */
+  window_tier_today: 1 | 2 | null;
 }
 
 interface SemesterRow {
   id: string; year: number; half: 1 | 2; start_date: string; end_date: string; share_percent: number;
-  window_opens_on: string | null; window_closes_on: string | null; window_status: WindowStatus;
-  window_published_at: Date | null; window_closed_at: Date | null; collective_applied_at: Date | null; notes: string | null;
+  window_opens_on: string | null; window_closes_on: string | null; window2_opens_on: string | null;
+  window2_closes_on: string | null; window_status: WindowStatus; window_published_at: Date | null; window_closed_at: Date | null; collective_applied_at: Date | null; notes: string | null;
 }
 
 const SELECT_SEMESTER = `
   SELECT id::text, year, half, start_date::text, end_date::text, share_percent::float8,
-         window_opens_on::text, window_closes_on::text, window_status, window_published_at, window_closed_at,
+         window_opens_on::text, window_closes_on::text, window2_opens_on::text, window2_closes_on::text, window_status, window_published_at, window_closed_at,
          collective_applied_at, notes
     FROM attendance.vacation_semesters`;
 
 export const semesterLabel = (year: number, half: number): string =>
   `${half === 1 ? 'Primer' : 'Segundo'} periodo ${year} (${half === 1 ? 'enero a junio' : 'julio a diciembre'})`;
+
+const within = (today: string, from: string | null, to: string | null): boolean =>
+  (from === null || from <= today) && (to === null || to >= today);
+
+/** Subventana vigente: 1.a si hoy cae en sus fechas, 2.a si cae en las suyas; null fuera de ambas. */
+const tierToday = (row: SemesterRow, today: string): 1 | 2 | null => {
+  if (row.window_status !== 'open') return null;
+  if (within(today, row.window_opens_on, row.window_closes_on)) return 1;
+  if (row.window2_opens_on && within(today, row.window2_opens_on, row.window2_closes_on)) return 2;
+  return null;
+};
+
+/** Ultimo dia en que se reciben solicitudes dentro de la ventana (cierre de la 2.a subventana o de la 1.a). */
+export const windowLastDay = (semester: Pick<SemesterView, 'window_closes_on' | 'window2_closes_on'>): string | null =>
+  semester.window2_closes_on ?? semester.window_closes_on;
 
 const toView = (row: SemesterRow, today: string): SemesterView => ({
   id: Number(row.id),
@@ -61,15 +84,15 @@ const toView = (row: SemesterRow, today: string): SemesterView => ({
   share_percent: row.share_percent,
   window_opens_on: row.window_opens_on,
   window_closes_on: row.window_closes_on,
+  window2_opens_on: row.window2_opens_on,
+  window2_closes_on: row.window2_closes_on,
   window_status: row.window_status,
   window_published_at: row.window_published_at ? row.window_published_at.toISOString() : null,
   window_closed_at: row.window_closed_at ? row.window_closed_at.toISOString() : null,
   collective_applied_at: row.collective_applied_at ? row.collective_applied_at.toISOString() : null,
   notes: row.notes,
-  window_open_today:
-    row.window_status === 'open' &&
-    (row.window_opens_on === null || row.window_opens_on <= today) &&
-    (row.window_closes_on === null || row.window_closes_on >= today),
+  window_open_today: tierToday(row, today) !== null,
+  window_tier_today: tierToday(row, today),
 });
 
 export const listSemesters = async (): Promise<SemesterView[]> => {
@@ -106,6 +129,8 @@ export const createSemester = async (year: number, half: 1 | 2): Promise<Semeste
 export interface WindowInput {
   window_opens_on: string;
   window_closes_on: string;
+  window2_opens_on?: string | null | undefined;
+  window2_closes_on?: string | null | undefined;
   share_percent?: number | undefined;
   notes?: string | null | undefined;
 }
@@ -114,15 +139,22 @@ export const updateSemesterWindow = async (id: number, input: WindowInput): Prom
   const semester = await getSemester(id);
   if (input.window_closes_on < input.window_opens_on) invalid('El cierre de la ventana no puede ser anterior a su apertura.');
   if (input.window_opens_on > semester.end_date) invalid('La ventana debe abrir antes de que termine el semestre.');
+  const second = { opens: input.window2_opens_on ?? null, closes: input.window2_closes_on ?? null };
+  if ((second.opens === null) !== (second.closes === null)) invalid('Indica la apertura y el cierre de la 2.a subventana, o deja ambas vacias.');
+  if (second.opens && second.closes) {
+    if (second.closes < second.opens) invalid('El cierre de la 2.a subventana no puede ser anterior a su apertura.');
+    if (second.opens <= input.window_closes_on) invalid('La 2.a subventana debe abrir despues de que cierre la 1.a.');
+    if (second.opens > semester.end_date) invalid('La 2.a subventana debe abrir antes de que termine el semestre.');
+  }
   if (semester.window_status !== 'draft' && input.share_percent !== undefined && input.share_percent !== semester.share_percent) {
     invalid('El porcentaje del cupo solo se cambia antes de abrir la ventana (ya se calcularon los cupos).');
   }
   await pool.query(
     `UPDATE attendance.vacation_semesters
-        SET window_opens_on = $2::date, window_closes_on = $3::date, share_percent = COALESCE($4, share_percent),
-            notes = $5, updated_at = NOW()
+        SET window_opens_on = $2::date, window_closes_on = $3::date, window2_opens_on = $6::date, window2_closes_on = $7::date,
+            share_percent = COALESCE($4, share_percent), notes = $5, updated_at = NOW()
       WHERE id = $1`,
-    [id, input.window_opens_on, input.window_closes_on, input.share_percent ?? null, input.notes?.trim() || null],
+    [id, input.window_opens_on, input.window_closes_on, input.share_percent ?? null, input.notes?.trim() || null, second.opens, second.closes],
   );
   return getSemester(id);
 };
@@ -173,10 +205,14 @@ export const computeAllotments = async (semesterId: number, db: Queryable = pool
   return ids.length;
 };
 
-/** Lo que cada colaborador no uso del semestre anterior (cupo + arrastre + ajuste - usado). */
+/**
+ * Lo que cada colaborador no uso del 1.er semestre del mismo año (cupo + ajuste
+ * - usado). Al 1.er semestre no pasa nada: cada año inicia en 0.
+ */
 const previousAvailability = async (semester: SemesterView, db: Queryable): Promise<Map<number, number>> => {
-  const year = semester.half === 1 ? semester.year - 1 : semester.year;
-  const half = semester.half === 1 ? 2 : 1;
+  if (semester.half === 1) return new Map();
+  const year = semester.year;
+  const half = 1;
   const { rows } = await db.query<{ employee_id: string; available: number }>(
     `SELECT a.employee_id::text,
             (a.quota_days + a.carried_in_days + a.adjustment_days - COALESCE(u.used, 0))::float8 AS available
@@ -317,13 +353,20 @@ export const openWindow = async (id: number, userId: string): Promise<{ semester
       kind: 'window_opened' as const,
       title: wasDraft ? `Solicitud de vacaciones: ${opened.label}` : `Ventana de vacaciones reabierta: ${opened.label}`,
       body:
-        `Del ${formatDate(opened.window_opens_on)} al ${formatDate(opened.window_closes_on)} puedes y debes enviar tu ` +
+        `${windowText(opened)} puedes y debes enviar tu ` +
         `solicitud de vacaciones (REH-REG-016) para el ${opened.label.toLowerCase()}. Tu cupo para este semestre es de ` +
         `${status.quota_days + status.carried_in_days + status.adjustment_days} dia(s). Si no la envias en ese plazo, ` +
         'Recursos Humanos te asignara las fechas.',
     })),
   );
   return { semester: opened, notified };
+};
+
+/** Texto de las subventanas para los avisos al colaborador. */
+const windowText = (semester: SemesterView): string => {
+  const first = `Del ${formatDate(semester.window_opens_on)} al ${formatDate(semester.window_closes_on)} (1.a subventana, prioridad por antiguedad)`;
+  if (!semester.window2_opens_on) return first;
+  return `${first} y del ${formatDate(semester.window2_opens_on)} al ${formatDate(semester.window2_closes_on)} (2.a subventana, prioridad por fecha de solicitud)`;
 };
 
 export const closeWindow = async (id: number, userId: string): Promise<SemesterView> => {
@@ -362,9 +405,51 @@ export const remindWithoutRequest = async (semesterId: number): Promise<number> 
       semesterId,
       kind: 'window_reminder' as const,
       title: `Recordatorio: solicitud de vacaciones ${semester.label}`,
-      body: `Aun no envias tu solicitud de vacaciones. La ventana cierra el ${formatDate(semester.window_closes_on)}.`,
+      body: `Aun no envias tu solicitud de vacaciones. La ventana cierra el ${formatDate(windowLastDay(semester))}.`,
     })),
   );
 };
 
 export { attendanceToday };
+
+export interface UnscheduledEmployee {
+  employee_id: number;
+  full_name: string;
+  position: string | null;
+  branch_name: string | null;
+  available_days: number;
+  has_request: boolean;
+}
+
+/**
+ * Colaboradores con derecho que aun tienen dias del cupo sin programar en el
+ * semestre (ni aprobados ni en analisis). Al cerrar la ventana RH les asigna las
+ * fechas directamente para que no queden dias sin calendarizar.
+ */
+export const listUnscheduled = async (semesterId: number): Promise<UnscheduledEmployee[]> => {
+  const statuses = [...(await loadAllotmentStatus(semesterId)).values()].filter((status) => status.eligible && status.available_days > 0);
+  if (statuses.length === 0) return [];
+  const withoutRequest = new Set((await listWithoutRequest(semesterId)).map(String));
+  const { rows } = await pool.query<{ id: string; full_name: string; position: string | null; branch_name: string | null }>(
+    `SELECT e.id::text, e.full_name, COALESCE(pp.name, e.position) AS position, u.name AS branch_name
+       FROM public.employees e
+       LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
+       LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
+      WHERE e.id = ANY($1::bigint[])`,
+    [statuses.map((status) => status.employee_id)],
+  );
+  const byId = new Map(rows.map((row) => [Number(row.id), row]));
+  return statuses
+    .map((status) => {
+      const row = byId.get(status.employee_id);
+      return {
+        employee_id: status.employee_id,
+        full_name: row?.full_name ?? '',
+        position: row?.position ?? null,
+        branch_name: row?.branch_name ?? null,
+        available_days: status.available_days,
+        has_request: !withoutRequest.has(String(status.employee_id)),
+      };
+    })
+    .sort((a, b) => a.full_name.localeCompare(b.full_name, 'es'));
+};

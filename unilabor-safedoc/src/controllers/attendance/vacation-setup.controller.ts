@@ -19,6 +19,7 @@ import {
   listPositionQuotas,
   listPrivileges,
   revokePrivilege,
+  setPrimaryPosition,
   upsertPositionQuota,
 } from '../../services/attendance/vacation-mgmt/config.service';
 import { cancelDocument, createDocument, listDocuments } from '../../services/attendance/vacation-mgmt/documents.service';
@@ -30,6 +31,7 @@ import {
   createSemester,
   getSemester,
   listSemesters,
+  listUnscheduled,
   openWindow,
   remindWithoutRequest,
   updateSemesterWindow,
@@ -72,6 +74,11 @@ export const closeWindowHandler = handle('No se pudo cerrar la ventana', async (
   const semester = await closeWindow(id, userIdOf(req));
   audit(req, 'attendance_vacation_window_closed', { type: 'attendance_vacation_semester', id });
   res.json(semester);
+});
+
+/** Con derecho y dias del cupo sin programar: RH les asigna las fechas al cerrar la ventana. */
+export const unscheduled = handle('No se pudo cargar quien tiene dias sin programar', async (req, res) => {
+  res.json(await listUnscheduled(idParam(req)));
 });
 
 export const remind = handle('No se pudo enviar el recordatorio', async (req, res) => {
@@ -157,9 +164,17 @@ export const positionQuotas = handle('No se pudieron cargar los cupos', async (_
 });
 
 export const upsertPositionQuotaHandler = handle('No se pudo guardar el cupo', async (req, res) => {
-  const body = req.body as { position_key: string; branch_id?: number; max_simultaneous: number };
-  await upsertPositionQuota(body.position_key, body.branch_id ?? null, body.max_simultaneous, userIdOf(req));
+  const body = req.body as { position_key: string; max_simultaneous: number };
+  await upsertPositionQuota(body.position_key, body.max_simultaneous, userIdOf(req));
   audit(req, 'attendance_vacation_position_quota_saved', { type: 'attendance_vacation_position_quota' }, body);
+  res.json({ ok: true });
+});
+
+export const setPrimaryPositionHandler = handle('No se pudo guardar el puesto principal', async (req, res) => {
+  const id = idParam(req);
+  const { position_id: positionId } = req.body as { position_id: number | null };
+  const { previous } = await setPrimaryPosition(id, positionId);
+  audit(req, 'attendance_vacation_primary_position_set', { type: 'employee', id }, { previous, position_id: positionId });
   res.json({ ok: true });
 });
 

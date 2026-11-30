@@ -46,6 +46,7 @@ export interface AttendanceSettings {
   vacations_default_position_quota: number;
   vacations_holiday_adjacent_days: number;
   vacations_rh_addressee: string;
+  vacations_start_year: number;
   weight_attendance: number;
   weight_punctuality: number;
   weight_exits: number;
@@ -165,9 +166,14 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     description: 'Dias de anticipacion para un colaborador con privilegio (agregar, quitar o mover dias).',
   },
   {
+    key: 'vacations_start_year', type: 'integer', default: 2027, min: 2024, max: 2100, group: 'vacations',
+    label: 'Año de arranque',
+    description: 'A partir de este año se calculan las vacaciones en SafeDoc; nada anterior cuenta y cada año inicia en 0 (los dias no pasan de un año al siguiente).',
+  },
+  {
     key: 'vacations_default_position_quota', type: 'integer', default: 1, min: 1, max: 20, group: 'vacations',
     label: 'Cupo por puesto',
-    description: 'Personas del mismo puesto y sucursal que pueden estar de vacaciones a la vez (RH puede autorizar mas).',
+    description: 'Personas con el mismo puesto principal que pueden estar de vacaciones a la vez, en todas las sucursales (RH puede autorizar mas).',
   },
   {
     key: 'vacations_holiday_adjacent_days', type: 'integer', default: 1, min: 0, max: 3, unit: 'dias', group: 'vacations',

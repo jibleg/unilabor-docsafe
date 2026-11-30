@@ -1,6 +1,7 @@
 import pool from '../../../config/db';
 import { notFound } from '../attendance-errors';
-import { normalizePositionKey, rankBySeniority, type VacationRequestKind } from '../engine/vacation-rules';
+import { rankBySeniority, type VacationRequestKind } from '../engine/vacation-rules';
+import { POSITION_LABEL_SQL, PRIMARY_POSITION_JOIN } from './context.service';
 import { evaluateEmployeeDraft } from './context.service';
 import { KIND_LABELS } from './requests.service';
 import { getEmployeeAllotment, type AllotmentStatus } from './semesters.service';
@@ -24,6 +25,8 @@ export interface RequestListItem {
   requested_days: number;
   approved_days: number | null;
   is_extemporaneous: boolean;
+  /** Subventana en que se envio: 1 (antiguedad), 2 (fecha de solicitud) o null. */
+  window_tier: 1 | 2 | null;
   is_privileged: boolean;
   captured_on_behalf: boolean;
   warnings: number;
@@ -45,8 +48,8 @@ interface ListRow {
   id: string; folio: string | null; kind: VacationRequestKind | 'collective'; status: RequestStatus; employee_id: string;
   full_name: string; employee_code: string; position: string | null; branch_name: string | null; hire_date: string | null;
   semester_id: string | null; submitted_at: Date; resolved_at: Date | null; first_day: string | null; last_day: string | null;
-  requested_days: number; approved_days: number | null; is_extemporaneous: boolean; is_privileged: boolean;
-  captured_on_behalf: boolean; warnings: number; waiting_days: number;
+  requested_days: number; approved_days: number | null; is_extemporaneous: boolean; window_tier: 1 | 2 | null;
+  is_privileged: boolean; captured_on_behalf: boolean; warnings: number; waiting_days: number;
 }
 
 const toItem = (row: ListRow): RequestListItem => ({
@@ -67,6 +70,7 @@ const toItem = (row: ListRow): RequestListItem => ({
   requested_days: row.requested_days,
   approved_days: row.approved_days,
   is_extemporaneous: row.is_extemporaneous,
+  window_tier: row.window_tier,
   is_privileged: row.is_privileged,
   captured_on_behalf: row.captured_on_behalf,
   warnings: row.warnings,
@@ -74,15 +78,16 @@ const toItem = (row: ListRow): RequestListItem => ({
 });
 
 const SELECT_LIST = `
-  SELECT r.id::text, r.folio, r.kind, r.status, r.employee_id::text, e.full_name, e.employee_code, e.position,
+  SELECT r.id::text, r.folio, r.kind, r.status, r.employee_id::text, e.full_name, e.employee_code, ${POSITION_LABEL_SQL} AS position,
          u.name AS branch_name, e.hire_date::text AS hire_date, r.semester_id::text, r.submitted_at, r.resolved_at,
          (SELECT MIN(d.day_date)::text FROM attendance.vacation_request_days d WHERE d.request_id = r.id) AS first_day,
          (SELECT MAX(d.day_date)::text FROM attendance.vacation_request_days d WHERE d.request_id = r.id) AS last_day,
-         r.requested_days::float8, r.approved_days::float8, r.is_extemporaneous, r.is_privileged, r.captured_on_behalf,
+         r.requested_days::float8, r.approved_days::float8, r.is_extemporaneous, r.window_tier, r.is_privileged, r.captured_on_behalf,
          COALESCE(jsonb_array_length(r.evaluation -> 'warnings'), 0)::int AS warnings,
          CASE WHEN r.status = 'submitted' THEN (CURRENT_DATE - r.submitted_at::date) ELSE 0 END::int AS waiting_days
     FROM attendance.vacation_requests r
     JOIN public.employees e ON e.id = r.employee_id
+    ${PRIMARY_POSITION_JOIN}
     LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id`;
 
 export const listRequests = async (filter: ListRequestsFilter) => {
@@ -133,7 +138,8 @@ export interface CompetitorView {
   employee_name: string;
   hire_date: string | null;
   submitted_at: string;
-  on_time: boolean;
+  /** 1 = 1.a subventana (antiguedad), 2 = 2.a (fecha de solicitud), 3 = fuera de la ventana. */
+  tier: 1 | 2 | 3;
   status: RequestStatus;
   overlap_days: string[];
   rank: number;
@@ -225,32 +231,33 @@ export const getRequestDetail = async (id: number): Promise<RequestDetail> => {
 };
 
 /**
- * Solicitudes del mismo puesto y sucursal que se cruzan en fechas (por resolver o
- * ya aprobadas), ordenadas por preferencia: a tiempo, antiguedad, llegada.
+ * Solicitudes de personas con el mismo puesto principal (en todas las
+ * sucursales) que se cruzan en fechas (por resolver o ya aprobadas), ordenadas
+ * por preferencia: 1.a subventana por antiguedad, 2.a por fecha de solicitud,
+ * extemporaneas al final.
  */
 const loadCompetitors = async (item: RequestListItem, days: RequestDayView[]): Promise<CompetitorView[]> => {
-  const positionKey = normalizePositionKey(item.employee.position);
   const addDates = days.filter((day) => day.operation === 'add').map((day) => day.date);
-  if (!positionKey || addDates.length === 0) return [];
+  if (addDates.length === 0) return [];
   const { rows } = await pool.query<{
-    request_id: string; folio: string | null; employee_id: string; full_name: string; position: string | null;
-    hire_date: string | null; submitted_at: Date; is_extemporaneous: boolean; status: RequestStatus; overlap: string[];
+    request_id: string; folio: string | null; employee_id: string; full_name: string;
+    hire_date: string | null; submitted_at: Date; window_tier: 1 | 2 | null; status: RequestStatus; overlap: string[];
   }>(
-    `SELECT r.id::text AS request_id, r.folio, r.employee_id::text, e.full_name, e.position, e.hire_date::text AS hire_date,
-            r.submitted_at, r.is_extemporaneous, r.status,
+    `SELECT r.id::text AS request_id, r.folio, r.employee_id::text, e.full_name, e.hire_date::text AS hire_date,
+            r.submitted_at, r.window_tier, r.status,
             ARRAY(SELECT d.day_date::text FROM attendance.vacation_request_days d
                    WHERE d.request_id = r.id AND d.operation = 'add' AND d.day_date = ANY($2::date[])
                      AND (r.status = 'submitted' OR d.decision = 'approved') ORDER BY d.day_date) AS overlap
        FROM attendance.vacation_requests r
        JOIN public.employees e ON e.id = r.employee_id AND e.is_active
       WHERE r.status IN ('submitted', 'approved', 'partially_approved', 'applied') AND r.kind <> 'collective'
-        AND e.branch_id IS NOT DISTINCT FROM (SELECT branch_id FROM public.employees WHERE id = $1)
+        AND e.primary_position_id = (SELECT primary_position_id FROM public.employees WHERE id = $1)
         AND EXISTS (SELECT 1 FROM attendance.vacation_request_days d
                      WHERE d.request_id = r.id AND d.operation = 'add' AND d.day_date = ANY($2::date[])
                        AND (r.status = 'submitted' OR d.decision = 'approved'))`,
     [item.employee.id, addDates],
   );
-  const sameRole = rows.filter((row) => normalizePositionKey(row.position) === positionKey && row.overlap.length > 0);
+  const sameRole = rows.filter((row) => row.overlap.length > 0);
   if (sameRole.length <= 1) return [];
   const ranked = rankBySeniority(
     sameRole.map((row) => ({
@@ -258,7 +265,7 @@ const loadCompetitors = async (item: RequestListItem, days: RequestDayView[]): P
       employeeId: Number(row.employee_id),
       hireDate: row.hire_date,
       submittedAt: row.submitted_at.toISOString(),
-      onTime: !row.is_extemporaneous,
+      tier: row.window_tier ?? 3,
     })),
   );
   const byId = new Map(sameRole.map((row) => [Number(row.request_id), row]));
@@ -270,7 +277,7 @@ const loadCompetitors = async (item: RequestListItem, days: RequestDayView[]): P
       employee_name: row.full_name,
       hire_date: row.hire_date,
       submitted_at: candidate.submittedAt,
-      on_time: candidate.onTime,
+      tier: candidate.tier,
       status: row.status,
       overlap_days: row.overlap,
       rank: candidate.rank,
