@@ -117,6 +117,23 @@ export const distribuirTomados = (periods: readonly TakenCapacity[], totalTaken:
   return result;
 };
 
+/**
+ * Reparte los dias en analisis sobre el saldo de cada periodo, del mas antiguo
+ * al mas nuevo (mismo criterio que los tomados). Los vencidos no reciben; el
+ * remanente va al ultimo vigente para que se note que excede el saldo.
+ */
+export const distribuirPendientes = (periods: ReadonlyArray<{ balance: number; expired: boolean }>, pending: number): number[] => {
+  let remaining = Math.max(0, pending);
+  const result = periods.map((period) => {
+    const used = period.expired ? 0 : Math.min(Math.max(0, period.balance), remaining);
+    remaining = roundTo(remaining - used, 2);
+    return roundTo(used, 2);
+  });
+  const lastCurrent = periods.map((period) => period.expired).lastIndexOf(false);
+  if (remaining > 0 && lastCurrent >= 0) result[lastCurrent] = roundTo((result[lastCurrent] ?? 0) + remaining, 2);
+  return result;
+};
+
 export interface BalancePeriod {
   entitled: number;
   adjustment: number;

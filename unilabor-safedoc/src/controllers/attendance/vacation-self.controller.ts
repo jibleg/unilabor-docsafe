@@ -3,6 +3,9 @@ import pool from '../../config/db';
 import { decodeSignaturePng } from '../../utils/signature-image';
 import { AttendanceError, invalid } from '../../services/attendance/attendance-errors';
 import { markApplies } from '../../services/attendance/engine/vacation-rules';
+import { roundTo } from '../../services/attendance/engine/time';
+import { distribuirPendientes } from '../../services/attendance/engine/vacations';
+import type { VacationPeriodView } from '../../services/attendance/vacation-balance.service';
 import { resolveEmployeeIdForUser } from '../../services/rh-supervision-signers.service';
 import { attendanceToday } from '../../services/attendance/vacation-periods.service';
 import { buildCalendarGrid } from '../../services/attendance/vacation-mgmt/calendar.service';
@@ -28,6 +31,35 @@ const myEmployeeId = async (req: Request): Promise<number> => {
   return employeeId;
 };
 
+/**
+ * Periodos anuales (un periodo por aniversario cumplido) con lo que la ley da,
+ * lo tomado, lo que esta en analisis por RH y lo disponible. Lo pendiente se
+ * reparte del periodo mas antiguo al mas nuevo, igual que los dias tomados.
+ */
+const buildLegalPeriods = async (employeeId: number, periods: VacationPeriodView[]) => {
+  const pending = await pool.query<{ total: number }>(
+    `SELECT COALESCE(SUM(GREATEST(requested_days, 0)), 0)::float8 AS total
+       FROM attendance.vacation_requests WHERE employee_id = $1 AND status = 'submitted'`,
+    [employeeId],
+  );
+  const pendingByPeriod = distribuirPendientes(periods, pending.rows[0]?.total ?? 0);
+  return periods
+    .map((period, index) => {
+      const days_pending = pendingByPeriod[index] ?? 0;
+      return {
+        seniority_year: period.seniority_year,
+        period_start_date: period.period_start_date,
+        period_due_date: period.period_due_date,
+        days_entitled: roundTo(period.days_entitled + period.days_adjustment, 2),
+        days_taken: period.days_taken,
+        days_pending,
+        days_available: period.expired ? 0 : roundTo(period.balance - days_pending, 2),
+        expired: period.expired,
+      };
+    })
+    .reverse();
+};
+
 export const overview = handle('No se pudieron cargar tus vacaciones', async (req, res) => {
   const employeeId = await myEmployeeId(req);
   const today = await attendanceToday();
@@ -46,6 +78,7 @@ export const overview = handle('No se pudieron cargar tus vacaciones', async (re
     today,
     profile: file.profile,
     legal_balance: file.legal.balance,
+    legal_periods: await buildLegalPeriods(employeeId, file.legal.periods),
     hire_date: file.legal.hire_date,
     privileged: file.privileged,
     semesters: allotments,

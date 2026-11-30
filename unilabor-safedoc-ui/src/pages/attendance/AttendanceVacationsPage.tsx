@@ -11,9 +11,9 @@ import { EmployeeDrawer } from '../../components/attendance/vacations/board/Empl
 import { EmployeesTab } from '../../components/attendance/vacations/board/EmployeesTab';
 import { RequestsTab } from '../../components/attendance/vacations/board/RequestsTab';
 import { ResolveDrawer } from '../../components/attendance/vacations/board/ResolveDrawer';
+import { SemesterButtonGroup } from '../../components/attendance/vacations/board/SemesterButtonGroup';
 import { SemestersTab } from '../../components/attendance/vacations/board/SemestersTab';
 import { SummaryTab } from '../../components/attendance/vacations/board/SummaryTab';
-import { WINDOW_LABELS } from '../../components/attendance/vacations/vacationFormat';
 import type { DashboardSummary, Semester } from '../../types/vacations';
 import { notifyError } from '../../utils/notify';
 import { useHasPermission } from '../../utils/permissions';
@@ -112,11 +112,7 @@ export const AttendanceVacationsPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-[var(--color-brand-700)]">Vacaciones</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <select className={`${inputClass} max-w-[18rem]`} value={semesterId ?? ''} onChange={(event) => setSemesterId(Number(event.target.value))} aria-label="Semestre">
-            {semesters.map((item) => (
-              <option key={item.id} value={item.id}>{item.label} · ventana {WINDOW_LABELS[item.window_status].toLowerCase()}</option>
-            ))}
-          </select>
+          <SemesterButtonGroup semesters={semesters} value={semesterId} onChange={setSemesterId} />
           {canManage ? (
             <button type="button" className={iconButtonClass} title="Crear el siguiente semestre" onClick={() => void addNext()}>
               <CalendarDays size={15} aria-hidden="true" />

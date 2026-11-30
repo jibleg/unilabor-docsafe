@@ -316,10 +316,24 @@ export interface VacationNotice {
   read_at: string | null;
 }
 
+/** Periodo anual (aniversario) visto por el colaborador; lo en analisis se reparte del mas antiguo al mas nuevo. */
+export interface MyLegalPeriod {
+  seniority_year: number;
+  period_start_date: string;
+  period_due_date: string;
+  /** Derecho de ley mas ajustes de RH. */
+  days_entitled: number;
+  days_taken: number;
+  days_pending: number;
+  days_available: number;
+  expired: boolean;
+}
+
 export interface MyVacationsOverview {
   today: string;
   profile: EmployeeProfile;
   legal_balance: { entitled: number; adjustment: number; taken: number; balance: number };
+  legal_periods: MyLegalPeriod[];
   hire_date: string | null;
   privileged: boolean;
   semesters: Array<{ semester: Semester; allotment: Allotment | null }>;

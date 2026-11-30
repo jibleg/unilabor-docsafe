@@ -5,6 +5,8 @@ import { downloadAttendanceFile, openAttendanceFile } from '../api/service.api-a
 import { getApiErrorMessage } from '../api/service.parsers';
 import { DrawerShell } from '../components/attendance/schedule/DrawerShell';
 import { cardClass, iconButtonClass } from '../components/attendance/employees/ui';
+import { AnnualSummaryCard } from '../components/attendance/vacations/my/AnnualSummaryCard';
+import { LegalPeriodsTable } from '../components/attendance/vacations/my/LegalPeriodsTable';
 import { MyRequestPanel, type MyKind } from '../components/attendance/vacations/my/MyRequestPanel';
 import { RequestsTable } from '../components/attendance/vacations/RequestsTable';
 import { SemesterCalendar } from '../components/attendance/vacations/SemesterCalendar';
@@ -220,6 +222,16 @@ export const MyVacationsPage = () => {
               void load();
             }}
           />
+        </div>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
+        <div className={cardClass}>
+          <AnnualSummaryCard periods={overview.legal_periods ?? []} />
+        </div>
+        <div className={cardClass}>
+          <h2 className="mb-2 text-sm font-bold text-[var(--color-brand-700)]">Periodos anuales</h2>
+          <LegalPeriodsTable periods={overview.legal_periods ?? []} />
         </div>
       </div>
 
