@@ -28,6 +28,7 @@ import {
   Layers,
   LifeBuoy,
   Move,
+  Palmtree,
   PenLine,
   ShieldCheck,
   Signature,
@@ -143,6 +144,7 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
       title: 'Mi espacio',
       items: [
         { icon: FileText, label: 'Mi expediente', path: '/rh/my-expedient', permission: 'RH.SELF.EXPEDIENT' },
+        { icon: Palmtree, label: 'Mis vacaciones', path: '/rh/my-vacations', permission: 'ATTENDANCE.SELF.VACATIONS' },
         { icon: GraduationCap, label: 'Mis evaluaciones', path: '/rh/my-evaluations', permission: 'RH.SELF.EVALUATIONS', badge: 'pendingEvaluations' },
         { icon: PenLine, label: 'Sala de lectura', path: '/rh/my-acknowledgements', permission: 'RH.SELF.ACKNOWLEDGEMENTS' },
         { icon: Briefcase, label: 'Mi inducción', path: '/rh/my-induction', permission: 'RH.SELF.INDUCTION' },
@@ -241,6 +243,7 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
         { icon: CalendarDays, label: 'Días', path: '/attendance/days', permission: 'ATTENDANCE.RECORDS.READ' },
         { icon: Fingerprint, label: 'Checadas', path: '/attendance/punches', permission: 'ATTENDANCE.RECORDS.READ' },
         { icon: CalendarCheck, label: 'Incidencias', path: '/attendance/incidents', permission: 'ATTENDANCE.RECORDS.READ' },
+        { icon: Palmtree, label: 'Vacaciones', path: '/attendance/vacations', permission: ['ATTENDANCE.VACATIONS.READ', 'ATTENDANCE.VACATIONS.MANAGE'] },
       ],
     },
     {

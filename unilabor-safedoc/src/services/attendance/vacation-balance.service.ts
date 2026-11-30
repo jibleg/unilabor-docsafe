@@ -10,9 +10,9 @@ import {
   type RequestEvaluation,
 } from './engine/vacations';
 import {
-  attendanceToday,
   openVacationPeriodsForEmployee,
   recalculateVacationDaysTaken,
+  vacationExpiryCutoff,
 } from './vacation-periods.service';
 import { getWorkingDays } from './working-days.service';
 
@@ -92,7 +92,7 @@ export const getEmployeeVacations = async (employeeId: number): Promise<Employee
   );
   const employee = rows[0];
   if (!employee) return notFound('Colaborador no encontrado.');
-  const periods = await loadPeriods(employeeId, await attendanceToday());
+  const periods = await loadPeriods(employeeId, await vacationExpiryCutoff());
   return {
     employee: { id: Number(employee.id), full_name: employee.full_name, employee_code: employee.employee_code },
     hire_date: employee.hire_date,
@@ -185,7 +185,7 @@ export const evaluateVacationRequest = async (input: EvaluateInput, db: Queryabl
   let pending = 0;
   if (hasHireDate) {
     await openVacationPeriodsForEmployee(input.employeeId);
-    const periods = await loadPeriods(input.employeeId, await attendanceToday(), db);
+    const periods = await loadPeriods(input.employeeId, await vacationExpiryCutoff(), db);
     balance = summarize(periods).balance;
     pending = await getPendingDays(input.employeeId, input.excludeIncidentId ?? null, db);
   }
@@ -235,7 +235,7 @@ export interface BalancesFilter {
 }
 
 export const listVacationBalances = async (filter: BalancesFilter) => {
-  const today = await attendanceToday();
+  const today = await vacationExpiryCutoff();
   const params: unknown[] = [];
   const where: string[] = ['e.is_active', 'p.is_enabled'];
   if (filter.branchId) {

@@ -228,7 +228,7 @@ export interface WorkingDaysInput {
  * programacion; los festivos no cuentan. Si la semana del dia no tiene ninguna
  * programacion (ni turno ni descanso) se asume lunes a viernes.
  */
-export const countWorkingDays = (input: WorkingDaysInput): number => {
+export const listWorkingDays = (input: WorkingDaysInput): DateString[] => {
   const weekProgrammed = new Map<DateString, boolean>();
   const isWeekProgrammed = (date: DateString): boolean => {
     const first = startOfWeek(date, input.weekStart);
@@ -244,14 +244,16 @@ export const countWorkingDays = (input: WorkingDaysInput): number => {
     return cached;
   };
 
-  let count = 0;
+  const days: DateString[] = [];
   for (let date = input.from; dateToLocalMs(date) <= dateToLocalMs(input.to); date = addDays(date, 1)) {
     if (input.holidays.has(date)) continue;
     if (isWeekProgrammed(date)) {
-      if (resolveDay(input.assignments, input.shiftsById, date, input.weekStart).segments.length > 0) count += 1;
+      if (resolveDay(input.assignments, input.shiftsById, date, input.weekStart).segments.length > 0) days.push(date);
     } else if (isoWeekday(date) <= 5) {
-      count += 1;
+      days.push(date);
     }
   }
-  return count;
+  return days;
 };
+
+export const countWorkingDays = (input: WorkingDaysInput): number => listWorkingDays(input).length;

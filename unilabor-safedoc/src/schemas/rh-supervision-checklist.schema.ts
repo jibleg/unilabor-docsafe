@@ -88,7 +88,7 @@ export const signatureInboxBatchSignSchema = z
   .object({
     signature,
     items: z
-      .array(z.object({ kind: z.enum(['SUPERVISION', 'COMPETENCY_EVALUATION', 'ASSIGNMENT_LETTER']), id: positiveId }))
+      .array(z.object({ kind: z.enum(['SUPERVISION', 'COMPETENCY_EVALUATION', 'ASSIGNMENT_LETTER', 'VACATION_CALENDAR']), id: positiveId }))
       .min(1, 'Elige al menos un registro')
       .max(SIGNATURE_BATCH_MAX, `A lo mas ${SIGNATURE_BATCH_MAX} registros por firma en lote`),
   })

@@ -19,6 +19,15 @@ export const loadVacationPolicy = async (db: Queryable = pool): Promise<PolicyRo
 /** Hoy en la zona horaria configurada. */
 export const attendanceToday = async (): Promise<string> => todayInZone((await getAttendanceSettings()).timezone);
 
+/**
+ * Fecha contra la que se decide si un periodo vencio. Por decision de RH los dias
+ * no tomados no se pierden (vacations_expire = 'never'): ningun periodo vence.
+ */
+export const vacationExpiryCutoff = async (): Promise<string> => {
+  const settings = await getAttendanceSettings();
+  return settings.vacations_expire === 'validity' ? todayInZone(settings.timezone) : '0001-01-01';
+};
+
 /** UPSERT de los periodos de un colaborador. Conflicto: solo fechas, NO pisa days_entitled. Devuelve cuantos toco. */
 const upsertPeriodsFor = async (
   db: Queryable,
@@ -84,7 +93,7 @@ export const openVacationPeriodsForAll = async (today: string): Promise<number> 
 
 /** Recalcula los dias tomados (reparto del mas antiguo al mas nuevo) de un colaborador a partir de sus incidencias autorizadas. */
 export const recalculateVacationDaysTaken = async (employeeId: number): Promise<void> => {
-  const today = await attendanceToday();
+  const today = await vacationExpiryCutoff();
   await withTransaction(async (client) => {
     const periods = await client.query<{
       id: string;

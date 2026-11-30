@@ -56,7 +56,11 @@ const PENDING_SLOTS = `
      AND EXISTS (SELECT 1 FROM public.employees own WHERE own.id = d.employee_id AND own.is_active = TRUE)
      AND NOT EXISTS (SELECT 1 FROM public.rh_document_signatures s
                       WHERE s.document_kind = 'ASSIGNMENT_LETTER' AND s.document_id = d.id
-                        AND s.invalidated_at IS NULL AND s.signer_role = slot.role)`;
+                        AND s.invalidated_at IS NULL AND s.signer_role = slot.role)
+  UNION ALL
+  SELECT 'VACATION_CALENDAR', v.id, v.director_employee_id
+    FROM attendance.vacation_documents v
+   WHERE v.status = 'in_signature'`;
 
 /** Firmantes con registros en espera de su firma, del que mas tiene al que menos. */
 export const listPendingSigners = async (): Promise<PendingSigner[]> => {

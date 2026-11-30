@@ -38,6 +38,14 @@ export interface AttendanceSettings {
   agent_offline_min: number;
   vacation_validity_months: number;
   vacations_no_balance: 'warn' | 'block' | 'allow';
+  vacations_expire: 'never' | 'validity';
+  vacations_share_percent: number;
+  vacations_max_consecutive_days: number;
+  vacations_late_notice_days: number;
+  vacations_privileged_notice_days: number;
+  vacations_default_position_quota: number;
+  vacations_holiday_adjacent_days: number;
+  vacations_rh_addressee: string;
   weight_attendance: number;
   weight_punctuality: number;
   weight_exits: number;
@@ -130,6 +138,46 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     key: 'vacations_no_balance', type: 'enum', default: 'warn', options: ['warn', 'block', 'allow'], group: 'vacations',
     label: 'Vacaciones sin saldo',
     description: 'Que hacer cuando una solicitud de vacaciones excede el saldo: advertir, bloquear o permitir.',
+  },
+  {
+    key: 'vacations_expire', type: 'enum', default: 'never', options: ['never', 'validity'], group: 'vacations',
+    label: 'Vencimiento de vacaciones',
+    description: 'Si los dias no tomados se conservan siempre (decision de RH) o vencen al terminar la vigencia.',
+  },
+  {
+    key: 'vacations_share_percent', type: 'integer', default: 50, min: 1, max: 100, unit: '%', group: 'vacations',
+    label: 'Cupo por semestre',
+    description: 'Porcentaje del derecho anual que recibe cada semestre (piso en el primero y techo en el segundo).',
+  },
+  {
+    key: 'vacations_max_consecutive_days', type: 'integer', default: 6, min: 1, max: 60, unit: 'dias', group: 'vacations',
+    label: 'Dias continuos',
+    description: 'Dias de vacaciones seguidos a partir de los cuales la solicitud avisa que excede lo permitido; RH decide.',
+  },
+  {
+    key: 'vacations_late_notice_days', type: 'integer', default: 15, min: 0, max: 90, unit: 'dias', group: 'vacations',
+    label: 'Anticipacion fuera de ventana',
+    description: 'Dias naturales de anticipacion para solicitar fuera de la ventana del semestre.',
+  },
+  {
+    key: 'vacations_privileged_notice_days', type: 'integer', default: 1, min: 0, max: 30, unit: 'dias', group: 'vacations',
+    label: 'Anticipacion con privilegio',
+    description: 'Dias de anticipacion para un colaborador con privilegio (agregar, quitar o mover dias).',
+  },
+  {
+    key: 'vacations_default_position_quota', type: 'integer', default: 1, min: 1, max: 20, group: 'vacations',
+    label: 'Cupo por puesto',
+    description: 'Personas del mismo puesto y sucursal que pueden estar de vacaciones a la vez (RH puede autorizar mas).',
+  },
+  {
+    key: 'vacations_holiday_adjacent_days', type: 'integer', default: 1, min: 0, max: 3, unit: 'dias', group: 'vacations',
+    label: 'Bloqueo junto a festivo',
+    description: 'Dias habiles bloqueados antes y despues de cada festivo (0 = sin bloqueo).',
+  },
+  {
+    key: 'vacations_rh_addressee', type: 'text', default: 'TLC. Úrsula Gpe. Méndez Cuevas', group: 'vacations',
+    label: 'Destinatario del REH-REG-016',
+    description: 'Nombre de la Coordinacion de RH al que va dirigida la solicitud de vacaciones.',
   },
   {
     key: 'weight_attendance', type: 'integer', default: 40, min: 0, max: 100, unit: '%', group: 'commitment',

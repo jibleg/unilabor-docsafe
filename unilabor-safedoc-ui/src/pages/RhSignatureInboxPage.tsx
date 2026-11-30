@@ -7,6 +7,7 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import { AllPendingBySigner } from '../components/rh/phase7-signature/AllPendingBySigner';
 import { BatchSignPanel } from '../components/rh/phase7-signature/BatchSignPanel';
 import { DocumentInboxPanel } from '../components/rh/phase7-signature/DocumentInboxPanel';
+import { VacationCalendarInboxPanel } from '../components/attendance/vacations/VacationCalendarInboxPanel';
 import { SignatureInboxPanel } from '../components/rh/supervision/SignatureInboxPanel';
 import { buttonClass, cardClass, formatDateTime, primaryButtonClass } from '../components/rh/supervision/supervision-ui';
 import { usePendingSignaturesStore } from '../store/usePendingSignaturesStore';
@@ -24,6 +25,7 @@ const KIND_FILTERS: Array<[KindFilter, string]> = [
   ['SUPERVISION', 'ANA-REG-060'],
   ['COMPETENCY_EVALUATION', 'REH-REG-003'],
   ['ASSIGNMENT_LETTER', 'REH-REG-008'],
+  ['VACATION_CALENDAR', 'REH-REG-014'],
 ];
 
 /** Permiso de firma por imagen a nombre del firmante (RH resguarda las firmas del personal). */
@@ -171,7 +173,7 @@ export const RhSignatureInboxPage = () => {
   };
 
   const drawerTitle =
-    drawer?.mode === 'batch' ? `Firmar ${drawer.entries.length} registro(s)` : drawer ? `${drawer.entry.folio} · ${drawer.entry.position_code}` : '';
+    drawer?.mode === 'batch' ? `Firmar ${drawer.entries.length} registro(s)` : drawer ? [drawer.entry.folio, drawer.entry.position_code].filter(Boolean).join(' · ') : '';
   const drawerSubtitle = drawer?.mode === 'batch' ? 'Firma en lote' : drawer ? `${drawer.entry.form_code} · ${drawer.entry.title}` : '';
 
   return (
@@ -435,6 +437,8 @@ export const RhSignatureInboxPage = () => {
         ) : drawer?.mode === 'one' ? (
           drawer.entry.kind === 'SUPERVISION' ? (
             <SignatureInboxPanel key={`${drawer.signer?.employee_id ?? 'me'}|${keyOf(drawer.entry)}`} entry={drawer.entry} onBusyChange={setSigning} onSigned={handleSigned} onBehalfOf={drawer.signer} />
+          ) : drawer.entry.kind === 'VACATION_CALENDAR' ? (
+            <VacationCalendarInboxPanel key={`${drawer.signer?.employee_id ?? 'me'}|${keyOf(drawer.entry)}`} entry={drawer.entry} onBusyChange={setSigning} onSigned={handleSigned} onBehalfOf={drawer.signer} />
           ) : (
             <DocumentInboxPanel
               key={`${drawer.signer?.employee_id ?? 'me'}|${keyOf(drawer.entry)}`}

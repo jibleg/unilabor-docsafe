@@ -1,0 +1,109 @@
+import pool from '../../../config/db';
+import { withTransaction } from '../../../utils/transaction';
+import { conflict } from '../attendance-errors';
+import { aniosCumplidos } from '../engine/vacations';
+import { markApplies, normalizePositionKey } from '../engine/vacation-rules';
+import { getWorkingDaySet } from '../working-days.service';
+import { applyEffects, createVacationIncidents, loadTypeIds, type AffectedRange } from './apply.service';
+import { listCalendarMarks } from './calendar.service';
+import { loadEmployeeVacationDays } from './context.service';
+import { notifyMany, type NoticeInput } from './notices.service';
+import { getSemester } from './semesters.service';
+
+/**
+ * Dias colectivos del semestre (Semana Santa, 24 y 31 de diciembre: el
+ * laboratorio no abre). A cada colaborador activo se le registran los que caen
+ * en sus dias laborables: como Vacaciones (descuentan) si ya cumplio un anio de
+ * servicio en esa fecha, o como Descanso concedido (no descuenta) si aun no.
+ * Idempotente: los dias ya aplicados no se repiten.
+ */
+
+export interface CollectiveSummary {
+  employees: number;
+  vacation_days: number;
+  company_rest_days: number;
+  skipped_existing: number;
+}
+
+export const applyCollectiveDays = async (semesterId: number, userId: string): Promise<CollectiveSummary> => {
+  const semester = await getSemester(semesterId);
+  const marks = (await listCalendarMarks(semester.start_date, semester.end_date)).filter((mark) => mark.kind === 'collective');
+  if (marks.length === 0) conflict('El semestre no tiene dias colectivos en el catalogo.');
+  const employees = await pool.query<{ id: string; hire_date: string | null; branch_id: string | null; position: string | null }>(
+    'SELECT id::text, hire_date::text AS hire_date, branch_id::text, position FROM public.employees WHERE is_active ORDER BY id',
+  );
+  const summary: CollectiveSummary = { employees: 0, vacation_days: 0, company_rest_days: 0, skipped_existing: 0 };
+  const ranges: AffectedRange[] = [];
+  const notices: NoticeInput[] = [];
+  const first = marks[0]!.date;
+  const last = marks[marks.length - 1]!.date;
+
+  for (const employee of employees.rows) {
+    const employeeId = Number(employee.id);
+    const branchId = employee.branch_id === null ? null : Number(employee.branch_id);
+    const positionKey = normalizePositionKey(employee.position);
+    const dates = [...new Set(marks.filter((mark) => markApplies(mark, positionKey, branchId)).map((mark) => mark.date))].sort();
+    if (dates.length === 0) continue;
+    const [working, existing] = await Promise.all([
+      getWorkingDaySet(employeeId, first, last),
+      loadEmployeeVacationDays(employeeId, first, last),
+    ]);
+    const vacationDates: string[] = [];
+    const restDates: string[] = [];
+    for (const date of dates) {
+      if (!working.has(date)) continue;
+      if (existing.collective.has(date) || existing.approved.has(date)) {
+        summary.skipped_existing += 1;
+        continue;
+      }
+      const seniority = employee.hire_date ? aniosCumplidos(employee.hire_date, date) : 0;
+      (seniority >= 1 ? vacationDates : restDates).push(date);
+    }
+    if (vacationDates.length === 0 && restDates.length === 0) continue;
+
+    await withTransaction(async (client) => {
+      await client.query('SELECT pg_advisory_xact_lock(7102, $1::int)', [employeeId]);
+      const types = await loadTypeIds(client);
+      const { rows } = await client.query<{ id: string }>(
+        `INSERT INTO attendance.vacation_requests
+           (employee_id, semester_id, kind, status, submitted_by_user_id, reason, requested_days, approved_days,
+            resolved_by_user_id, resolved_at, resolution_notes)
+         VALUES ($1, $2, 'collective', 'applied', $3, 'Dias colectivos del semestre', $4, $4, $3, NOW(), 'Aplicados por RH')
+         RETURNING id::text`,
+        [employeeId, semesterId, userId, vacationDates.length],
+      );
+      const requestId = Number(rows[0]?.id);
+      const all = [...vacationDates, ...restDates].sort();
+      await client.query(
+        `INSERT INTO attendance.vacation_request_days (request_id, day_date, operation, is_working_day, decision)
+         SELECT $1, d, 'add', TRUE, 'approved' FROM unnest($2::date[]) AS d`,
+        [requestId, all],
+      );
+      await createVacationIncidents(client, {
+        employeeId, requestId, typeId: types.vacation, dates: vacationDates, userId, reason: 'Dias colectivos', notes: 'Laboratorio cerrado',
+      });
+      await createVacationIncidents(client, {
+        employeeId, requestId, typeId: types.companyRest, dates: restDates, userId, reason: 'Dias colectivos (sin derecho aun)',
+        notes: 'Descanso concedido: aun no cumple un anio de servicio',
+      });
+      ranges.push({ employeeId, from: all[0]!, to: all[all.length - 1]! });
+    });
+    summary.employees += 1;
+    summary.vacation_days += vacationDates.length;
+    summary.company_rest_days += restDates.length;
+    const list = (dates: string[]) => dates.map((date) => date.split('-').reverse().join('/')).join(', ');
+    notices.push({
+      employeeId,
+      semesterId,
+      kind: 'collective_applied',
+      title: 'Días colectivos de vacaciones',
+      body:
+        (vacationDates.length ? `Se registraron como vacaciones los días colectivos ${list(vacationDates)} (el laboratorio no abre).` : '') +
+        (restDates.length ? ` Los días ${list(restDates)} son descanso concedido: no se descuentan porque aún no cumples un año de servicio.` : ''),
+    });
+  }
+  await pool.query('UPDATE attendance.vacation_semesters SET collective_applied_at = NOW(), updated_at = NOW() WHERE id = $1', [semesterId]);
+  await applyEffects(ranges);
+  await notifyMany(notices);
+  return summary;
+};

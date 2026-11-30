@@ -1,0 +1,138 @@
+import { z } from 'zod';
+import { dateString, optional, positiveId } from './incidents.schema';
+
+/** Entradas de la gestion de vacaciones (tablero de RH y Mis vacaciones). */
+
+const dateList = z.array(dateString).max(120, 'Maximo 120 dias por tramite');
+const page = z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().int().min(1).optional().default(1));
+const limit = z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().int().min(1).max(200).optional().default(30));
+const csv = <T extends z.ZodType>(item: T) =>
+  z.preprocess((value) => (typeof value === 'string' && value ? value.split(',') : value === '' ? undefined : value), z.array(item).optional());
+const boolQuery = z.preprocess((value) => value === 'true' || value === '1' || value === true, z.boolean()).optional();
+
+export const requestKindEnum = z.enum(['request', 'privileged_change', 'force_majeure']);
+export const statusEnum = z.enum(['submitted', 'approved', 'partially_approved', 'rejected', 'cancelled', 'applied']);
+const anyKindEnum = z.enum(['request', 'privileged_change', 'force_majeure', 'authority_move', 'direct_assignment']);
+
+export const draftSchema = z.object({
+  kind: requestKindEnum,
+  add_days: dateList.default([]),
+  remove_days: dateList.default([]),
+});
+
+export const submitSchema = draftSchema.extend({
+  reason: optional(z.string().trim().max(1000)),
+  substitute_employee_id: optional(positiveId),
+  parent_request_id: optional(positiveId),
+  signature: z.string().min(100, 'Traza tu firma para enviar la solicitud').max(3_000_000),
+});
+
+/** RH captura a nombre del colaborador (formato en papel): la firma es opcional. */
+export const submitOnBehalfSchema = submitSchema.extend({
+  employee_id: positiveId,
+  signature: optional(z.string().max(3_000_000)),
+});
+
+export const previewOnBehalfSchema = draftSchema.extend({
+  employee_id: positiveId,
+  kind: anyKindEnum,
+});
+
+export const authoritySchema = z.object({
+  employee_id: positiveId,
+  kind: z.enum(['authority_move', 'direct_assignment']),
+  add_days: dateList.default([]),
+  remove_days: dateList.default([]),
+  reason: z.string().trim().min(5, 'Escribe el motivo (minimo 5 caracteres)').max(1000),
+});
+
+export const resolveSchema = z.object({
+  decisions: z
+    .array(z.object({ date: dateString, operation: z.enum(['add', 'remove']), approve: z.boolean() }))
+    .min(1, 'Decide al menos un dia')
+    .max(240),
+  notes: optional(z.string().trim().max(1000)),
+  advance: z.boolean().default(false),
+});
+
+export const listRequestsQuerySchema = z.object({
+  semester_id: optional(positiveId),
+  status: csv(statusEnum),
+  kind: csv(anyKindEnum),
+  branch_id: optional(positiveId),
+  employee_id: optional(positiveId),
+  search: optional(z.string().trim().max(100)),
+  page,
+  limit,
+});
+
+export const listEmployeesQuerySchema = z.object({
+  semester_id: positiveId,
+  branch_id: optional(positiveId),
+  search: optional(z.string().trim().max(100)),
+  only_missing_data: boolQuery,
+  only_without_request: boolQuery,
+  page,
+  limit,
+});
+
+export const semesterQuerySchema = z.object({
+  semester_id: positiveId,
+  branch_id: optional(positiveId),
+  position_key: optional(z.string().trim().max(200)),
+});
+
+export const createSemesterSchema = z.object({
+  year: z.coerce.number().int().min(2025).max(2100),
+  half: z.union([z.literal(1), z.literal(2)]),
+});
+
+export const windowSchema = z.object({
+  window_opens_on: dateString,
+  window_closes_on: dateString,
+  share_percent: optional(z.coerce.number().int().min(1).max(100)),
+  notes: optional(z.string().trim().max(1000)),
+});
+
+export const allotmentAdjustSchema = z.object({
+  adjustment: z.number().min(-60).max(60).refine((value) => Math.abs(value * 2 - Math.round(value * 2)) < 1e-9, 'En pasos de 0.5 dias'),
+  reason: z.string().trim().min(5, 'Escribe el motivo del ajuste (minimo 5 caracteres)').max(500),
+});
+
+export const calendarDaySchema = z.object({
+  day_date: dateString,
+  end_date: optional(dateString),
+  kind: z.enum(['collective', 'blocked', 'position_blocked', 'evaluation']),
+  label: z.string().trim().min(3, 'Escribe una descripcion (minimo 3 caracteres)').max(200),
+  position_keys: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
+  branch_ids: z.array(positiveId).max(20).optional(),
+});
+
+export const calendarRangeQuerySchema = z.object({ from: dateString, to: dateString });
+
+export const privilegeSchema = z.object({
+  employee_id: positiveId,
+  reason: z.string().trim().min(5, 'Escribe el motivo del privilegio (minimo 5 caracteres)').max(500),
+  valid_until: optional(dateString),
+});
+
+export const reasonSchema = z.object({
+  reason: z.string().trim().min(5, 'Escribe el motivo (minimo 5 caracteres)').max(500),
+});
+
+export const positionQuotaSchema = z.object({
+  position_key: z.string().trim().min(1).max(200),
+  branch_id: optional(positiveId),
+  max_simultaneous: z.coerce.number().int().min(1).max(50),
+});
+
+export const documentSchema = z.object({
+  doc_type: z.enum(['calendar', 'addendum']),
+  director_employee_id: positiveId,
+});
+
+export const accountingSchema = z.object({ period_from: dateString, period_to: dateString });
+
+export const accountingSentSchema = z.object({ sent_to: z.string().trim().min(3).max(200) });
+
+export const certificateQuerySchema = z.object({ year: z.coerce.number().int().min(2020).max(2100) });

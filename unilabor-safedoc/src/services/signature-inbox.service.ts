@@ -19,6 +19,7 @@ import {
   listSignatureInbox as listSupervisionInbox,
   type SignatureInboxEntry as SupervisionInboxEntry,
 } from './rh-supervision-signature.service';
+import { listAllDirectorPending, listDirectorInbox, type DirectorInboxDoc } from './attendance/vacation-mgmt/documents.service';
 
 // -----------------------------------------------------------------------------
 // Buzon de firmas unificado: lo que espera la firma del colaborador de la sesion
@@ -30,13 +31,13 @@ import {
 // motor del ANA-REG-060; las de la Fase 7, de rh_document_signatures.
 // -----------------------------------------------------------------------------
 
-export type InboxKind = 'SUPERVISION' | SignedDocumentKind;
+export type InboxKind = 'SUPERVISION' | SignedDocumentKind | 'VACATION_CALENDAR';
 
-export const INBOX_KINDS: InboxKind[] = ['SUPERVISION', 'COMPETENCY_EVALUATION', 'ASSIGNMENT_LETTER'];
+export const INBOX_KINDS: InboxKind[] = ['SUPERVISION', 'COMPETENCY_EVALUATION', 'ASSIGNMENT_LETTER', 'VACATION_CALENDAR'];
 
 export const isInboxKind = (value: unknown): value is InboxKind => INBOX_KINDS.includes(value as InboxKind);
 
-export const INBOX_FORM_CODES: Record<InboxKind, string> = { SUPERVISION: 'ANA-REG-060', ...DOCUMENT_FORM_CODES };
+export const INBOX_FORM_CODES: Record<InboxKind, string> = { SUPERVISION: 'ANA-REG-060', ...DOCUMENT_FORM_CODES, VACATION_CALENDAR: 'REH-REG-014' };
 
 export interface InboxEntry {
   kind: InboxKind;
@@ -94,6 +95,31 @@ const fromSupervision = (entry: SupervisionInboxEntry): InboxEntry => ({
   signatures_total: 3,
   my_signed_at: entry.my_signed_at,
   closed_at: entry.closed_at,
+});
+
+/** REH-REG-014 (calendarizacion o adenda de vacaciones) que firma el Director General. */
+const fromVacationDoc = (doc: DirectorInboxDoc): InboxEntry => ({
+  kind: 'VACATION_CALENDAR',
+  id: doc.id,
+  form_code: 'REH-REG-014',
+  title: doc.title,
+  folio: doc.folio,
+  status: doc.status === 'signed' ? 'CLOSED' : 'IN_SIGNATURE',
+  employee_name: doc.semester_label,
+  employee_code: '',
+  position_code: '',
+  position_name: '',
+  branch_name: null,
+  detail: doc.doc_type === 'calendar' ? `${doc.vacations} colaborador(es) con vacaciones` : `${doc.changes} cambio(s) posteriores`,
+  my_roles_label: 'Director General',
+  pending_roles_label: doc.status === 'in_signature' ? 'Director General' : '',
+  has_pending: doc.status === 'in_signature',
+  requested_at: doc.requested_at,
+  requested_by_name: doc.requested_by_name,
+  signatures_done: doc.status === 'signed' ? 1 : 0,
+  signatures_total: 1,
+  my_signed_at: doc.signed_at,
+  closed_at: doc.signed_at,
 });
 
 const EVALUATION_TYPE_LABELS: Record<string, string> = {
@@ -215,14 +241,17 @@ const byRequestedAt = (a: InboxEntry, b: InboxEntry) => String(a.requested_at ??
 const bySignedAtDesc = (a: InboxEntry, b: InboxEntry) => String(b.my_signed_at ?? '').localeCompare(String(a.my_signed_at ?? ''));
 
 export const listUnifiedInbox = async (employeeId: number): Promise<UnifiedInbox> => {
-  const [supervision, competency, letters] = await Promise.all([
+  const [supervision, competency, letters, vacation] = await Promise.all([
     listSupervisionInbox(employeeId),
     listDocumentsForEmployee('COMPETENCY_EVALUATION', employeeId),
     listDocumentsForEmployee('ASSIGNMENT_LETTER', employeeId),
+    listDirectorInbox(employeeId),
   ]);
   return {
-    pending: [...supervision.pending.map(fromSupervision), ...competency.pending, ...letters.pending].sort(byRequestedAt),
-    signed: [...supervision.signed.map(fromSupervision), ...competency.signed, ...letters.signed].sort(bySignedAtDesc).slice(0, RECENT_SIGNED_LIMIT),
+    pending: [...supervision.pending.map(fromSupervision), ...competency.pending, ...letters.pending, ...vacation.pending.map(fromVacationDoc)].sort(byRequestedAt),
+    signed: [...supervision.signed.map(fromSupervision), ...competency.signed, ...letters.signed, ...vacation.signed.map(fromVacationDoc)]
+      .sort(bySignedAtDesc)
+      .slice(0, RECENT_SIGNED_LIMIT),
   };
 };
 
@@ -252,15 +281,17 @@ const listAllDocumentsPending = async (kind: SignedDocumentKind): Promise<Array<
  * imagen a nombre de los demas: tres consultas, sin importar cuantos firmantes haya.
  */
 export const listAllPendingByEmployee = async (): Promise<Map<number, InboxEntry[]>> => {
-  const [supervision, competency, letters] = await Promise.all([
+  const [supervision, competency, letters, vacation] = await Promise.all([
     listAllSupervisionPending(),
     listAllDocumentsPending('COMPETENCY_EVALUATION'),
     listAllDocumentsPending('ASSIGNMENT_LETTER'),
+    listAllDirectorPending(),
   ]);
   const byEmployee = new Map<number, InboxEntry[]>();
   const add = (employeeId: number, entry: InboxEntry) => byEmployee.set(employeeId, [...(byEmployee.get(employeeId) ?? []), entry]);
   supervision.forEach((item) => add(item.employee_id, fromSupervision(item.entry)));
   [...competency, ...letters].forEach((item) => add(item.employee_id, item.entry));
+  vacation.forEach((item) => add(item.employee_id, fromVacationDoc(item.doc)));
   byEmployee.forEach((entries) => entries.sort(byRequestedAt));
   return byEmployee;
 };

@@ -253,7 +253,7 @@ export interface SupervisionGenerateDraftsResult {
 }
 
 /** Registro que se firma en el Buzón: ANA-REG-060 (Fase 6), REH-REG-003 y REH-REG-008 (Fase 7). */
-export type InboxKind = 'SUPERVISION' | 'COMPETENCY_EVALUATION' | 'ASSIGNMENT_LETTER';
+export type InboxKind = 'SUPERVISION' | 'COMPETENCY_EVALUATION' | 'ASSIGNMENT_LETTER' | 'VACATION_CALENDAR';
 
 /** Un registro en el Buzón de firmas del colaborador de la sesión. */
 export interface SignatureInboxEntry {

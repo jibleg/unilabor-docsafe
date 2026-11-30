@@ -1,0 +1,181 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { CalendarDays, ClipboardList, LayoutDashboard, Loader2, RefreshCw, Settings2, Tags, Users } from 'lucide-react';
+import { createSemester, getSummary, listSemesters } from '../../api/service.api-vacations';
+import { listAttendanceBranches, type AttendanceBranch } from '../../api/service.api-attendance-common';
+import { getApiErrorMessage } from '../../api/service.parsers';
+import { cardClass, iconButtonClass, inputClass } from '../../components/attendance/employees/ui';
+import { CalendarTab } from '../../components/attendance/vacations/board/CalendarTab';
+import { CatalogTab } from '../../components/attendance/vacations/board/CatalogTab';
+import { EmployeeDrawer } from '../../components/attendance/vacations/board/EmployeeDrawer';
+import { EmployeesTab } from '../../components/attendance/vacations/board/EmployeesTab';
+import { RequestsTab } from '../../components/attendance/vacations/board/RequestsTab';
+import { ResolveDrawer } from '../../components/attendance/vacations/board/ResolveDrawer';
+import { SemestersTab } from '../../components/attendance/vacations/board/SemestersTab';
+import { SummaryTab } from '../../components/attendance/vacations/board/SummaryTab';
+import { WINDOW_LABELS } from '../../components/attendance/vacations/vacationFormat';
+import type { DashboardSummary, Semester } from '../../types/vacations';
+import { notifyError } from '../../utils/notify';
+import { useHasPermission } from '../../utils/permissions';
+
+type Tab = 'summary' | 'requests' | 'calendar' | 'employees' | 'semesters' | 'catalog';
+
+const TABS: Array<[Tab, string, typeof LayoutDashboard]> = [
+  ['summary', 'Resumen', LayoutDashboard],
+  ['requests', 'Solicitudes', ClipboardList],
+  ['calendar', 'Calendario', CalendarDays],
+  ['employees', 'Colaboradores', Users],
+  ['semesters', 'Semestre', Settings2],
+  ['catalog', 'Catálogo', Tags],
+];
+
+/** Elige el semestre con ventana abierta; si no, el vigente o el proximo. */
+const pickDefault = (semesters: Semester[], today: string): Semester | undefined =>
+  semesters.find((item) => item.window_status === 'open') ??
+  semesters.find((item) => item.start_date <= today && item.end_date >= today) ??
+  [...semesters].sort((a, b) => a.start_date.localeCompare(b.start_date)).find((item) => item.start_date > today) ??
+  semesters[0];
+
+/**
+ * Tablero integral de vacaciones: RH tiene aqui el control total (ventanas,
+ * resolucion, cambios, calendarizacion, catalogo y reportes) y el seguimiento
+ * general y por colaborador.
+ */
+export const AttendanceVacationsPage = () => {
+  const canManage = useHasPermission('ATTENDANCE.VACATIONS.MANAGE');
+  const canEditHireDate = useHasPermission('ATTENDANCE.SCHEDULES.WRITE');
+  const [params, setParams] = useSearchParams();
+  const tab = (params.get('tab') as Tab) || 'summary';
+  const [semesters, setSemesters] = useState<Semester[]>([]);
+  const [semesterId, setSemesterId] = useState<number | null>(null);
+  const [branches, setBranches] = useState<AttendanceBranch[]>([]);
+  const [branchId, setBranchId] = useState('');
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [employeeId, setEmployeeId] = useState<number | null>(null);
+  const [requestId, setRequestId] = useState<number | null>(null);
+  const today = useMemo(() => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }), []);
+
+  const loadSemesters = useCallback(async () => {
+    try {
+      const list = await listSemesters();
+      setSemesters(list);
+      setSemesterId((current) => current ?? pickDefault(list, today)?.id ?? null);
+    } catch (err) {
+      notifyError(getApiErrorMessage(err, 'No se pudieron cargar los semestres.'));
+    }
+  }, [today]);
+
+  useEffect(() => {
+    void listSemesters()
+      .then((list) => {
+        setSemesters(list);
+        setSemesterId((current) => current ?? pickDefault(list, today)?.id ?? null);
+      })
+      .catch((err) => notifyError(getApiErrorMessage(err, 'No se pudieron cargar los semestres.')));
+    void listAttendanceBranches().then(setBranches).catch(() => setBranches([]));
+  }, [today]);
+
+  useEffect(() => {
+    if (!semesterId) return;
+    void getSummary(semesterId, branchId)
+      .then(setSummary)
+      .catch((err) => notifyError(getApiErrorMessage(err, 'No se pudo cargar el resumen.')));
+  }, [semesterId, branchId, reloadKey]);
+
+  const changed = () => {
+    setReloadKey((value) => value + 1);
+    void loadSemesters();
+  };
+  const setTab = (next: Tab) => setParams((current) => {
+    const copy = new URLSearchParams(current);
+    copy.set('tab', next);
+    return copy;
+  }, { replace: true });
+  const semester = semesters.find((item) => item.id === semesterId) ?? null;
+
+  const addNext = async () => {
+    const last = [...semesters].sort((a, b) => b.start_date.localeCompare(a.start_date))[0];
+    const year = last ? (last.half === 2 ? last.year + 1 : last.year) : Number(today.slice(0, 4));
+    const half: 1 | 2 = last && last.half === 1 ? 2 : 1;
+    try {
+      const created = await createSemester(year, half);
+      await loadSemesters();
+      setSemesterId(created.id);
+    } catch (err) {
+      notifyError(getApiErrorMessage(err, 'No se pudo crear el semestre.'));
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold text-[var(--color-brand-700)]">Vacaciones</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <select className={`${inputClass} max-w-[18rem]`} value={semesterId ?? ''} onChange={(event) => setSemesterId(Number(event.target.value))} aria-label="Semestre">
+            {semesters.map((item) => (
+              <option key={item.id} value={item.id}>{item.label} · ventana {WINDOW_LABELS[item.window_status].toLowerCase()}</option>
+            ))}
+          </select>
+          {canManage ? (
+            <button type="button" className={iconButtonClass} title="Crear el siguiente semestre" onClick={() => void addNext()}>
+              <CalendarDays size={15} aria-hidden="true" />
+            </button>
+          ) : null}
+          <select className={`${inputClass} max-w-[13rem]`} value={branchId} onChange={(event) => setBranchId(event.target.value)} aria-label="Sucursal">
+            <option value="">Todas las sucursales</option>
+            {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
+          </select>
+          <button type="button" className={iconButtonClass} title="Actualizar" onClick={changed}>
+            <RefreshCw size={15} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1 border-b border-[rgba(0,65,106,0.1)]">
+        {TABS.map(([value, label, Icon]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setTab(value)}
+            className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-sm font-semibold transition ${
+              tab === value ? 'border-b-2 border-[var(--color-brand-700)] text-[var(--color-brand-700)]' : 'text-[var(--unilabor-neutral)] hover:text-[var(--color-brand-700)]'
+            }`}
+          >
+            <Icon size={15} aria-hidden="true" /> {label}
+            {value === 'requests' && summary?.pending_requests ? (
+              <span className="rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white">{summary.pending_requests}</span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+
+      {!semester ? (
+        <div className={cardClass}><Loader2 size={18} className="animate-spin" aria-hidden="true" /></div>
+      ) : (
+        <>
+          {tab === 'summary' && summary ? <SummaryTab summary={summary} onOpenEmployee={setEmployeeId} onGo={setTab} /> : null}
+          {tab === 'requests' ? <RequestsTab semesterId={semester.id} branchId={branchId} canManage={canManage} reloadKey={reloadKey} onChanged={changed} /> : null}
+          {tab === 'calendar' ? <CalendarTab semesterId={semester.id} branchId={branchId} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} /> : null}
+          {tab === 'employees' ? (
+            <EmployeesTab semesterId={semester.id} branchId={branchId} canManage={canManage} canEditHireDate={canEditHireDate} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} onChanged={changed} />
+          ) : null}
+          {tab === 'semesters' ? <SemestersTab semester={semester} canManage={canManage} onChanged={changed} /> : null}
+          {tab === 'catalog' ? <CatalogTab semester={semester} branches={branches} canManage={canManage} onChanged={changed} /> : null}
+        </>
+      )}
+
+      <EmployeeDrawer
+        employeeId={employeeId}
+        semesters={semesters}
+        semesterId={semesterId ?? 0}
+        today={summary?.today ?? today}
+        canManage={canManage}
+        onClose={() => setEmployeeId(null)}
+        onChanged={changed}
+        onOpenRequest={setRequestId}
+      />
+      <ResolveDrawer requestId={requestId} canManage={canManage} onClose={() => setRequestId(null)} onResolved={changed} />
+    </div>
+  );
+};

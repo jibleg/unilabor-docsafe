@@ -1,7 +1,7 @@
 import pool from '../../config/db';
 import type { Queryable } from '../../utils/transaction';
 import { getAttendanceSettings } from './attendance-settings.service';
-import { countWorkingDays } from './engine/vacations';
+import { listWorkingDays, type WorkingDaysInput } from './engine/vacations';
 import type { EngineAssignment, EngineShift } from './engine/schedule';
 import { addDays } from './engine/time';
 
@@ -30,13 +30,12 @@ interface AssignmentRow {
   weekdays: number[];
 }
 
-export const getWorkingDays = async (
+const loadWorkingDaysInput = async (
   employeeId: number,
   from: string,
   to: string,
-  db: Queryable = pool,
-): Promise<number> => {
-  if (to < from) return 0;
+  db: Queryable,
+): Promise<WorkingDaysInput> => {
   const settings = await getAttendanceSettings();
   // Margen de una semana a cada lado: la semana del primer/ultimo dia puede empezar antes o terminar despues.
   const windowStart = addDays(from, -7);
@@ -85,12 +84,43 @@ export const getWorkingDays = async (
     ]),
   );
 
-  return countWorkingDays({
+  return {
     from,
     to,
     assignments: engineAssignments,
     shiftsById,
     holidays: new Set(holidays.rows.map((row) => row.holiday_date)),
     weekStart: settings.week_start,
-  });
+  };
+};
+
+export const getWorkingDays = async (
+  employeeId: number,
+  from: string,
+  to: string,
+  db: Queryable = pool,
+): Promise<number> => {
+  if (to < from) return 0;
+  return listWorkingDays(await loadWorkingDaysInput(employeeId, from, to, db)).length;
+};
+
+/** Fechas laborables (con turno y sin festivo) del colaborador en el rango. */
+export const getWorkingDaySet = async (
+  employeeId: number,
+  from: string,
+  to: string,
+  db: Queryable = pool,
+): Promise<Set<string>> => {
+  if (to < from) return new Set();
+  return new Set(listWorkingDays(await loadWorkingDaysInput(employeeId, from, to, db)));
+};
+
+/** El colaborador tiene alguna asignacion de turno vigente en el rango (si no, se asume lunes a viernes). */
+export const hasScheduleInRange = async (employeeId: number, from: string, to: string, db: Queryable = pool): Promise<boolean> => {
+  const { rows } = await db.query(
+    `SELECT 1 FROM attendance.shift_assignments
+      WHERE employee_id = $1 AND start_date <= $3::date AND (end_date IS NULL OR end_date >= $2::date) LIMIT 1`,
+    [employeeId, from, to],
+  );
+  return rows.length > 0;
 };

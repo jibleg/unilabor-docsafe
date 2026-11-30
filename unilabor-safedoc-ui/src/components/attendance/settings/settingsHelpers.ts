@@ -26,6 +26,8 @@ const OPTION_LABELS: Record<string, string> = {
   warn: 'Advertir',
   block: 'Bloquear',
   allow: 'Permitir',
+  never: 'Nunca (se conservan)',
+  validity: 'Al terminar la vigencia',
 };
 
 export const optionLabel = (option: string): string => OPTION_LABELS[option] ?? option;

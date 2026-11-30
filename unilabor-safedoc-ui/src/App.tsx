@@ -49,6 +49,10 @@ const AttendanceDevicesPage = lazy(() =>
 const AttendanceSettingsPage = lazy(() =>
   import('./pages/attendance/AttendanceSettingsPage').then((module) => ({ default: module.AttendanceSettingsPage })),
 );
+const AttendanceVacationsPage = lazy(() =>
+  import('./pages/attendance/AttendanceVacationsPage').then((module) => ({ default: module.AttendanceVacationsPage })),
+);
+const MyVacationsPage = lazy(() => import('./pages/MyVacationsPage').then((module) => ({ default: module.MyVacationsPage })));
 const AuditPage = lazy(() => import('./pages/AuditPage').then((module) => ({ default: module.AuditPage })));
 const RolesPage = lazy(() => import('./pages/RolesPage').then((module) => ({ default: module.RolesPage })));
 const CategoriesPage = lazy(() =>
@@ -601,6 +605,14 @@ function App() {
           }
         />
         <Route
+          path="my-vacations"
+          element={
+            <PermissionGate permission="ATTENDANCE.SELF.VACATIONS" redirectTo="/rh">
+              <MyVacationsPage />
+            </PermissionGate>
+          }
+        />
+        <Route
           path="my-acknowledgements"
           element={
             <PermissionGate permission="RH.SELF.ACKNOWLEDGEMENTS" redirectTo="/rh">
@@ -810,6 +822,7 @@ function App() {
         <Route path="days" element={<PermissionGate permission="ATTENDANCE.RECORDS.READ" redirectTo="/attendance/profile"><AttendanceDaysPage /></PermissionGate>} />
         <Route path="punches" element={<PermissionGate permission="ATTENDANCE.RECORDS.READ" redirectTo="/attendance/profile"><AttendancePunchesPage /></PermissionGate>} />
         <Route path="incidents" element={<PermissionGate permission="ATTENDANCE.RECORDS.READ" redirectTo="/attendance/profile"><AttendanceIncidentsPage /></PermissionGate>} />
+        <Route path="vacations" element={<PermissionGate permission={['ATTENDANCE.VACATIONS.READ', 'ATTENDANCE.VACATIONS.MANAGE']} redirectTo="/attendance/profile"><AttendanceVacationsPage /></PermissionGate>} />
         <Route path="schedule" element={<PermissionGate permission="ATTENDANCE.RECORDS.READ" redirectTo="/attendance/profile"><AttendanceSchedulePage /></PermissionGate>} />
         <Route path="shifts" element={<PermissionGate permission="ATTENDANCE.SCHEDULES.WRITE" redirectTo="/attendance/dashboard"><AttendanceShiftsPage /></PermissionGate>} />
         <Route path="employees" element={<PermissionGate permission="ATTENDANCE.RECORDS.READ" redirectTo="/attendance/profile"><AttendanceEmployeesPage /></PermissionGate>} />

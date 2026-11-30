@@ -1,0 +1,105 @@
+import type { GridDay, MarkKind, VacationKind, VacationStatus } from '../../../types/vacations';
+
+// Etiquetas, colores y utilidades puras de la gestion de vacaciones.
+
+export const KIND_LABELS: Record<VacationKind, string> = {
+  request: 'Solicitud',
+  privileged_change: 'Cambio con privilegio',
+  force_majeure: 'Fuerza mayor',
+  authority_move: 'Movimiento por autoridad',
+  direct_assignment: 'Asignación directa',
+  collective: 'Días colectivos',
+};
+
+export const STATUS_LABELS: Record<VacationStatus, string> = {
+  submitted: 'En análisis',
+  approved: 'Aprobada',
+  partially_approved: 'Aprobada parcial',
+  rejected: 'No aprobada',
+  cancelled: 'Retirada',
+  applied: 'Aplicada por RH',
+};
+
+export const STATUS_CLASSES: Record<VacationStatus, string> = {
+  submitted: 'bg-amber-100 text-amber-800',
+  approved: 'bg-emerald-100 text-emerald-800',
+  partially_approved: 'bg-sky-100 text-sky-800',
+  rejected: 'bg-rose-100 text-rose-800',
+  cancelled: 'bg-slate-100 text-slate-600',
+  applied: 'bg-indigo-100 text-indigo-800',
+};
+
+export const MARK_LABELS: Record<MarkKind, string> = {
+  collective: 'Colectivo (vacación obligatoria)',
+  blocked: 'Bloqueado',
+  position_blocked: 'Bloqueado por puesto',
+  evaluation: 'Evaluación externa',
+};
+
+export const WINDOW_LABELS = { draft: 'Sin abrir', open: 'Abierta', closed: 'Cerrada' } as const;
+
+export type DayTone = 'holiday' | 'collective' | 'position' | 'blocked' | null;
+
+/** Color del dia segun el REH-REG-014 (amarillo, azul, rojo, gris). */
+export const toneOf = (day: GridDay): DayTone => {
+  if (day.holiday) return 'holiday';
+  if (day.marks.some((mark) => mark.kind === 'collective')) return 'collective';
+  if (day.marks.some((mark) => mark.kind === 'position_blocked')) return 'position';
+  if (day.adjacent || day.marks.some((mark) => mark.kind === 'blocked' || mark.kind === 'evaluation')) return 'blocked';
+  return null;
+};
+
+export const TONE_CLASSES: Record<Exclude<DayTone, null>, string> = {
+  holiday: 'bg-amber-100',
+  collective: 'bg-sky-200',
+  position: 'bg-rose-200',
+  blocked: 'bg-slate-200',
+};
+
+export const TONE_LEGEND: Array<[Exclude<DayTone, null>, string]> = [
+  ['holiday', 'Descanso por Ley'],
+  ['collective', 'Vacación obligatoria (colectiva)'],
+  ['blocked', 'No vacacional'],
+  ['position', 'No vacacional por puesto'],
+];
+
+/** Descripcion corta del dia para el tooltip. */
+export const dayTooltip = (day: GridDay): string =>
+  [day.holiday ? `Festivo: ${day.holiday}` : null, day.adjacent ? `Junto a festivo: ${day.adjacent}` : null, ...day.marks.map((mark) => mark.label)]
+    .filter(Boolean)
+    .join(' · ');
+
+export const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+export const fmtDate = (date: string | null | undefined): string => (date ? date.slice(0, 10).split('-').reverse().join('/') : '—');
+
+/** Rangos legibles de una lista de fechas: "12/04/2027 al 14/04/2027, 19/04/2027". */
+export const describeDates = (dates: string[]): string => {
+  const sorted = [...new Set(dates)].sort();
+  const ranges: Array<[string, string]> = [];
+  for (const date of sorted) {
+    const last = ranges[ranges.length - 1];
+    const next = last ? new Date(`${last[1]}T00:00:00Z`) : null;
+    if (next) next.setUTCDate(next.getUTCDate() + 1);
+    if (last && next && next.toISOString().slice(0, 10) === date) last[1] = date;
+    else ranges.push([date, date]);
+  }
+  return ranges.map(([start, end]) => (start === end ? fmtDate(start) : `${fmtDate(start)} al ${fmtDate(end)}`)).join(', ');
+};
+
+/** Dias del semestre agrupados por mes ('YYYY-MM'). */
+export const groupByMonth = (days: GridDay[]): Array<{ month: string; days: GridDay[] }> => {
+  const map = new Map<string, GridDay[]>();
+  days.forEach((day) => map.set(day.date.slice(0, 7), [...(map.get(day.date.slice(0, 7)) ?? []), day]));
+  return [...map.entries()].map(([month, list]) => ({ month, days: list }));
+};
+
+/** Columna del dia en una semana que empieza en domingo (0..6). */
+export const weekColumn = (date: string): number => new Date(`${date}T12:00:00Z`).getUTCDay();
+
+export const toggleInSet = (set: Set<string>, value: string): Set<string> => {
+  const next = new Set(set);
+  if (next.has(value)) next.delete(value);
+  else next.add(value);
+  return next;
+};

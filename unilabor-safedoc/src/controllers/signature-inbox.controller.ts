@@ -15,12 +15,15 @@ import { getSignatureInboxDetail, signFromInbox } from '../services/rh-supervisi
 import {
   countUnifiedInboxPending,
   getDocumentInboxDetail,
+  INBOX_FORM_CODES,
   isInboxKind,
   listAllPendingByEmployee,
   listUnifiedInbox,
   type InboxKind,
 } from '../services/signature-inbox.service';
 import { decodeSignaturePng } from '../utils/signature-image';
+import { getDirectorDocument, signDocument as signVacationDocument } from '../services/attendance/vacation-mgmt/documents.service';
+import { renderVacationDocumentPdf } from '../services/attendance/vacation-mgmt/pdf/calendar.pdf';
 import type { SignatureInboxBatchSignBody, SignatureInboxSignBody } from '../schemas/rh-supervision-checklist.schema';
 import { myEmployeeId } from './my-supervision.controller';
 import { audit as auditSupervision, closedAuditMetadata, closedMessage, fail as failSupervision, parseId } from './rh-supervision-checklist.controller';
@@ -196,6 +199,10 @@ export const getSignatureInboxDetailController = async (req: AuthRequest, res: R
     if (target.kind === 'SUPERVISION') {
       return res.json({ kind: target.kind, supervision: await getSignatureInboxDetail(target.id, employeeId) });
     }
+    if (target.kind === 'VACATION_CALENDAR') {
+      const { snapshot: _snapshot, signature_path: _path, ...doc } = await getDirectorDocument(target.id, employeeId);
+      return res.json({ kind: target.kind, vacation_document: doc });
+    }
     return res.json(await getDocumentInboxDetail(target.kind, target.id, employeeId));
   } catch (error) {
     return fail(res, error, 'Error abriendo registro del buzon de firmas', 'No se pudo abrir el registro.');
@@ -210,7 +217,12 @@ export const getSignatureInboxPdfController = async (req: AuthRequest, res: Resp
     const { employeeId } = await inboxSigner(req);
     let folio: string;
     let pdf: Buffer;
-    if (target.kind === 'SUPERVISION') {
+    if (target.kind === 'VACATION_CALENDAR') {
+      await getDirectorDocument(target.id, employeeId);
+      const rendered = await renderVacationDocumentPdf(target.id);
+      folio = rendered.folio;
+      pdf = rendered.pdf;
+    } else if (target.kind === 'SUPERVISION') {
       await getSignatureInboxDetail(target.id, employeeId);
       const rendered = await renderSupervisionChecklistPdf(target.id);
       folio = rendered.record.folio;
@@ -348,8 +360,38 @@ const signDocument = async (req: AuthRequest, kind: SignedDocumentKind, id: numb
   };
 };
 
+/** REH-REG-014 del semestre (o adenda): firma unica del Director General; con ella queda publicada. */
+const signVacationCalendar = async (req: AuthRequest, id: number, signer: InboxSigner, png: Buffer, batch: boolean): Promise<InboxSignOutcome> => {
+  const result = await signVacationDocument(id, signer.employeeId, req.user!.id, png, signer.onBehalf);
+  await registerAuditEvent({
+    user_id: req.user!.id,
+    action: `attendance_vacation_document_signed`,
+    ip_address: req.ip ?? null,
+    module_code: 'ATTENDANCE',
+    entity_type: 'attendance_vacation_document',
+    entity_id: id,
+    employee_id: signer.employeeId,
+    metadata: { folio: result.doc.folio, batch, notified: result.notified, ...onBehalfAudit(signer) },
+  }).catch((error) => console.error('Auditoria REH-REG-014:', error));
+  return {
+    kind: 'VACATION_CALENDAR',
+    id,
+    folio: result.doc.folio,
+    employee_name: '',
+    closed: true,
+    warning: false,
+    message: `${signedAsText(signer, 'Director General')} el ${result.doc.folio}. ${
+      result.doc.doc_type === 'calendar' ? `La calendarizacion quedo publicada y se aviso a ${result.notified} colaborador(es).` : 'La adenda quedo autorizada.'
+    }`,
+  };
+};
+
 const signOne = async (req: AuthRequest, kind: InboxKind, id: number, signer: InboxSigner, signature: string, png: Buffer, batch: boolean) =>
-  kind === 'SUPERVISION' ? signSupervision(req, id, signer, signature, batch) : signDocument(req, kind, id, signer, png, batch);
+  kind === 'SUPERVISION'
+    ? signSupervision(req, id, signer, signature, batch)
+    : kind === 'VACATION_CALENDAR'
+      ? signVacationCalendar(req, id, signer, png, batch)
+      : signDocument(req, kind, id, signer, png, batch);
 
 /** POST /my/signature-inbox/:kind/:id/sign {signature} */
 export const signFromInboxController = async (req: AuthRequest, res: Response) => {
@@ -396,7 +438,7 @@ export const batchSignFromInboxController = async (req: AuthRequest, res: Respon
         results.push({
           kind: item.kind,
           id: item.id,
-          folio: `${DOCUMENT_FORM_CODES[item.kind as SignedDocumentKind] ?? 'ANA-REG-060'} #${item.id}`,
+          folio: `${INBOX_FORM_CODES[item.kind as InboxKind] ?? 'ANA-REG-060'} #${item.id}`,
           employee_name: '',
           closed: false,
           warning: true,

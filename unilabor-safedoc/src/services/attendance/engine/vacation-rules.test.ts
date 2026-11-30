@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest';
+import {
+  contiguousRanges,
+  evaluateDraft,
+  holidayAdjacentDays,
+  markApplies,
+  normalizePositionKey,
+  rankBySeniority,
+  semesterQuota,
+  semesterRange,
+  vacationBlocks,
+  type CalendarMark,
+  type DraftInput,
+} from './vacation-rules';
+import { addDays, isoWeekday } from './time';
+
+const mondayToSaturday = (from: string, to: string): Set<string> => {
+  const set = new Set<string>();
+  for (let d = from; d <= to; d = addDays(d, 1)) if (isoWeekday(d) <= 6) set.add(d);
+  return set;
+};
+
+const base = (overrides: Partial<DraftInput> = {}): DraftInput => ({
+  kind: 'request',
+  today: '2026-12-10',
+  privileged: false,
+  windowOpen: true,
+  eligible: true,
+  semester: semesterRange(2027, 1),
+  addDays: [],
+  removeDays: [],
+  workingDays: mondayToSaturday('2027-01-01', '2027-06-30'),
+  holidays: new Set(['2027-01-01', '2027-02-01', '2027-03-15', '2027-05-01']),
+  marks: new Map(),
+  adjacent: new Map(),
+  approvedDays: new Set(),
+  collectiveDays: new Set(),
+  pendingDays: new Set(),
+  rejectedDays: new Set(),
+  quotaAvailable: 7,
+  legalAvailable: 15,
+  sameRoleAbsences: new Map(),
+  positionQuota: 1,
+  settings: { maxConsecutiveDays: 6, lateNoticeDays: 15, privilegedNoticeDays: 1 },
+  ...overrides,
+});
+
+describe('semesterQuota', () => {
+  it('reparte 15 dias al 50 %: 7 en el primero y 8 en el segundo', () => {
+    expect(semesterQuota(15, 50, 1)).toBe(7);
+    expect(semesterQuota(15, 50, 2)).toBe(8);
+  });
+  it('12 dias al 50 %: 6 y 6; sin derecho, 0', () => {
+    expect(semesterQuota(12, 50, 1)).toBe(6);
+    expect(semesterQuota(12, 50, 2)).toBe(6);
+    expect(semesterQuota(0, 50, 1)).toBe(0);
+  });
+});
+
+describe('normalizePositionKey', () => {
+  it('iguala mayusculas, acentos y espacios', () => {
+    expect(normalizePositionKey(' Responsable de  Hematología ')).toBe('RESPONSABLE DE HEMATOLOGIA');
+    expect(normalizePositionKey('RESPONSABLE DE HEMATOLOGIA')).toBe('RESPONSABLE DE HEMATOLOGIA');
+    expect(normalizePositionKey('  ')).toBeNull();
+  });
+});
+
+describe('holidayAdjacentDays', () => {
+  it('bloquea un dia habil antes y uno despues; el domingo no cuenta', () => {
+    // Lunes 15-mar-2027: antes el sabado 13, despues el martes 16.
+    const result = holidayAdjacentDays(new Map([['2027-03-15', 'Juarez']]), 1);
+    expect([...result.keys()].sort()).toEqual(['2027-03-13', '2027-03-16']);
+  });
+  it('con 0 no bloquea nada', () => {
+    expect(holidayAdjacentDays(new Map([['2027-03-15', 'Juarez']]), 0).size).toBe(0);
+  });
+});
+
+describe('markApplies', () => {
+  const mark: CalendarMark = { date: '2027-02-10', kind: 'position_blocked', label: 'Analistas', positionKeys: ['ANALISTA B'], branchIds: [1] };
+  it('aplica solo al puesto y la sucursal indicados', () => {
+    expect(markApplies(mark, 'ANALISTA B', 1)).toBe(true);
+    expect(markApplies(mark, 'ANALISTA B', 2)).toBe(false);
+    expect(markApplies(mark, 'RECEPCIONISTA', 1)).toBe(false);
+  });
+});
+
+describe('evaluateDraft', () => {
+  it('una solicitud normal dentro de la ventana pasa sin avisos', () => {
+    const result = evaluateDraft(base({ addDays: ['2027-04-12', '2027-04-13', '2027-04-14'] }));
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
+    expect(result.add_working_days).toBe(3);
+    expect(result.extemporaneous).toBe(false);
+  });
+
+  it('quien no cumple un anio no puede solicitar', () => {
+    const result = evaluateDraft(base({ eligible: false, addDays: ['2027-04-12'] }));
+    expect(result.errors.join(' ')).toMatch(/anio de servicio/);
+  });
+
+  it('no permite solo el sabado, pero si viernes y sabado', () => {
+    expect(evaluateDraft(base({ addDays: ['2027-04-17'] })).errors.join(' ')).toMatch(/solo el sabado/);
+    expect(evaluateDraft(base({ addDays: ['2027-04-16', '2027-04-17'] })).errors).toEqual([]);
+  });
+
+  it('un sabado junto a vacaciones ya aprobadas no es "solo sabado"', () => {
+    const result = evaluateDraft(base({ addDays: ['2027-04-17'], approvedDays: new Set(['2027-04-16']) }));
+    expect(result.errors).toEqual([]);
+  });
+
+  it('el bloqueo junto a festivo es error sin privilegio y aviso con privilegio', () => {
+    const adjacent = new Map([['2027-03-16', 'Juarez']]);
+    expect(evaluateDraft(base({ adjacent, addDays: ['2027-03-16', '2027-03-17'] })).errors.join(' ')).toMatch(/bloqueados/);
+    const privileged = evaluateDraft(base({ adjacent, privileged: true, windowOpen: false, today: '2027-03-10', addDays: ['2027-03-16', '2027-03-17'] }));
+    expect(privileged.errors).toEqual([]);
+    expect(privileged.warnings.join(' ')).toMatch(/bloqueados/);
+  });
+
+  it('fuera de ventana exige 15 dias; con privilegio, 1', () => {
+    const late = evaluateDraft(base({ windowOpen: false, today: '2027-04-05', addDays: ['2027-04-12'] }));
+    expect(late.errors.join(' ')).toMatch(/15 dias/);
+    expect(late.extemporaneous).toBe(true);
+    const privileged = evaluateDraft(base({ windowOpen: false, privileged: true, today: '2027-04-11', addDays: ['2027-04-12', '2027-04-13'] }));
+    expect(privileged.errors).toEqual([]);
+  });
+
+  it('avisa si excede el cupo, el tope continuo o el cupo del puesto', () => {
+    const days = ['2027-04-12', '2027-04-13', '2027-04-14', '2027-04-15', '2027-04-16', '2027-04-17', '2027-04-19', '2027-04-20'];
+    const result = evaluateDraft(base({ addDays: days, sameRoleAbsences: new Map([['2027-04-12', 1]]) }));
+    expect(result.errors).toEqual([]);
+    const text = result.warnings.join(' ');
+    expect(text).toMatch(/cupo disponible del semestre/);
+    expect(text).toMatch(/manera consecutiva \(6 dias\)/);
+    expect(text).toMatch(/mismo puesto/);
+  });
+
+  it('festivos y descansos no descuentan', () => {
+    const result = evaluateDraft(base({ addDays: ['2027-03-14', '2027-03-15', '2027-03-16'] }));
+    // 14 domingo (descanso), 15 festivo, 16 laborable
+    expect(result.add_working_days).toBe(1);
+  });
+
+  it('no deja pedir de nuevo un dia que RH no aprobo en el semestre', () => {
+    const result = evaluateDraft(base({ addDays: ['2027-04-12'], rejectedDays: new Set(['2027-04-12']) }));
+    expect(result.errors.join(' ')).toMatch(/no aprobo/);
+  });
+
+  it('fuerza mayor solo quita o mueve; no agrega de mas', () => {
+    const approved = new Set(['2027-04-12', '2027-04-13']);
+    expect(evaluateDraft(base({ kind: 'force_majeure', approvedDays: approved, addDays: ['2027-05-10'] })).errors.join(' ')).toMatch(/quitar o mover/);
+    const move = evaluateDraft(base({ kind: 'force_majeure', today: '2027-04-01', approvedDays: approved, removeDays: ['2027-04-12', '2027-04-13'], addDays: ['2027-05-10', '2027-05-11'] }));
+    expect(move.errors).toEqual([]);
+    expect(move.net_days).toBe(0);
+  });
+
+  it('el cambio con privilegio exige el privilegio', () => {
+    const result = evaluateDraft(base({ kind: 'privileged_change', approvedDays: new Set(['2027-04-12']), removeDays: ['2027-04-12'] }));
+    expect(result.errors.join(' ')).toMatch(/Solo un colaborador con privilegio/);
+  });
+
+  it('no se quitan dias ya disfrutados', () => {
+    const result = evaluateDraft(base({ kind: 'authority_move', today: '2027-04-13', approvedDays: new Set(['2027-04-12']), removeDays: ['2027-04-12'] }));
+    expect(result.errors.join(' ')).toMatch(/ya disfrutados/);
+  });
+
+  it('dias colectivos no se vuelven a pedir', () => {
+    const result = evaluateDraft(base({ addDays: ['2027-03-25'], collectiveDays: new Set(['2027-03-25']) }));
+    expect(result.errors.join(' ')).toMatch(/colectivos/);
+  });
+});
+
+describe('vacationBlocks', () => {
+  it('une dias separados solo por descanso', () => {
+    const working = mondayToSaturday('2027-04-01', '2027-04-30');
+    const blocks = vacationBlocks(new Set(['2027-04-16', '2027-04-17', '2027-04-19']), working);
+    expect(blocks).toEqual([['2027-04-16', '2027-04-17', '2027-04-19']]);
+  });
+});
+
+describe('rankBySeniority', () => {
+  it('a tiempo primero, luego mayor antiguedad, luego orden de llegada; marca empates', () => {
+    const ranked = rankBySeniority([
+      { requestId: 1, employeeId: 10, hireDate: '2020-01-01', submittedAt: '2026-12-12T10:00:00Z', onTime: false },
+      { requestId: 2, employeeId: 11, hireDate: '2022-05-01', submittedAt: '2026-12-11T10:00:00Z', onTime: true },
+      { requestId: 3, employeeId: 12, hireDate: '2019-03-01', submittedAt: '2026-12-13T10:00:00Z', onTime: true },
+      { requestId: 4, employeeId: 13, hireDate: '2019-03-01', submittedAt: '2026-12-12T09:00:00Z', onTime: true },
+    ]);
+    expect(ranked.map((r) => r.requestId)).toEqual([4, 3, 2, 1]);
+    expect(ranked.find((r) => r.requestId === 4)?.tie).toBe(true);
+    expect(ranked.find((r) => r.requestId === 2)?.tie).toBe(false);
+  });
+});
+
+describe('contiguousRanges', () => {
+  it('agrupa fechas seguidas', () => {
+    expect(contiguousRanges(['2027-04-14', '2027-04-12', '2027-04-13', '2027-04-20'])).toEqual([
+      ['2027-04-12', '2027-04-14'],
+      ['2027-04-20', '2027-04-20'],
+    ]);
+  });
+});
