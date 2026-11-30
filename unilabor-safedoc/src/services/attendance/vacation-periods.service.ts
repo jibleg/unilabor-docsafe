@@ -74,13 +74,16 @@ export const openVacationPeriodsForEmployee = async (employeeId: number, today?:
   return upsertPeriodsFor(pool, employeeId, hireDate, effectiveToday, settings.vacation_validity_months, policy);
 };
 
-/** Abre/actualiza los periodos de todos los colaboradores habilitados con fecha de ingreso. Devuelve cuantos periodos toco. */
+/**
+ * Abre/actualiza los periodos de todos los colaboradores activos con fecha de
+ * ingreso (las vacaciones son de RH: no dependen de estar habilitado en el
+ * reloj de Asistencias). Devuelve cuantos periodos toco.
+ */
 export const openVacationPeriodsForAll = async (today: string): Promise<number> => {
   const [settings, policy] = await Promise.all([getAttendanceSettings(), loadVacationPolicy()]);
   const { rows } = await pool.query<{ id: string; hire_date: string }>(
     `SELECT e.id::text, e.hire_date::text AS hire_date
        FROM public.employees e
-       JOIN attendance.employee_profiles p ON p.employee_id = e.id AND p.is_enabled
       WHERE e.is_active AND e.hire_date IS NOT NULL
       ORDER BY e.id`,
   );
@@ -89,6 +92,43 @@ export const openVacationPeriodsForAll = async (today: string): Promise<number> 
     touched += await upsertPeriodsFor(pool, Number(row.id), row.hire_date, today, settings.vacation_validity_months, policy);
   }
   return touched;
+};
+
+export interface VacationPeriodsSync {
+  /** Periodos que corresponden hoy por antiguedad (0 sin fecha de ingreso). */
+  periods: number;
+  /** Aniversarios quitados porque la fecha de ingreso ya no los alcanza (no tenian ajuste de RH). */
+  removed_years: number[];
+  /** Aniversarios que sobran pero se conservan porque RH les capturo un ajuste. */
+  kept_adjusted_years: number[];
+}
+
+/**
+ * Deja los periodos de UN colaborador conforme a su fecha de ingreso actual
+ * (se llama al guardarla, para que RH vea los dias sin esperar al proceso
+ * nocturno): abre los que tocan, quita los que sobran si la fecha se corrigio
+ * hacia adelante o se borro (son calculo, no evidencia; se conservan los que
+ * tienen ajuste capturado por RH) y recalcula los dias tomados.
+ */
+export const syncVacationPeriodsForEmployee = async (employeeId: number): Promise<VacationPeriodsSync> => {
+  const periods = await openVacationPeriodsForEmployee(employeeId);
+  const removed = await pool.query<{ seniority_year: number }>(
+    `DELETE FROM attendance.vacation_periods
+      WHERE employee_id = $1 AND seniority_year > $2 AND days_adjustment = 0
+      RETURNING seniority_year`,
+    [employeeId, periods],
+  );
+  const kept = await pool.query<{ seniority_year: number }>(
+    `SELECT seniority_year FROM attendance.vacation_periods
+      WHERE employee_id = $1 AND seniority_year > $2 ORDER BY seniority_year`,
+    [employeeId, periods],
+  );
+  await recalculateVacationDaysTaken(employeeId);
+  return {
+    periods,
+    removed_years: removed.rows.map((row) => Number(row.seniority_year)).sort((a, b) => a - b),
+    kept_adjusted_years: kept.rows.map((row) => Number(row.seniority_year)),
+  };
 };
 
 /** Recalcula los dias tomados (reparto del mas antiguo al mas nuevo) de un colaborador a partir de sus incidencias autorizadas. */

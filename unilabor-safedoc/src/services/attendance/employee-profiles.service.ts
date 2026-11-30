@@ -12,6 +12,7 @@ import { resyncDraftSignersQuietly } from '../rh-supervision-signers.service';
 import { conflict, invalid, notFound } from './attendance-errors';
 import { triggerEmployeeDeviceSync } from './device-reconcile.service';
 import { isDeviceNumber } from './device-number';
+import { syncVacationPeriodsForEmployee } from './vacation-periods.service';
 
 /** Colaboradores de RH habilitados (o no) para el control de asistencia. */
 
@@ -369,10 +370,12 @@ export const updateAttendanceEmployee = async (
   input: UpdateEmployeeProfileInput,
   userId: string,
 ): Promise<AttendanceEmployee> => {
+  let hireDateChanged = false;
   try {
     await withTransaction(async (client) => {
       const before = await loadStoredState(client, employeeId, true);
       const after = mergeProfileState(before, input);
+      hireDateChanged = before.hire_date !== after.hire_date;
       const violation = enableViolation(after);
       if (violation) invalid(violation);
       if (after.is_enabled && !after.is_active) invalid('No se puede habilitar a un colaborador inactivo.');
@@ -388,11 +391,25 @@ export const updateAttendanceEmployee = async (
     throw error;
   }
   await auditEmployee(userId, 'attendance_employee_updated', employeeId, { ...input });
+  // Vacaciones: con la fecha de ingreso nueva sus periodos (dias de ley) se ven al momento.
+  if (hireDateChanged) await syncVacationPeriodsQuietly(employeeId, userId);
   // La sucursal de la ficha decide el Responsable del Area de sus listas ANA-REG-060 en borrador.
   if (input.branch_id !== undefined) await resyncDraftSignersQuietly({ employeeIds: [employeeId] });
   // Lo que afecta al reloj (alta, baja, numero, sucursal) se encola solo; no espera a que alguien pulse Sincronizar.
   await triggerEmployeeDeviceSync([employeeId], userId);
   return getAttendanceEmployee(employeeId);
+};
+
+/** Sincroniza los periodos de vacaciones tras cambiar la fecha de ingreso; si falla, el proceso nocturno lo repara. */
+const syncVacationPeriodsQuietly = async (employeeId: number, userId: string): Promise<void> => {
+  try {
+    const result = await syncVacationPeriodsForEmployee(employeeId);
+    if (result.removed_years.length > 0 || result.kept_adjusted_years.length > 0) {
+      await auditEmployee(userId, 'attendance_vacation_periods_synced', employeeId, { ...result });
+    }
+  } catch (error) {
+    console.error(`Vacaciones: no se pudieron sincronizar los periodos del colaborador ${employeeId}:`, error);
+  }
 };
 
 export interface BulkRowError {
