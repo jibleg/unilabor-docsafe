@@ -8,6 +8,7 @@ import { notifyError } from '../../../../utils/notify';
 import { cardClass } from '../../employees/ui';
 import { MONTH_COLORS, MONTH_NAMES, dayTooltip, fmtDate, groupByMonth } from '../vacationFormat';
 import { MonthButtonGroup, MonthCalendar } from './MonthCalendar';
+import { SemesterOverview } from './SemesterOverview';
 
 interface CalendarTabProps {
   semesterId: number;
@@ -61,6 +62,11 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }:
 
   const overQuota = useMemo(() => new Set(Object.keys(view?.over_quota ?? {})), [view]);
   const months = useMemo(() => groupByMonth(view?.days ?? []), [view]);
+  const periodPeople = useMemo(() => {
+    const ids = new Set<number>();
+    Object.values(view?.people ?? {}).forEach((list) => list.filter((person) => person.status !== 'collective').forEach((person) => ids.add(person.employee_id)));
+    return ids.size;
+  }, [view]);
   const peopleByMonth = useMemo(() => {
     const result: Record<string, number> = {};
     for (const { month: key } of months) {
@@ -75,8 +81,17 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }:
   // Mes por defecto: el actual si cae en el semestre; si no, el primero.
   const thisMonth = new Date().toISOString().slice(0, 7);
   const shownMonth = month ?? months.find((item) => item.month === thisMonth)?.month ?? months[0]?.month ?? null;
+  const showAll = shownMonth === 'all';
   const monthIndex = months.findIndex((item) => item.month === shownMonth);
-  const accent = MONTH_COLORS[Math.max(0, monthIndex) % MONTH_COLORS.length]!;
+  const accent = showAll ? '#00416a' : MONTH_COLORS[Math.max(0, monthIndex) % MONTH_COLORS.length]!;
+  const monthTitle = (key: string) => `${MONTH_NAMES[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`;
+  const title = showAll
+    ? months.length
+      ? `${MONTH_NAMES[Number(months[0]!.month.slice(5, 7)) - 1]} – ${monthTitle(months[months.length - 1]!.month)}`
+      : ''
+    : shownMonth
+      ? monthTitle(shownMonth)
+      : '';
   const day = view?.days.find((item) => item.date === focused) ?? null;
   const people = focused ? view?.people[focused] ?? [] : [];
 
@@ -89,13 +104,14 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }:
               months={months.map((item) => item.month)}
               value={shownMonth}
               peopleByMonth={peopleByMonth}
+              periodPeople={periodPeople}
               onChange={(value) => {
                 setMonth(value);
                 setFocused(null);
               }}
             />
             <h2 className="text-lg font-bold" style={{ color: accent }}>
-              {MONTH_NAMES[Number(shownMonth.slice(5, 7)) - 1]} {shownMonth.slice(0, 4)}
+              {title}
             </h2>
           </div>
         ) : null}
@@ -106,7 +122,17 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }:
           {loading ? <Loader2 size={16} className="animate-spin text-[var(--unilabor-neutral)]" aria-hidden="true" /> : null}
           <span className="text-[11px] text-[var(--unilabor-neutral)]">El número indica personas de vacaciones; en rojo, un puesto rebasa su cupo.</span>
         </div>
-        {view && shownMonth ? (
+        {view && showAll ? (
+          <SemesterOverview
+            months={months}
+            people={view.people}
+            overQuota={overQuota}
+            focused={focused}
+            onDayClick={(date) => setFocused(date)}
+            onOpenMonth={(value) => setMonth(value)}
+          />
+        ) : null}
+        {view && shownMonth && !showAll ? (
           <MonthCalendar
             days={months[monthIndex]?.days ?? []}
             people={view.people}

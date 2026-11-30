@@ -18,15 +18,41 @@ const shortName = (fullName: string): string => {
 
 interface MonthButtonGroupProps {
   months: string[];
+  /** Mes elegido ('YYYY-MM') o 'all' para todos los meses del periodo. */
   value: string;
   /** Personas distintas con vacaciones (aprobadas o en analisis) en cada mes. */
   peopleByMonth: Record<string, number>;
+  /** Personas distintas con vacaciones en todo el periodo. */
+  periodPeople: number;
   onChange: (month: string) => void;
 }
 
-/** Botones de colores con los meses del semestre. */
-export const MonthButtonGroup = ({ months, value, peopleByMonth, onChange }: MonthButtonGroupProps) => (
+const ALL_COLOR = '#00416a';
+
+/** Botones de colores con «Todos» (el periodo completo) y los meses del semestre. */
+export const MonthButtonGroup = ({ months, value, peopleByMonth, periodPeople, onChange }: MonthButtonGroupProps) => (
   <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Mes">
+    <button
+      type="button"
+      role="radio"
+      aria-checked={value === 'all'}
+      onClick={() => onChange('all')}
+      title={`Todos los meses del periodo · ${periodPeople} persona(s) con vacaciones`}
+      className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition hover:brightness-95"
+      style={
+        value === 'all'
+          ? { backgroundColor: ALL_COLOR, borderColor: ALL_COLOR, color: '#fff' }
+          : { backgroundColor: `${ALL_COLOR}10`, borderColor: `${ALL_COLOR}40`, color: ALL_COLOR }
+      }
+    >
+      Todos
+      <span
+        className="min-w-[18px] rounded-full px-1 text-[10px] leading-4"
+        style={value === 'all' ? { backgroundColor: 'rgba(255,255,255,0.25)' } : { backgroundColor: `${ALL_COLOR}1f` }}
+      >
+        {periodPeople}
+      </span>
+    </button>
     {months.map((month, index) => {
       const color = MONTH_COLORS[index % MONTH_COLORS.length]!;
       const selected = month === value;
