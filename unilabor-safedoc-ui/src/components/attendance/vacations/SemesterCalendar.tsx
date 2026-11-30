@@ -10,10 +10,6 @@ interface SemesterCalendarProps {
   approved?: ReadonlySet<string>;
   collective?: ReadonlySet<string>;
   pending?: ReadonlySet<string>;
-  /** Personas por dia (calendario de RH). */
-  counts?: Readonly<Record<string, number>>;
-  overQuota?: ReadonlySet<string>;
-  focused?: string | null;
   onDayClick?: (date: string, day: GridDay) => void;
   /** Bloquea los dias pasados o de hoy. */
   minDate?: string;
@@ -21,7 +17,7 @@ interface SemesterCalendarProps {
 
 const WEEKDAYS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
-/** Los seis meses del semestre con los colores del REH-REG-014 y las capas de vacaciones. */
+/** Los seis meses del semestre con los colores del REH-REG-014 y las capas de vacaciones del colaborador. */
 export const SemesterCalendar = ({
   days,
   addSelected,
@@ -29,9 +25,6 @@ export const SemesterCalendar = ({
   approved,
   collective,
   pending,
-  counts,
-  overQuota,
-  focused,
   onDayClick,
   minDate,
 }: SemesterCalendarProps) => {
@@ -88,7 +81,6 @@ export const SemesterCalendar = ({
                   const isRemove = removeSelected?.has(day.date);
                   const isApproved = approved?.has(day.date) || collective?.has(day.date);
                   const isPending = pending?.has(day.date);
-                  const count = counts?.[day.date] ?? 0;
                   const past = minDate ? day.date <= minDate : false;
                   const base = isRemove
                     ? 'bg-rose-500 text-white line-through'
@@ -99,7 +91,7 @@ export const SemesterCalendar = ({
                         : tone
                           ? TONE_CLASSES[tone]
                           : 'bg-white';
-                  const tooltip = [dayTooltip(day), isApproved ? 'Vacaciones' : '', isPending ? 'En análisis' : '', count ? `${count} persona(s)` : '']
+                  const tooltip = [dayTooltip(day), isApproved ? 'Vacaciones' : '', isPending ? 'En análisis' : '']
                     .filter(Boolean)
                     .join(' · ');
                   return (
@@ -111,20 +103,11 @@ export const SemesterCalendar = ({
                       onClick={() => onDayClick?.(day.date, day)}
                       className={`relative flex h-8 items-center justify-center rounded-md border text-xs transition ${base} ${
                         isPending ? 'border-2 border-dashed border-amber-500' : 'border-[rgba(0,65,106,0.08)]'
-                      } ${focused === day.date ? 'ring-2 ring-[var(--color-brand-500)]' : ''} ${
+                      } ${
                         weekColumn(day.date) === 0 && !isAdd && !isApproved ? 'text-rose-600' : ''
                       } ${onDayClick && !past ? 'hover:brightness-95' : 'cursor-default'} ${past ? 'opacity-50' : ''}`}
                     >
                       {Number(day.date.slice(8, 10))}
-                      {count ? (
-                        <span
-                          className={`absolute -right-1 -top-1 min-w-[16px] rounded-full px-1 text-[9px] font-bold leading-4 text-white ${
-                            overQuota?.has(day.date) ? 'bg-rose-600' : 'bg-[var(--color-brand-600)]'
-                          }`}
-                        >
-                          {count}
-                        </span>
-                      ) : null}
                     </button>
                   );
                 })}

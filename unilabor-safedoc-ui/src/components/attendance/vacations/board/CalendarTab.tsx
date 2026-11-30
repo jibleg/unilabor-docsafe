@@ -6,8 +6,8 @@ import { SearchableSelect } from '../../../SearchableSelect';
 import type { SemesterCalendarView } from '../../../../types/vacations';
 import { notifyError } from '../../../../utils/notify';
 import { cardClass } from '../../employees/ui';
-import { SemesterCalendar } from '../SemesterCalendar';
-import { dayTooltip, fmtDate } from '../vacationFormat';
+import { MONTH_COLORS, MONTH_NAMES, dayTooltip, fmtDate, groupByMonth } from '../vacationFormat';
+import { MonthButtonGroup, MonthCalendar } from './MonthCalendar';
 
 interface CalendarTabProps {
   semesterId: number;
@@ -18,13 +18,24 @@ interface CalendarTabProps {
 
 const STATUS_TEXT = { approved: 'Aprobada', pending: 'En análisis', collective: 'Colectivo' } as const;
 
-/** REH-REG-014 vivo: el semestre con sus colores, cuantas personas salen cada dia y quien. */
+/**
+ * REH-REG-014 vivo por mes: botones de colores con los meses del semestre y el
+ * mes elegido completo (colores del catalogo, festivos, quien sale cada dia).
+ */
 export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }: CalendarTabProps) => {
   const [view, setView] = useState<SemesterCalendarView | null>(null);
   const [positions, setPositions] = useState<Array<{ value: string; label: string; hint?: string }>>([]);
   const [position, setPosition] = useState('');
   const [focused, setFocused] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [month, setMonth] = useState<string | null>(null);
+  const [scope, setScope] = useState(semesterId);
+  // Al cambiar de semestre se vuelve al mes por defecto (ajuste durante el render).
+  if (scope !== semesterId) {
+    setScope(semesterId);
+    setMonth(null);
+    setFocused(null);
+  }
 
   useEffect(() => {
     void listPositionKeys()
@@ -48,20 +59,46 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }:
     };
   }, [semesterId, branchId, position, reloadKey]);
 
-  const counts = useMemo(() => {
-    const result: Record<string, number> = {};
-    Object.entries(view?.people ?? {}).forEach(([date, people]) => {
-      result[date] = people.filter((person) => person.status !== 'collective').length;
-    });
-    return result;
-  }, [view]);
   const overQuota = useMemo(() => new Set(Object.keys(view?.over_quota ?? {})), [view]);
+  const months = useMemo(() => groupByMonth(view?.days ?? []), [view]);
+  const peopleByMonth = useMemo(() => {
+    const result: Record<string, number> = {};
+    for (const { month: key } of months) {
+      const ids = new Set<number>();
+      Object.entries(view?.people ?? {})
+        .filter(([date]) => date.startsWith(key))
+        .forEach(([, list]) => list.filter((person) => person.status !== 'collective').forEach((person) => ids.add(person.employee_id)));
+      result[key] = ids.size;
+    }
+    return result;
+  }, [months, view]);
+  // Mes por defecto: el actual si cae en el semestre; si no, el primero.
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  const shownMonth = month ?? months.find((item) => item.month === thisMonth)?.month ?? months[0]?.month ?? null;
+  const monthIndex = months.findIndex((item) => item.month === shownMonth);
+  const accent = MONTH_COLORS[Math.max(0, monthIndex) % MONTH_COLORS.length]!;
   const day = view?.days.find((item) => item.date === focused) ?? null;
   const people = focused ? view?.people[focused] ?? [] : [];
 
   return (
     <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
       <div className={cardClass}>
+        {shownMonth ? (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <MonthButtonGroup
+              months={months.map((item) => item.month)}
+              value={shownMonth}
+              peopleByMonth={peopleByMonth}
+              onChange={(value) => {
+                setMonth(value);
+                setFocused(null);
+              }}
+            />
+            <h2 className="text-lg font-bold" style={{ color: accent }}>
+              {MONTH_NAMES[Number(shownMonth.slice(5, 7)) - 1]} {shownMonth.slice(0, 4)}
+            </h2>
+          </div>
+        ) : null}
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <div className="w-72">
             <SearchableSelect value={position} options={positions} onChange={setPosition} placeholder="Todos los puestos" emptyLabel="Todos los puestos" />
@@ -69,7 +106,16 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }:
           {loading ? <Loader2 size={16} className="animate-spin text-[var(--unilabor-neutral)]" aria-hidden="true" /> : null}
           <span className="text-[11px] text-[var(--unilabor-neutral)]">El número indica personas de vacaciones; en rojo, un puesto rebasa su cupo.</span>
         </div>
-        {view ? <SemesterCalendar days={view.days} counts={counts} overQuota={overQuota} focused={focused} onDayClick={(date) => setFocused(date)} /> : null}
+        {view && shownMonth ? (
+          <MonthCalendar
+            days={months[monthIndex]?.days ?? []}
+            people={view.people}
+            overQuota={overQuota}
+            focused={focused}
+            accent={accent}
+            onDayClick={(date) => setFocused(date)}
+          />
+        ) : null}
       </div>
       <div className={cardClass}>
         <h2 className="text-sm font-bold text-[var(--color-brand-700)]">{focused ? fmtDate(focused) : 'Elige un día'}</h2>

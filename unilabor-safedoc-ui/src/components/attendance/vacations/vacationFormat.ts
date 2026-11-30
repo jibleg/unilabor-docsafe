@@ -88,6 +88,9 @@ export const dayTooltip = (day: GridDay): string =>
     .filter(Boolean)
     .join(' · ');
 
+/** Colores de los meses del semestre en el calendario de RH (validados: se distinguen entre si, tambien con daltonismo). */
+export const MONTH_COLORS = ['#1e73b4', '#c2410c', '#0b8a5a', '#7c3aed', '#a16207', '#be185d'] as const;
+
 export const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
 export const fmtDate = (date: string | null | undefined): string => (date ? date.slice(0, 10).split('-').reverse().join('/') : '—');
