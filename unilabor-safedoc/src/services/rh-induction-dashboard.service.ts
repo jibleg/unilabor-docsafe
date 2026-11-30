@@ -323,7 +323,13 @@ const deriveActions = (row: Omit<InductionRosterRow, 'alerts' | 'actions' | 'ela
   const evaluationUntouched =
     row.evaluation_status === null ||
     ((row.evaluation_status === 'pending' || row.evaluation_status === 'expired') && !row.evaluation_started_at && row.evaluation_response_count === 0);
-  if (row.phase_published && readingIncomplete && evaluationUntouched) {
+  // Lectura de estudio: reprobado, vencido o con reintento autorizado sin iniciar;
+  // se reabre la lectura y el cuestionario se conserva (ver reopenInductionReading).
+  const evaluationKeptForStudy =
+    row.evaluation_status === 'failed' ||
+    row.evaluation_status === 'authorized_late' ||
+    ((row.evaluation_status === 'pending' || row.evaluation_status === 'expired') && !evaluationUntouched);
+  if (row.phase_published && readingIncomplete && (evaluationUntouched || evaluationKeptForStudy)) {
     actions.push(row.stage === 'LECTURA_VENCIDA' || row.stage === 'EVALUACION_VENCIDA' || row.evaluation_status !== null ? 'REOPEN_READING' : 'EXTEND_READING');
   }
   if (row.phase_published && readingIncomplete && row.evaluation_status === null) {

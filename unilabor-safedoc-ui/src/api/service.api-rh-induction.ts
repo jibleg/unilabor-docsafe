@@ -209,8 +209,11 @@ export const authorizeInductionRetry = async (
 };
 
 export interface InductionReopenReadingResult {
-  /** READING = reabrir la lectura de la fase; PENDING_SIGNATURES = fase aprobada, solo acuses sin firmar. */
-  mode?: 'READING' | 'PENDING_SIGNATURES';
+  /**
+   * READING = reabrir la lectura de la fase; STUDY = reabrir la lectura conservando el cuestionario
+   * (reprobado, vencido o reintento autorizado); PENDING_SIGNATURES = fase aprobada, solo acuses sin firmar.
+   */
+  mode?: 'READING' | 'STUDY' | 'PENDING_SIGNATURES';
   enrollment_id: number;
   employee_id: number;
   phase_number: number;
@@ -218,6 +221,8 @@ export interface InductionReopenReadingResult {
   new_deadline_at: string;
   removed_assignment_id: number | null;
   removed_assignment_status: string | null;
+  kept_assignment_id?: number | null;
+  kept_assignment_status?: string | null;
   acknowledgements_reactivated: number;
   reading_signed: number;
   reading_total: number;

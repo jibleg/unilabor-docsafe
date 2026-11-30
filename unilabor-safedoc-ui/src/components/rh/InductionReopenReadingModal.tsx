@@ -43,7 +43,11 @@ export const InductionReopenReadingModal = ({
   const hoursValid = Number.isInteger(parsedHours) && parsedHours >= 1 && parsedHours <= HOURS_MAX;
   const resultingDeadline = hoursValid ? new Date(Date.now() + parsedHours * 3_600_000) : null;
   const readingExpired = Boolean(enrollment.reading_deadline_at) && new Date(enrollment.reading_deadline_at as string) < new Date();
-  const hasUnstartedExam = enrollment.evaluation_status === 'pending' || enrollment.evaluation_status === 'expired';
+  const status = enrollment.evaluation_status;
+  const attemptNo = enrollment.evaluation_attempt_no ?? 1;
+  // Se conserva el cuestionario: reprobado, autorizacion extemporanea o reintento (intento > 1).
+  const keepsExam = status === 'failed' || status === 'authorized_late' || ((status === 'pending' || status === 'expired') && attemptNo > 1);
+  const hasUnstartedExam = !keepsExam && (status === 'pending' || status === 'expired');
   const phaseConcluded = enrollment.evaluation_status === 'passed';
   const pendingSignatures = enrollment.reading_total - enrollment.reading_signed;
 
@@ -57,7 +61,9 @@ export const InductionReopenReadingModal = ({
       toast.success(
         result.mode === 'PENDING_SIGNATURES'
           ? `${result.acknowledgements_reactivated} documento(s) sin firmar reabiertos para ${enrollment.employee_name}: vence ${formatDeadline(new Date(result.new_deadline_at))}. Avísale en persona.`
-          : `Lectura reabierta para ${enrollment.employee_name}: vence ${formatDeadline(new Date(result.new_deadline_at))}. Avísale en persona.`,
+          : result.mode === 'STUDY'
+            ? `Lectura de estudio reabierta para ${enrollment.employee_name} hasta ${formatDeadline(new Date(result.new_deadline_at))}; su cuestionario se conserva. Avísale en persona.`
+            : `Lectura reabierta para ${enrollment.employee_name}: vence ${formatDeadline(new Date(result.new_deadline_at))}. Avísale en persona.`,
       );
       onReopened();
       onClose();
@@ -74,7 +80,7 @@ export const InductionReopenReadingModal = ({
         <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
-              {phaseConcluded ? 'Reabrir firmas pendientes' : 'Reabrir lectura'}
+              {phaseConcluded ? 'Reabrir firmas pendientes' : keepsExam ? 'Reabrir lectura de estudio' : 'Reabrir lectura'}
             </p>
             <h2 className="mt-1 text-lg font-bold text-[var(--color-brand-700)]">{enrollment.employee_name}</h2>
           </div>
@@ -108,12 +114,22 @@ export const InductionReopenReadingModal = ({
               </span>{' '}
               documentos firmados
               {enrollment.reading_deadline_at
-                ? ` y su plazo ${readingExpired ? 'venció' : 'vence'} el ${formatDeadline(new Date(enrollment.reading_deadline_at))}`
+                ? ` y su plazo ${readingExpired ? 'venció' : 'vence'} el ${formatDeadline(new Date(enrollment.reading_deadline_at)).replace(/\.$/, '')}`
                 : ''}
               . Se le darán las horas indicadas a partir de ahora; el avance que ya tiene (páginas leídas y
               tiempo acumulado) se conserva.
             </p>
             )}
+            {keepsExam ? (
+              <p className="mt-2">
+                {status === 'failed'
+                  ? `No acreditó el intento ${attemptNo}${enrollment.evaluation_percentage != null ? ` (${enrollment.evaluation_percentage} %)` : ''}.`
+                  : `Tiene el intento ${attemptNo} autorizado y sin iniciar.`}{' '}
+                Se reabre como <span className="font-semibold">lectura de estudio</span>: el cuestionario{' '}
+                <span className="font-semibold">se conserva</span>
+                {status === 'failed' ? ' y, cuando termine de leer, puedes autorizarle otro intento' : ' y puede presentarlo dentro de su propia ventana'}.
+              </p>
+            ) : null}
             {hasUnstartedExam ? (
               <p className="mt-2">
                 El cuestionario que se abrió al vencer{enrollment.evaluation_status === 'expired' ? ' (y que también venció)' : ''}{' '}

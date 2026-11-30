@@ -117,6 +117,15 @@ describe('mapRosterRow acciones y alertas', () => {
     expect(allSigned.alerts).not.toContain('FIRMAS_PENDIENTES');
     expect(allSigned.actions).not.toContain('REOPEN_SIGNATURES');
   });
+  it('reprobada o con reintento autorizado sin leer -> reabrir lectura de estudio (el examen se conserva)', () => {
+    const failed = { ...dbRow, assignment_id: 9, evaluation_status: 'failed', attempt_no: 1, started_at: hoursAgo(40), submitted_at: hoursAgo(39), percentage: 70, question_count: 10, response_count: 10, reading_signed: 0 };
+    const rowFailed = mapRosterRow(failed, NOW);
+    expect(rowFailed.actions).toEqual(expect.arrayContaining(['REOPEN_READING', 'AUTHORIZE_RETRY']));
+    const retry = { ...failed, assignment_id: 10, evaluation_status: 'authorized_late', attempt_no: 2, started_at: null, submitted_at: null, percentage: null, response_count: 0 };
+    expect(mapRosterRow(retry, NOW).actions).toContain('REOPEN_READING');
+    const inProgress = { ...retry, evaluation_status: 'in_progress', started_at: hoursAgo(0.1), attempt_time_limit_minutes: 20 };
+    expect(mapRosterRow(inProgress, NOW).actions).not.toContain('REOPEN_READING');
+  });
 });
 
 describe('rosterQuerySchema', () => {

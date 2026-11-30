@@ -13,10 +13,11 @@ const canAuthorizeRetry = (item: RhInductionPhaseEnrollmentSummary): boolean =>
   item.evaluation_status !== null && RETRYABLE_EVALUATION_STATUSES.includes(item.evaluation_status);
 
 // "Reabrir lectura": lectura incompleta con documentos asignados y sin un
-// cuestionario en curso: sin examen, o examen abierto por vencimiento que nadie
-// inicio (pending, o expired si ademas se agoto su ventana). El backend
-// verifica que siga sin iniciar ni contestar.
-const REOPENABLE_EVALUATION_STATUSES: Array<string | null> = [null, 'pending', 'expired'];
+// cuestionario en curso. Sin examen o con un primer intento que nadie inicio,
+// el examen se retira; si ya reprobo, vencio tras presentarse o RH autorizo
+// otro intento, se reabre como lectura de estudio y el examen se conserva.
+// El backend decide el modo dentro de la transaccion.
+const REOPENABLE_EVALUATION_STATUSES: Array<string | null> = [null, 'pending', 'expired', 'failed', 'authorized_late'];
 
 const canReopenReading = (item: RhInductionPhaseEnrollmentSummary): boolean =>
   item.reading_total > 0 && !item.reading_completed_at && REOPENABLE_EVALUATION_STATUSES.includes(item.evaluation_status);
