@@ -63,6 +63,8 @@ export interface ReadingRecord {
   pages_seen_count: number;
   min_seconds_per_page: number;
   active_seconds: number;
+  /** Lectura generada por Induccion: su plazo lo gobierna RH, no Calidad. */
+  induction_linked: boolean;
 }
 
 export interface PublishReadingPayload {
@@ -360,7 +362,10 @@ const READING_SELECT = `
     u.full_name AS user_name,
     u.email AS user_email,
     e.area AS employee_area,
-    COALESCE(array_length(a.pages_seen, 1), 0) AS pages_seen_count
+    COALESCE(array_length(a.pages_seen, 1), 0) AS pages_seen_count,
+    EXISTS (
+      SELECT 1 FROM public.rh_induction_reading_items ri WHERE ri.acknowledgement_id = a.id
+    ) AS induction_linked
   FROM public.quality_reading_acknowledgements a
   INNER JOIN public.users u ON u.id = a.user_id
   LEFT JOIN public.employees e ON e.id = a.employee_id
@@ -384,6 +389,7 @@ const mapReading = (row: any): ReadingRecord => ({
   pages_seen_count: Number(row.pages_seen_count ?? 0),
   min_seconds_per_page: Number(row.min_seconds_per_page),
   active_seconds: Number(row.active_seconds ?? 0),
+  induction_linked: Boolean(row.induction_linked),
 });
 
 export const listReaders = async (publicationId: number): Promise<ReadingRecord[]> => {

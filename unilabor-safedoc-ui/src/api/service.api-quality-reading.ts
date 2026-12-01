@@ -3,6 +3,7 @@ import { getArrayFromPayload } from './service.shared';
 import type {
   AssignableArea,
   AssignableUser,
+  ExtendReadingDeadlineResult,
   MyReading,
   ReadingAssignment,
   RepublishCandidate,
@@ -76,6 +77,20 @@ export const cancelReadingAssignment = async (
   readingId: number,
 ): Promise<void> => {
   await api.delete(`/quality/readings/${publicationId}/readers/${readingId}`);
+};
+
+/** Amplía el plazo de una lectura sin firmar: N horas a partir de ahora, conserva el avance. */
+export const extendReadingDeadline = async (
+  publicationId: number,
+  readingId: number,
+  hours: number,
+  note?: string,
+): Promise<ExtendReadingDeadlineResult> => {
+  const response = await api.post(`/quality/readings/${publicationId}/readers/${readingId}/extend`, {
+    hours,
+    ...(note ? { note } : {}),
+  });
+  return response.data as ExtendReadingDeadlineResult;
 };
 
 // --- Sala de lectura del colaborador ----------------------------------------

@@ -17,6 +17,7 @@ import {
   type AssignReadersPayload,
 } from '../api/service.api-quality-reading';
 import { Pagination } from '../components/Pagination';
+import { ExtendReadingDeadlineModal } from '../components/quality/reading-room/ExtendReadingDeadlineModal';
 import { PublishReadingModal } from '../components/quality/reading-room/PublishReadingModal';
 import { ReadingPublicationDrawer } from '../components/quality/reading-room/ReadingPublicationDrawer';
 import { RepublishCandidatesPanel } from '../components/quality/reading-room/RepublishCandidatesPanel';
@@ -82,6 +83,7 @@ export const QualityReadingRoomPage = () => {
   const [areas, setAreas] = useState<AssignableArea[]>([]);
   const [users, setUsers] = useState<AssignableUser[]>([]);
   const [assigning, setAssigning] = useState(false);
+  const [extendingReader, setExtendingReader] = useState<ReadingAssignment | null>(null);
 
   const [candidates, setCandidates] = useState<RepublishCandidate[]>([]);
   const [republishing, setRepublishing] = useState<number | null>(null);
@@ -458,9 +460,20 @@ export const QualityReadingRoomPage = () => {
         onClose={() => setDrawerOpen(false)}
         onAssign={(payload) => void handleAssign(payload)}
         onCancelReader={(reader) => void handleCancelReader(reader)}
+        onExtendReader={setExtendingReader}
         onOpenSignedCopy={(reader) => void handleOpenSignedCopy(reader)}
         onClosePublication={(publication) => void handleClose(publication)}
       />
+      {extendingReader ? (
+        <ExtendReadingDeadlineModal
+          reader={extendingReader}
+          onClose={() => setExtendingReader(null)}
+          onExtended={() => {
+            void refreshDetail(extendingReader.publication_id);
+            void load();
+          }}
+        />
+      ) : null}
     </div>
   );
 };

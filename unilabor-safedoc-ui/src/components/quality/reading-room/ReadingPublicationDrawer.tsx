@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FileCheck2, Loader2, Lock, Search, UserPlus, X } from 'lucide-react';
+import { CalendarClock, FileCheck2, GraduationCap, Loader2, Lock, Search, UserPlus, X } from 'lucide-react';
 import type { AssignReadersPayload } from '../../../api/service.api-quality-reading';
 import {
   READER_STATUS_LABEL,
@@ -23,6 +23,7 @@ interface ReadingPublicationDrawerProps {
   onClose: () => void;
   onAssign: (payload: AssignReadersPayload) => void;
   onCancelReader: (reader: ReadingAssignment) => void;
+  onExtendReader: (reader: ReadingAssignment) => void;
   onOpenSignedCopy: (reader: ReadingAssignment) => void;
   onClosePublication: (publication: ReadingPublication) => void;
 }
@@ -37,6 +38,9 @@ const STATUS_FILTERS: Array<{ value: AcknowledgementStatus | 'all'; label: strin
 ];
 
 const PAGE_SIZE_OPTIONS = [30, 50, 70];
+
+// Estados que admiten "Ampliar plazo": todavía sin firmar ni cancelar.
+const EXTENDABLE_STATUSES: AcknowledgementStatus[] = ['pending', 'in_progress', 'read', 'expired'];
 
 type AssignMode = 'all' | 'area' | 'user';
 
@@ -80,6 +84,7 @@ export const ReadingPublicationDrawer = ({
   onClose,
   onAssign,
   onCancelReader,
+  onExtendReader,
   onOpenSignedCopy,
   onClosePublication,
 }: ReadingPublicationDrawerProps) => {
@@ -263,7 +268,30 @@ export const ReadingPublicationDrawer = ({
                       <p className="truncate text-sm font-semibold text-[var(--color-brand-700)]">{reader.user_name}</p>
                       <p className="truncate text-xs text-[var(--unilabor-neutral)]">{reader.employee_area ?? 'Sin área'}</p>
                     </div>
+                    {reader.induction_linked ? (
+                      <span
+                        title="Lectura de Inducción: su plazo lo amplía RH desde RH › Inducción"
+                        className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800"
+                      >
+                        <GraduationCap size={12} /> Inducción
+                      </span>
+                    ) : null}
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${READER_STATUS_STYLE[reader.status]}`}>{READER_STATUS_LABEL[reader.status]}</span>
+                    {publication.status === 'open' && !reader.induction_linked && EXTENDABLE_STATUSES.includes(reader.status) ? (
+                      <button
+                        type="button"
+                        onClick={() => onExtendReader(reader)}
+                        title="Ampliar plazo (conserva lo que ya leyó)"
+                        aria-label={`Ampliar el plazo de ${reader.user_name}`}
+                        className={`rounded-full border p-1.5 ${
+                          reader.status === 'expired'
+                            ? 'border-rose-200 text-rose-700 hover:bg-rose-50'
+                            : 'border-[rgba(0,65,106,0.15)] text-[var(--color-brand-700)] hover:bg-[rgba(0,65,106,0.05)]'
+                        }`}
+                      >
+                        <CalendarClock size={14} />
+                      </button>
+                    ) : null}
                     {reader.status === 'signed' ? (
                       <button
                         type="button"

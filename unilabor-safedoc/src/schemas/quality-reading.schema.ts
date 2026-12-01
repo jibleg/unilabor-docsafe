@@ -47,6 +47,26 @@ export const signReadingSchema = z
   })
   .passthrough();
 
+/**
+ * "Ampliar plazo" de una lectura sin firmar: horas a partir de ahora
+ * (1..720 = 30 dias) y motivo opcional que queda en la auditoria.
+ */
+export const EXTEND_READING_MAX_HOURS = 720;
+
+export const extendReadingDeadlineSchema = z.object({
+  hours: z.coerce
+    .number({ message: 'Las horas del nuevo plazo son obligatorias.' })
+    .int('Las horas deben ser un numero entero.')
+    .min(1, 'Debes dar al menos 1 hora.')
+    .max(EXTEND_READING_MAX_HOURS, `Maximo ${EXTEND_READING_MAX_HOURS} horas (30 dias).`),
+  note: z
+    .string()
+    .trim()
+    .max(500, 'El motivo no puede exceder 500 caracteres.')
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : undefined)),
+});
+
 export const republishSchema = z
   .object({
     deadline_hours: z.number().int().min(1).max(8760).optional(),

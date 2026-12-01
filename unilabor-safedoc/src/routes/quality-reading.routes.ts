@@ -3,6 +3,7 @@ import {
   assignReadersController,
   cancelReadingController,
   closePublicationController,
+  extendReadingDeadlineController,
   getPublicationController,
   listAssignableAreasController,
   listAssignableUsersController,
@@ -23,6 +24,7 @@ import { requirePermission, verifyToken } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
   assignReadersSchema,
+  extendReadingDeadlineSchema,
   publishReadingSchema,
   republishSchema,
   readingProgressSchema,
@@ -73,6 +75,13 @@ router.post(
 router.post('/readings/:id/close', manageReading, closePublicationController);
 
 router.delete('/readings/:id/readers/:readingId', manageReading, cancelReadingController);
+
+router.post(
+  '/readings/:id/readers/:readingId/extend',
+  manageReading,
+  validate(extendReadingDeadlineSchema),
+  extendReadingDeadlineController,
+);
 
 // El gestor puede consultar la evidencia firmada de cualquier lector.
 router.get(

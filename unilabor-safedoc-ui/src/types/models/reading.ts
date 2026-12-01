@@ -134,6 +134,18 @@ export interface ReadingAssignment {
   pages_seen_count: number;
   min_seconds_per_page: number;
   active_seconds: number;
+  /** Lectura generada por Inducción: su plazo lo amplía RH, no Calidad. */
+  induction_linked: boolean;
+}
+
+export interface ExtendReadingDeadlineResult {
+  reading_id: number;
+  publication_id: number;
+  user_id: string;
+  previous_status: AcknowledgementStatus;
+  status: AcknowledgementStatus;
+  previous_deadline_at: string | null;
+  new_deadline_at: string;
 }
 
 export interface AssignableArea {

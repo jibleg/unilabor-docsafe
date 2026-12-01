@@ -15,6 +15,7 @@ import {
   republishForNewVersion,
   type PublicationStatus,
 } from '../services/quality-reading.service';
+import { extendReadingDeadline } from '../services/quality-reading-extend.service';
 
 const parsePositiveInt = (value: unknown): number | null => {
   const parsed = Number.parseInt(String(value ?? ''), 10);
@@ -37,6 +38,9 @@ const ERROR_STATUS: Record<string, number> = {
   QUALITY_READING_NO_READERS: 400,
   QUALITY_READING_ALREADY_SIGNED: 409,
   QUALITY_READING_NO_NEW_VERSION: 409,
+  QUALITY_READING_NOT_EXTENDABLE: 409,
+  QUALITY_READING_INDUCTION_LINKED: 409,
+  QUALITY_READING_EXTEND_SHORTER: 409,
 };
 
 const mapError = (res: Response, error: any): Response | null => {
@@ -216,6 +220,49 @@ export const cancelReadingController = async (req: AuthRequest, res: Response) =
     }
     console.error('Error cancelando la lectura:', error);
     return res.status(500).json({ message: 'No se pudo cancelar la lectura.' });
+  }
+};
+
+export const extendReadingDeadlineController = async (req: AuthRequest, res: Response) => {
+  const publicationId = parsePositiveInt(req.params.id);
+  const readingId = parsePositiveInt(req.params.readingId);
+  if (!publicationId || !readingId) {
+    return res.status(400).json({ message: 'ID de publicacion o de lectura invalido.' });
+  }
+
+  const user = req.user;
+  if (!user?.id) {
+    return res.status(401).json({ message: 'Sesion invalida o expirada.' });
+  }
+
+  try {
+    const result = await extendReadingDeadline({ publicationId, readingId, hours: req.body.hours });
+    await registerAuditEvent({
+      user_id: user.id,
+      action: 'QUALITY_READING_EXTEND',
+      module_code: 'QUALITY',
+      ip_address: req.ip ?? null,
+      entity_type: 'quality_reading_acknowledgement',
+      entity_id: readingId,
+      metadata: {
+        publication_id: publicationId,
+        reader_user_id: result.user_id,
+        hours: req.body.hours,
+        previous_status: result.previous_status,
+        status: result.status,
+        previous_deadline_at: result.previous_deadline_at,
+        new_deadline_at: result.new_deadline_at,
+        note: req.body.note ?? null,
+      },
+    });
+    return res.json(result);
+  } catch (error: any) {
+    const mapped = mapError(res, error);
+    if (mapped) {
+      return mapped;
+    }
+    console.error('Error ampliando el plazo de la lectura:', error);
+    return res.status(500).json({ message: 'No se pudo ampliar el plazo de la lectura.' });
   }
 };
 
