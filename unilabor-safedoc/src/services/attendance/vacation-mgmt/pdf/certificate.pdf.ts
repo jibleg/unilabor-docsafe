@@ -1,16 +1,21 @@
 import { winAnsiSafe } from '../../../reading/reading-annex.pdf';
 import { aniosCumplidos } from '../../engine/vacations';
 import { attendanceToday } from '../../vacation-periods.service';
+import { getAttendanceSettings } from '../../attendance-settings.service';
 import { getEmployeeVacationFile } from '../employee-file.service';
+import { loadYearSummaries } from '../year-summary.service';
 import { COLORS, P_CONTENT, P_M, createPortraitKit, longDate, shortDate } from './portrait.kit';
 
 /**
  * Constancia anual de vacaciones (art. 81 LFT): antigüedad, días que le
- * corresponden por periodo y las fechas en que las disfruta o disfrutará en el año.
+ * corresponden en el año (cupos de sus dos semestres; cada año inicia en 0
+ * desde el año de arranque) y las fechas en que las disfruta o disfrutará.
  */
 export const renderCertificatePdf = async (employeeId: number, year: number): Promise<{ pdf: Buffer; fileName: string }> => {
   const file = await getEmployeeVacationFile(employeeId);
   const today = await attendanceToday();
+  const { vacations_start_year: startYear } = await getAttendanceSettings();
+  const summary = year >= startYear ? (await loadYearSummaries(year, employeeId)).get(employeeId) ?? null : null;
   const kit = await createPortraitKit(`Constancia de vacaciones ${year} ${file.profile.full_name}`);
   if (kit.logo) kit.image(kit.logo, P_M, kit.y(), 130, 50);
   kit.move(60);
@@ -27,16 +32,27 @@ export const renderCertificatePdf = async (employeeId: number, year: number): Pr
     ['Antigüedad cumplida', `${seniority} año(s) al ${longDate(today)}`],
   ]);
   kit.move(12);
-  kit.text('Días que corresponden por periodo', { font: kit.bold, size: 10.5 });
-  const periods = file.legal.periods.filter((period) => Number(period.period_start_date.slice(0, 4)) <= year);
-  if (periods.length === 0) kit.text('Aún no cumple su primer año de servicio: no tiene periodos de vacaciones.', { size: 9.5 });
-  kit.pairs(
-    periods.map((period) => [
-      `Año ${period.seniority_year} (desde ${shortDate(period.period_start_date)})`,
-      `Derecho ${period.days_entitled} · Ajuste ${period.days_adjustment} · Tomados ${period.days_taken} · Saldo ${period.balance}`,
-    ]),
-    200,
-  );
+  kit.text(`Días que corresponden en ${year}`, { font: kit.bold, size: 10.5 });
+  if (!summary) {
+    kit.text(
+      `En SafeDoc las vacaciones se calculan a partir de ${startYear}; los días de ${year} se rigen por el registro anterior de Recursos Humanos.`,
+      { size: 9.5 },
+    );
+  } else if (!summary.semesters.some((semester) => semester.eligible)) {
+    kit.text(`Aún no cumple su primer año de servicio al inicio de los semestres de ${year}: no le corresponden vacaciones en el año.`, { size: 9.5 });
+  } else {
+    kit.pairs(
+      summary.semesters.map((semester) => [
+        `${semester.half === 1 ? 'Enero a junio' : 'Julio a diciembre'} ${year}`,
+        semester.eligible
+          ? `Antigüedad ${semester.seniority_years} año(s) · ${semester.annual_entitlement} días al año · cupo ${semester.quota_days + semester.adjustment_days}` +
+            `${semester.carried_in_days ? ` + ${semester.carried_in_days} del semestre anterior` : ''}${semester.projected ? ' (proyección)' : ''}`
+          : 'Sin vacaciones: aún no cumple un año de servicio',
+      ]),
+      200,
+    );
+    kit.pairs([[`Total ${year}`, `${summary.total_days} día(s) · ocupados ${summary.used_days} · en espera ${summary.pending_days} · disponibles ${summary.available_days}`]], 200);
+  }
   kit.move(12);
   kit.text(`Fechas de vacaciones en ${year}`, { font: kit.bold, size: 10.5 });
   const inYear = file.incidents
@@ -53,7 +69,7 @@ export const renderCertificatePdf = async (employeeId: number, year: number): Pr
     200,
   );
   kit.move(10);
-  kit.text(`Saldo de vacaciones a la fecha: ${file.legal.balance.balance} día(s).`, { font: kit.bold, size: 10 });
+  if (summary) kit.text(`Saldo de vacaciones de ${year} a la fecha: ${summary.available_days} día(s). Cada año inicia en 0.`, { font: kit.bold, size: 10 });
   kit.move(40);
   kit.ensure(70);
   const top = kit.y();

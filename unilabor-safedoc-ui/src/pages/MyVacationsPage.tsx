@@ -123,7 +123,8 @@ export const MyVacationsPage = () => {
   if (error && !overview) return <p className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}</p>;
   if (!overview) return null;
   const current = overview.semesters.find((item) => item.semester.id === semesterId) ?? overview.semesters[0];
-  const year = Number(overview.today.slice(0, 4));
+  // Constancia del año de vacaciones vigente (desde el arranque; hoy 2027).
+  const year = overview.year_summaries.current_year;
   const currentYear = overview.year_summaries.years.find((item) => item.year === overview.year_summaries.current_year);
 
   return (

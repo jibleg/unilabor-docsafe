@@ -70,7 +70,8 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
     load();
     onChanged();
   };
-  const year = Number(today.slice(0, 4));
+  // Constancia del año de vacaciones vigente (desde el arranque; hoy 2027).
+  const year = shown?.current_year ?? Number(today.slice(0, 4));
 
   return (
     <DrawerShell open={employeeId !== null} title={shown?.profile.full_name ?? 'Colaborador'} subtitle={shown ? [shown.profile.position, shown.profile.branch_name].filter(Boolean).join(' · ') : undefined} onClose={onClose} widthClass="max-w-3xl">

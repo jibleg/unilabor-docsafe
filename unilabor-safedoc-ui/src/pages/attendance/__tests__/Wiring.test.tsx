@@ -72,7 +72,7 @@ describe('modulos', () => {
     );
     const card = screen.getByRole('heading', { name: 'Control de Asistencias' }).closest('button') as HTMLButtonElement;
     expect(card).toBeInTheDocument();
-    expect(screen.getByText('Módulo de Asistencias')).toBeInTheDocument();
+    expect(screen.getByText('Asistencias')).toBeInTheDocument();
     card.click();
     expect(await screen.findByText('destino-asistencias')).toBeInTheDocument();
     expect(useAuthStore.getState().activeModule).toBe('ATTENDANCE');
