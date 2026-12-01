@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { getApiErrorMessage, login } from '../api/service';
 import { FormFieldError } from '../components/FormFieldError';
@@ -7,18 +8,25 @@ import { useNativeFormValidation } from '../hooks/useNativeFormValidation';
 import { useAuthStore } from '../store/useAuthStore';
 import { tokenRequiresPasswordChange } from '../utils/auth';
 import unilaborIcon from '../assets/icono-UNILABOR.png';
-import loginPageBackground from '../assets/login-page-v1-optimized.jpg';
+import { LoginShowcase } from '../components/auth/LoginShowcase';
+import { AuroraBackground } from '../components/brand/AuroraBackground';
 import { getModuleHomePath } from '../utils/modules';
 
-const moduleHighlights = [
-  ['CALIDAD', 'Control documental institucional y trazabilidad de calidad.'],
-  ['RH', 'Expediente digital del colaborador y gestión documental de personal.'],
-  ['Gestión de Activos', 'Inventario y equipos (ISO 15189), mantenimiento, calibración y mesa de ayuda.'],
-] as const;
+const EASE = [0.22, 1, 0.36, 1] as const;
+/** Borde del formulario: recorre los colores de los modulos. */
+const BORDER_GRADIENT = 'conic-gradient(from 0deg, #0ea5a4, #8b5cf6, #ec4899, #f59e0b, #0ea5e9, #4f46e5, #0ea5a4)';
+
+const inputClass = (hasError: boolean, withRightIcon: boolean) =>
+  `peer w-full rounded-2xl border py-3.5 pl-11 ${withRightIcon ? 'pr-11' : 'pr-4'} text-sm text-[var(--unilabor-ink)] outline-none transition duration-200 ${
+    hasError
+      ? 'border-rose-300 bg-rose-50 placeholder:text-rose-300 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/15'
+      : 'border-[rgba(0,65,106,0.12)] bg-white/80 placeholder:text-slate-400 hover:border-[rgba(0,65,106,0.22)] focus:border-[#8b5cf6] focus:bg-white focus:ring-4 focus:ring-[rgba(139,92,246,0.15)]'
+  }`;
 
 export const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const reduce = useReducedMotion() ?? false;
   const setAuth = useAuthStore((state) => state.setAuth);
   const token = useAuthStore((state) => state.token);
   const user = useAuthStore((state) => state.user);
@@ -100,128 +108,82 @@ export const LoginPage = () => {
   }
 
   return (
-    <div className="relative isolate flex h-dvh overflow-hidden bg-[linear-gradient(180deg,#f8fbfd_0%,#eef5fa_52%,#dbe8f2_100%)] text-[var(--unilabor-ink)]">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <img
-          src={loginPageBackground}
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full object-cover object-center opacity-[0.28] sm:object-[center_22%] sm:opacity-[0.34] lg:object-[center_center] lg:opacity-[0.4] xl:opacity-[0.46]"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(248,251,253,0.36)_0%,rgba(238,245,250,0.44)_52%,rgba(219,232,242,0.52)_100%)]" />
-      </div>
+    <div className="relative isolate flex h-dvh overflow-hidden bg-[linear-gradient(160deg,#f8fbfd_0%,#eef4fb_45%,#e6eef8_100%)] text-[var(--unilabor-ink)]">
+      <AuroraBackground reduce={reduce} />
 
-      <section className="relative hidden overflow-hidden border-r border-[rgba(0,65,106,0.08)] bg-[linear-gradient(135deg,rgba(255,255,255,0.48)_0%,rgba(238,245,250,0.56)_52%,rgba(219,232,242,0.66)_100%)] lg:flex lg:h-dvh lg:w-1/2">
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.18)_0%,rgba(238,245,250,0.26)_52%,rgba(219,232,242,0.36)_100%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(124,173,211,0.24),transparent_25%),radial-gradient(circle_at_bottom_left,rgba(191,212,230,0.28),transparent_30%)]" />
-
-        <div className="relative z-10 flex h-full w-full flex-col justify-between overflow-y-auto p-8 xl:p-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div>
-            <div className="inline-flex items-center gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 px-4 py-2 backdrop-blur-md shadow-xl shadow-[rgba(0,65,106,0.08)] transition-all duration-300 hover:-translate-y-0.5">
-              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-1 shadow-[0_8px_18px_rgba(0,65,106,0.08)] xl:h-11 xl:w-11">
-                <img
-                  src={unilaborIcon}
-                  alt="Icono Unilabor"
-                  className="h-full w-full object-contain"
-                />
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-[0.30em] text-[var(--unilabor-neutral)]">ISO 15189:2022</p>
-                <h1 className="text-xl font-semibold text-[var(--color-brand-700)]">Gestión Documental</h1>
-              </div>
-            </div>
-
-            <div className="mt-8 max-w-xl">
-              <p className="text-sm uppercase tracking-[0.35em] text-[var(--color-brand-500)]">UNILABOR en la nube</p>
-              <h2 className="mt-4 text-4xl font-black leading-tight text-[var(--color-brand-700)] xl:text-5xl">
-                Sistema electrónico documental ISO 15189:2022
-              </h2>
-              <p className="mt-6 text-base leading-8 text-[var(--unilabor-neutral)] xl:text-lg">
-                Centraliza procedimientos, formatos, evidencias, versiones y aprobaciones en una sola plataforma segura, moderna y trazable.
-              </p>
-            </div>
-
-            <div className="mt-8 grid max-w-2xl grid-cols-1 gap-4 md:grid-cols-2">
-              {moduleHighlights.map(([title, text]) => (
-                <div
-                  key={title}
-                  className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/78 p-5 backdrop-blur-md shadow-lg shadow-[rgba(0,65,106,0.06)]"
-                >
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--color-brand-500)]">
-                    Módulo
-                  </p>
-                  <h3 className="mt-2 text-lg font-bold text-[var(--color-brand-700)]">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[var(--unilabor-neutral)]">{text}</p>
-                </div>
-              ))}
-            </div>
-
-          </div>
-
-        </div>
+      <section className="relative hidden h-dvh overflow-y-auto lg:flex lg:w-[55%] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <LoginShowcase reduce={reduce} />
       </section>
 
-      <section className="relative flex h-dvh w-full items-center justify-center overflow-hidden bg-[linear-gradient(180deg,rgba(248,251,253,0.34)_0%,rgba(238,245,250,0.44)_52%,rgba(219,232,242,0.52)_100%)] px-6 py-6 sm:px-10 lg:w-1/2 lg:py-8">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(248,251,253,0.12)_0%,rgba(238,245,250,0.22)_52%,rgba(219,232,242,0.32)_100%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,173,211,0.2),transparent_30%),linear-gradient(180deg,transparent,rgba(191,212,230,0.2))]" />
-        <div className="w-full max-w-md overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="mb-6 lg:hidden">
-            <div className="inline-flex items-center gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 px-4 py-2 shadow-xl shadow-[rgba(0,65,106,0.08)]">
-              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-1 shadow-[0_8px_18px_rgba(0,65,106,0.08)] sm:h-10 sm:w-10">
-                <img
-                  src={unilaborIcon}
-                  alt="Icono Unilabor"
-                  className="h-full w-full object-contain"
-                />
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-[0.30em] text-[var(--unilabor-neutral)]">UNILABOR</p>
-                <h1 className="text-lg font-semibold text-[var(--color-brand-700)]">Gestión Documental</h1>
-              </div>
+      <section className="relative flex h-dvh w-full items-center justify-center overflow-y-auto px-6 py-6 sm:px-10 lg:w-[45%] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 24, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
+          className="w-full max-w-md"
+        >
+          <div className="mb-6 flex items-center gap-3 lg:hidden">
+            <img src={unilaborIcon} alt="UNILABOR" className="h-11 w-11 rounded-2xl bg-white p-1.5 shadow-lg shadow-[rgba(0,65,106,0.12)]" />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.3em] text-[var(--color-brand-500)]">SafeDoc · UNILABOR</p>
+              <p className="text-sm font-semibold text-[var(--color-brand-700)]">Sistema electrónico documental</p>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/88 shadow-2xl shadow-[rgba(0,65,106,0.12)] backdrop-blur-xl">
-            <div className="h-2 w-full bg-[linear-gradient(90deg,#00416a_0%,#0069a6_48%,#7cadd3_100%)]" />
-            <div className="p-8 sm:p-9">
-              <div>
-                <p className="text-sm uppercase tracking-[0.30em] text-[var(--color-brand-300)]">Bienvenido</p>
-                <h2 className="mt-3 text-3xl font-bold tracking-tight text-[var(--color-brand-700)]">Iniciar sesión</h2>
-                <p className="mt-3 text-sm leading-6 text-[var(--unilabor-neutral)]">
-                  Accede al portal centralizado para administrar documentos, políticas, procedimientos y registros de calidad.
-                </p>
-              </div>
+          {/* Borde animado con los colores de los modulos */}
+          <div className="relative overflow-hidden rounded-[1.75rem] p-[1.5px] shadow-[0_30px_80px_-30px_rgba(0,65,106,0.45)]">
+            <motion.div
+              className="absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2"
+              style={{ background: BORDER_GRADIENT }}
+              animate={reduce ? undefined : { rotate: 360 }}
+              transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
+              aria-hidden="true"
+            />
+            <div className="relative rounded-[1.7rem] bg-white p-8 sm:p-10">
+              <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#8b5cf6]">Bienvenido</p>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-[var(--color-brand-700)]">Iniciar sesión</h2>
+              <p className="mt-2 text-sm leading-6 text-[var(--unilabor-neutral)]">Entra con tu correo institucional para continuar.</p>
 
               <form
                 onSubmit={handleSubmit}
                 onInvalidCapture={validation.handleInvalid}
                 onChangeCapture={validation.handleChange}
-                className="mt-6 space-y-4.5"
+                className="mt-7 space-y-5"
               >
-                {infoMessage && (
-                  <div className="rounded-2xl border border-[rgba(124,173,211,0.24)] bg-[rgba(191,212,230,0.24)] px-4 py-3 text-sm text-[var(--color-brand-700)]">
-                    {infoMessage}
-                  </div>
-                )}
-
-                {error && (
-                  <div className="rounded-2xl border border-red-500/20 bg-red-50 px-4 py-3 text-sm text-red-700">
-                    {error}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {infoMessage ? (
+                    <motion.div
+                      key="info"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="rounded-2xl border border-[rgba(124,173,211,0.3)] bg-[rgba(191,212,230,0.25)] px-4 py-3 text-sm text-[var(--color-brand-700)]"
+                    >
+                      {infoMessage}
+                    </motion.div>
+                  ) : null}
+                  {error ? (
+                    <motion.div
+                      key={`error-${error}`}
+                      role="alert"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={reduce ? { opacity: 1, height: 'auto' } : { opacity: 1, height: 'auto', x: [0, -8, 8, -5, 5, 0] }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.45 }}
+                      className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+                    >
+                      {error}
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-[var(--color-brand-700)]">
+                  <label htmlFor="login-email" className="mb-2 block text-sm font-semibold text-[var(--color-brand-700)]">
                     Correo institucional <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
-                    <Mail
-                      className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 ${
-                        emailError ? 'text-rose-500' : 'text-slate-500'
-                      }`}
-                      size={18}
-                    />
                     <input
+                      id="login-email"
                       type="email"
                       required
                       autoComplete="email"
@@ -231,11 +193,13 @@ export const LoginPage = () => {
                       data-value-missing="Ingresa tu correo."
                       data-type-mismatch="Ingresa un correo válido."
                       {...validation.getFieldProps('email')}
-                      className={`w-full rounded-2xl border py-3.5 pl-11 pr-4 text-sm text-[var(--unilabor-ink)] outline-none transition ${
-                        emailError
-                          ? 'border-rose-300 bg-rose-50 placeholder:text-rose-300 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20'
-                          : 'border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]'
+                      className={inputClass(Boolean(emailError), false)}
+                    />
+                    <Mail
+                      className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${
+                        emailError ? 'text-rose-500' : 'text-slate-400 peer-focus:text-[#8b5cf6]'
                       }`}
+                      size={18}
                     />
                   </div>
                   <FormFieldError id="email-error" message={emailError} />
@@ -243,42 +207,36 @@ export const LoginPage = () => {
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <label className="block text-sm font-medium text-[var(--color-brand-700)]">
+                    <label htmlFor="login-password" className="block text-sm font-semibold text-[var(--color-brand-700)]">
                       Contraseña <span className="text-rose-500">*</span>
                     </label>
-                    <Link
-                      to="/forgot-password"
-                      className="text-sm text-[var(--color-brand-500)] transition hover:text-[var(--color-brand-700)]"
-                    >
+                    <Link to="/forgot-password" className="text-sm font-medium text-[var(--color-brand-500)] transition hover:text-[#8b5cf6]">
                       Olvidé mi contraseña
                     </Link>
                   </div>
                   <div className="relative">
-                    <Lock
-                      className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 ${
-                        passwordError ? 'text-rose-500' : 'text-slate-500'
-                      }`}
-                      size={18}
-                    />
                     <input
+                      id="login-password"
                       type={showPassword ? 'text' : 'password'}
                       required
                       autoComplete="current-password"
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
-                      placeholder="************"
+                      placeholder="••••••••••••"
                       data-value-missing="Ingresa tu contraseña."
                       {...validation.getFieldProps('password')}
-                      className={`w-full rounded-2xl border py-3.5 pl-11 pr-11 text-sm text-[var(--unilabor-ink)] outline-none transition ${
-                        passwordError
-                          ? 'border-rose-300 bg-rose-50 placeholder:text-rose-300 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20'
-                          : 'border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]'
+                      className={inputClass(Boolean(passwordError), true)}
+                    />
+                    <Lock
+                      className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${
+                        passwordError ? 'text-rose-500' : 'text-slate-400 peer-focus:text-[#8b5cf6]'
                       }`}
+                      size={18}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((visible) => !visible)}
-                      className="absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded-lg p-1 text-slate-500 transition hover:text-[var(--color-brand-700)]"
+                      className="absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded-lg p-1 text-slate-400 transition hover:text-[var(--color-brand-700)]"
                       aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                       title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     >
@@ -288,39 +246,37 @@ export const LoginPage = () => {
                   <FormFieldError id="password-error" message={passwordError} />
                 </div>
 
-
-                <button
+                <motion.button
                   type="submit"
                   disabled={!canSubmit}
-                  className="w-full rounded-2xl bg-[linear-gradient(135deg,#00416a_0%,#0069a6_58%,#7cadd3_100%)] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[rgba(0,65,106,0.24)] transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:translate-y-0 disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
+                  whileHover={canSubmit && !reduce ? { y: -2 } : undefined}
+                  whileTap={canSubmit ? { scale: 0.98 } : undefined}
+                  className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-[linear-gradient(120deg,#1e73b4_0%,#6d28d9_55%,#be185d_100%)] bg-[length:200%_100%] bg-left px-4 py-3.5 text-sm font-bold text-white shadow-[0_16px_36px_-14px_rgba(109,40,217,0.6)] transition-[background-position,box-shadow] duration-500 hover:bg-right disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
                 >
+                  {canSubmit && !reduce ? (
+                    <span
+                      className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/40 to-transparent transition-all duration-700 group-hover:left-[120%]"
+                      aria-hidden="true"
+                    />
+                  ) : null}
                   {loading ? (
-                    <span className="inline-flex items-center gap-2">
-                      <Loader2 size={18} className="animate-spin" /> Validando acceso...
-                    </span>
+                    <>
+                      <Loader2 size={18} className="animate-spin" /> Validando acceso…
+                    </>
                   ) : (
-                    'Entrar al sistema'
+                    <>
+                      Entrar al sistema <ArrowRight size={17} className="transition-transform duration-300 group-hover:translate-x-1" />
+                    </>
                   )}
-                </button>
+                </motion.button>
               </form>
-
-              <div className="mt-6 grid grid-cols-3 gap-3">
-                {['ISO-15189', 'Trazabilidad', 'Control'].map((item) => (
-                  <div
-                    key={item}
-                    className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[linear-gradient(180deg,rgba(191,212,230,0.34),rgba(255,255,255,0.95))] px-3 py-4 text-center transition-all duration-300 hover:border-[rgba(124,173,211,0.35)]"
-                  >
-                    <p className="text-xs font-semibold text-[var(--color-brand-700)]">{item}</p>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
 
-          <p className="mt-4 text-center text-xs leading-5 text-[var(--unilabor-neutral)]">
-            Copyright 2026 UNILABOR. Plataforma de gestión documental para entornos regulados, clínicos y administrativos.
+          <p className="mt-5 text-center text-xs leading-5 text-[var(--unilabor-neutral)]">
+            © {new Date().getFullYear()} UNILABOR · Plataforma de gestión documental para entornos regulados y clínicos.
           </p>
-        </div>
+        </motion.div>
       </section>
     </div>
   );

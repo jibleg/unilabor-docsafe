@@ -1,84 +1,11 @@
-import { ArrowUpRight, BadgeCheck, Boxes, Fingerprint, Handshake, ShieldCheck, Sparkles, UsersRound, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
+import { AuroraBackground } from '../components/brand/AuroraBackground';
+import { moduleGradient, moduleVisuals } from '../components/brand/moduleVisuals';
 import type { ModuleAccess, ModuleCode } from '../types/models';
 import { getModuleHomePath } from '../utils/modules';
-
-interface ModuleVisual {
-  icon: LucideIcon;
-  eyebrow: string;
-  description: string;
-  /** Nombre a mostrar; si se define prevalece sobre el de la BD (titulo mas corto). */
-  name?: string;
-  /** Paleta del card: degradado [desde, hasta] y color del resplandor. */
-  from: string;
-  to: string;
-  glow: string;
-}
-
-const moduleVisuals: Record<ModuleCode, ModuleVisual> = {
-  QUALITY: {
-    icon: BadgeCheck,
-    eyebrow: 'Calidad',
-    description: 'Gestión documental institucional, control de calidad y trazabilidad operativa.',
-    from: '#0ea5a4',
-    to: '#0b7a75',
-    glow: 'rgba(14,165,164,0.35)',
-  },
-  RH: {
-    icon: UsersRound,
-    eyebrow: 'Recursos Humanos',
-    description: 'Expediente digital del colaborador, inducción, competencia y gestión de personal.',
-    from: '#8b5cf6',
-    to: '#6d28d9',
-    glow: 'rgba(139,92,246,0.35)',
-  },
-  HELPDESK: {
-    icon: Boxes,
-    eyebrow: 'Activos',
-    name: 'Gestión de Activos',
-    description: 'Inventario y ciclo de vida de activos (ISO 15189), mantenimiento, calibración y mesa de ayuda.',
-    from: '#f59e0b',
-    to: '#d97706',
-    glow: 'rgba(245,158,11,0.35)',
-  },
-  ADMIN: {
-    icon: ShieldCheck,
-    eyebrow: 'Administración',
-    name: 'Administración del sistema',
-    description: 'Usuarios, roles y permisos, y consulta de la bitácora de auditoría.',
-    from: '#4f46e5',
-    to: '#312e81',
-    glow: 'rgba(79,70,229,0.35)',
-  },
-  PROVIDERS: {
-    icon: Handshake,
-    eyebrow: 'Acuerdos',
-    name: 'Prestación de servicios',
-    description: 'Contratos y convenios con proveedores y clientes: vigencia, derogación y trazabilidad.',
-    from: '#0ea5e9',
-    to: '#1e73b4',
-    glow: 'rgba(14,165,233,0.35)',
-  },
-  ATTENDANCE: {
-    icon: Fingerprint,
-    eyebrow: 'Asistencias',
-    name: 'Control de Asistencias',
-    description: 'Horarios, checadas de relojes, incidencias y vacaciones del personal por sucursal.',
-    from: '#ec4899',
-    to: '#be185d',
-    glow: 'rgba(236,72,153,0.35)',
-  },
-};
-
-/** Manchas de color del fondo (se mueven lento; quietas si el sistema pide menos movimiento). */
-const AURORAS = [
-  { color: 'rgba(14,165,164,0.28)', className: 'left-[-10%] top-[-12%] h-[28rem] w-[28rem]', x: [0, 60, 0], y: [0, 40, 0] },
-  { color: 'rgba(139,92,246,0.25)', className: 'right-[-8%] top-[8%] h-[26rem] w-[26rem]', x: [0, -50, 0], y: [0, 60, 0] },
-  { color: 'rgba(236,72,153,0.20)', className: 'bottom-[-14%] left-[20%] h-[30rem] w-[30rem]', x: [0, 40, 0], y: [0, -50, 0] },
-  { color: 'rgba(245,158,11,0.18)', className: 'bottom-[-10%] right-[5%] h-[22rem] w-[22rem]', x: [0, -30, 0], y: [0, -30, 0] },
-];
 
 const greeting = (date: Date): string => {
   const hour = date.getHours();
@@ -102,7 +29,7 @@ const ModuleCard = ({
 }) => {
   const visual = moduleVisuals[moduleAccess.code];
   const Icon = visual.icon;
-  const gradient = `linear-gradient(135deg, ${visual.from}, ${visual.to})`;
+  const gradient = moduleGradient(visual);
 
   return (
     <motion.button
@@ -222,19 +149,7 @@ export const ModuleSelectorPage = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(160deg,#f8fbfd_0%,#eef4fb_45%,#e6eef8_100%)] px-6 py-10 text-[var(--unilabor-ink)]">
-      {/* Fondo: auroras de color y reticula sutil */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        {AURORAS.map((aurora, index) => (
-          <motion.span
-            key={index}
-            className={`absolute rounded-full blur-3xl ${aurora.className}`}
-            style={{ background: aurora.color }}
-            animate={reduce ? undefined : { x: aurora.x, y: aurora.y }}
-            transition={{ duration: 18 + index * 4, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        ))}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(0,65,106,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,65,106,0.05)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
-      </div>
+      <AuroraBackground reduce={reduce} />
 
       <div className="relative mx-auto max-w-6xl">
         <motion.header
