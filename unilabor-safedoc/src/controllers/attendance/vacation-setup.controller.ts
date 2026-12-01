@@ -12,6 +12,7 @@ import {
   deactivateCalendarDay,
   deactivateCalendarDays,
   listCalendarMarks,
+  setCollectiveDeduction,
   listPositionKeys,
 } from '../../services/attendance/vacation-mgmt/calendar.service';
 import { applyCollectiveDays } from '../../services/attendance/vacation-mgmt/collective.service';
@@ -28,7 +29,7 @@ import { renderVacationDocumentPdf } from '../../services/attendance/vacation-mg
 import {
   adjustAllotment,
   closeWindow,
-  computeAllotments,
+  calculateYearVacations,
   createSemester,
   getSemester,
   listSemesters,
@@ -89,11 +90,16 @@ export const remind = handle('No se pudo enviar el recordatorio', async (req, re
   res.json({ notified });
 });
 
-export const recomputeAllotments = handle('No se pudieron recalcular los cupos', async (req, res) => {
-  const id = idParam(req);
-  const employees = await computeAllotments(id);
-  audit(req, 'attendance_vacation_allotments_recomputed', { type: 'attendance_vacation_semester', id }, { employees });
-  res.json({ employees });
+export const calculateYearHandler = handle('No se pudieron calcular las vacaciones', async (req, res) => {
+  const { year } = req.body as { year: number };
+  const result = await calculateYearVacations(year);
+  audit(
+    req,
+    'attendance_vacation_year_calculated',
+    { type: 'attendance_vacation_semester', id: result.semesters[0]?.id ?? null },
+    { ...result },
+  );
+  res.json(result);
 });
 
 export const adjustAllotmentHandler = handle('No se pudo ajustar el cupo', async (req, res) => {
@@ -143,6 +149,18 @@ export const deactivateCalendarDaysHandler = handle('No se pudieron retirar los 
     'attendance_vacation_calendar_days_retired',
     { type: 'attendance_vacation_calendar_day' },
     { ids: rows.map((row) => row.id), dates: rows.map((row) => row.date), kinds: [...new Set(rows.map((row) => row.kind))] },
+  );
+  res.json(rows);
+});
+
+export const setCollectiveDeductionHandler = handle('No se pudo cambiar si los dias descuentan', async (req, res) => {
+  const { ids, deducts_vacation: deducts } = req.body as { ids: number[]; deducts_vacation: boolean };
+  const rows = await setCollectiveDeduction(ids, deducts, userIdOf(req));
+  audit(
+    req,
+    'attendance_vacation_collective_deduction_changed',
+    { type: 'attendance_vacation_calendar_day' },
+    { ids: rows.map((row) => row.id), dates: rows.map((row) => row.date), deducts_vacation: deducts },
   );
   res.json(rows);
 });

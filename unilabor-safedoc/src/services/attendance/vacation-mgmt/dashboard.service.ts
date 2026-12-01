@@ -268,7 +268,7 @@ export const listEmployeesForSemester = async (filter: EmployeesFilter) => {
   const count = Number(total.rows[0]?.count ?? 0);
   const data: EmployeeRow[] = rows.map((row) => {
     const year = years.get(Number(row.employee_id));
-    // Sin foto del semestre (ventana sin abrir) se muestra el cupo proyectado.
+    // Sin cupos calculados («Calcular vacaciones» pendiente) se muestra el cupo proyectado.
     const status = statuses.get(Number(row.employee_id)) ?? year?.semesters[semester.half - 1];
     return {
       employee_id: Number(row.employee_id),

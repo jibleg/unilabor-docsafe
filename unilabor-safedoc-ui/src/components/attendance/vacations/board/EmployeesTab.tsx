@@ -24,7 +24,7 @@ interface EmployeesTabProps {
 
 const PAGE_SIZES = [30, 50, 70];
 
-const Toggle = ({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) => (
+export const Toggle = ({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) => (
   <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--unilabor-ink)]">
     <input
       type="checkbox"
@@ -121,7 +121,7 @@ export const EmployeesTab = ({ semesterId, year, branchId, canManage, canEditHir
         {loading ? <Loader2 size={16} className="animate-spin text-[var(--unilabor-neutral)]" aria-hidden="true" /> : null}
       </div>
       {result && !result.computed ? (
-        <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">La ventana del semestre aún no se abre: el cupo que se muestra es una proyección y se fija al abrirla.</p>
+        <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">RH aún no calcula las vacaciones de este semestre: el cupo que se muestra es una proyección. Se fija con «Calcular vacaciones» (pestaña Semestre).</p>
       ) : null}
       {/* Desplazamiento propio con altura de la ventana: el encabezado queda fijo al bajar. */}
       <div className="max-h-[calc(100vh-16rem)] min-h-[16rem] overflow-auto">
@@ -170,7 +170,7 @@ export const EmployeesTab = ({ semesterId, year, branchId, canManage, canEditHir
                 </td>
                 <td className="px-4 py-2 text-xs">{row.seniority_years}</td>
                 <td className="px-4 py-2 text-xs">{row.annual_entitlement}</td>
-                <td className="px-4 py-2 text-xs" title={row.projected ? 'Proyección: se fija al abrir la ventana' : undefined}>
+                <td className="px-4 py-2 text-xs" title={row.projected ? 'Proyección: se fija con «Calcular vacaciones»' : undefined}>
                   {row.quota_days + row.carried_in_days + row.adjustment_days}
                   {row.projected ? <span className="text-[var(--unilabor-neutral)]">*</span> : null}
                 </td>

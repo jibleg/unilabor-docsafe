@@ -135,7 +135,8 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
                 <tr><th className="py-1">Semestre</th><th>Derecho</th><th>Cupo</th><th>Arrastre</th><th>Ajuste</th><th>Usado</th><th>En análisis</th><th>Libre</th><th /></tr>
               </thead>
               <tbody>
-                {shown.allotments.map((row) => (
+                {/* El semestre más reciente arriba (start_date en ISO: el orden de texto es cronológico). */}
+                {[...shown.allotments].sort((a, b) => b.start_date.localeCompare(a.start_date)).map((row) => (
                   <tr key={row.semester_id} className="border-t border-[rgba(0,65,106,0.05)]">
                     <td className="py-1">{row.label}{!row.eligible ? ' · sin derecho aún' : ''}</td>
                     <td>{row.annual_entitlement}</td>
@@ -157,7 +158,7 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
                     </td>
                   </tr>
                 ))}
-                {shown.allotments.length === 0 ? <tr><td colSpan={9} className="py-2 text-[var(--unilabor-neutral)]">Sin cupos: la ventana del semestre aún no se abre.</td></tr> : null}
+                {shown.allotments.length === 0 ? <tr><td colSpan={9} className="py-2 text-[var(--unilabor-neutral)]">Sin cupos: RH aún no pulsa «Calcular vacaciones» para este año.</td></tr> : null}
               </tbody>
             </table>
           </section>

@@ -1,7 +1,7 @@
 import pool from '../../../config/db';
 import type { Queryable } from '../../../utils/transaction';
 import { getAttendanceSettings } from '../attendance-settings.service';
-import { invalid, notFound } from '../attendance-errors';
+import { conflict, invalid, notFound } from '../attendance-errors';
 import { addDays } from '../engine/time';
 import {
   holidayAdjacentDays,
@@ -19,6 +19,8 @@ import {
 export interface CalendarDayRow extends CalendarMark {
   id: number;
   is_active: boolean;
+  /** Solo dias colectivos: false = descanso concedido por el DG (no descuenta vacaciones). */
+  deductsVacation: boolean;
   updated_at: string;
 }
 
@@ -32,6 +34,7 @@ interface MarkDbRow {
   position_keys: string[] | null;
   branch_ids: string[] | null;
   is_active: boolean;
+  deducts_vacation: boolean;
   updated_at: Date;
 }
 
@@ -43,12 +46,13 @@ const toMark = (row: MarkDbRow): CalendarDayRow => ({
   positionKeys: row.position_keys && row.position_keys.length ? row.position_keys : null,
   branchIds: row.branch_ids && row.branch_ids.length ? row.branch_ids.map(Number) : null,
   is_active: row.is_active,
+  deductsVacation: row.deducts_vacation,
   updated_at: row.updated_at.toISOString(),
 });
 
 export const listCalendarMarks = async (from: string, to: string, db: Queryable = pool): Promise<CalendarDayRow[]> => {
   const { rows } = await db.query<MarkDbRow>(
-    `SELECT id::text, day_date::text, kind, label, position_keys, branch_ids::text[] AS branch_ids, is_active, updated_at
+    `SELECT id::text, day_date::text, kind, label, position_keys, branch_ids::text[] AS branch_ids, is_active, deducts_vacation, updated_at
        FROM attendance.vacation_calendar_days
       WHERE is_active AND day_date BETWEEN $1::date AND $2::date
       ORDER BY day_date, kind`,
@@ -82,6 +86,8 @@ export interface CalendarDayInput {
   label: string;
   position_keys?: string[] | undefined;
   branch_ids?: number[] | undefined;
+  /** Solo dias colectivos; por omision descuentan. */
+  deducts_vacation?: boolean | undefined;
 }
 
 const MAX_RANGE_DAYS = 62;
@@ -107,13 +113,14 @@ export const createCalendarDays = async (input: CalendarDayInput, userId: string
   }
   const branchIds = input.branch_ids && input.branch_ids.length ? input.branch_ids : null;
   const { rows } = await pool.query<MarkDbRow>(
-    `INSERT INTO attendance.vacation_calendar_days (day_date, kind, label, position_keys, branch_ids, created_by_user_id, updated_by_user_id)
-     SELECT d::date, $2, $3, $4::text[], $5::bigint[], $6, $6
+    `INSERT INTO attendance.vacation_calendar_days
+       (day_date, kind, label, position_keys, branch_ids, deducts_vacation, created_by_user_id, updated_by_user_id)
+     SELECT d::date, $2, $3, $4::text[], $5::bigint[], $7, $6, $6
        FROM unnest($1::date[]) AS d
       WHERE NOT EXISTS (
         SELECT 1 FROM attendance.vacation_calendar_days x WHERE x.day_date = d::date AND x.kind = $2 AND x.is_active)
-     RETURNING id::text, day_date::text, kind, label, position_keys, branch_ids::text[] AS branch_ids, is_active, updated_at`,
-    [dates, input.kind, label, positionKeys, branchIds, userId],
+     RETURNING id::text, day_date::text, kind, label, position_keys, branch_ids::text[] AS branch_ids, is_active, deducts_vacation, updated_at`,
+    [dates, input.kind, label, positionKeys, branchIds, userId, input.kind === 'collective' ? input.deducts_vacation !== false : true],
   );
   return rows.map(toMark);
 };
@@ -123,7 +130,7 @@ export const deactivateCalendarDay = async (id: number, userId: string): Promise
   const { rows } = await pool.query<MarkDbRow>(
     `UPDATE attendance.vacation_calendar_days SET is_active = FALSE, updated_by_user_id = $2, updated_at = NOW()
       WHERE id = $1 AND is_active
-      RETURNING id::text, day_date::text, kind, label, position_keys, branch_ids::text[] AS branch_ids, is_active, updated_at`,
+      RETURNING id::text, day_date::text, kind, label, position_keys, branch_ids::text[] AS branch_ids, is_active, deducts_vacation, updated_at`,
     [id, userId],
   );
   const row = rows[0];
@@ -136,10 +143,46 @@ export const deactivateCalendarDays = async (ids: number[], userId: string): Pro
   const { rows } = await pool.query<MarkDbRow>(
     `UPDATE attendance.vacation_calendar_days SET is_active = FALSE, updated_by_user_id = $2, updated_at = NOW()
       WHERE id = ANY($1::bigint[]) AND is_active
-      RETURNING id::text, day_date::text, kind, label, position_keys, branch_ids::text[] AS branch_ids, is_active, updated_at`,
+      RETURNING id::text, day_date::text, kind, label, position_keys, branch_ids::text[] AS branch_ids, is_active, deducts_vacation, updated_at`,
     [[...new Set(ids)], userId],
   );
   if (rows.length === 0) return notFound('Dias del catalogo no encontrados o ya retirados.');
+  return rows.map(toMark);
+};
+
+/**
+ * Cambia si los dias colectivos dados descuentan vacaciones (true) o son
+ * descanso concedido por el DG (false). No procede si alguno ya se aplico a
+ * algun colaborador: esas vacaciones ya estan registradas.
+ */
+export const setCollectiveDeduction = async (ids: number[], deducts: boolean, userId: string): Promise<CalendarDayRow[]> => {
+  const unique = [...new Set(ids)];
+  const { rows: current } = await pool.query<{ id: string; day_date: string; kind: string }>(
+    `SELECT id::text, day_date::text, kind FROM attendance.vacation_calendar_days WHERE id = ANY($1::bigint[]) AND is_active`,
+    [unique],
+  );
+  if (current.length !== unique.length) notFound('Dias del catalogo no encontrados o ya retirados.');
+  if (current.some((row) => row.kind !== 'collective')) invalid('Solo los dias colectivos descuentan o no descuentan vacaciones.');
+  const { rows: applied } = await pool.query<{ day_date: string }>(
+    `SELECT DISTINCT rd.day_date::text
+       FROM attendance.vacation_request_days rd
+       JOIN attendance.vacation_requests r ON r.id = rd.request_id
+      WHERE r.kind = 'collective' AND r.status <> 'cancelled' AND rd.day_date = ANY($1::date[])
+      ORDER BY 1`,
+    [current.map((row) => row.day_date)],
+  );
+  if (applied.length > 0) {
+    conflict(
+      `Los dias colectivos ${applied.map((row) => row.day_date.split('-').reverse().join('/')).join(', ')} ya se aplicaron a los colaboradores: ` +
+        'cambiar si descuentan no corrige lo ya registrado.',
+    );
+  }
+  const { rows } = await pool.query<MarkDbRow>(
+    `UPDATE attendance.vacation_calendar_days SET deducts_vacation = $2, updated_by_user_id = $3, updated_at = NOW()
+      WHERE id = ANY($1::bigint[]) AND is_active
+      RETURNING id::text, day_date::text, kind, label, position_keys, branch_ids::text[] AS branch_ids, is_active, deducts_vacation, updated_at`,
+    [unique, deducts, userId],
+  );
   return rows.map(toMark);
 };
 

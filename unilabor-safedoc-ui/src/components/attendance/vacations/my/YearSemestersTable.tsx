@@ -54,7 +54,7 @@ export const YearSemestersTable = ({ years, currentYear }: { years: YearSummary[
                   <span className="block text-[10px] text-[var(--unilabor-neutral)]">
                     {semester.eligible
                       ? semester.projected
-                        ? 'Proyección: se fija cuando RH abre la ventana'
+                        ? 'Proyección: se fija cuando RH calcula las vacaciones'
                         : `Ventana ${WINDOW_LABELS[semester.window_status ?? 'draft'].toLowerCase()}`
                       : 'Sin vacaciones: aún no cumples un año de servicio'}
                   </span>

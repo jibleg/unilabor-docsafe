@@ -90,7 +90,8 @@ export const loadYearSummaries = async (
     const range = semesterRange(year, half);
     const semester = semesters.rows.find((row) => row.half === half) ?? null;
     const semesterId = semester ? Number(semester.id) : null;
-    const real = semester && semester.window_status !== 'draft' ? await loadAllotmentStatus(semesterId!, employeeId, db) : null;
+    // Cupos calculados por RH («Calcular vacaciones»), aunque el semestre siga en borrador; si no, proyeccion.
+    const real = semester ? await loadAllotmentStatus(semesterId!, employeeId, db) : null;
     const usage = await loadUsage(range, semesterId, employeeId, db);
     const share = semester?.share_percent ?? settings.vacations_share_percent;
     const map = new Map<number, YearSemesterSummary>();

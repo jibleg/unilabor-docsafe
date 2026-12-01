@@ -3,6 +3,7 @@ import { decodeSignaturePng } from '../../utils/signature-image';
 import { normalizePositionKey } from '../../services/attendance/engine/vacation-rules';
 import { evaluateEmployeeDraft } from '../../services/attendance/vacation-mgmt/context.service';
 import { getDashboardSummary, getSemesterCalendar, listEmployeesForSemester } from '../../services/attendance/vacation-mgmt/dashboard.service';
+import { listDayCards } from '../../services/attendance/vacation-mgmt/day-card.service';
 import { getEmployeeVacationFile } from '../../services/attendance/vacation-mgmt/employee-file.service';
 import { renderCertificatePdf } from '../../services/attendance/vacation-mgmt/pdf/certificate.pdf';
 import { renderRequestPdf } from '../../services/attendance/vacation-mgmt/pdf/request.pdf';
@@ -18,6 +19,21 @@ import {
 import { audit, handle, idParam, parseQuery, sendPdf, userIdOf } from './vacation-http';
 
 /** Tablero de vacaciones de RH: panorama, colaboradores, calendario, bandeja y acciones. */
+
+/** Tarjeta de dias: vacaciones del año por colaborador, una casilla por dia del cupo. */
+export const dayCards = handle('No se pudo cargar la tarjeta de dias', async (req, res) => {
+  const query = parseQuery(listEmployeesQuerySchema, req);
+  res.json(
+    await listDayCards({
+      semesterId: query.semester_id,
+      branchId: query.branch_id,
+      search: query.search,
+      onlyMissingData: query.only_missing_data,
+      page: query.page,
+      limit: query.limit,
+    }),
+  );
+});
 
 export const summary = handle('No se pudo cargar el tablero de vacaciones', async (req, res) => {
   const query = parseQuery(semesterQuerySchema, req);

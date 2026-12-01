@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarDays, ClipboardList, LayoutDashboard, Loader2, RefreshCw, Settings2, Tags, Users } from 'lucide-react';
+import { CalendarDays, ClipboardList, GanttChart, LayoutDashboard, Loader2, RefreshCw, Settings2, Tags, Users } from 'lucide-react';
 import { createSemester, getSummary, listSemesters } from '../../api/service.api-vacations';
 import { listAttendanceBranches, type AttendanceBranch } from '../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../api/service.parsers';
@@ -8,6 +8,7 @@ import { cardClass, iconButtonClass, inputClass } from '../../components/attenda
 import { CalendarTab } from '../../components/attendance/vacations/board/CalendarTab';
 import { CatalogTab } from '../../components/attendance/vacations/board/CatalogTab';
 import { EmployeeDrawer } from '../../components/attendance/vacations/board/EmployeeDrawer';
+import { DayCardTab } from '../../components/attendance/vacations/board/DayCardTab';
 import { EmployeesTab } from '../../components/attendance/vacations/board/EmployeesTab';
 import { RequestsTab } from '../../components/attendance/vacations/board/RequestsTab';
 import { ResolveDrawer } from '../../components/attendance/vacations/board/ResolveDrawer';
@@ -18,13 +19,14 @@ import type { DashboardSummary, Semester } from '../../types/vacations';
 import { notifyError } from '../../utils/notify';
 import { useHasPermission } from '../../utils/permissions';
 
-type Tab = 'summary' | 'requests' | 'calendar' | 'employees' | 'semesters' | 'catalog';
+type Tab = 'summary' | 'requests' | 'calendar' | 'employees' | 'days' | 'semesters' | 'catalog';
 
 const TABS: Array<[Tab, string, typeof LayoutDashboard]> = [
   ['summary', 'Resumen', LayoutDashboard],
   ['requests', 'Solicitudes', ClipboardList],
   ['calendar', 'Calendario', CalendarDays],
   ['employees', 'Colaboradores', Users],
+  ['days', 'Por días', GanttChart],
   ['semesters', 'Semestre', Settings2],
   ['catalog', 'Catálogo', Tags],
 ];
@@ -172,6 +174,7 @@ export const AttendanceVacationsPage = () => {
           {tab === 'employees' ? (
             <EmployeesTab semesterId={semester.id} year={semester.year} branchId={branchId} canManage={canManage} canEditHireDate={canEditHireDate} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} onChanged={changed} />
           ) : null}
+          {tab === 'days' ? <DayCardTab semesterId={semester.id} year={semester.year} branchId={branchId} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} /> : null}
           {tab === 'semesters' ? <SemestersTab semester={semester} canManage={canManage} onChanged={changed} /> : null}
           {tab === 'catalog' ? <CatalogTab semester={semester} branches={branches} canManage={canManage} onChanged={changed} /> : null}
         </>

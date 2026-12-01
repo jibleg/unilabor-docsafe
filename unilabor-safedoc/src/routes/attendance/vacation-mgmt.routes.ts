@@ -9,6 +9,7 @@ import {
   allotmentAdjustSchema,
   authoritySchema,
   calendarDaySchema,
+  calendarDaysDeductionSchema,
   calendarDaysRetireSchema,
   createSemesterSchema,
   documentSchema,
@@ -20,6 +21,7 @@ import {
   resolveSchema,
   submitOnBehalfSchema,
   windowSchema,
+  yearCalculateSchema,
 } from '../../schemas/attendance/vacation-mgmt.schema';
 
 /**
@@ -33,6 +35,7 @@ const base = '/vacation-mgmt';
 
 router.get(`${base}/summary`, read, board.summary);
 router.get(`${base}/employees`, read, board.employees);
+router.get(`${base}/day-cards`, read, board.dayCards);
 router.get(`${base}/employees/:employeeId`, read, board.employeeFile);
 router.get(`${base}/employees/:employeeId/certificate`, read, board.certificate);
 router.get(`${base}/calendar`, read, board.calendar);
@@ -51,7 +54,7 @@ router.post(`${base}/semesters/:id/open`, manage, setup.openWindowHandler);
 router.post(`${base}/semesters/:id/close`, manage, setup.closeWindowHandler);
 router.post(`${base}/semesters/:id/remind`, manage, setup.remind);
 router.get(`${base}/semesters/:id/unscheduled`, read, setup.unscheduled);
-router.post(`${base}/semesters/:id/allotments`, manage, setup.recomputeAllotments);
+router.post(`${base}/years/calculate`, manage, validate(yearCalculateSchema), setup.calculateYearHandler);
 router.post(`${base}/semesters/:id/collective`, manage, setup.applyCollective);
 router.get(`${base}/semesters/:id/documents`, read, setup.documents);
 router.post(`${base}/semesters/:id/documents`, manage, validate(documentSchema), setup.createDocumentHandler);
@@ -63,6 +66,7 @@ router.post(`${base}/documents/:id/cancel`, manage, validate(reasonSchema), setu
 router.get(`${base}/calendar-days`, read, setup.calendarDays);
 router.post(`${base}/calendar-days`, manage, validate(calendarDaySchema), setup.createCalendarDaysHandler);
 router.post(`${base}/calendar-days/retire`, manage, validate(calendarDaysRetireSchema), setup.deactivateCalendarDaysHandler);
+router.post(`${base}/calendar-days/deduction`, manage, validate(calendarDaysDeductionSchema), setup.setCollectiveDeductionHandler);
 router.post(`${base}/calendar-days/:id/retire`, manage, setup.deactivateCalendarDayHandler);
 router.get(`${base}/position-keys`, read, setup.positionKeys);
 

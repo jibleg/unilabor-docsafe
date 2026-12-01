@@ -15,7 +15,7 @@ const nextDate = (date: string): string => {
 };
 
 const signature = (mark: CalendarMarkRow): string =>
-  JSON.stringify([mark.kind, mark.label, [...(mark.positionKeys ?? [])].sort(), [...(mark.branchIds ?? [])].sort((a, b) => a - b)]);
+  JSON.stringify([mark.kind, mark.label, mark.deductsVacation, [...(mark.positionKeys ?? [])].sort(), [...(mark.branchIds ?? [])].sort((a, b) => a - b)]);
 
 /** Agrupa los dias del catalogo en rangos de fechas consecutivas con la misma firma, ordenados por fecha. */
 export const groupCatalogRanges = (marks: CalendarMarkRow[]): CatalogRange[] => {

@@ -62,6 +62,8 @@ export interface CalendarMarkRow extends GridMark {
   id: number;
   date: string;
   is_active: boolean;
+  /** Solo dias colectivos: false = descanso otorgado por el DG, no descuenta vacaciones. */
+  deductsVacation: boolean;
   updated_at: string;
 }
 
@@ -246,6 +248,46 @@ export interface PositionOption {
   key: string;
   label: string;
   employees: number;
+}
+
+/** Tarjeta de días: una casilla por día del cupo del colaborador. */
+export type DayCardStatus = 'used' | 'scheduled' | 'pending';
+
+export interface DayCardDay {
+  date: string;
+  status: DayCardStatus;
+  amount: number;
+  folio: string | null;
+  request_id: number | null;
+}
+
+export interface DayCardSemester {
+  half: 1 | 2;
+  label: string;
+  projected: boolean;
+  eligible: boolean;
+  annual_entitlement: number;
+  quota_days: number;
+  carried_in_days: number;
+  adjustment_days: number;
+  used_days: number;
+  pending_days: number;
+  available_days: number;
+  days: DayCardDay[];
+}
+
+export interface DayCardRow {
+  employee_id: number;
+  full_name: string;
+  employee_code: string;
+  hire_date: string | null;
+  branch_name: string | null;
+  position: string | null;
+  semesters: DayCardSemester[];
+  rest_days: Array<{ date: string; reason: string | null }>;
+  year_used: number;
+  year_pending: number;
+  year_available: number;
 }
 
 export interface Paged<T> {

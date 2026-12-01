@@ -1,5 +1,6 @@
 import api from './axios';
 import type {
+  DayCardRow,
   AccountingReport,
   CalendarMarkRow,
   DashboardSummary,
@@ -44,9 +45,13 @@ export const closeWindow = async (id: number) => (await api.post(`${BASE}/semest
 export const remindWindow = async (id: number) => (await api.post(`${BASE}/semesters/${id}/remind`)).data as { notified: number };
 /** Con derecho y dias del cupo sin programar en el semestre (RH los asigna al cerrar la ventana). */
 export const listUnscheduled = async (id: number): Promise<UnscheduledEmployee[]> => (await api.get(`${BASE}/semesters/${id}/unscheduled`)).data;
-export const recomputeAllotments = async (id: number) => (await api.post(`${BASE}/semesters/${id}/allotments`)).data as { employees: number };
+/** «Calcular vacaciones» del año: crea sus dos semestres (si faltan) y calcula derecho y cupo de cada colaborador. */
+export const calculateYearVacations = async (year: number) =>
+  (await api.post(`${BASE}/years/calculate`, { year })).data as {
+    year: number; semesters: Array<{ id: number; label: string }>; employees: number; eligible: number;
+  };
 export const applyCollective = async (id: number) =>
-  (await api.post(`${BASE}/semesters/${id}/collective`)).data as { employees: number; vacation_days: number; company_rest_days: number; skipped_existing: number };
+  (await api.post(`${BASE}/semesters/${id}/collective`)).data as { employees: number; vacation_days: number; company_rest_days: number; granted_days: number; skipped_existing: number };
 export const adjustAllotment = async (id: number, adjustment: number, reason: string) => (await api.post(`${BASE}/allotments/${id}/adjust`, { adjustment, reason })).data;
 
 export const getSummary = async (semesterId: number, branchId?: string): Promise<DashboardSummary> =>
@@ -55,6 +60,11 @@ export const getSummary = async (semesterId: number, branchId?: string): Promise
 export const listEmployees = async (params: {
   semester_id: number; branch_id?: string; search?: string; only_missing_data?: boolean; only_without_request?: boolean; page: number; limit: number;
 }): Promise<Paged<EmployeeSemesterRow> & { computed: boolean }> => (await api.get(`${BASE}/employees`, { params: clean(params) })).data;
+
+/** Tarjeta de días del año (vista horizontal), con los mismos filtros y paginación que «Colaboradores». */
+export const listDayCards = async (params: {
+  semester_id: number; branch_id?: string; search?: string; only_missing_data?: boolean; page: number; limit: number;
+}): Promise<Paged<DayCardRow> & { year: number }> => (await api.get(`${BASE}/day-cards`, { params: clean(params) })).data;
 
 export const getEmployeeFile = async (employeeId: number): Promise<EmployeeVacationFile> => (await api.get(`${BASE}/employees/${employeeId}`)).data;
 
@@ -86,9 +96,12 @@ export const applyAuthority = async (body: {
 export const listCalendarDays = async (from: string, to: string): Promise<{ marks: CalendarMarkRow[]; grid: GridDay[] }> =>
   (await api.get(`${BASE}/calendar-days`, { params: { from, to } })).data;
 export const createCalendarDays = async (body: {
-  day_date: string; end_date?: string; kind: MarkKind; label: string; position_keys?: string[]; branch_ids?: number[];
+  day_date: string; end_date?: string; kind: MarkKind; label: string; position_keys?: string[]; branch_ids?: number[]; deducts_vacation?: boolean;
 }) => (await api.post(`${BASE}/calendar-days`, body)).data as CalendarMarkRow[];
 export const retireCalendarDay = async (id: number) => (await api.post(`${BASE}/calendar-days/${id}/retire`)).data;
+/** Dias colectivos: descuentan vacaciones (true) o son descanso otorgado por el DG (false). */
+export const setCollectiveDeduction = async (ids: number[], deductsVacation: boolean) =>
+  (await api.post(`${BASE}/calendar-days/deduction`, { ids, deducts_vacation: deductsVacation })).data as CalendarMarkRow[];
 export const retireCalendarDays = async (ids: number[]) => (await api.post(`${BASE}/calendar-days/retire`, { ids })).data as CalendarMarkRow[];
 export const listPositionKeys = async (): Promise<PositionOption[]> => (await api.get(`${BASE}/position-keys`)).data;
 /** Puesto principal del colaborador (catalogo); null lo quita. */

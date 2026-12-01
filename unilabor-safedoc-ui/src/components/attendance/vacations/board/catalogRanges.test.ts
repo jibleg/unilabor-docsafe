@@ -3,10 +3,18 @@ import type { CalendarMarkRow } from '../../../../types/vacations';
 import { groupCatalogRanges } from './catalogRanges';
 
 const mark = (id: number, date: string, over: Partial<CalendarMarkRow> = {}): CalendarMarkRow => ({
-  id, date, kind: 'dg_blocked', label: 'Auditoria', positionKeys: null, branchIds: null, is_active: true, updated_at: '', ...over,
+  id, date, kind: 'dg_blocked', label: 'Auditoria', positionKeys: null, branchIds: null, is_active: true, deductsVacation: true, updated_at: '', ...over,
 });
 
 describe('groupCatalogRanges', () => {
+  it('separa dias colectivos seguidos si uno descuenta y otro no', () => {
+    const ranges = groupCatalogRanges([
+      mark(1, '2027-12-30', { kind: 'collective', label: 'Fin de año' }),
+      mark(2, '2027-12-31', { kind: 'collective', label: 'Fin de año', deductsVacation: false }),
+    ]);
+    expect(ranges).toHaveLength(2);
+  });
+
   it('une dias consecutivos con el mismo tipo y descripcion', () => {
     const ranges = groupCatalogRanges([mark(1, '2027-04-12'), mark(2, '2027-04-13'), mark(3, '2027-04-14')]);
     expect(ranges).toHaveLength(1);

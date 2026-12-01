@@ -13,8 +13,11 @@ import { getSemester } from './semesters.service';
 /**
  * Dias colectivos del semestre (Semana Santa, 24 y 31 de diciembre: el
  * laboratorio no abre). A cada colaborador activo se le registran los que caen
- * en sus dias laborables: como Vacaciones (descuentan) si ya cumplio un anio de
- * servicio en esa fecha, o como Descanso concedido (no descuenta) si aun no.
+ * en sus dias laborables:
+ *   - dia que NO descuenta (otorgado por el DG, p. ej. 24 y 31 de diciembre):
+ *     Descanso concedido para todos;
+ *   - dia que descuenta: Vacaciones si ya cumplio un anio de servicio en esa
+ *     fecha, o Descanso concedido si aun no.
  * Idempotente: los dias ya aplicados no se repiten.
  */
 
@@ -22,6 +25,8 @@ export interface CollectiveSummary {
   employees: number;
   vacation_days: number;
   company_rest_days: number;
+  /** Dias otorgados por el DG sin descontar (incluidos en company_rest_days). */
+  granted_days: number;
   skipped_existing: number;
 }
 
@@ -34,7 +39,9 @@ export const applyCollectiveDays = async (semesterId: number, userId: string): P
        FROM public.employees e LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
       WHERE e.is_active ORDER BY e.id`,
   );
-  const summary: CollectiveSummary = { employees: 0, vacation_days: 0, company_rest_days: 0, skipped_existing: 0 };
+  const summary: CollectiveSummary = { employees: 0, vacation_days: 0, company_rest_days: 0, granted_days: 0, skipped_existing: 0 };
+  // Un dia deja de descontar si alguna de sus marcas colectivas activas lo indica.
+  const grantedByDg = new Set(marks.filter((mark) => !mark.deductsVacation).map((mark) => mark.date));
   const ranges: AffectedRange[] = [];
   const notices: NoticeInput[] = [];
   const first = marks[0]!.date;
@@ -52,16 +59,21 @@ export const applyCollectiveDays = async (semesterId: number, userId: string): P
     ]);
     const vacationDates: string[] = [];
     const restDates: string[] = [];
+    const grantedDates: string[] = [];
     for (const date of dates) {
       if (!working.has(date)) continue;
       if (existing.collective.has(date) || existing.approved.has(date)) {
         summary.skipped_existing += 1;
         continue;
       }
+      if (grantedByDg.has(date)) {
+        grantedDates.push(date);
+        continue;
+      }
       const seniority = employee.hire_date ? aniosCumplidos(employee.hire_date, date) : 0;
       (seniority >= 1 ? vacationDates : restDates).push(date);
     }
-    if (vacationDates.length === 0 && restDates.length === 0) continue;
+    if (vacationDates.length === 0 && restDates.length === 0 && grantedDates.length === 0) continue;
 
     await withTransaction(async (client) => {
       await client.query('SELECT pg_advisory_xact_lock(7102, $1::int)', [employeeId]);
@@ -75,7 +87,7 @@ export const applyCollectiveDays = async (semesterId: number, userId: string): P
         [employeeId, semesterId, userId, vacationDates.length],
       );
       const requestId = Number(rows[0]?.id);
-      const all = [...vacationDates, ...restDates].sort();
+      const all = [...vacationDates, ...restDates, ...grantedDates].sort();
       await client.query(
         `INSERT INTO attendance.vacation_request_days (request_id, day_date, operation, is_working_day, decision)
          SELECT $1, d, 'add', TRUE, 'approved' FROM unnest($2::date[]) AS d`,
@@ -88,11 +100,16 @@ export const applyCollectiveDays = async (semesterId: number, userId: string): P
         employeeId, requestId, typeId: types.companyRest, dates: restDates, userId, reason: 'Dias colectivos (sin derecho aun)',
         notes: 'Descanso concedido: aun no cumple un anio de servicio',
       });
+      await createVacationIncidents(client, {
+        employeeId, requestId, typeId: types.companyRest, dates: grantedDates, userId, reason: 'Dias colectivos otorgados por la Direccion General',
+        notes: 'Descanso concedido por la Direccion General: no descuenta vacaciones',
+      });
       ranges.push({ employeeId, from: all[0]!, to: all[all.length - 1]! });
     });
     summary.employees += 1;
     summary.vacation_days += vacationDates.length;
-    summary.company_rest_days += restDates.length;
+    summary.company_rest_days += restDates.length + grantedDates.length;
+    summary.granted_days += grantedDates.length;
     const list = (dates: string[]) => dates.map((date) => date.split('-').reverse().join('/')).join(', ');
     notices.push({
       employeeId,
@@ -101,7 +118,8 @@ export const applyCollectiveDays = async (semesterId: number, userId: string): P
       title: 'Días colectivos de vacaciones',
       body:
         (vacationDates.length ? `Se registraron como vacaciones los días colectivos ${list(vacationDates)} (el laboratorio no abre).` : '') +
-        (restDates.length ? ` Los días ${list(restDates)} son descanso concedido: no se descuentan porque aún no cumples un año de servicio.` : ''),
+        (restDates.length ? ` Los días ${list(restDates)} son descanso concedido: no se descuentan porque aún no cumples un año de servicio.` : '') +
+        (grantedDates.length ? ` Los días ${list(grantedDates)} los otorga la Dirección General como descanso: no se descuentan de tus vacaciones.` : ''),
     });
   }
   await pool.query('UPDATE attendance.vacation_semesters SET collective_applied_at = NOW(), updated_at = NOW() WHERE id = $1', [semesterId]);

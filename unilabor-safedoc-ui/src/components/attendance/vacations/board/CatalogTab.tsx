@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Archive, CalendarRange, ChevronDown, ChevronRight, Plus } from 'lucide-react';
-import { createCalendarDays, listCalendarDays, listPositionKeys, retireCalendarDay, retireCalendarDays } from '../../../../api/service.api-vacations';
+import { Archive, CalendarRange, ChevronDown, ChevronRight, Gift, Plus } from 'lucide-react';
+import { createCalendarDays, listCalendarDays, listPositionKeys, retireCalendarDay, retireCalendarDays, setCollectiveDeduction } from '../../../../api/service.api-vacations';
 import type { AttendanceBranch } from '../../../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import { MultiSelectFilter } from '../../../MultiSelectFilter';
@@ -41,7 +41,7 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
   const [marks, setMarks] = useState<CalendarMarkRow[]>([]);
   const [grid, setGrid] = useState<GridDay[]>([]);
   const [positions, setPositions] = useState<Array<{ value: string; label: string }>>([]);
-  const [form, setForm] = useState({ day_date: '', end_date: '', kind: 'dg_blocked' as MarkKind, label: '' });
+  const [form, setForm] = useState({ day_date: '', end_date: '', kind: 'dg_blocked' as MarkKind, label: '', deducts: true });
   const selected = useMemo(() => (form.day_date ? rangeDates(form.day_date, form.end_date || form.day_date) : new Set<string>()), [form.day_date, form.end_date]);
 
   /** Clic en el calendario: el primero fija «Del», el segundo «Al»; un tercero reinicia. */
@@ -95,6 +95,7 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
         label: form.label.trim(),
         position_keys: form.kind === 'position_blocked' ? positionKeys : undefined,
         branch_ids: branchIds.length && branchIds.length < branches.length ? branchIds.map(Number) : undefined,
+        deducts_vacation: form.kind === 'collective' ? form.deducts : undefined,
       });
       notifySuccess(`${created.length} día(s) agregados al catálogo.`);
       setForm((current) => ({ ...current, day_date: '', end_date: '', label: '' }));
@@ -130,6 +131,25 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
       onChanged();
     } catch (err) {
       notifyError(getApiErrorMessage(err, 'No se pudo retirar el rango.'));
+    }
+  };
+  /** Dias colectivos: cambia si descuentan vacaciones o los otorga el DG sin descontar (todo el rango). */
+  const toggleDeduction = async (range: CatalogRange) => {
+    const first = range.marks[0];
+    if (!first) return;
+    const next = !first.deductsVacation;
+    const when = range.marks.length > 1 ? `${fmtDate(range.from)} al ${fmtDate(range.to)}` : fmtDate(range.from);
+    const text = next
+      ? `${when} · ${first.label}: se registrarán como vacaciones (descuentan) a quien ya cumplió un año.`
+      : `${when} · ${first.label}: los otorga el Director General como descanso; no se descuentan de las vacaciones de nadie.`;
+    if (!(await confirmAction(next ? 'Descontar de vacaciones' : 'Otorgar sin descontar', text, next ? 'Descontar' : 'Otorgar sin descontar', 'primary'))) return;
+    try {
+      await setCollectiveDeduction(range.marks.map((mark) => mark.id), next);
+      notifySuccess(next ? 'Los días colectivos descontarán vacaciones.' : 'Los días colectivos quedan otorgados sin descontar.');
+      load();
+      onChanged();
+    } catch (err) {
+      notifyError(getApiErrorMessage(err, 'No se pudo cambiar el día colectivo.'));
     }
   };
   const toggleRange = (key: string) =>
@@ -197,6 +217,26 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
                   Director General deciden. RH también puede asignarlos directamente.
                 </p>
               ) : null}
+              {form.kind === 'collective' ? (
+                <label className="flex items-center justify-between gap-3 rounded-lg bg-sky-50 px-3 py-2 text-[11px] text-sky-900">
+                  <span>
+                    <b>{form.deducts ? 'Descuenta vacaciones' : 'Otorgado por el DG sin descontar'}</b>
+                    <span className="block">
+                      {form.deducts
+                        ? 'Se registra como vacaciones a quien ya cumplió un año; descanso concedido a quien aún no.'
+                        : 'Descanso concedido para todos: no se descuenta de las vacaciones.'}
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    className="h-4 w-8 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-300 transition before:block before:h-4 before:w-4 before:rounded-full before:bg-white before:shadow before:transition checked:bg-emerald-500 checked:before:translate-x-4"
+                    checked={form.deducts}
+                    title={form.deducts ? 'Descuenta (clic para otorgar sin descontar)' : 'No descuenta (clic para descontar)'}
+                    onChange={() => setForm({ ...form, deducts: !form.deducts })}
+                  />
+                </label>
+              ) : null}
               {form.kind === 'position_blocked' ? (
                 <div>
                   <span className={labelClass}>Puestos</span>
@@ -237,13 +277,32 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
                       <span>
                         <b>{multi ? `${fmtDate(range.from)} – ${fmtDate(range.to)}` : fmtDate(range.from)}</b>
                         {multi ? <span className="text-[var(--unilabor-neutral)]"> ({range.marks.length} días)</span> : null} · {MARK_LABELS[first.kind]} · {first.label}
+                        {first.kind === 'collective' ? (
+                          <span
+                            className={`ml-1 rounded-full px-1.5 py-px text-[10px] font-semibold ${first.deductsVacation ? 'bg-slate-100 text-slate-700' : 'bg-emerald-100 text-emerald-800'}`}
+                          >
+                            {first.deductsVacation ? 'Descuenta' : 'Sin descontar · DG'}
+                          </span>
+                        ) : null}
                         {first.positionKeys ? <span className="block text-[10px] text-[var(--unilabor-neutral)]">{first.positionKeys.join(', ')}</span> : null}
                       </span>
                     </span>
                     {canManage ? (
-                      <button type="button" className={iconButtonClass} title={multi ? 'Retirar el rango completo' : 'Retirar del catálogo'} onClick={() => void retireRange(range)}>
-                        <Archive size={13} aria-hidden="true" />
-                      </button>
+                      <span className="flex shrink-0 items-center gap-1">
+                        {first.kind === 'collective' ? (
+                          <button
+                            type="button"
+                            className={iconButtonClass}
+                            title={first.deductsVacation ? 'Otorgar sin descontar (decisión del DG)' : 'Descontar de vacaciones'}
+                            onClick={() => void toggleDeduction(range)}
+                          >
+                            <Gift size={13} aria-hidden="true" />
+                          </button>
+                        ) : null}
+                        <button type="button" className={iconButtonClass} title={multi ? 'Retirar el rango completo' : 'Retirar del catálogo'} onClick={() => void retireRange(range)}>
+                          <Archive size={13} aria-hidden="true" />
+                        </button>
+                      </span>
                     ) : null}
                   </div>
                   {multi && open ? (

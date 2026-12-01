@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BellRing, CalendarCheck2, Calculator, DoorClosed, DoorOpen, Loader2, Save, Sun } from 'lucide-react';
-import { applyCollective, closeWindow, listUnscheduled, openWindow, recomputeAllotments, remindWindow, saveWindow } from '../../../../api/service.api-vacations';
+import { applyCollective, calculateYearVacations, closeWindow, listUnscheduled, openWindow, remindWindow, saveWindow } from '../../../../api/service.api-vacations';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import type { Semester, UnscheduledEmployee } from '../../../../types/vacations';
 import { confirmAction } from '../../../../utils/confirm';
@@ -136,9 +136,9 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
                   type="button"
                   className={primaryButtonClass}
                   disabled={dirty || !semester.window_opens_on || busy !== ''}
-                  title="Publica la ventana: fija los cupos y avisa a todos los que tienen derecho"
+                  title="Publica la ventana y avisa a todos los que tienen derecho. Antes hay que pulsar «Calcular vacaciones»"
                   onClick={() => void (async () => {
-                    if (!(await confirmAction('Abrir y publicar la ventana', `Se fijan los cupos del semestre y se avisa a todos los colaboradores con derecho que pueden y deben enviar su solicitud (${windowRangeText(semester)}).`, 'Abrir ventana', 'primary'))) return;
+                    if (!(await confirmAction('Abrir y publicar la ventana', `Se avisa a todos los colaboradores con derecho que pueden y deben enviar su solicitud (${windowRangeText(semester)}). Los cupos son los que calculó «Calcular vacaciones».`, 'Abrir ventana', 'primary'))) return;
                     await run('open', async () => `Ventana abierta. Se avisó a ${(await openWindow(semester.id)).notified} colaborador(es).`);
                   })()}
                 >
@@ -170,8 +170,17 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
                   </button>
                 </>
               )}
-              <button type="button" className={secondaryButtonClass} disabled={busy !== ''} title="Vuelve a calcular el cupo de todos con su fecha de ingreso actual; no toca los ajustes. Al corregir una fecha de ingreso, su cupo se recalcula solo" onClick={() => void run('recompute', async () => `Cupos recalculados para ${(await recomputeAllotments(semester.id)).employees} colaborador(es).`)}>
-                <Calculator size={15} aria-hidden="true" /> Recalcular cupos
+              <button
+                type="button"
+                className={secondaryButtonClass}
+                disabled={busy !== ''}
+                title={`Crea los dos semestres de ${semester.year} (si faltan) y calcula el derecho y el cupo de cada colaborador con su fecha de ingreso actual. No toca los ajustes. Se puede volver a pulsar; al corregir una fecha de ingreso, su cupo se recalcula solo`}
+                onClick={() => void run('calculate', async () => {
+                  const result = await calculateYearVacations(semester.year);
+                  return `Vacaciones ${result.year} calculadas para ${result.employees} colaborador(es) (${result.eligible} con derecho).`;
+                })}
+              >
+                {busy === 'calculate' ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Calculator size={15} aria-hidden="true" />} Calcular vacaciones
               </button>
               <button
                 type="button"
@@ -179,10 +188,10 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
                 disabled={busy !== ''}
                 title="Registra los días colectivos del catálogo (Semana Santa, 24 y 31 de diciembre) a cada colaborador según su turno"
                 onClick={() => void (async () => {
-                  if (!(await confirmAction('Aplicar días colectivos', 'Se registran como vacaciones a quien ya cumplió un año, y como descanso concedido a quien aún no. Los ya aplicados no se repiten.', 'Aplicar', 'primary'))) return;
+                  if (!(await confirmAction('Aplicar días colectivos', 'Los días que descuentan se registran como vacaciones a quien ya cumplió un año y como descanso concedido a quien aún no. Los que otorga el Director General sin descontar (por ejemplo, 24 y 31 de diciembre) son descanso concedido para todos. Los ya aplicados no se repiten.', 'Aplicar', 'primary'))) return;
                   await run('collective', async () => {
                     const result = await applyCollective(semester.id);
-                    return `Días colectivos aplicados a ${result.employees} colaborador(es): ${result.vacation_days} de vacaciones y ${result.company_rest_days} de descanso concedido.`;
+                    return `Días colectivos aplicados a ${result.employees} colaborador(es): ${result.vacation_days} de vacaciones y ${result.company_rest_days} de descanso concedido${result.granted_days ? ` (${result.granted_days} otorgados por el DG sin descontar)` : ''}.`;
                   });
                 })()}
               >

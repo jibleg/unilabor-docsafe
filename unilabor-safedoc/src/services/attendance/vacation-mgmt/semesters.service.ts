@@ -123,11 +123,48 @@ export const ensureSemesterFor = async (date: string, db: Queryable = pool): Pro
   return toView(rows[0]!, await attendanceToday());
 };
 
-/** Alta de semestre desde el tablero: solo hasta el año siguiente al actual. */
-export const createSemester = async (year: number, half: 1 | 2): Promise<SemesterView> => {
+const assertYearAllowed = async (year: number): Promise<void> => {
   const limit = Number((await attendanceToday()).slice(0, 4)) + 1;
   if (year > limit) invalid(`Solo se pueden crear semestres hasta el año siguiente al actual (${limit}).`);
+};
+
+/** Alta de semestre desde el tablero: solo hasta el año siguiente al actual. */
+export const createSemester = async (year: number, half: 1 | 2): Promise<SemesterView> => {
+  await assertYearAllowed(year);
   return ensureSemesterFor(semesterRange(year, half).start);
+};
+
+export interface YearCalculation {
+  year: number;
+  semesters: Array<{ id: number; label: string }>;
+  employees: number;
+  eligible: number;
+}
+
+/**
+ * «Calcular vacaciones» del año: crea los dos semestres si no existen y
+ * calcula el derecho y el cupo de cada colaborador activo en ambos (con la
+ * antiguedad al inicio de cada semestre). Conserva los ajustes de RH. Es el
+ * unico calculo general: abrir la ventana o solicitar ya no calcula nada.
+ */
+export const calculateYearVacations = async (year: number): Promise<YearCalculation> => {
+  await assertYearAllowed(year);
+  return withTransaction(async (client) => {
+    const first = await ensureSemesterFor(semesterRange(year, 1).start, client);
+    const second = await ensureSemesterFor(semesterRange(year, 2).start, client);
+    let employees = 0;
+    for (const semester of [first, second]) employees = await computeAllotments(semester.id, client);
+    const { rows } = await client.query<{ eligible: string }>(
+      'SELECT COUNT(*)::text AS eligible FROM attendance.vacation_allotments WHERE semester_id = $1 AND eligible',
+      [second.id],
+    );
+    return {
+      year,
+      semesters: [first, second].map((semester) => ({ id: semester.id, label: semester.label })),
+      employees,
+      eligible: Number(rows[0]?.eligible ?? 0),
+    };
+  });
 };
 
 export interface WindowInput {
@@ -170,9 +207,12 @@ export const updateSemesterWindow = async (id: number, input: WindowInput): Prom
 interface EmployeeBasis { id: string; hire_date: string | null }
 
 /**
- * Calcula (o recalcula) el cupo de los colaboradores activos con su fecha de
- * ingreso vigente (sin fecha: cupo 0, no elegible). Con employeeIds, solo de
- * esos. No pisa los ajustes de RH.
+ * Calcula (o recalcula) el derecho y el cupo de los colaboradores activos con
+ * su fecha de ingreso vigente (sin fecha: cupo 0, no elegible). Con
+ * employeeIds, solo de esos. No pisa los ajustes de RH. El arrastre no se
+ * guarda: se calcula en vivo al terminar el 1.er semestre (loadAllotmentStatus).
+ * Solo lo dispara RH con «Calcular vacaciones» (calculateYearVacations) o la
+ * correccion de una fecha de ingreso (recomputeEmployeeAllotments).
  */
 export const computeAllotments = async (semesterId: number, db: Queryable = pool, employeeIds?: number[]): Promise<number> => {
   const semester = await getSemester(semesterId, db);
@@ -182,14 +222,11 @@ export const computeAllotments = async (semesterId: number, db: Queryable = pool
       WHERE is_active AND ($1::bigint[] IS NULL OR id = ANY($1::bigint[])) ORDER BY id`,
     [employeeIds ?? null],
   );
-  // En borrador no hay arrastre: lo que no se use del 1.er semestre se calcula al abrir la ventana del 2.o.
-  const previous = semester.window_status === 'draft' ? new Map<number, number>() : await previousAvailability(semester, db);
   const ids: number[] = [];
   const eligible: boolean[] = [];
   const years: number[] = [];
   const entitlement: number[] = [];
   const quota: number[] = [];
-  const carried: number[] = [];
   for (const row of employees.rows) {
     const seniority = row.hire_date ? aniosCumplidos(row.hire_date, semester.start_date) : 0;
     const annual = diasPorAntiguedad(seniority, policy);
@@ -198,20 +235,19 @@ export const computeAllotments = async (semesterId: number, db: Queryable = pool
     years.push(seniority);
     entitlement.push(annual);
     quota.push(semesterQuota(annual, semester.share_percent, semester.half));
-    carried.push(Math.max(0, previous.get(Number(row.id)) ?? 0));
   }
   if (ids.length === 0) return 0;
   await db.query(
     `INSERT INTO attendance.vacation_allotments
        (semester_id, employee_id, eligible, seniority_years, annual_entitlement, quota_days, carried_in_days)
-     SELECT $1, v.employee_id, v.eligible, v.years, v.entitlement, v.quota, v.carried
-       FROM unnest($2::bigint[], $3::boolean[], $4::int[], $5::numeric[], $6::numeric[], $7::numeric[])
-            AS v(employee_id, eligible, years, entitlement, quota, carried)
+     SELECT $1, v.employee_id, v.eligible, v.years, v.entitlement, v.quota, 0
+       FROM unnest($2::bigint[], $3::boolean[], $4::int[], $5::numeric[], $6::numeric[])
+            AS v(employee_id, eligible, years, entitlement, quota)
      ON CONFLICT (semester_id, employee_id) DO UPDATE
        SET eligible = EXCLUDED.eligible, seniority_years = EXCLUDED.seniority_years,
            annual_entitlement = EXCLUDED.annual_entitlement, quota_days = EXCLUDED.quota_days,
            carried_in_days = EXCLUDED.carried_in_days, updated_at = NOW()`,
-    [semesterId, ids, eligible, years, entitlement, quota, carried],
+    [semesterId, ids, eligible, years, entitlement, quota],
   );
   return ids.length;
 };
@@ -235,30 +271,6 @@ export const recomputeEmployeeAllotments = async (employeeId: number): Promise<n
   return ids;
 };
 
-/**
- * Lo que cada colaborador no uso del 1.er semestre del mismo año (cupo + ajuste
- * - usado). Al 1.er semestre no pasa nada: cada año inicia en 0.
- */
-const previousAvailability = async (semester: SemesterView, db: Queryable): Promise<Map<number, number>> => {
-  if (semester.half === 1) return new Map();
-  const year = semester.year;
-  const half = 1;
-  const { rows } = await db.query<{ employee_id: string; available: number }>(
-    `SELECT a.employee_id::text,
-            (a.quota_days + a.carried_in_days + a.adjustment_days - COALESCE(u.used, 0))::float8 AS available
-       FROM attendance.vacation_allotments a
-       JOIN attendance.vacation_semesters s ON s.id = a.semester_id AND s.year = $1 AND s.half = $2
-       LEFT JOIN LATERAL (
-         SELECT SUM(i.days) AS used FROM attendance.incidents i
-           JOIN attendance.incident_types t ON t.id = i.incident_type_id
-          WHERE i.employee_id = a.employee_id AND i.incident_status = 'authorized'
-            AND t.deducts_vacation AND NOT t.is_hourly AND i.start_date BETWEEN s.start_date AND s.end_date
-       ) u ON TRUE`,
-    [year, half],
-  );
-  return new Map(rows.map((row) => [Number(row.employee_id), roundTo(row.available, 1)]));
-};
-
 export interface AllotmentStatus {
   allotment_id: number | null;
   employee_id: number;
@@ -280,13 +292,16 @@ export const loadAllotmentStatus = async (
   employeeId: number | null = null,
   db: Queryable = pool,
 ): Promise<Map<number, AllotmentStatus>> => {
+  const today = await attendanceToday();
   const { rows } = await db.query<{
     id: string; employee_id: string; eligible: boolean; seniority_years: number; annual_entitlement: number;
     quota_days: number; carried_in_days: number; adjustment_days: number; adjustment_reason: string | null;
     used: number; pending: number;
   }>(
+    // Arrastre en vivo: solo en el 2.o semestre y una vez terminado el 1.o del mismo año,
+    // lo que quedo libre ahi (cupo + ajuste - usado). Mientras el 1.o sigue, 0.
     `SELECT a.id::text, a.employee_id::text, a.eligible, a.seniority_years, a.annual_entitlement::float8,
-            a.quota_days::float8, a.carried_in_days::float8, a.adjustment_days::float8, a.adjustment_reason,
+            a.quota_days::float8, COALESCE(prev.carried, 0)::float8 AS carried_in_days, a.adjustment_days::float8, a.adjustment_reason,
             COALESCE((SELECT SUM(i.days) FROM attendance.incidents i
                         JOIN attendance.incident_types t ON t.id = i.incident_type_id
                        WHERE i.employee_id = a.employee_id AND i.incident_status = 'authorized'
@@ -296,8 +311,19 @@ export const loadAllotmentStatus = async (
                        WHERE r.employee_id = a.employee_id AND r.semester_id = s.id AND r.status = 'submitted'), 0)::float8 AS pending
        FROM attendance.vacation_allotments a
        JOIN attendance.vacation_semesters s ON s.id = a.semester_id
+       LEFT JOIN LATERAL (
+         SELECT GREATEST(0, pa.quota_days + pa.adjustment_days - COALESCE((
+                  SELECT SUM(i.days) FROM attendance.incidents i
+                    JOIN attendance.incident_types t ON t.id = i.incident_type_id
+                   WHERE i.employee_id = pa.employee_id AND i.incident_status = 'authorized'
+                     AND t.deducts_vacation AND NOT t.is_hourly
+                     AND i.start_date BETWEEN ps.start_date AND ps.end_date), 0)) AS carried
+           FROM attendance.vacation_semesters ps
+           JOIN attendance.vacation_allotments pa ON pa.semester_id = ps.id AND pa.employee_id = a.employee_id
+          WHERE s.half = 2 AND ps.year = s.year AND ps.half = 1 AND ps.end_date < $3::date
+       ) prev ON TRUE
       WHERE a.semester_id = $1 AND ($2::bigint IS NULL OR a.employee_id = $2)`,
-    [semesterId, employeeId],
+    [semesterId, employeeId, today],
   );
   return new Map(
     rows.map((row) => [
@@ -309,7 +335,7 @@ export const loadAllotmentStatus = async (
         seniority_years: row.seniority_years,
         annual_entitlement: row.annual_entitlement,
         quota_days: row.quota_days,
-        carried_in_days: row.carried_in_days,
+        carried_in_days: roundTo(row.carried_in_days, 1),
         adjustment_days: row.adjustment_days,
         adjustment_reason: row.adjustment_reason,
         used_days: row.used,
@@ -320,12 +346,21 @@ export const loadAllotmentStatus = async (
   );
 };
 
-/** Cupo de un colaborador; si aun no hay foto del semestre, la calcula al vuelo. */
+/** ¿RH ya calculo las vacaciones de este semestre («Calcular vacaciones»)? */
+const hasAllotments = async (semesterId: number, db: Queryable = pool): Promise<boolean> => {
+  const { rows } = await db.query('SELECT 1 FROM attendance.vacation_allotments WHERE semester_id = $1 LIMIT 1', [semesterId]);
+  return rows.length > 0;
+};
+
+/**
+ * Cupo de un colaborador. Nunca se calcula al vuelo: si RH aun no pulsa
+ * «Calcular vacaciones» para el año, no hay cupo y no se puede solicitar.
+ */
 export const getEmployeeAllotment = async (semesterId: number, employeeId: number, db: Queryable = pool): Promise<AllotmentStatus> => {
-  let status = (await loadAllotmentStatus(semesterId, employeeId, db)).get(employeeId);
-  if (!status) {
-    await computeAllotments(semesterId, db);
-    status = (await loadAllotmentStatus(semesterId, employeeId, db)).get(employeeId);
+  const status = (await loadAllotmentStatus(semesterId, employeeId, db)).get(employeeId);
+  if (!status && !(await hasAllotments(semesterId, db))) {
+    const semester = await getSemester(semesterId, db);
+    return conflict(`Recursos Humanos aun no calcula las vacaciones del ${semester.label.toLowerCase()}.`);
   }
   if (!status) return notFound('El colaborador no esta activo: no tiene cupo de vacaciones.');
   return status;
@@ -356,11 +391,15 @@ const formatDate = (date: string | null): string => {
   return `${d}/${m}/${y}`;
 };
 
-/** Abre y publica la ventana: fija los cupos y avisa a todos los que tienen derecho. */
+/**
+ * Abre y publica la ventana y avisa a todos los que tienen derecho. No calcula
+ * cupos: RH debe haber pulsado antes «Calcular vacaciones» para el año.
+ */
 export const openWindow = async (id: number, userId: string): Promise<{ semester: SemesterView; notified: number }> => {
   const semester = await getSemester(id);
   if (semester.window_status === 'open') conflict('La ventana ya esta abierta.');
   if (!semester.window_opens_on || !semester.window_closes_on) invalid('Define las fechas de apertura y cierre de la ventana.');
+  if (!(await hasAllotments(id))) conflict(`Primero pulsa «Calcular vacaciones» para ${semester.year}: el semestre aun no tiene cupos.`);
   const wasDraft = semester.window_status === 'draft';
   await withTransaction(async (client) => {
     await client.query(
@@ -371,7 +410,6 @@ export const openWindow = async (id: number, userId: string): Promise<{ semester
         WHERE id = $1`,
       [id, userId],
     );
-    if (wasDraft) await computeAllotments(id, client);
   });
   const opened = await getSemester(id);
   const statuses = await loadAllotmentStatus(id);

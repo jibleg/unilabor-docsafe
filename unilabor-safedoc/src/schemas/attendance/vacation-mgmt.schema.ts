@@ -96,6 +96,11 @@ export const windowSchema = z.object({
   notes: optional(z.string().trim().max(1000)),
 });
 
+/** «Calcular vacaciones» del año: crea sus dos semestres y calcula derecho y cupo. */
+export const yearCalculateSchema = z.object({
+  year: z.coerce.number().int().min(2025).max(2100),
+});
+
 export const allotmentAdjustSchema = z.object({
   adjustment: z.number().min(-60).max(60).refine((value) => Math.abs(value * 2 - Math.round(value * 2)) < 1e-9, 'En pasos de 0.5 dias'),
   reason: z.string().trim().min(5, 'Escribe el motivo del ajuste (minimo 5 caracteres)').max(500),
@@ -108,6 +113,14 @@ export const calendarDaySchema = z.object({
   label: z.string().trim().min(3, 'Escribe una descripcion (minimo 3 caracteres)').max(200),
   position_keys: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
   branch_ids: z.array(positiveId).max(20).optional(),
+  /** Solo dias colectivos: false = otorgado por el DG sin descontar vacaciones. */
+  deducts_vacation: z.boolean().optional(),
+});
+
+/** Cambia si uno o varios dias colectivos descuentan vacaciones. */
+export const calendarDaysDeductionSchema = z.object({
+  ids: z.array(positiveId).min(1, 'Elige al menos un dia').max(400, 'Maximo 400 dias por cambio'),
+  deducts_vacation: z.boolean({ message: 'Indica si descuenta vacaciones' }),
 });
 
 /** Retiro de varios dias del catalogo de una vez (p. ej. un rango completo). */
