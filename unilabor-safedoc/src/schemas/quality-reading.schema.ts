@@ -53,19 +53,47 @@ export const signReadingSchema = z
  */
 export const EXTEND_READING_MAX_HOURS = 720;
 
+const extendHoursField = z.coerce
+  .number({ message: 'Las horas del nuevo plazo son obligatorias.' })
+  .int('Las horas deben ser un numero entero.')
+  .min(1, 'Debes dar al menos 1 hora.')
+  .max(EXTEND_READING_MAX_HOURS, `Maximo ${EXTEND_READING_MAX_HOURS} horas (30 dias).`);
+
+const extendNoteField = z
+  .string()
+  .trim()
+  .max(500, 'El motivo no puede exceder 500 caracteres.')
+  .optional()
+  .transform((value) => (value && value.length > 0 ? value : undefined));
+
 export const extendReadingDeadlineSchema = z.object({
-  hours: z.coerce
-    .number({ message: 'Las horas del nuevo plazo son obligatorias.' })
-    .int('Las horas deben ser un numero entero.')
-    .min(1, 'Debes dar al menos 1 hora.')
-    .max(EXTEND_READING_MAX_HOURS, `Maximo ${EXTEND_READING_MAX_HOURS} horas (30 dias).`),
-  note: z
-    .string()
-    .trim()
-    .max(500, 'El motivo no puede exceder 500 caracteres.')
-    .optional()
-    .transform((value) => (value && value.length > 0 ? value : undefined)),
+  hours: extendHoursField,
+  note: extendNoteField,
 });
+
+/**
+ * "Ampliar plazo" masivo de una publicacion: todas las vencidas, todas las
+ * sin firmar o una seleccion de lecturas (1..500), con las mismas horas y
+ * motivo que la ampliacion individual.
+ */
+export const BULK_EXTEND_MAX_READINGS = 500;
+
+export const bulkExtendReadingDeadlineSchema = z.discriminatedUnion('scope', [
+  z.object({ scope: z.literal('expired'), hours: extendHoursField, note: extendNoteField }),
+  z.object({ scope: z.literal('unsigned'), hours: extendHoursField, note: extendNoteField }),
+  z.object({
+    scope: z.literal('selected'),
+    reading_ids: z
+      .array(z.number().int('Cada lectura debe ser un ID entero.').positive('Cada lectura debe ser un ID positivo.'), {
+        message: 'Selecciona al menos una lectura.',
+      })
+      .min(1, 'Selecciona al menos una lectura.')
+      .max(BULK_EXTEND_MAX_READINGS, `Maximo ${BULK_EXTEND_MAX_READINGS} lecturas por ampliacion.`)
+      .transform((ids) => [...new Set(ids)]),
+    hours: extendHoursField,
+    note: extendNoteField,
+  }),
+]);
 
 export const republishSchema = z
   .object({

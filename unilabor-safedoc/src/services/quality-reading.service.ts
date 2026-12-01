@@ -65,6 +65,11 @@ export interface ReadingRecord {
   active_seconds: number;
   /** Lectura generada por Induccion: su plazo lo gobierna RH, no Calidad. */
   induction_linked: boolean;
+  /**
+   * El mismo usuario tiene OTRA lectura activa (pending/in_progress/read) en
+   * la publicacion: esta no se puede reactivar (ux_qra_active); se amplia la otra.
+   */
+  has_other_active: boolean;
 }
 
 export interface PublishReadingPayload {
@@ -365,7 +370,14 @@ const READING_SELECT = `
     COALESCE(array_length(a.pages_seen, 1), 0) AS pages_seen_count,
     EXISTS (
       SELECT 1 FROM public.rh_induction_reading_items ri WHERE ri.acknowledgement_id = a.id
-    ) AS induction_linked
+    ) AS induction_linked,
+    EXISTS (
+      SELECT 1 FROM public.quality_reading_acknowledgements o
+       WHERE o.publication_id = a.publication_id
+         AND o.user_id = a.user_id
+         AND o.id <> a.id
+         AND o.status IN ('pending', 'in_progress', 'read')
+    ) AS has_other_active
   FROM public.quality_reading_acknowledgements a
   INNER JOIN public.users u ON u.id = a.user_id
   LEFT JOIN public.employees e ON e.id = a.employee_id
@@ -390,6 +402,7 @@ const mapReading = (row: any): ReadingRecord => ({
   min_seconds_per_page: Number(row.min_seconds_per_page),
   active_seconds: Number(row.active_seconds ?? 0),
   induction_linked: Boolean(row.induction_linked),
+  has_other_active: Boolean(row.has_other_active),
 });
 
 export const listReaders = async (publicationId: number): Promise<ReadingRecord[]> => {

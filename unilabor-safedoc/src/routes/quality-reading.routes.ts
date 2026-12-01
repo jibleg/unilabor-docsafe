@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   assignReadersController,
+  bulkExtendReadingDeadlineController,
   cancelReadingController,
   closePublicationController,
   extendReadingDeadlineController,
@@ -24,6 +25,7 @@ import { requirePermission, verifyToken } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
   assignReadersSchema,
+  bulkExtendReadingDeadlineSchema,
   extendReadingDeadlineSchema,
   publishReadingSchema,
   republishSchema,
@@ -75,6 +77,13 @@ router.post(
 router.post('/readings/:id/close', manageReading, closePublicationController);
 
 router.delete('/readings/:id/readers/:readingId', manageReading, cancelReadingController);
+
+router.post(
+  '/readings/:id/readers/extend',
+  manageReading,
+  validate(bulkExtendReadingDeadlineSchema),
+  bulkExtendReadingDeadlineController,
+);
 
 router.post(
   '/readings/:id/readers/:readingId/extend',

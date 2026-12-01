@@ -1,17 +1,26 @@
 import { useMemo, useState } from 'react';
-import { CalendarClock, FileCheck2, GraduationCap, Loader2, Lock, Search, UserPlus, X } from 'lucide-react';
+import { Loader2, Lock, Search, UserPlus } from 'lucide-react';
 import type { AssignReadersPayload } from '../../../api/service.api-quality-reading';
 import {
-  READER_STATUS_LABEL,
-  READER_STATUS_STYLE,
+  canExtendReader,
   formatStamp,
   signedPercent,
+  type ExtendTarget,
 } from '../../../pages/QualityReadingRoomPage.helpers';
-import type { AcknowledgementStatus, AssignableArea, AssignableUser, ReadingAssignment, ReadingPublication } from '../../../types/models';
+import type {
+  AcknowledgementStatus,
+  AssignableArea,
+  AssignableUser,
+  BulkExtendScope,
+  ReadingAssignment,
+  ReadingPublication,
+} from '../../../types/models';
 import { DrawerShell } from '../../attendance/schedule/DrawerShell';
 import { Pagination } from '../../Pagination';
 import { SearchableSelect, type SearchableOption } from '../../SearchableSelect';
 import { matchesSearch } from '../../../utils/search';
+import { ReadingBulkExtendBar } from './ReadingBulkExtendBar';
+import { ReadingReaderRow } from './ReadingReaderRow';
 
 interface ReadingPublicationDrawerProps {
   open: boolean;
@@ -23,7 +32,10 @@ interface ReadingPublicationDrawerProps {
   onClose: () => void;
   onAssign: (payload: AssignReadersPayload) => void;
   onCancelReader: (reader: ReadingAssignment) => void;
-  onExtendReader: (reader: ReadingAssignment) => void;
+  /** Abre «Ampliar plazo» para un lector o para un lote. */
+  onExtend: (target: ExtendTarget) => void;
+  /** Cambia tras una ampliación exitosa: limpia la selección. */
+  selectionResetKey: number;
   onOpenSignedCopy: (reader: ReadingAssignment) => void;
   onClosePublication: (publication: ReadingPublication) => void;
 }
@@ -39,30 +51,9 @@ const STATUS_FILTERS: Array<{ value: AcknowledgementStatus | 'all'; label: strin
 
 const PAGE_SIZE_OPTIONS = [30, 50, 70];
 
-// Estados que admiten "Ampliar plazo": todavía sin firmar ni cancelar.
-const EXTENDABLE_STATUSES: AcknowledgementStatus[] = ['pending', 'in_progress', 'read', 'expired'];
-
 type AssignMode = 'all' | 'area' | 'user';
 
 const TARGET_LABEL: Record<AssignMode, string> = { all: 'Área o colaborador', area: 'Área', user: 'Colaborador' };
-
-const pagesPercent = (reader: ReadingAssignment): number =>
-  reader.pages_total > 0 ? Math.min(100, Math.round((reader.pages_seen_count / reader.pages_total) * 100)) : 0;
-
-const formatDuration = (seconds: number): string => {
-  if (seconds <= 0) return '0 min';
-  const minutes = Math.round(seconds / 60);
-  return minutes < 60 ? `${Math.max(1, minutes)} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
-};
-
-const BAR_TONE: Record<AcknowledgementStatus, string> = {
-  pending: 'bg-slate-300',
-  in_progress: 'bg-amber-500',
-  read: 'bg-sky-500',
-  signed: 'bg-emerald-500',
-  expired: 'bg-rose-500',
-  cancelled: 'bg-slate-300',
-};
 
 const Stat = ({ label, value, tone }: { label: string; value: number; tone: string }) => (
   <div className={`rounded-xl px-3 py-2 text-center ${tone}`}>
@@ -84,7 +75,8 @@ export const ReadingPublicationDrawer = ({
   onClose,
   onAssign,
   onCancelReader,
-  onExtendReader,
+  onExtend,
+  selectionResetKey,
   onOpenSignedCopy,
   onClosePublication,
 }: ReadingPublicationDrawerProps) => {
@@ -103,6 +95,51 @@ export const ReadingPublicationDrawer = ({
         matchesSearch(search, `${reader.user_name} ${reader.employee_area ?? ''} ${reader.user_email}`),
     );
   }, [detail, search, status]);
+
+  // Selección para ampliar en lote. Vale solo para la publicación y la "ronda"
+  // en que se hizo: al cambiar de publicación o tras ampliar queda vacía.
+  const selectionScope = `${detail?.publication.id ?? 0}:${selectionResetKey}`;
+  const [selection, setSelection] = useState<{ scope: string; ids: number[] }>({ scope: '', ids: [] });
+  const allReaders = useMemo(() => detail?.readers ?? [], [detail]);
+  const eligibleIds = useMemo(
+    () => new Set(allReaders.filter((reader) => canExtendReader(reader)).map((reader) => reader.id)),
+    [allReaders],
+  );
+  const selectedIds = useMemo(
+    () => (selection.scope === selectionScope ? selection.ids.filter((id) => eligibleIds.has(id)) : []),
+    [selection, selectionScope, eligibleIds],
+  );
+  const selectedSet = new Set(selectedIds);
+  const filteredEligibleIds = readers.filter((reader) => eligibleIds.has(reader.id)).map((reader) => reader.id);
+  const filteredSelectedCount = filteredEligibleIds.filter((id) => selectedSet.has(id)).length;
+  const expiredCount = allReaders.filter((reader) => reader.status === 'expired' && eligibleIds.has(reader.id)).length;
+  const unsignedCount = eligibleIds.size;
+
+  const toggleReader = (reader: ReadingAssignment) => {
+    const next = selectedSet.has(reader.id) ? selectedIds.filter((id) => id !== reader.id) : [...selectedIds, reader.id];
+    setSelection({ scope: selectionScope, ids: next });
+  };
+
+  const toggleAllFiltered = () => {
+    const allSelected = filteredEligibleIds.length > 0 && filteredSelectedCount === filteredEligibleIds.length;
+    const filtered = new Set(filteredEligibleIds);
+    const next = allSelected
+      ? selectedIds.filter((id) => !filtered.has(id))
+      : [...new Set([...selectedIds, ...filteredEligibleIds])];
+    setSelection({ scope: selectionScope, ids: next });
+  };
+
+  const requestBulkExtend = (scope: BulkExtendScope) => {
+    if (!detail) return;
+    const count = scope === 'selected' ? selectedIds.length : scope === 'expired' ? expiredCount : unsignedCount;
+    onExtend({
+      kind: 'bulk',
+      publicationId: detail.publication.id,
+      scope,
+      count,
+      ...(scope === 'selected' ? { readingIds: selectedIds } : {}),
+    });
+  };
 
   const totalPages = Math.max(1, Math.ceil(readers.length / pageSize));
   // Si el filtro o una recarga dejan menos páginas, se muestra la última que exista.
@@ -255,6 +292,18 @@ export const ReadingPublicationDrawer = ({
             </span>
           </div>
 
+          {publication.status === 'open' ? (
+            <ReadingBulkExtendBar
+              filteredEligibleCount={filteredEligibleIds.length}
+              filteredSelectedCount={filteredSelectedCount}
+              selectedCount={selectedIds.length}
+              expiredCount={expiredCount}
+              unsignedCount={unsignedCount}
+              onToggleAll={toggleAllFiltered}
+              onExtend={requestBulkExtend}
+            />
+          ) : null}
+
           {total === 0 ? (
             <p className="py-8 text-center text-sm text-[var(--unilabor-neutral)]">Aún no hay lectores asignados.</p>
           ) : readers.length === 0 ? (
@@ -262,75 +311,16 @@ export const ReadingPublicationDrawer = ({
           ) : (
             <ul className="space-y-2">
               {pageReaders.map((reader) => (
-                <li key={reader.id} className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-white px-3 py-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-[var(--color-brand-700)]">{reader.user_name}</p>
-                      <p className="truncate text-xs text-[var(--unilabor-neutral)]">{reader.employee_area ?? 'Sin área'}</p>
-                    </div>
-                    {reader.induction_linked ? (
-                      <span
-                        title="Lectura de Inducción: su plazo lo amplía RH desde RH › Inducción"
-                        className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800"
-                      >
-                        <GraduationCap size={12} /> Inducción
-                      </span>
-                    ) : null}
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${READER_STATUS_STYLE[reader.status]}`}>{READER_STATUS_LABEL[reader.status]}</span>
-                    {publication.status === 'open' && !reader.induction_linked && EXTENDABLE_STATUSES.includes(reader.status) ? (
-                      <button
-                        type="button"
-                        onClick={() => onExtendReader(reader)}
-                        title="Ampliar plazo (conserva lo que ya leyó)"
-                        aria-label={`Ampliar el plazo de ${reader.user_name}`}
-                        className={`rounded-full border p-1.5 ${
-                          reader.status === 'expired'
-                            ? 'border-rose-200 text-rose-700 hover:bg-rose-50'
-                            : 'border-[rgba(0,65,106,0.15)] text-[var(--color-brand-700)] hover:bg-[rgba(0,65,106,0.05)]'
-                        }`}
-                      >
-                        <CalendarClock size={14} />
-                      </button>
-                    ) : null}
-                    {reader.status === 'signed' ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenSignedCopy(reader)}
-                        title="Abrir la hoja de acuse firmada (no incluye el documento)"
-                        aria-label={`Ver hoja de acuse de ${reader.user_name}`}
-                        className="rounded-full border border-emerald-200 p-1.5 text-emerald-700 hover:bg-emerald-50"
-                      >
-                        <FileCheck2 size={14} />
-                      </button>
-                    ) : reader.status !== 'cancelled' ? (
-                      <button
-                        type="button"
-                        onClick={() => onCancelReader(reader)}
-                        title="Cancelar la lectura asignada"
-                        aria-label={`Cancelar la lectura de ${reader.user_name}`}
-                        className="rounded-full border border-rose-200 p-1.5 text-rose-700 hover:bg-rose-50"
-                      >
-                        <X size={14} />
-                      </button>
-                    ) : null}
-                  </div>
-                  <div className="mt-2 flex items-center gap-2">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
-                      <div className={`h-full rounded-full transition-all ${BAR_TONE[reader.status]}`} style={{ width: `${pagesPercent(reader)}%` }} />
-                    </div>
-                    <span className="w-28 text-right text-xs font-semibold tabular-nums text-[var(--color-brand-700)]">
-                      {reader.pages_seen_count}/{reader.pages_total} pág. · {pagesPercent(reader)}%
-                    </span>
-                  </div>
-                  <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-[var(--unilabor-neutral)]">
-                    <span>Asignada {formatStamp(reader.assigned_at)}</span>
-                    <span>Vence {formatStamp(reader.deadline_at)}</span>
-                    {reader.started_at ? <span>Inició {formatStamp(reader.started_at)}</span> : <span>Sin iniciar</span>}
-                    {reader.active_seconds > 0 ? <span>Tiempo de lectura {formatDuration(reader.active_seconds)}</span> : null}
-                    {reader.read_completed_at ? <span>Terminó de leer {formatStamp(reader.read_completed_at)}</span> : null}
-                    {reader.signed_at ? <span className="font-semibold text-emerald-700">Firmó {formatStamp(reader.signed_at)}</span> : null}
-                  </p>
-                </li>
+                <ReadingReaderRow
+                  key={reader.id}
+                  reader={reader}
+                  publicationOpen={publication.status === 'open'}
+                  selected={selectedSet.has(reader.id)}
+                  onToggleSelected={toggleReader}
+                  onExtend={(target) => onExtend({ kind: 'one', reader: target })}
+                  onCancel={onCancelReader}
+                  onOpenSignedCopy={onOpenSignedCopy}
+                />
               ))}
             </ul>
           )}

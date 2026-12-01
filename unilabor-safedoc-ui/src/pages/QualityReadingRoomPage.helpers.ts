@@ -1,4 +1,4 @@
-import type { AcknowledgementStatus, ReadingPublication } from '../types/models';
+import type { AcknowledgementStatus, BulkExtendScope, ReadingAssignment, ReadingPublication } from '../types/models';
 
 export const READER_STATUS_LABEL: Record<AcknowledgementStatus, string> = {
   pending: 'Pendiente',
@@ -37,3 +37,27 @@ export const signedPercent = (publication: ReadingPublication): number => {
   }
   return Math.round((publication.readers_signed / publication.readers_total) * 100);
 };
+
+// Estados que admiten "Ampliar plazo": todavía sin firmar ni cancelar.
+const EXTENDABLE_STATUSES: AcknowledgementStatus[] = ['pending', 'in_progress', 'read', 'expired'];
+
+/**
+ * Por qué Calidad no puede ampliar el plazo de esta lectura desde aquí, o null
+ * si sí puede. Mismas reglas que el servidor (salvo el límite actual, que
+ * depende de las horas que se elijan).
+ */
+export const extendBlockReason = (reader: ReadingAssignment): string | null => {
+  if (!EXTENDABLE_STATUSES.includes(reader.status)) return null;
+  if (reader.induction_linked) return 'Lectura de Inducción: su plazo lo amplía RH desde RH › Inducción';
+  if (reader.has_other_active) return 'Tiene otra lectura activa en esta publicación: amplía esa';
+  return null;
+};
+
+/** true si la lectura se puede ampliar (o seleccionar para ampliar en lote). */
+export const canExtendReader = (reader: ReadingAssignment): boolean =>
+  EXTENDABLE_STATUSES.includes(reader.status) && extendBlockReason(reader) === null;
+
+/** Qué amplía el modal «Ampliar plazo»: un lector o un lote de la publicación. */
+export type ExtendTarget =
+  | { kind: 'one'; reader: ReadingAssignment }
+  | { kind: 'bulk'; publicationId: number; scope: BulkExtendScope; readingIds?: number[]; count: number };

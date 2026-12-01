@@ -30,7 +30,7 @@ import type {
   ReadingPublicationStatus,
   RepublishCandidate,
 } from '../types/models';
-import { formatStamp, signedPercent } from './QualityReadingRoomPage.helpers';
+import { formatStamp, signedPercent, type ExtendTarget } from './QualityReadingRoomPage.helpers';
 import { normalizeSearch } from '../utils/search';
 
 const ProgressBar = ({ percent }: { percent: number }) => (
@@ -83,7 +83,9 @@ export const QualityReadingRoomPage = () => {
   const [areas, setAreas] = useState<AssignableArea[]>([]);
   const [users, setUsers] = useState<AssignableUser[]>([]);
   const [assigning, setAssigning] = useState(false);
-  const [extendingReader, setExtendingReader] = useState<ReadingAssignment | null>(null);
+  const [extendTarget, setExtendTarget] = useState<ExtendTarget | null>(null);
+  // Cambia tras cada ampliación para que el panel limpie la selección del lote.
+  const [selectionResetKey, setSelectionResetKey] = useState(0);
 
   const [candidates, setCandidates] = useState<RepublishCandidate[]>([]);
   const [republishing, setRepublishing] = useState<number | null>(null);
@@ -460,16 +462,18 @@ export const QualityReadingRoomPage = () => {
         onClose={() => setDrawerOpen(false)}
         onAssign={(payload) => void handleAssign(payload)}
         onCancelReader={(reader) => void handleCancelReader(reader)}
-        onExtendReader={setExtendingReader}
+        onExtend={setExtendTarget}
+        selectionResetKey={selectionResetKey}
         onOpenSignedCopy={(reader) => void handleOpenSignedCopy(reader)}
         onClosePublication={(publication) => void handleClose(publication)}
       />
-      {extendingReader ? (
+      {extendTarget ? (
         <ExtendReadingDeadlineModal
-          reader={extendingReader}
-          onClose={() => setExtendingReader(null)}
+          target={extendTarget}
+          onClose={() => setExtendTarget(null)}
           onExtended={() => {
-            void refreshDetail(extendingReader.publication_id);
+            setSelectionResetKey((key) => key + 1);
+            void refreshDetail(extendTarget.kind === 'one' ? extendTarget.reader.publication_id : extendTarget.publicationId);
             void load();
           }}
         />

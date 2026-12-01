@@ -3,6 +3,8 @@ import { getArrayFromPayload } from './service.shared';
 import type {
   AssignableArea,
   AssignableUser,
+  BulkExtendResult,
+  BulkExtendScope,
   ExtendReadingDeadlineResult,
   MyReading,
   ReadingAssignment,
@@ -91,6 +93,27 @@ export const extendReadingDeadline = async (
     ...(note ? { note } : {}),
   });
   return response.data as ExtendReadingDeadlineResult;
+};
+
+/**
+ * Amplía el plazo de varias lecturas de una publicación: todas las vencidas,
+ * todas las sin firmar o una selección. Las que no se pueden ampliar se omiten
+ * con su motivo (no hacen fallar el lote).
+ */
+export const extendReadingDeadlinesBulk = async (
+  publicationId: number,
+  scope: BulkExtendScope,
+  hours: number,
+  note?: string,
+  readingIds?: number[],
+): Promise<BulkExtendResult> => {
+  const response = await api.post(`/quality/readings/${publicationId}/readers/extend`, {
+    scope,
+    hours,
+    ...(note ? { note } : {}),
+    ...(scope === 'selected' ? { reading_ids: readingIds ?? [] } : {}),
+  });
+  return response.data as BulkExtendResult;
 };
 
 // --- Sala de lectura del colaborador ----------------------------------------

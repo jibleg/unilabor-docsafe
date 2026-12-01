@@ -15,7 +15,7 @@ import {
   republishForNewVersion,
   type PublicationStatus,
 } from '../services/quality-reading.service';
-import { extendReadingDeadline } from '../services/quality-reading-extend.service';
+import { extendReadingDeadline, extendReadingDeadlinesBulk } from '../services/quality-reading-extend.service';
 
 const parsePositiveInt = (value: unknown): number | null => {
   const parsed = Number.parseInt(String(value ?? ''), 10);
@@ -41,6 +41,7 @@ const ERROR_STATUS: Record<string, number> = {
   QUALITY_READING_NOT_EXTENDABLE: 409,
   QUALITY_READING_INDUCTION_LINKED: 409,
   QUALITY_READING_EXTEND_SHORTER: 409,
+  QUALITY_READING_HAS_ACTIVE: 409,
 };
 
 const mapError = (res: Response, error: any): Response | null => {
@@ -263,6 +264,75 @@ export const extendReadingDeadlineController = async (req: AuthRequest, res: Res
     }
     console.error('Error ampliando el plazo de la lectura:', error);
     return res.status(500).json({ message: 'No se pudo ampliar el plazo de la lectura.' });
+  }
+};
+
+export const bulkExtendReadingDeadlineController = async (req: AuthRequest, res: Response) => {
+  const publicationId = parsePositiveInt(req.params.id);
+  if (!publicationId) {
+    return res.status(400).json({ message: 'ID de publicacion invalido.' });
+  }
+
+  const user = req.user;
+  if (!user?.id) {
+    return res.status(401).json({ message: 'Sesion invalida o expirada.' });
+  }
+
+  try {
+    const result = await extendReadingDeadlinesBulk({
+      publicationId,
+      scope: req.body.scope,
+      readingIds: req.body.reading_ids,
+      hours: req.body.hours,
+    });
+    await registerAuditEvent({
+      user_id: user.id,
+      action: 'QUALITY_READING_EXTEND_BULK',
+      module_code: 'QUALITY',
+      ip_address: req.ip ?? null,
+      entity_type: 'quality_reading_publication',
+      entity_id: publicationId,
+      metadata: {
+        scope: req.body.scope,
+        hours: req.body.hours,
+        note: req.body.note ?? null,
+        new_deadline_at: result.new_deadline_at,
+        extended: result.extended.map((item) => ({
+          reading_id: item.reading_id,
+          reader_user_id: item.user_id,
+          previous_status: item.previous_status,
+          status: item.status,
+          previous_deadline_at: item.previous_deadline_at,
+        })),
+        skipped: result.skipped.map((item) => ({
+          reading_id: item.reading_id,
+          reader_user_id: item.user_id,
+          reason_code: item.reason_code,
+        })),
+      },
+    });
+    return res.json({
+      new_deadline_at: result.new_deadline_at,
+      extended: result.extended.map((item) => ({
+        reading_id: item.reading_id,
+        user_name: item.user_name,
+        status: item.status,
+        new_deadline_at: item.new_deadline_at,
+      })),
+      skipped: result.skipped.map((item) => ({
+        reading_id: item.reading_id,
+        user_name: item.user_name,
+        reason_code: item.reason_code,
+        reason: item.reason,
+      })),
+    });
+  } catch (error: any) {
+    const mapped = mapError(res, error);
+    if (mapped) {
+      return mapped;
+    }
+    console.error('Error ampliando el plazo de varias lecturas:', error);
+    return res.status(500).json({ message: 'No se pudo ampliar el plazo de las lecturas.' });
   }
 };
 

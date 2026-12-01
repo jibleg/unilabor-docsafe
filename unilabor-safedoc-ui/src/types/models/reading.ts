@@ -136,6 +136,8 @@ export interface ReadingAssignment {
   active_seconds: number;
   /** Lectura generada por Inducción: su plazo lo amplía RH, no Calidad. */
   induction_linked: boolean;
+  /** El lector tiene OTRA lectura activa en la publicación: se amplía esa, no esta. */
+  has_other_active: boolean;
 }
 
 export interface ExtendReadingDeadlineResult {
@@ -146,6 +148,15 @@ export interface ExtendReadingDeadlineResult {
   status: AcknowledgementStatus;
   previous_deadline_at: string | null;
   new_deadline_at: string;
+}
+
+/** Alcance de «Ampliar plazo» masivo: vencidas, sin firmar o una selección. */
+export type BulkExtendScope = 'expired' | 'unsigned' | 'selected';
+
+export interface BulkExtendResult {
+  new_deadline_at: string;
+  extended: Array<{ reading_id: number; user_name: string; status: AcknowledgementStatus; new_deadline_at: string }>;
+  skipped: Array<{ reading_id: number; user_name: string; reason_code: string; reason: string }>;
 }
 
 export interface AssignableArea {
