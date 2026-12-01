@@ -31,12 +31,14 @@ const COLORS = {
   COLLECTIVE: rgb(0.74, 0.84, 0.93),
   BLOCKED: rgb(0.82, 0.82, 0.82),
   POSITION: rgb(1, 0.55, 0.55),
+  DG: rgb(0.66, 0.55, 0.93),
 };
 
 const MONTHS = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
 
 const colorOf = (day: MonthGridDay) => {
   if (day.holiday) return COLORS.HOLIDAY;
+  if (day.marks.some((mark) => mark.kind === 'dg_blocked')) return COLORS.DG;
   if (day.marks.some((mark) => mark.kind === 'collective')) return COLORS.COLLECTIVE;
   if (day.marks.some((mark) => mark.kind === 'position_blocked')) return COLORS.POSITION;
   if (day.adjacent || day.marks.some((mark) => mark.kind === 'blocked' || mark.kind === 'evaluation')) return COLORS.BLOCKED;
@@ -49,13 +51,22 @@ const drawLegend = (kit: FormPdfKit) => {
     [COLORS.COLLECTIVE, 'Periodo vacacional obligatorio UNILABOR®'],
     [COLORS.BLOCKED, 'Días no vacacionales obligatorios UNILABOR®'],
     [COLORS.POSITION, 'Días no vacacionales por puesto'],
+    [COLORS.DG, 'Bloqueo de Dirección General'],
   ];
-  const top = kit.y();
+  let top = kit.y();
   let x = FORM_MARGIN;
+  const right = kit.page().getWidth() - FORM_MARGIN;
   for (const [color, label] of items) {
+    const width = 26 + kit.widthOf(label, kit.regular, 7);
+    // Si la leyenda no cabe en el renglon, pasa al siguiente.
+    if (x > FORM_MARGIN && x + width > right) {
+      kit.advance(14);
+      top = kit.y();
+      x = FORM_MARGIN;
+    }
     kit.box(x, top, 18, 9, color);
     kit.page().drawText(kit.safe(label), { x: x + 22, y: top - 7.5, size: 7, font: kit.regular, color: FORM_COLORS.INK });
-    x += 26 + kit.widthOf(label, kit.regular, 7) + 18;
+    x += width + 18;
   }
   kit.advance(16);
 };

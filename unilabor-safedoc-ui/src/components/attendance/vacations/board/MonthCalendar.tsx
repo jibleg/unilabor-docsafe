@@ -29,61 +29,55 @@ interface MonthButtonGroupProps {
 
 const ALL_COLOR = '#00416a';
 
-/** Botones de colores con «Todos» (el periodo completo) y los meses del semestre. */
-export const MonthButtonGroup = ({ months, value, peopleByMonth, periodPeople, onChange }: MonthButtonGroupProps) => (
-  <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Mes">
-    <button
-      type="button"
-      role="radio"
-      aria-checked={value === 'all'}
-      onClick={() => onChange('all')}
-      title={`Todos los meses del periodo · ${periodPeople} persona(s) con vacaciones`}
-      className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition hover:brightness-95"
-      style={
-        value === 'all'
-          ? { backgroundColor: ALL_COLOR, borderColor: ALL_COLOR, color: '#fff' }
-          : { backgroundColor: `${ALL_COLOR}10`, borderColor: `${ALL_COLOR}40`, color: ALL_COLOR }
-      }
+/**
+ * Grupo de botones (control segmentado) con «Todos» (el periodo completo) y los
+ * meses del semestre; cada opcion con su color y las personas de vacaciones.
+ */
+export const MonthButtonGroup = ({ months, value, peopleByMonth, periodPeople, onChange }: MonthButtonGroupProps) => {
+  const options = [
+    { key: 'all', label: 'Todos', title: 'Todos los meses del periodo', color: ALL_COLOR, people: periodPeople },
+    ...months.map((month, index) => ({
+      key: month,
+      label: MONTH_NAMES[Number(month.slice(5, 7)) - 1]!,
+      title: `${MONTH_NAMES[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`,
+      color: MONTH_COLORS[index % MONTH_COLORS.length]!,
+      people: peopleByMonth[month] ?? 0,
+    })),
+  ];
+  return (
+    <div
+      className="inline-flex max-w-full flex-wrap overflow-hidden rounded-xl border border-[rgba(0,65,106,0.18)] bg-white shadow-sm"
+      role="radiogroup"
+      aria-label="Mes"
     >
-      Todos
-      <span
-        className="min-w-[18px] rounded-full px-1 text-[10px] leading-4"
-        style={value === 'all' ? { backgroundColor: 'rgba(255,255,255,0.25)' } : { backgroundColor: `${ALL_COLOR}1f` }}
-      >
-        {periodPeople}
-      </span>
-    </button>
-    {months.map((month, index) => {
-      const color = MONTH_COLORS[index % MONTH_COLORS.length]!;
-      const selected = month === value;
-      const people = peopleByMonth[month] ?? 0;
-      return (
-        <button
-          key={month}
-          type="button"
-          role="radio"
-          aria-checked={selected}
-          onClick={() => onChange(month)}
-          title={`${MONTH_NAMES[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)} · ${people} persona(s) con vacaciones`}
-          className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition hover:brightness-95"
-          style={
-            selected
-              ? { backgroundColor: color, borderColor: color, color: '#fff' }
-              : { backgroundColor: `${color}14`, borderColor: `${color}55`, color }
-          }
-        >
-          {MONTH_NAMES[Number(month.slice(5, 7)) - 1]}
-          <span
-            className="min-w-[18px] rounded-full px-1 text-[10px] leading-4"
-            style={selected ? { backgroundColor: 'rgba(255,255,255,0.25)' } : { backgroundColor: `${color}22` }}
+      {options.map((option, index) => {
+        const selected = option.key === value;
+        return (
+          <button
+            key={option.key}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(option.key)}
+            title={`${option.title} · ${option.people} persona(s) con vacaciones`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition hover:brightness-95 ${
+              index > 0 ? 'border-l border-[rgba(0,65,106,0.12)]' : ''
+            }`}
+            style={selected ? { backgroundColor: option.color, color: '#fff' } : { backgroundColor: `${option.color}0d`, color: option.color }}
           >
-            {people}
-          </span>
-        </button>
-      );
-    })}
-  </div>
-);
+            {option.label}
+            <span
+              className="min-w-[18px] rounded-full px-1 text-center text-[10px] leading-4"
+              style={selected ? { backgroundColor: 'rgba(255,255,255,0.25)' } : { backgroundColor: `${option.color}1f` }}
+            >
+              {option.people}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
 interface MonthCalendarProps {
   days: GridDay[];

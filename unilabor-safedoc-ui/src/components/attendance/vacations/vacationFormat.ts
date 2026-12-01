@@ -34,6 +34,7 @@ export const MARK_LABELS: Record<MarkKind, string> = {
   blocked: 'Bloqueado',
   position_blocked: 'Bloqueado por puesto',
   evaluation: 'Evaluación externa',
+  dg_blocked: 'Bloqueo de Dirección General',
 };
 
 export const WINDOW_LABELS = { draft: 'Sin abrir', open: 'Abierta', closed: 'Cerrada' } as const;
@@ -57,11 +58,12 @@ export const windowRangeText = (semester: {
   return semester.window2_opens_on ? `${first} · 2.ª del ${fmtDate(semester.window2_opens_on)} al ${fmtDate(semester.window2_closes_on)}` : first;
 };
 
-export type DayTone = 'holiday' | 'collective' | 'position' | 'blocked' | null;
+export type DayTone = 'holiday' | 'dg' | 'collective' | 'position' | 'blocked' | null;
 
 /** Color del dia segun el REH-REG-014 (amarillo, azul, rojo, gris). */
 export const toneOf = (day: GridDay): DayTone => {
   if (day.holiday) return 'holiday';
+  if (day.marks.some((mark) => mark.kind === 'dg_blocked')) return 'dg';
   if (day.marks.some((mark) => mark.kind === 'collective')) return 'collective';
   if (day.marks.some((mark) => mark.kind === 'position_blocked')) return 'position';
   if (day.adjacent || day.marks.some((mark) => mark.kind === 'blocked' || mark.kind === 'evaluation')) return 'blocked';
@@ -70,6 +72,7 @@ export const toneOf = (day: GridDay): DayTone => {
 
 export const TONE_CLASSES: Record<Exclude<DayTone, null>, string> = {
   holiday: 'bg-amber-100',
+  dg: 'bg-violet-300',
   collective: 'bg-sky-200',
   position: 'bg-rose-200',
   blocked: 'bg-slate-200',
@@ -80,7 +83,11 @@ export const TONE_LEGEND: Array<[Exclude<DayTone, null>, string]> = [
   ['collective', 'Vacación obligatoria (colectiva)'],
   ['blocked', 'No vacacional'],
   ['position', 'No vacacional por puesto'],
+  ['dg', 'Bloqueo de Dirección General'],
 ];
+
+/** El dia esta bloqueado por instruccion del Director General. */
+export const isDgBlocked = (day: GridDay): boolean => day.marks.some((mark) => mark.kind === 'dg_blocked');
 
 /** Descripcion corta del dia para el tooltip. */
 export const dayTooltip = (day: GridDay): string =>

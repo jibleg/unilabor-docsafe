@@ -104,7 +104,7 @@ export const allotmentAdjustSchema = z.object({
 export const calendarDaySchema = z.object({
   day_date: dateString,
   end_date: optional(dateString),
-  kind: z.enum(['collective', 'blocked', 'position_blocked', 'evaluation']),
+  kind: z.enum(['collective', 'blocked', 'position_blocked', 'evaluation', 'dg_blocked']),
   label: z.string().trim().min(3, 'Escribe una descripcion (minimo 3 caracteres)').max(200),
   position_keys: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
   branch_ids: z.array(positiveId).max(20).optional(),

@@ -117,6 +117,17 @@ describe('evaluateDraft', () => {
     expect(privileged.warnings.join(' ')).toMatch(/bloqueados/);
   });
 
+  it('el bloqueo de Direccion General es error incluso con privilegio; solo RH lo registra con aviso', () => {
+    const dg: CalendarMark = { date: '2027-04-14', kind: 'dg_blocked', label: 'Instruccion DG: auditoria', positionKeys: null, branchIds: null };
+    const marks = new Map([['2027-04-14', [dg]]]);
+    expect(evaluateDraft(base({ marks, addDays: ['2027-04-13', '2027-04-14'] })).errors.join(' ')).toMatch(/Direccion General/);
+    const privileged = evaluateDraft(base({ marks, privileged: true, addDays: ['2027-04-13', '2027-04-14'] }));
+    expect(privileged.errors.join(' ')).toMatch(/Direccion General/);
+    const direct = evaluateDraft(base({ marks, kind: 'direct_assignment', addDays: ['2027-04-13', '2027-04-14'] }));
+    expect(direct.errors).toEqual([]);
+    expect(direct.warnings.join(' ')).toMatch(/Direccion General/);
+  });
+
   it('fuera de ventana exige 15 dias; con privilegio, 1', () => {
     const late = evaluateDraft(base({ windowOpen: false, today: '2027-04-05', addDays: ['2027-04-12'] }));
     expect(late.errors.join(' ')).toMatch(/15 dias/);

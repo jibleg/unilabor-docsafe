@@ -10,8 +10,8 @@ import { MyRequestPanel, type MyKind } from '../components/attendance/vacations/
 import { YearSemestersTable } from '../components/attendance/vacations/my/YearSemestersTable';
 import { RequestsTable } from '../components/attendance/vacations/RequestsTable';
 import { SemesterCalendar } from '../components/attendance/vacations/SemesterCalendar';
-import { WINDOW_LABELS, fmtDate, toggleInSet, windowRangeText } from '../components/attendance/vacations/vacationFormat';
-import type { MyCalendar, MyVacationsOverview, VacationNotice } from '../types/vacations';
+import { WINDOW_LABELS, fmtDate, isDgBlocked, toggleInSet, windowRangeText } from '../components/attendance/vacations/vacationFormat';
+import type { GridDay, MyCalendar, MyVacationsOverview, VacationNotice } from '../types/vacations';
 import { confirmAction } from '../utils/confirm';
 import { notifyError, notifySuccess } from '../utils/notify';
 
@@ -81,8 +81,11 @@ export const MyVacationsPage = () => {
     setRemoveDays(new Set());
   };
 
-  const onDayClick = (date: string) => {
+  const onDayClick = (date: string, day: GridDay) => {
     if (collective.has(date) || pending.has(date)) return;
+    if (isDgBlocked(day) && !approved.has(date)) {
+      return notifyError('Día bloqueado por Dirección General: no se puede solicitar. Solo RH o el Director General lo autorizan.');
+    }
     if (approved.has(date)) {
       if (kind === 'request') return notifyError('Ese día ya es vacaciones aprobadas: para quitarlo elige un cambio.');
       setRemoveDays((set) => toggleInSet(set, date));

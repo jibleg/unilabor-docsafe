@@ -21,7 +21,8 @@ export type VacationRequestKind =
   | 'authority_move'
   | 'direct_assignment';
 
-export type CalendarMarkKind = 'collective' | 'blocked' | 'position_blocked' | 'evaluation';
+/** dg_blocked: bloqueo por instruccion del Director General (solo RH o el DG lo autorizan). */
+export type CalendarMarkKind = 'collective' | 'blocked' | 'position_blocked' | 'evaluation' | 'dg_blocked';
 
 export interface CalendarMark {
   date: DateString;
@@ -261,6 +262,7 @@ export const evaluateDraft = (input: DraftInput): DraftEvaluation => {
   const pastAdds: DateString[] = [];
   const outside: DateString[] = [];
   const blocked: string[] = [];
+  const dgBlocked: string[] = [];
   const rejectedAgain: DateString[] = [];
   const overlaps: DateString[] = [];
   const collective: DateString[] = [];
@@ -279,7 +281,7 @@ export const evaluateDraft = (input: DraftInput): DraftEvaluation => {
     for (const mark of marks) {
       if (mark.kind === 'collective') continue;
       notes.push(mark.label);
-      blocked.push(`${formatShort(date)} (${mark.label})`);
+      (mark.kind === 'dg_blocked' ? dgBlocked : blocked).push(`${formatShort(date)} (${mark.label})`);
     }
     const holiday = input.adjacent.get(date);
     if (holiday) {
@@ -309,6 +311,12 @@ export const evaluateDraft = (input: DraftInput): DraftEvaluation => {
   }
   if (pastRemoves.length) errors.push(`Los dias ya disfrutados (o de hoy) no se quitan ni se mueven: ${listDates(pastRemoves)}.`);
   if (notApproved.length) errors.push(`Estos dias no son vacaciones aprobadas que se puedan quitar: ${listDates(notApproved)}.`);
+  if (dgBlocked.length) {
+    const list = `${dgBlocked.slice(0, 4).join(', ')}${dgBlocked.length > 4 ? ` y ${dgBlocked.length - 4} mas` : ''}`;
+    // Autoridad maxima: ni con privilegio; solo RH o el DG los autorizan (asignacion directa o movimiento por autoridad).
+    if (rhKind) warnings.push(`Dias bloqueados por Direccion General: ${list}. Se registran por autorizacion directa de RH o del Director General.`);
+    else errors.push(`Dias bloqueados por Direccion General: ${list}. Nadie puede solicitarlos; solo RH o el Director General los autorizan directamente.`);
+  }
   if (blocked.length) {
     const message = `Dias bloqueados en el calendario: ${blocked.slice(0, 4).join(', ')}${blocked.length > 4 ? ` y ${blocked.length - 4} mas` : ''}.`;
     if (blocksAreWarnings) warnings.push(`${message} Requiere autorizacion expresa de RH.`);

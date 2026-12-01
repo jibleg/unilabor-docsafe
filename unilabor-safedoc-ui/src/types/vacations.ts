@@ -2,7 +2,8 @@
 
 export type VacationKind = 'request' | 'privileged_change' | 'force_majeure' | 'authority_move' | 'direct_assignment' | 'collective';
 export type VacationStatus = 'submitted' | 'approved' | 'partially_approved' | 'rejected' | 'cancelled' | 'applied';
-export type MarkKind = 'collective' | 'blocked' | 'position_blocked' | 'evaluation';
+/** dg_blocked: bloqueo por instruccion del Director General (solo RH o el DG lo autorizan). */
+export type MarkKind = 'collective' | 'blocked' | 'position_blocked' | 'evaluation' | 'dg_blocked';
 export type WindowStatus = 'draft' | 'open' | 'closed';
 
 export interface Semester {

@@ -22,7 +22,7 @@ export interface CalendarDayRow extends CalendarMark {
   updated_at: string;
 }
 
-const MARK_KINDS: readonly CalendarMarkKind[] = ['collective', 'blocked', 'position_blocked', 'evaluation'];
+const MARK_KINDS: readonly CalendarMarkKind[] = ['collective', 'blocked', 'position_blocked', 'evaluation', 'dg_blocked'];
 
 interface MarkDbRow {
   id: string;

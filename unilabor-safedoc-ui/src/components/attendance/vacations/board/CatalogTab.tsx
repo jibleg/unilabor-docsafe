@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Archive, Plus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Archive, CalendarRange, Plus } from 'lucide-react';
 import { createCalendarDays, listCalendarDays, listPositionKeys, retireCalendarDay } from '../../../../api/service.api-vacations';
 import type { AttendanceBranch } from '../../../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
@@ -7,7 +7,7 @@ import { MultiSelectFilter } from '../../../MultiSelectFilter';
 import type { CalendarMarkRow, GridDay, MarkKind, Semester } from '../../../../types/vacations';
 import { confirmAction } from '../../../../utils/confirm';
 import { notifyError, notifySuccess } from '../../../../utils/notify';
-import { cardClass, iconButtonClass, inputClass, labelClass, primaryButtonClass } from '../../employees/ui';
+import { cardClass, iconButtonClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../employees/ui';
 import { SemesterCalendar } from '../SemesterCalendar';
 import { MARK_LABELS, fmtDate } from '../vacationFormat';
 import { PrivilegesQuotasPanel } from './PrivilegesQuotasPanel';
@@ -19,14 +19,50 @@ interface CatalogTabProps {
   onChanged: () => void;
 }
 
-const KINDS: MarkKind[] = ['collective', 'blocked', 'position_blocked', 'evaluation'];
+const KINDS: MarkKind[] = ['dg_blocked', 'blocked', 'position_blocked', 'evaluation', 'collective'];
 
-/** Catalogo anual de dias del REH-REG-014 (colectivos, bloqueados, por puesto, evaluaciones) y reglas de cupo. */
+const shiftDate = (date: string, days: number): string => {
+  const value = new Date(`${date}T12:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+};
+const clamp = (date: string, min: string, max: string): string => (date < min ? min : date > max ? max : date);
+
+/** Fechas de un rango (inclusivo) para resaltarlo en el calendario. */
+const rangeDates = (from: string, to: string): Set<string> => {
+  const result = new Set<string>();
+  for (let date = from; date <= to && result.size < 400; date = shiftDate(date, 1)) result.add(date);
+  return result;
+};
+
+/** Catalogo anual de dias del REH-REG-014 (bloqueos del DG, colectivos, bloqueados, por puesto, evaluaciones) y reglas de cupo. */
 export const CatalogTab = ({ semester, branches, canManage, onChanged }: CatalogTabProps) => {
   const [marks, setMarks] = useState<CalendarMarkRow[]>([]);
   const [grid, setGrid] = useState<GridDay[]>([]);
   const [positions, setPositions] = useState<Array<{ value: string; label: string }>>([]);
-  const [form, setForm] = useState({ day_date: '', end_date: '', kind: 'blocked' as MarkKind, label: '' });
+  const [form, setForm] = useState({ day_date: '', end_date: '', kind: 'dg_blocked' as MarkKind, label: '' });
+  const selected = useMemo(() => (form.day_date ? rangeDates(form.day_date, form.end_date || form.day_date) : new Set<string>()), [form.day_date, form.end_date]);
+
+  /** Clic en el calendario: el primero fija «Del», el segundo «Al»; un tercero reinicia. */
+  const pickDay = (date: string) =>
+    setForm((current) => {
+      if (!current.day_date || current.end_date) return { ...current, day_date: date, end_date: '' };
+      return date < current.day_date ? { ...current, day_date: date, end_date: current.day_date } : { ...current, end_date: date === current.day_date ? '' : date };
+    });
+  /** Semana (domingo a sabado) o mes completo del dia «Del», dentro del semestre. */
+  const fillWeek = () => {
+    if (!form.day_date) return;
+    const start = shiftDate(form.day_date, -new Date(`${form.day_date}T12:00:00Z`).getUTCDay());
+    setForm({ ...form, day_date: clamp(start, semester.start_date, semester.end_date), end_date: clamp(shiftDate(start, 6), semester.start_date, semester.end_date) });
+  };
+  const fillMonth = () => {
+    if (!form.day_date) return;
+    const first = `${form.day_date.slice(0, 7)}-01`;
+    const next = new Date(`${first}T12:00:00Z`);
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    const last = shiftDate(next.toISOString().slice(0, 10), -1);
+    setForm({ ...form, day_date: clamp(first, semester.start_date, semester.end_date), end_date: clamp(last, semester.start_date, semester.end_date) });
+  };
   const [positionKeys, setPositionKeys] = useState<string[]>([]);
   const [branchIds, setBranchIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -83,7 +119,10 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
     <div className="space-y-4">
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <div className={cardClass}>
-          <SemesterCalendar days={grid} />
+          <SemesterCalendar days={grid} addSelected={canManage ? selected : undefined} onDayClick={canManage ? pickDay : undefined} />
+          {canManage ? (
+            <p className="mt-2 text-[11px] text-[var(--unilabor-neutral)]">Para agregar: haz clic en el primer día y luego en el último del rango (o usa «Toda la semana» / «Todo el mes»).</p>
+          ) : null}
           <p className="mt-2 text-[11px] text-[var(--unilabor-neutral)]">
             Los festivos se capturan en Parámetros → Festivos. El día hábil antes y después de cada festivo se bloquea solo (se ajusta en Parámetros → Vacaciones).
           </p>
@@ -102,6 +141,14 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
                   <input id="cat-to" type="date" className={inputClass} min={form.day_date || semester.start_date} max={semester.end_date} value={form.end_date} onChange={(event) => setForm({ ...form, end_date: event.target.value })} />
                 </div>
               </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={secondaryButtonClass} disabled={!form.day_date} onClick={fillWeek} title="Del domingo al sábado de la semana del día «Del»">
+                  <CalendarRange size={14} aria-hidden="true" /> Toda la semana
+                </button>
+                <button type="button" className={secondaryButtonClass} disabled={!form.day_date} onClick={fillMonth} title="Del primero al último día del mes del día «Del»">
+                  <CalendarRange size={14} aria-hidden="true" /> Todo el mes
+                </button>
+              </div>
               <div>
                 <label className={labelClass} htmlFor="cat-kind">Tipo</label>
                 <select id="cat-kind" className={inputClass} value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value as MarkKind })}>
@@ -110,8 +157,21 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
               </div>
               <div>
                 <label className={labelClass} htmlFor="cat-label">Descripción</label>
-                <input id="cat-label" className={inputClass} value={form.label} maxLength={200} placeholder="Ej. Evaluación ema, Semana Santa" onChange={(event) => setForm({ ...form, label: event.target.value })} />
+                <input
+                  id="cat-label"
+                  className={inputClass}
+                  value={form.label}
+                  maxLength={200}
+                  placeholder={form.kind === 'dg_blocked' ? 'Ej. Instrucción del DG: auditoría de la ema' : 'Ej. Evaluación ema, Semana Santa'}
+                  onChange={(event) => setForm({ ...form, label: event.target.value })}
+                />
               </div>
+              {form.kind === 'dg_blocked' ? (
+                <p className="rounded-lg bg-violet-50 px-3 py-2 text-[11px] text-violet-900">
+                  Por instrucción del Director General. Ningún colaborador podrá solicitar estos días, ni con privilegio; solo RH o el Director General los
+                  autorizan directamente (asignación directa o movimiento por autoridad).
+                </p>
+              ) : null}
               {form.kind === 'position_blocked' ? (
                 <div>
                   <span className={labelClass}>Puestos</span>
