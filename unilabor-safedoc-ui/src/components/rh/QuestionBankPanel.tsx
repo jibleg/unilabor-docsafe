@@ -16,6 +16,7 @@ import type {
   QuestionBankScope,
 } from '../../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/notify';
+import { matchesSearch } from '../../utils/search';
 
 /** Documento fuente del banco (fase de Induccion o puesto): lo minimo para listar y ligar. */
 export interface QuestionBankSourceDocument {
@@ -72,10 +73,6 @@ const clampCount = (raw: string): number => {
  */
 const MAX_DOCUMENTS = 10;
 
-/** Normaliza para buscar sin distinguir mayusculas ni acentos. */
-const normalizeSearch = (value: string): string =>
-  value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
 const DEFAULT_COUNTS: QuestionBankCounts = { boolean: 5, multiple: 5, single: 3, open: 2 };
 // Competencia: solo tipos autocalificables (el colaborador contesta en el sistema).
 const DEFAULT_COUNTS_COMPETENCY: QuestionBankCounts = { boolean: 5, multiple: 5, single: 5, open: 0 };
@@ -125,11 +122,10 @@ export const QuestionBankPanel = ({
   }, [expanded, scopeKey]);
 
   const visibleDocuments = useMemo(() => {
-    const term = normalizeSearch(docSearch.trim());
-    if (!term) {
+    if (!docSearch.trim()) {
       return phaseDocuments;
     }
-    return phaseDocuments.filter((doc) => normalizeSearch(`${doc.code ?? ''} ${doc.title}`).includes(term));
+    return phaseDocuments.filter((doc) => matchesSearch(docSearch, `${doc.code ?? ''} ${doc.title}`));
   }, [phaseDocuments, docSearch]);
 
   const toggleDocument = (documentId: string) => {

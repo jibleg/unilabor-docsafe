@@ -1,4 +1,5 @@
 import type { AuthorizedPersonnelAlert, AuthorizedPersonnelListing, AuthorizedPersonnelRow, RhAuthorizationLevel } from '../types/models';
+import { matchesSearch } from './search';
 
 /** Filtros del Listado de personal autorizado (se aplican en el cliente). */
 export interface AuthorizedPersonnelFilters {
@@ -108,10 +109,7 @@ const matchesFocus = (row: AuthorizedPersonnelRow, focus: AuthorizedPersonnelFoc
   }
 };
 
-const normalize = (value: string): string => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
 export const filterAuthorizedPersonnel = (listing: AuthorizedPersonnelListing, filters: AuthorizedPersonnelFilters): AuthorizedPersonnelRow[] => {
-  const needle = normalize(filters.search.trim());
   const levelIds = new Set(filters.levelIds);
   return listing.rows.filter(
     (row) =>
@@ -119,7 +117,7 @@ export const filterAuthorizedPersonnel = (listing: AuthorizedPersonnelListing, f
       (!filters.area || row.area_name === filters.area) &&
       (levelIds.size === 0 || (row.authorization_level_id !== null && levelIds.has(row.authorization_level_id))) &&
       matchesFocus(row, filters.focus, listing.cutoff_date) &&
-      (!needle || normalize(`${row.full_name} ${row.position_name ?? ''} ${row.position_code ?? ''} ${row.employee_code}`).includes(needle)),
+      matchesSearch(filters.search, `${row.full_name} ${row.position_name ?? ''} ${row.position_code ?? ''} ${row.employee_code}`),
   );
 };
 

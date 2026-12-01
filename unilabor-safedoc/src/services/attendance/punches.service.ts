@@ -99,7 +99,7 @@ export const listPunches = async (query: PunchesQuery) => {
   else if (query.review_status) where.push(`p.review_status = ${push(query.review_status)}`);
   if (query.search) {
     const term = push(`%${query.search}%`);
-    where.push(`(e.full_name ILIKE ${term} OR e.employee_code ILIKE ${term} OR p.device_employee_number ILIKE ${term})`);
+    where.push(`(public.f_unaccent(e.full_name) LIKE public.f_unaccent(${term}) OR public.f_unaccent(e.employee_code) LIKE public.f_unaccent(${term}) OR public.f_unaccent(p.device_employee_number) LIKE public.f_unaccent(${term}))`);
   }
   const whereSql = where.join(' AND ');
 

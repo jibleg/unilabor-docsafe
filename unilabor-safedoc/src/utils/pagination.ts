@@ -86,8 +86,8 @@ export interface SearchClause {
 }
 
 /**
- * Construye un fragmento `(col1 ILIKE $n OR col2 ILIKE $n OR ...)` para una
- * búsqueda de texto libre sobre varias columnas. Usa un único parámetro `%term%`
+ * Construye un fragmento `(f_unaccent(col1) LIKE f_unaccent($n) OR ...)` para una
+ * búsqueda de texto libre (sin acentos ni mayúsculas) sobre varias columnas. Usa un único parámetro `%term%`
  * compartido entre todas las columnas.
  *
  * @param columns  columnas SQL ya calificadas (ej. `a.name`, `c.name`).
@@ -105,7 +105,8 @@ export const buildIlikeSearch = (
   }
 
   const placeholder = `$${paramOffset + 1}`;
-  const clause = `(${columns.map((column) => `${column} ILIKE ${placeholder}`).join(' OR ')})`;
+  // Sin acentos ni mayusculas: «jose» encuentra «José» (public.f_unaccent, migracion 20261130_03).
+  const clause = `(${columns.map((column) => `public.f_unaccent(${column}) LIKE public.f_unaccent(${placeholder})`).join(' OR ')})`;
   return { clause, values: [`%${normalized}%`] };
 };
 

@@ -123,8 +123,12 @@ export const ensureSemesterFor = async (date: string, db: Queryable = pool): Pro
   return toView(rows[0]!, await attendanceToday());
 };
 
-export const createSemester = async (year: number, half: 1 | 2): Promise<SemesterView> =>
-  ensureSemesterFor(semesterRange(year, half).start);
+/** Alta de semestre desde el tablero: solo hasta el año siguiente al actual. */
+export const createSemester = async (year: number, half: 1 | 2): Promise<SemesterView> => {
+  const limit = Number((await attendanceToday()).slice(0, 4)) + 1;
+  if (year > limit) invalid(`Solo se pueden crear semestres hasta el año siguiente al actual (${limit}).`);
+  return ensureSemesterFor(semesterRange(year, half).start);
+};
 
 export interface WindowInput {
   window_opens_on: string;

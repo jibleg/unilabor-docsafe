@@ -6,16 +6,11 @@ import { getApiErrorMessage } from '../../../api/service.parsers';
 import type { InductionPositionPhaseReadiness, InductionPositionReadinessRow } from '../../../types/models';
 import { EVALUATION_STATE_META } from '../../../utils/inductionDashboard';
 import { notifyError } from '../../../utils/notify';
+import { matchesSearch } from '../../../utils/search';
 
 interface InductionPositionReadinessTableProps {
   refreshKey: number;
 }
-
-const normalize = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
 
 const totalWaiting = (row: InductionPositionReadinessRow) => row.phase5.waiting + row.phase6.waiting + row.phase7.waiting;
 
@@ -83,10 +78,9 @@ export const InductionPositionReadinessTable = ({ refreshKey }: InductionPositio
   }, [refreshKey]);
 
   const visible = useMemo(() => {
-    const search = normalize(q.trim());
     return (rows ?? [])
       .filter((row) => row.employees_active > 0 || totalWaiting(row) > 0)
-      .filter((row) => !search || normalize(`${row.position_code} ${row.position_name}`).includes(search))
+      .filter((row) => matchesSearch(q, `${row.position_code} ${row.position_name}`))
       .filter((row) => !onlyPending || !(row.phase5.ok && row.phase6.ok && row.phase7.ok))
       .sort((a, b) => totalWaiting(b) - totalWaiting(a) || b.employees_active - a.employees_active || a.position_code.localeCompare(b.position_code));
   }, [rows, q, onlyPending]);

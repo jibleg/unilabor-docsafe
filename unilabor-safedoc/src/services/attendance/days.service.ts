@@ -43,7 +43,7 @@ export const listDays = async (query: DaysQuery) => {
   if (query.result.length > 0) where.push(`d.day_result = ANY(${push(query.result)}::text[])`);
   if (query.search) {
     const term = push(`%${query.search}%`);
-    where.push(`(e.full_name ILIKE ${term} OR e.employee_code ILIKE ${term})`);
+    where.push(`(public.f_unaccent(e.full_name) LIKE public.f_unaccent(${term}) OR public.f_unaccent(e.employee_code) LIKE public.f_unaccent(${term}))`);
   }
   if (query.only_issues) {
     where.push(

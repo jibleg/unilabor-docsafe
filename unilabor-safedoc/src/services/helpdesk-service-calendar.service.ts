@@ -178,7 +178,7 @@ const buildAssetFilters = (filters: CalendarFilters, values: unknown[]): string[
   }
   if (filters.search && filters.search.trim()) {
     values.push(`%${filters.search.trim()}%`);
-    clauses.push(`(a.asset_code ILIKE $${values.length} OR a.name ILIKE $${values.length})`);
+    clauses.push(`(public.f_unaccent(a.asset_code) LIKE public.f_unaccent($${values.length}) OR public.f_unaccent(a.name) LIKE public.f_unaccent($${values.length}))`);
   }
   return clauses;
 };

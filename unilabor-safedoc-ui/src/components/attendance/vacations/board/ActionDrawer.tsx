@@ -163,8 +163,17 @@ export const ActionDrawer = ({ mode, employee, semesters, initialSemesterId, inc
             {kind === 'direct_assignment' || kind === 'request' ? 'Toca los días libres para agregarlos.' : 'Toca un día aprobado (verde) para quitarlo y uno libre para agregarlo.'}
           </p>
         </div>
-        <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
-          <SemesterCalendar days={days} approved={approved} collective={collective} addSelected={addDays} removeSelected={removeDays} onDayClick={onDayClick} minDate={today} />
+        <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
+          <SemesterCalendar
+            days={days}
+            approved={approved}
+            collective={collective}
+            addSelected={addDays}
+            removeSelected={removeDays}
+            onDayClick={onDayClick}
+            minDate={today}
+            columns={2}
+          />
           <div className="space-y-3">
             <div className="rounded-lg bg-[rgba(248,251,253,0.95)] px-3 py-2 text-xs">
               {removeList.length ? <p><span className="font-semibold text-rose-700">Se quitan:</span> {describeDates(removeList)}</p> : null}

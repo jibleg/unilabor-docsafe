@@ -226,7 +226,7 @@ export const listEmployeesForSemester = async (filter: EmployeesFilter) => {
   }
   if (filter.search) {
     params.push(`%${filter.search.replace(/[%_\\]/g, '\\$&')}%`);
-    where.push(`(e.full_name ILIKE $${params.length} OR e.employee_code ILIKE $${params.length})`);
+    where.push(`(public.f_unaccent(e.full_name) LIKE public.f_unaccent($${params.length}) OR public.f_unaccent(e.employee_code) LIKE public.f_unaccent($${params.length}))`);
   }
   if (filter.onlyMissingData) {
     where.push(`(e.hire_date IS NULL OR e.primary_position_id IS NULL OR NOT EXISTS (SELECT 1 FROM attendance.shift_assignments a WHERE a.employee_id = e.id

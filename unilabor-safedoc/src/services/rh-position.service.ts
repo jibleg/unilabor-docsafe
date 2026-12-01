@@ -342,7 +342,7 @@ export const searchDocuments = async (
   const result = await pool.query(
     `SELECT id, title, code FROM public.documents
       WHERE status = 'active'
-        AND ($1 = '' OR code ILIKE '%' || $1 || '%' OR title ILIKE '%' || $1 || '%')
+        AND ($1 = '' OR public.f_unaccent(code) LIKE public.f_unaccent('%' || $1 || '%') OR public.f_unaccent(title) LIKE public.f_unaccent('%' || $1 || '%'))
       ORDER BY COALESCE(code, title), title
       LIMIT $2;`,
     [term, limit],

@@ -90,7 +90,7 @@ const buildCategoryWhereClause = (
 
   if (search && search.trim().length > 0) {
     values.push(`%${search.trim()}%`);
-    clauses.push(`c.name ILIKE $${values.length}`);
+    clauses.push(`public.f_unaccent(c.name) LIKE public.f_unaccent($${values.length})`);
   }
 
   if (includeStatusColumn && !includeInactive) {

@@ -63,6 +63,7 @@ import {
   type CalibrationExecutionFormState,
   type CalibrationRescheduleFormState,
 } from './HelpdeskCalibrationPage.helpers';
+import { matchesSearch } from '../utils/search';
 
 const EMPTY_ORG_STRUCTURE: HelpdeskOrgStructure = { units: [], areas: [], users: [] };
 
@@ -239,7 +240,6 @@ export const HelpdeskCalibrationPage = () => {
   }, [assets]);
 
   const filteredPlans = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
     const unitId = numericOrNull(unitFilter);
     const areaId = numericOrNull(areaFilter);
     const responsibleAreaIds = userFilter
@@ -261,19 +261,17 @@ export const HelpdeskCalibrationPage = () => {
       if (responsibleAreaIds && !(asset?.area_id != null && responsibleAreaIds.has(asset.area_id))) {
         return false;
       }
-      if (!normalizedQuery) {
-        return true;
-      }
-      return [
+      return matchesSearch(
+        query,
         plan.plan_code,
         plan.title,
-        plan.asset?.asset_code ?? '',
-        plan.asset?.name ?? '',
-        plan.frequency?.name ?? '',
-        plan.responsible_employee?.full_name ?? '',
-        plan.provider_name ?? '',
-        plan.standard_ref ?? '',
-      ].some((value) => value.toLowerCase().includes(normalizedQuery));
+        plan.asset?.asset_code,
+        plan.asset?.name,
+        plan.frequency?.name,
+        plan.responsible_employee?.full_name,
+        plan.provider_name,
+        plan.standard_ref,
+      );
     });
   }, [plans, query, unitFilter, areaFilter, userFilter, orgStructure.areas, assetById]);
 

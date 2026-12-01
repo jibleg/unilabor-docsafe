@@ -34,6 +34,7 @@ import type {
   EmployeeExpedientItem,
 } from '../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
+import { matchesSearch } from '../utils/search';
 
 const EMPTY_ALERTS_SUMMARY: EmployeeAlertsSummary = {
   missing: 0,
@@ -183,15 +184,13 @@ export const EmployeeExpedientPage = () => {
   }, [loadAlerts, loadExpedient, loadRecentMovements, selectedEmployeeId]);
 
   const filteredEmployees = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
     const inScope = employees.filter((employee) => employee.is_active !== showInactive);
-    if (!normalizedQuery) {
+    if (!query.trim()) {
       return inScope;
     }
 
     return inScope.filter((employee) =>
-      [employee.employee_code, employee.full_name, employee.email, employee.area ?? '', employee.position ?? '']
-        .some((value) => value.toLowerCase().includes(normalizedQuery)),
+      matchesSearch(query, employee.employee_code, employee.full_name, employee.email, employee.area, employee.position),
     );
   }, [employees, query, showInactive]);
 

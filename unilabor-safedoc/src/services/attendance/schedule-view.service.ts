@@ -170,7 +170,7 @@ export const getWeekSchedule = async (query: ScheduleQuery) => {
     params.push(`%${escapeLike(query.search)}%`);
     const n = params.length;
     conditions.push(
-      `(e.full_name ILIKE $${n} OR e.employee_code ILIKE $${n} OR p.device_employee_number ILIKE $${n})`,
+      `(public.f_unaccent(e.full_name) LIKE public.f_unaccent($${n}) OR public.f_unaccent(e.employee_code) LIKE public.f_unaccent($${n}) OR public.f_unaccent(p.device_employee_number) LIKE public.f_unaccent($${n}))`,
     );
   }
   const from = `FROM public.employees e

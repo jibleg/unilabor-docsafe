@@ -709,11 +709,11 @@ export const searchDocumentsForUser = async (
   }
   if (filters.title) {
     values.push(`%${filters.title}%`);
-    whereParts.push(`d.title ILIKE $${values.length}`);
+    whereParts.push(`public.f_unaccent(d.title) LIKE public.f_unaccent($${values.length})`);
   }
   if (filters.description) {
     values.push(`%${filters.description}%`);
-    whereParts.push(`COALESCE(d.description, '') ILIKE $${values.length}`);
+    whereParts.push(`public.f_unaccent(COALESCE(d.description, '')) LIKE public.f_unaccent($${values.length})`);
   }
   if (filters.publish_date) {
     values.push(filters.publish_date);

@@ -23,6 +23,7 @@ import type {
 } from '../types/models';
 import { notifyError, notifySuccess } from '../utils/notify';
 import { confirmAction } from '../utils/confirm';
+import { matchesSearch } from '../utils/search';
 
 type Tab = 'roles' | 'users';
 
@@ -463,11 +464,7 @@ const RoleUsersModal = ({
     onClose();
   };
 
-  const filtered = users.filter((user) => {
-    const term = search.trim().toLowerCase();
-    if (!term) return true;
-    return user.full_name.toLowerCase().includes(term) || user.email.toLowerCase().includes(term);
-  });
+  const filtered = users.filter((user) => matchesSearch(search, user.full_name, user.email));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
@@ -774,13 +771,7 @@ const UsersTab = ({ roles }: { roles: RbacRoleSummary[] }) => {
 
   const dirty = draft.size !== baseline.size || Array.from(draft).some((id) => !baseline.has(id));
 
-  const filtered = users.filter((user) => {
-    const term = search.trim().toLowerCase();
-    if (!term) return true;
-    return (
-      user.full_name.toLowerCase().includes(term) || user.email.toLowerCase().includes(term)
-    );
-  });
+  const filtered = users.filter((user) => matchesSearch(search, user.full_name, user.email));
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,340px)_1fr]">

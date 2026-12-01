@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import type { AgreementBucket, AgreementItem, AgreementPartyType } from '../../../types/models';
 import { CompactListPager } from '../../CompactListPager';
 import { BUCKET_META, BUCKET_ORDER, PARTY_META, formatDate, formatDays } from '../../../utils/agreementDashboard';
+import { matchesSearch } from '../../../utils/search';
 
 interface AgreementTableProps {
   items: AgreementItem[];
@@ -31,12 +32,6 @@ const Th = ({ label, k, active, onSort }: { label: string; k?: SortKey; active?:
   </th>
 );
 
-const normalize = (value: string): string =>
-  value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
-
 /** Tabla detallada de acuerdos con búsqueda, filtros y orden; cada fila abre la ficha. */
 export const AgreementTable = ({ items, includes, activeBucket, onFocusBucket, onView }: AgreementTableProps) => {
   const navigate = useNavigate();
@@ -52,13 +47,12 @@ export const AgreementTable = ({ items, includes, activeBucket, onFocusBucket, o
 
   const categories = useMemo(() => Array.from(new Set(items.map((item) => item.category_name ?? 'Sin categoría'))).sort(), [items]);
   const rows = useMemo(() => {
-    const nq = normalize(q.trim());
     const list = items.filter(
       (item) =>
         (!activeBucket || item.bucket === activeBucket) &&
         (!party || item.party_type === party) &&
         (!category || (item.category_name ?? 'Sin categoría') === category) &&
-        (!nq || normalize(`${item.party_name} ${item.title} ${item.description ?? ''} ${item.category_name ?? ''} ${item.classification ?? ''} ${item.party_rfc ?? ''}`).includes(nq)),
+        matchesSearch(q, `${item.party_name} ${item.title} ${item.description ?? ''} ${item.category_name ?? ''} ${item.classification ?? ''} ${item.party_rfc ?? ''}`),
     );
     const cmp = (a: AgreementItem, b: AgreementItem): number => {
       switch (sort.key) {

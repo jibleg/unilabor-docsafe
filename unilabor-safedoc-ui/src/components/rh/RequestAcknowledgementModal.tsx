@@ -5,6 +5,7 @@ import { listEmployees } from '../../api/service.api-core';
 import { assignAcknowledgements } from '../../api/service.api-rh-acknowledgement';
 import { getApiErrorMessage } from '../../api/service.parsers';
 import type { Employee } from '../../types/models';
+import { matchesSearch } from '../../utils/search';
 
 // Valores por defecto acordados: 72h de plazo y 7s de permanencia por pagina.
 // El segundo es un piso anti-atajo, no una estimacion de lectura real.
@@ -48,16 +49,10 @@ export const RequestAcknowledgementModal = ({
   }, []);
 
   const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    if (!term) {
+    if (!search.trim()) {
       return employees;
     }
-    return employees.filter(
-      (employee) =>
-        employee.full_name.toLowerCase().includes(term) ||
-        employee.employee_code.toLowerCase().includes(term) ||
-        (employee.area ?? '').toLowerCase().includes(term),
-    );
+    return employees.filter((employee) => matchesSearch(search, employee.full_name, employee.employee_code, employee.area));
   }, [employees, search]);
 
   const toggle = (employeeId: number) => {

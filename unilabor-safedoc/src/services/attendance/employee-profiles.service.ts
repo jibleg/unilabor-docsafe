@@ -164,7 +164,7 @@ const buildFilters = (query: EmployeesQuery): { where: string; values: unknown[]
   if (query.without_schedule) conditions.push(`COALESCE(p.is_enabled, FALSE) AND NOT ${SCHEDULE_EXISTS}`);
   if (query.search) {
     add(
-      (n) => `(e.full_name ILIKE $${n} OR e.employee_code ILIKE $${n} OR p.device_employee_number ILIKE $${n})`,
+      (n) => `(public.f_unaccent(e.full_name) LIKE public.f_unaccent($${n}) OR public.f_unaccent(e.employee_code) LIKE public.f_unaccent($${n}) OR public.f_unaccent(p.device_employee_number) LIKE public.f_unaccent($${n}))`,
       `%${query.search}%`,
     );
   }

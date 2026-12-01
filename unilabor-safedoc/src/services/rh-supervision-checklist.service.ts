@@ -684,8 +684,8 @@ export const listSupervisionChecklists = async (query: SupervisionChecklistQuery
     params.push(`%${query.search.trim()}%`);
     const n = `$${params.length}`;
     clauses.push(
-      `(emp.full_name ILIKE ${n} OR emp.employee_code ILIKE ${n} OR rp.code ILIKE ${n} OR rp.name ILIKE ${n}` +
-        ` OR COALESCE(c.folio, '') ILIKE ${n} OR COALESCE(c.area_name, '') ILIKE ${n})`,
+      `(public.f_unaccent(emp.full_name) LIKE public.f_unaccent(${n}) OR public.f_unaccent(emp.employee_code) LIKE public.f_unaccent(${n}) OR public.f_unaccent(rp.code) LIKE public.f_unaccent(${n}) OR public.f_unaccent(rp.name) LIKE public.f_unaccent(${n})` +
+        ` OR public.f_unaccent(COALESCE(c.folio, '')) LIKE public.f_unaccent(${n}) OR public.f_unaccent(COALESCE(c.area_name, '')) LIKE public.f_unaccent(${n}))`,
     );
   }
   const where = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';

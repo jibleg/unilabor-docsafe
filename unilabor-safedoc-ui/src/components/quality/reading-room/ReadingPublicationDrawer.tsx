@@ -11,6 +11,7 @@ import type { AcknowledgementStatus, AssignableArea, AssignableUser, ReadingAssi
 import { DrawerShell } from '../../attendance/schedule/DrawerShell';
 import { Pagination } from '../../Pagination';
 import { SearchableSelect, type SearchableOption } from '../../SearchableSelect';
+import { matchesSearch } from '../../../utils/search';
 
 interface ReadingPublicationDrawerProps {
   open: boolean;
@@ -40,8 +41,6 @@ const PAGE_SIZE_OPTIONS = [30, 50, 70];
 type AssignMode = 'all' | 'area' | 'user';
 
 const TARGET_LABEL: Record<AssignMode, string> = { all: 'Área o colaborador', area: 'Área', user: 'Colaborador' };
-
-const normalize = (value: string): string => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const pagesPercent = (reader: ReadingAssignment): number =>
   reader.pages_total > 0 ? Math.min(100, Math.round((reader.pages_seen_count / reader.pages_total) * 100)) : 0;
@@ -93,11 +92,10 @@ export const ReadingPublicationDrawer = ({
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]!);
 
   const readers = useMemo(() => {
-    const needle = normalize(search.trim());
     return (detail?.readers ?? []).filter(
       (reader) =>
         (status === 'all' || reader.status === status) &&
-        (!needle || normalize(`${reader.user_name} ${reader.employee_area ?? ''} ${reader.user_email}`).includes(needle)),
+        matchesSearch(search, `${reader.user_name} ${reader.employee_area ?? ''} ${reader.user_email}`),
     );
   }, [detail, search, status]);
 

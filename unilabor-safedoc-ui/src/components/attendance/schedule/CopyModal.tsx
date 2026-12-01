@@ -7,6 +7,7 @@ import { notifyError, notifyWarning } from '../../../utils/notify';
 import { ATTENDANCE_MIN_DATE, formatDateShort } from '../shared/format';
 import { ModalShell } from './ModalShell';
 import { inputClass, labelClass, primaryButton, secondaryButton } from './ui';
+import { matchesSearch } from '../../../utils/search';
 
 interface CopyModalProps {
   weekDate: string;
@@ -49,8 +50,7 @@ export const CopyModal = ({ weekDate, defaultSourceId, onClose, onCopied }: Copy
 
   const sourceOptions = useMemo(() => people.map((p) => ({ value: String(p.id), label: p.name, hint: p.code ?? undefined })), [people]);
   const visibleTargets = useMemo(() => {
-    const q = targetSearch.trim().toLowerCase();
-    return people.filter((p) => p.id !== Number(source) && (!q || `${p.name} ${p.code ?? ''}`.toLowerCase().includes(q)));
+    return people.filter((p) => p.id !== Number(source) && matchesSearch(targetSearch, `${p.name} ${p.code ?? ''}`));
   }, [people, targetSearch, source]);
 
   const toggleTarget = (id: number) => setTargets((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));

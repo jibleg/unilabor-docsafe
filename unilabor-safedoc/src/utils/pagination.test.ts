@@ -53,13 +53,13 @@ describe('buildIlikeSearch', () => {
 
   it('combina varias columnas con OR usando un único parámetro', () => {
     const result = buildIlikeSearch(['a.name', 'a.code'], 'foo', 0);
-    expect(result.clause).toBe('(a.name ILIKE $1 OR a.code ILIKE $1)');
+    expect(result.clause).toBe('(public.f_unaccent(a.name) LIKE public.f_unaccent($1) OR public.f_unaccent(a.code) LIKE public.f_unaccent($1))');
     expect(result.values).toEqual(['%foo%']);
   });
 
   it('respeta el offset de parámetros previos', () => {
     const result = buildIlikeSearch(['a.name'], 'bar', 2);
-    expect(result.clause).toBe('(a.name ILIKE $3)');
+    expect(result.clause).toBe('(public.f_unaccent(a.name) LIKE public.f_unaccent($3))');
     expect(result.values).toEqual(['%bar%']);
   });
 });

@@ -6,6 +6,7 @@ import { Pagination } from '../../Pagination';
 import type { HelpdeskMaintenancePlan } from '../../../types/models';
 import { addDays, formatDateShort, todayIso } from '../../../utils/maintenanceProgram';
 import { notifyError } from '../../../utils/notify';
+import { matchesSearch } from '../../../utils/search';
 
 interface PlansPanelProps {
   open: boolean;
@@ -61,13 +62,20 @@ export const PlansPanel = ({ open, onClose, onShowInCalendar }: PlansPanelProps)
   const today = todayIso();
   const rows = useMemo(() => plans.map((plan) => ({ plan, state: planState(plan, today) })), [plans, today]);
   const filtered = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    if (!normalizedQuery) {
+    if (!query.trim()) {
       return rows;
     }
     return rows.filter(({ plan }) =>
-      [plan.plan_code, plan.title, plan.asset?.asset_code, plan.asset?.name, plan.frequency?.name, plan.responsible_employee?.full_name, plan.provider_name]
-        .some((value) => (value ?? '').toLowerCase().includes(normalizedQuery)),
+      matchesSearch(
+        query,
+        plan.plan_code,
+        plan.title,
+        plan.asset?.asset_code,
+        plan.asset?.name,
+        plan.frequency?.name,
+        plan.responsible_employee?.full_name,
+        plan.provider_name,
+      ),
     );
   }, [rows, query]);
 

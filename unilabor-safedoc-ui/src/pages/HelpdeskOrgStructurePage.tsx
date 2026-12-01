@@ -9,6 +9,7 @@ import {
 } from '../api/service';
 import type { HelpdeskOrgStructure } from '../types/models';
 import { notifyError, notifySuccess } from '../utils/notify';
+import { matchesSearch } from '../utils/search';
 
 const EMPTY_STRUCTURE: HelpdeskOrgStructure = { units: [], areas: [], users: [] };
 
@@ -69,16 +70,11 @@ export const HelpdeskOrgStructurePage = () => {
   // Filtra la lista de responsables (que puede ser enorme) por nombre o correo,
   // ignorando acentos y mayúsculas. Los seleccionados que no coincidan siguen
   // marcados en areaUserIds aunque no se muestren.
-  const normalize = (value: string) =>
-    value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const filteredUsers = useMemo(() => {
-    const term = normalize(userSearch.trim());
-    if (!term) {
+    if (!userSearch.trim()) {
       return structure.users;
     }
-    return structure.users.filter(
-      (user) => normalize(user.full_name).includes(term) || normalize(user.email).includes(term),
-    );
+    return structure.users.filter((user) => matchesSearch(userSearch, user.full_name, user.email));
   }, [structure.users, userSearch]);
 
   // Al elegir una unidad, precargar las áreas que ya tiene asignadas. Además se

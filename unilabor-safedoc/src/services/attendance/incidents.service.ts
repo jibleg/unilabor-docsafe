@@ -133,7 +133,7 @@ export const listIncidents = async (filter: ListIncidentsFilter) => {
   if (filter.status) add('i.incident_status = ?', filter.status);
   if (filter.search) {
     params.push(`%${filter.search.replace(/[%_\\]/g, '\\$&')}%`);
-    where.push(`(e.full_name ILIKE $${params.length} OR e.employee_code ILIKE $${params.length})`);
+    where.push(`(public.f_unaccent(e.full_name) LIKE public.f_unaccent($${params.length}) OR public.f_unaccent(e.employee_code) LIKE public.f_unaccent($${params.length}))`);
   }
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
 

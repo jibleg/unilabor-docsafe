@@ -19,6 +19,7 @@ interface PriorCapture {
   passed: boolean;
 }
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
+import { matchesSearch } from '../utils/search';
 
 const inputClass =
   'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
@@ -157,15 +158,10 @@ export const RhPracticalCapturePage = () => {
   }, [selectedTemplateId, loadPriorCaptures]);
 
   const filteredEmployees = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    if (!term) {
+    if (!search.trim()) {
       return employees;
     }
-    return employees.filter((employee) =>
-      [employee.full_name, employee.employee_code, employee.email]
-        .filter(Boolean)
-        .some((value) => value!.toLowerCase().includes(term)),
-    );
+    return employees.filter((employee) => matchesSearch(search, employee.full_name, employee.employee_code, employee.email));
   }, [employees, search]);
 
   const toggle = (id: number) =>

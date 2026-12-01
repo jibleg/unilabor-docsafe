@@ -30,6 +30,7 @@ import type {
   RepublishCandidate,
 } from '../types/models';
 import { formatStamp, signedPercent } from './QualityReadingRoomPage.helpers';
+import { normalizeSearch } from '../utils/search';
 
 const ProgressBar = ({ percent }: { percent: number }) => (
   <div className="h-2 w-full overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
@@ -61,13 +62,6 @@ const paginate = <T,>(items: T[], page: number, pageSize: number) => {
   const current = Math.min(page, totalPages);
   return { totalPages, current, slice: items.slice((current - 1) * pageSize, current * pageSize) };
 };
-
-// Sin mayusculas ni acentos, para que "tecnico" encuentre "Técnico".
-const normalizeText = (value: string | null | undefined) =>
-  (value ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
 
 export const QualityReadingRoomPage = () => {
   const [publications, setPublications] = useState<ReadingPublication[]>([]);
@@ -236,12 +230,12 @@ export const QualityReadingRoomPage = () => {
   // Busqueda en el cliente: todas las palabras escritas deben aparecer en el
   // titulo publicado o en el titulo del documento.
   const visiblePublications = useMemo(() => {
-    const words = normalizeText(search).split(/\s+/).filter(Boolean);
+    const words = normalizeSearch(search).split(' ').filter(Boolean);
     if (words.length === 0) {
       return publications;
     }
     return publications.filter((publication) => {
-      const haystack = `${normalizeText(publication.title_snapshot)} ${normalizeText(publication.document_title)}`;
+      const haystack = `${normalizeSearch(publication.title_snapshot)} ${normalizeSearch(publication.document_title)}`;
       return words.every((word) => haystack.includes(word));
     });
   }, [publications, search]);

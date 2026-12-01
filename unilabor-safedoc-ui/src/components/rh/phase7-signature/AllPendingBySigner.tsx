@@ -5,6 +5,7 @@ import { getApiErrorMessage } from '../../../api/service.parsers';
 import type { InboxKind, PendingSigner, PendingSignerGroup, SignatureInboxEntry } from '../../../types/models';
 import { notifyError, notifyWarning } from '../../../utils/notify';
 import { cardClass, formatDateTime, primaryButtonClass } from '../supervision/supervision-ui';
+import { matchesSearch } from '../../../utils/search';
 
 interface AllPendingBySignerProps {
   /** 'ALL' o el formato elegido en los filtros de la página. */
@@ -15,8 +16,6 @@ interface AllPendingBySignerProps {
   onOpenBatch: (entries: SignatureInboxEntry[], signer: PendingSigner) => void;
 }
 
-const COMBINING_MARKS = /[̀-ͯ]/g;
-const normalize = (value: string): string => value.normalize('NFD').replace(COMBINING_MARKS, '').toLowerCase();
 const keyOf = (signerId: number, entry: Pick<SignatureInboxEntry, 'kind' | 'id'>) => `${signerId}|${entry.kind}:${entry.id}`;
 
 /**
@@ -50,14 +49,13 @@ export const AllPendingBySigner = ({ kindFilter, reloadKey, onOpenOne, onOpenBat
   }, [load, reloadKey]);
 
   const visible = useMemo(() => {
-    const term = normalize(search.trim());
     return groups
       .map((group) => ({
         signer: group.signer,
         pending: group.pending.filter(
           (entry) =>
             (kindFilter === 'ALL' || entry.kind === kindFilter) &&
-            (!term || normalize(`${group.signer.full_name} ${entry.employee_name} ${entry.folio} ${entry.position_code}`).includes(term)),
+            matchesSearch(search, `${group.signer.full_name} ${entry.employee_name} ${entry.folio} ${entry.position_code}`),
         ),
       }))
       .filter((group) => group.pending.length > 0);

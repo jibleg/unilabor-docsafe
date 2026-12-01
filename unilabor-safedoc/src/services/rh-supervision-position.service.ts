@@ -91,7 +91,7 @@ export const listSupervisionPending = async (query: SupervisionPendingQuery = {}
   if (query.search?.trim()) {
     params.push(`%${query.search.trim()}%`);
     const n = `$${params.length}`;
-    clauses.push(`(emp.full_name ILIKE ${n} OR emp.employee_code ILIKE ${n} OR rp.code ILIKE ${n} OR rp.name ILIKE ${n} OR COALESCE(emp.area, '') ILIKE ${n} OR COALESCE(pa.name, '') ILIKE ${n} OR COALESCE(sup.full_name, '') ILIKE ${n})`);
+    clauses.push(`(public.f_unaccent(emp.full_name) LIKE public.f_unaccent(${n}) OR public.f_unaccent(emp.employee_code) LIKE public.f_unaccent(${n}) OR public.f_unaccent(rp.code) LIKE public.f_unaccent(${n}) OR public.f_unaccent(rp.name) LIKE public.f_unaccent(${n}) OR public.f_unaccent(COALESCE(emp.area, '')) LIKE public.f_unaccent(${n}) OR public.f_unaccent(COALESCE(pa.name, '')) LIKE public.f_unaccent(${n}) OR public.f_unaccent(COALESCE(sup.full_name, '')) LIKE public.f_unaccent(${n}))`);
   }
   const result = await pool.query(
     `SELECT e.id AS enrollment_id, e.employee_id, emp.full_name, emp.employee_code, pa.name AS area, emp.area AS section, bu.name AS branch_name,

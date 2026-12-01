@@ -6,10 +6,9 @@ import { formatTime } from '../shared/format';
 import { LIVE_STATUS_META, sortPeopleByStatus } from './boardHelpers';
 import { EmptyNote, SectionCard, StatusDot } from './BoardParts';
 import { inputClass, tdClass, thClass } from './boardStyles';
+import { matchesSearch } from '../../../utils/search';
 
 const PAGE_SIZES = [10, 20, 30] as const;
-
-const normalize = (value: string): string => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export const LivePeopleTable = ({ board }: { board: LiveBoard }) => {
   const [query, setQuery] = useState('');
@@ -17,8 +16,7 @@ export const LivePeopleTable = ({ board }: { board: LiveBoard }) => {
   const [page, setPage] = useState(1);
   const people = useMemo(() => {
     const sorted = sortPeopleByStatus(board.people);
-    const q = normalize(query.trim());
-    return q ? sorted.filter((p) => normalize(`${p.full_name} ${p.code} ${p.area ?? ''}`).includes(q)) : sorted;
+    return sorted.filter((p) => matchesSearch(query, `${p.full_name} ${p.code} ${p.area ?? ''}`));
   }, [board.people, query]);
   const totalPages = Math.max(1, Math.ceil(people.length / pageSize));
   const currentPage = Math.min(page, totalPages);

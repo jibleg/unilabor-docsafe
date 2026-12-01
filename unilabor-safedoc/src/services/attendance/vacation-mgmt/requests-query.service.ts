@@ -104,7 +104,7 @@ export const listRequests = async (filter: ListRequestsFilter) => {
   if (filter.employee_id) add('r.employee_id = ?', filter.employee_id);
   if (filter.search) {
     params.push(`%${filter.search.replace(/[%_\\]/g, '\\$&')}%`);
-    where.push(`(e.full_name ILIKE $${params.length} OR e.employee_code ILIKE $${params.length} OR r.folio ILIKE $${params.length})`);
+    where.push(`(public.f_unaccent(e.full_name) LIKE public.f_unaccent($${params.length}) OR public.f_unaccent(e.employee_code) LIKE public.f_unaccent($${params.length}) OR public.f_unaccent(r.folio) LIKE public.f_unaccent($${params.length}))`);
   }
   const whereSql = `WHERE ${where.join(' AND ')}`;
   const total = await pool.query<{ count: string }>(

@@ -40,6 +40,7 @@ import type {
 import { useAuthStore } from '../store/useAuthStore';
 import { confirmAction } from '../utils/confirm';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
+import { matchesSearch } from '../utils/search';
 
 const EMPTY_STRUCTURE: HelpdeskOrgStructure = { units: [], areas: [], users: [] };
 const HANDOVERS_PAGE_SIZE = 10;
@@ -379,8 +380,6 @@ interface HandoverWizardProps {
 
 const STEPS = ['Alcance', 'Cotejo', 'Etiquetas', 'Firmas', 'Confirmar'];
 
-const normalizeText = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
 const HandoverWizard = ({
   structure,
   receiptConditions,
@@ -517,12 +516,11 @@ const HandoverWizard = ({
   };
 
   const filteredAssets = useMemo(() => {
-    const term = normalizeText(assetSearch.trim());
-    if (!term) {
+    if (!assetSearch.trim()) {
       return pendingAssets;
     }
     return pendingAssets.filter((asset) =>
-      normalizeText(`${asset.asset_code} ${asset.name} ${asset.serial_number ?? ''}`).includes(term),
+      matchesSearch(assetSearch, `${asset.asset_code} ${asset.name} ${asset.serial_number ?? ''}`),
     );
   }, [pendingAssets, assetSearch]);
 

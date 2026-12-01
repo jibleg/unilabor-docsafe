@@ -231,7 +231,7 @@ export const listAssignmentLetters = async (query: { status?: AssignmentLetterSt
   if (query.search?.trim()) {
     params.push(`%${query.search.trim()}%`);
     const n = `$${params.length}`;
-    clauses.push(`(emp.full_name ILIKE ${n} OR emp.employee_code ILIKE ${n} OR rp.code ILIKE ${n} OR rp.name ILIKE ${n} OR COALESCE(l.folio, '') ILIKE ${n})`);
+    clauses.push(`(public.f_unaccent(emp.full_name) LIKE public.f_unaccent(${n}) OR public.f_unaccent(emp.employee_code) LIKE public.f_unaccent(${n}) OR public.f_unaccent(rp.code) LIKE public.f_unaccent(${n}) OR public.f_unaccent(rp.name) LIKE public.f_unaccent(${n}) OR public.f_unaccent(COALESCE(l.folio, '')) LIKE public.f_unaccent(${n}))`);
   }
   const result = await pool.query(
     `SELECT q.*, (SELECT count(*) FROM public.rh_assignment_letter_items li WHERE li.letter_id = q.id AND li.authorized) AS authorized_count

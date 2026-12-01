@@ -5,6 +5,7 @@ import type {
   SignatureRegistryStatus,
   SignatureRegistryTone,
 } from '../types/models';
+import { matchesSearch } from './search';
 
 /** Filtros del Registro de firmas autorizadas (se aplican en el cliente). */
 export interface SignatureRegistryFilters {
@@ -100,10 +101,7 @@ export const hasActiveFilters = (filters: SignatureRegistryFilters): boolean =>
       filters.showRetired,
   );
 
-const normalize = (value: string): string => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
 export const filterSignatureRegistry = (listing: SignatureRegistryListing, filters: SignatureRegistryFilters): SignatureRegistryRow[] => {
-  const needle = normalize(filters.search.trim());
   const statuses = new Set(filters.statuses);
   const levelIds = new Set(filters.levelIds);
   const disciplines = new Set(filters.disciplines);
@@ -118,7 +116,7 @@ export const filterSignatureRegistry = (listing: SignatureRegistryListing, filte
     if (disciplines.size > 0 && !disciplines.has(row.discipline_id === null ? NO_DISCIPLINE : String(row.discipline_id))) return false;
     // El filtro de estado solo acota las filas vigentes; las dadas de baja las rige el interruptor.
     if (statuses.size > 0 && !row.retired && !statuses.has(row.status)) return false;
-    return !needle || normalize(`${row.full_name} ${row.position_name} ${row.position_code} ${row.employee_code} ${row.signing_scope_text ?? ''}`).includes(needle);
+    return matchesSearch(filters.search, `${row.full_name} ${row.position_name} ${row.position_code} ${row.employee_code} ${row.signing_scope_text ?? ''}`);
   });
 };
 

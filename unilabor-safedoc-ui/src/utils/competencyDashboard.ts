@@ -14,6 +14,7 @@ import type {
   CompetencyDashboardEvaluation,
   CompetencyStanding,
 } from '../types/competencyDashboard';
+import { matchesSearch } from './search';
 
 /** Presentación, filtros y agregados del Tablero de evaluación de competencia. */
 
@@ -147,12 +148,6 @@ export const EMPTY_FILTERS: CompetencyFilters = {
   year: '',
 };
 
-const normalize = (value: string): string =>
-  value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
-
 const evaluationMatches = (evaluation: CompetencyDashboardEvaluation, filters: CompetencyFilters): boolean =>
   (!filters.evaluationType || evaluation.evaluation_type === filters.evaluationType) &&
   (!filters.year || evaluation.evaluation_date.startsWith(filters.year)) &&
@@ -170,7 +165,6 @@ export interface FilteredDashboard {
  * (tipo, año) dejan fuera a los colaboradores sin evaluaciones que coincidan.
  */
 export const applyFilters = (dashboard: CompetencyDashboard, filters: CompetencyFilters): FilteredDashboard => {
-  const term = normalize(filters.search.trim());
   const byEmployee = new Map<number, CompetencyDashboardEvaluation[]>();
   for (const evaluation of dashboard.evaluations) {
     if (!evaluationMatches(evaluation, filters)) continue;
@@ -191,11 +185,10 @@ export const applyFilters = (dashboard: CompetencyDashboard, filters: Competency
       return false;
     }
     if (evaluationFilter && !byEmployee.has(employee.employee_id)) return false;
-    if (term) {
-      const haystack = normalize(
-        [employee.full_name, employee.employee_code, employee.area ?? '', ...employee.positions.map((p) => p.name)].join(' '),
-      );
-      if (!haystack.includes(term)) return false;
+    if (
+      !matchesSearch(filters.search, [employee.full_name, employee.employee_code, employee.area ?? '', ...employee.positions.map((p) => p.name)].join(' '))
+    ) {
+      return false;
     }
     return true;
   });

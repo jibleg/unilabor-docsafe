@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Coffee, Search } from 'lucide-react';
 import type { AttendanceShift } from '../../../api/service.api-attendance-schedule';
 import { inputClass } from './ui';
+import { matchesSearch } from '../../../utils/search';
 
 export const REST = 'rest';
 export type ShiftSelection = (number | typeof REST)[];
@@ -12,8 +13,6 @@ interface Props {
   selection: ShiftSelection;
   onToggle: (id: number | typeof REST) => void;
 }
-
-const normalize = (value: string): string => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const GAP = 4;
 const MAX_PANEL_HEIGHT = 340;
@@ -84,8 +83,7 @@ export const ShiftMultiSelect = ({ shifts, selection, onToggle }: Props) => {
   }, [open]);
 
   const filtered = useMemo(() => {
-    const q = normalize(query.trim());
-    return q ? shifts.filter((s) => normalize(`${s.name} ${s.start_time.slice(0, 5)} ${s.end_time.slice(0, 5)}`).includes(q)) : shifts;
+    return shifts.filter((s) => matchesSearch(query, `${s.name} ${s.start_time.slice(0, 5)} ${s.end_time.slice(0, 5)}`));
   }, [shifts, query]);
 
   /** Elegir una opcion cierra el desplegable; para sumar otro turno (jornada partida) se vuelve a abrir. */

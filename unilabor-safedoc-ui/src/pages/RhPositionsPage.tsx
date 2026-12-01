@@ -25,6 +25,7 @@ import { getApiErrorMessage } from '../api/service.parsers';
 import { confirmAction } from '../utils/confirm';
 import type { RhPosition } from '../types/models';
 import type { ExpedientTab } from '../utils/expedientTabs';
+import { matchesSearch } from '../utils/search';
 
 const cardClass = 'rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]';
 const inputClass =
@@ -90,17 +91,10 @@ export const RhPositionsPage = () => {
   const [listPage, setListPage] = useState<number | null>(null);
   const [listPageSize, setListPageSize] = useState(POSITION_PAGE_SIZES[0]);
 
-  const normalize = (value: string) =>
-    value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
   // Listado A-Z con filtro por nombre o código (insensible a acentos).
   const visiblePositions = useMemo(() => {
-    const query = normalize(positionQuery.trim());
     return positions
-      .filter(
-        (position) =>
-          !query || normalize(position.name).includes(query) || normalize(position.code).includes(query),
-      )
+      .filter((position) => matchesSearch(positionQuery, position.name, position.code))
       .sort((a, b) => a.name.localeCompare(b.name, 'es'));
   }, [positions, positionQuery]);
 

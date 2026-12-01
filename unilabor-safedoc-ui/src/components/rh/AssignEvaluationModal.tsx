@@ -9,6 +9,7 @@ import {
 import type { EvaluationAssignment, EvaluationTemplate, Employee } from '../../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/notify';
 import { EVALUATION_STATUS_META, formatTimeRemaining } from '../../utils/evaluations';
+import { matchesSearch } from '../../utils/search';
 
 interface AssignEvaluationModalProps {
   template: EvaluationTemplate;
@@ -69,15 +70,10 @@ export const AssignEvaluationModal = ({ template, onClose, onAssigned }: AssignE
   );
 
   const filteredEmployees = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    if (!term) {
+    if (!search.trim()) {
       return employees;
     }
-    return employees.filter((employee) =>
-      [employee.full_name, employee.employee_code, employee.email]
-        .filter(Boolean)
-        .some((value) => value!.toLowerCase().includes(term)),
-    );
+    return employees.filter((employee) => matchesSearch(search, employee.full_name, employee.employee_code, employee.email));
   }, [employees, search]);
 
   const toggle = (id: number) =>

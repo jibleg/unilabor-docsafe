@@ -55,26 +55,29 @@ export const AttendanceVacationsPage = () => {
   const [employeeId, setEmployeeId] = useState<number | null>(null);
   const [requestId, setRequestId] = useState<number | null>(null);
   const today = useMemo(() => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }), []);
+  const currentYear = Number(today.slice(0, 4));
+  /** En el encabezado solo el año anterior, el actual y el siguiente. */
+  const inRange = useCallback((item: Semester) => item.year >= currentYear - 1 && item.year <= currentYear + 1, [currentYear]);
 
   const loadSemesters = useCallback(async () => {
     try {
       const list = await listSemesters();
       setSemesters(list);
-      setSemesterId((current) => current ?? pickDefault(list, today)?.id ?? null);
+      setSemesterId((current) => current ?? pickDefault(list.filter(inRange), today)?.id ?? null);
     } catch (err) {
       notifyError(getApiErrorMessage(err, 'No se pudieron cargar los semestres.'));
     }
-  }, [today]);
+  }, [today, inRange]);
 
   useEffect(() => {
     void listSemesters()
       .then((list) => {
         setSemesters(list);
-        setSemesterId((current) => current ?? pickDefault(list, today)?.id ?? null);
+        setSemesterId((current) => current ?? pickDefault(list.filter(inRange), today)?.id ?? null);
       })
       .catch((err) => notifyError(getApiErrorMessage(err, 'No se pudieron cargar los semestres.')));
     void listAttendanceBranches().then(setBranches).catch(() => setBranches([]));
-  }, [today]);
+  }, [today, inRange]);
 
   useEffect(() => {
     if (!semesterId) return;
@@ -94,12 +97,15 @@ export const AttendanceVacationsPage = () => {
   }, { replace: true });
   const semester = semesters.find((item) => item.id === semesterId) ?? null;
 
+  const visibleSemesters = semesters.filter(inRange);
+  // Siguiente semestre por crear; solo se permite hasta el año siguiente al actual.
+  const last = [...semesters].sort((a, b) => b.start_date.localeCompare(a.start_date))[0];
+  const next = { year: last ? (last.half === 2 ? last.year + 1 : last.year) : currentYear, half: (last && last.half === 1 ? 2 : 1) as 1 | 2 };
+  const canCreateNext = next.year <= currentYear + 1;
   const addNext = async () => {
-    const last = [...semesters].sort((a, b) => b.start_date.localeCompare(a.start_date))[0];
-    const year = last ? (last.half === 2 ? last.year + 1 : last.year) : Number(today.slice(0, 4));
-    const half: 1 | 2 = last && last.half === 1 ? 2 : 1;
+    if (!canCreateNext) return;
     try {
-      const created = await createSemester(year, half);
+      const created = await createSemester(next.year, next.half);
       await loadSemesters();
       setSemesterId(created.id);
     } catch (err) {
@@ -112,9 +118,19 @@ export const AttendanceVacationsPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-[var(--color-brand-700)]">Vacaciones</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <SemesterButtonGroup semesters={semesters} value={semesterId} onChange={setSemesterId} />
+          <SemesterButtonGroup semesters={visibleSemesters} value={semesterId} onChange={setSemesterId} />
           {canManage ? (
-            <button type="button" className={iconButtonClass} title="Crear el siguiente semestre" onClick={() => void addNext()}>
+            <button
+              type="button"
+              className={iconButtonClass}
+              disabled={!canCreateNext}
+              title={
+                canCreateNext
+                  ? `Crear el siguiente semestre (${next.half === 1 ? 'Ene–Jun' : 'Jul–Dic'} ${next.year})`
+                  : `Ya existen los semestres hasta ${currentYear + 1}: solo se crean hasta el año siguiente al actual`
+              }
+              onClick={() => void addNext()}
+            >
               <CalendarDays size={15} aria-hidden="true" />
             </button>
           ) : null}

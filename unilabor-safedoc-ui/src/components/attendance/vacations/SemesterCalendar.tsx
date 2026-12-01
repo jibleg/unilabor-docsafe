@@ -13,6 +13,8 @@ interface SemesterCalendarProps {
   onDayClick?: (date: string, day: GridDay) => void;
   /** Bloquea los dias pasados o de hoy. */
   minDate?: string;
+  /** Meses por renglon en pantallas anchas: 3 (pagina) o 2 (drawers y paneles angostos). */
+  columns?: 2 | 3;
 }
 
 const WEEKDAYS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
@@ -27,6 +29,7 @@ export const SemesterCalendar = ({
   pending,
   onDayClick,
   minDate,
+  columns = 3,
 }: SemesterCalendarProps) => {
   const months = groupByMonth(days);
   return (
@@ -58,7 +61,7 @@ export const SemesterCalendar = ({
           </span>
         ) : null}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className={`grid gap-3 sm:grid-cols-2 ${columns === 3 ? 'xl:grid-cols-3' : ''}`}>
         {months.map(({ month, days: monthDays }) => {
           const offset = weekColumn(monthDays[0]!.date);
           return (

@@ -79,7 +79,7 @@ const buildMissingAlertsQuery = (filters: EmployeeAlertFilters) => {
   const normalizedArea = normalizeArea(filters.area);
   if (normalizedArea) {
     values.push(`%${normalizedArea}%`);
-    clauses.push(`COALESCE(e.area, '') ILIKE $${values.length}`);
+    clauses.push(`public.f_unaccent(COALESCE(e.area, '')) LIKE public.f_unaccent($${values.length})`);
   }
 
   return {
@@ -141,7 +141,7 @@ const buildExpiryAlertsQuery = (
   const normalizedArea = normalizeArea(filters.area);
   if (normalizedArea) {
     values.push(`%${normalizedArea}%`);
-    clauses.push(`COALESCE(e.area, '') ILIKE $${values.length}`);
+    clauses.push(`public.f_unaccent(COALESCE(e.area, '')) LIKE public.f_unaccent($${values.length})`);
   }
 
   if (state === 'expiring') {
