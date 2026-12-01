@@ -169,12 +169,18 @@ export const updateSemesterWindow = async (id: number, input: WindowInput): Prom
 
 interface EmployeeBasis { id: string; hire_date: string | null }
 
-/** Calcula (o recalcula) el cupo de todos los colaboradores activos. No pisa los ajustes de RH. */
-export const computeAllotments = async (semesterId: number, db: Queryable = pool): Promise<number> => {
+/**
+ * Calcula (o recalcula) el cupo de los colaboradores activos con su fecha de
+ * ingreso vigente (sin fecha: cupo 0, no elegible). Con employeeIds, solo de
+ * esos. No pisa los ajustes de RH.
+ */
+export const computeAllotments = async (semesterId: number, db: Queryable = pool, employeeIds?: number[]): Promise<number> => {
   const semester = await getSemester(semesterId, db);
   const policy = await loadVacationPolicy(db);
   const employees = await db.query<EmployeeBasis>(
-    'SELECT id::text, hire_date::text AS hire_date FROM public.employees WHERE is_active ORDER BY id',
+    `SELECT id::text, hire_date::text AS hire_date FROM public.employees
+      WHERE is_active AND ($1::bigint[] IS NULL OR id = ANY($1::bigint[])) ORDER BY id`,
+    [employeeIds ?? null],
   );
   const previous = await previousAvailability(semester, db);
   const ids: number[] = [];
@@ -207,6 +213,25 @@ export const computeAllotments = async (semesterId: number, db: Queryable = pool
     [semesterId, ids, eligible, years, entitlement, quota, carried],
   );
   return ids.length;
+};
+
+/**
+ * Tras corregir la fecha de ingreso: recalcula el cupo del colaborador en los
+ * semestres que aun no terminan y ya tienen cupos calculados (en orden, para que
+ * el 2.o tome lo que no uso del 1.o). Los demas siguen proyectandose al vuelo.
+ */
+export const recomputeEmployeeAllotments = async (employeeId: number): Promise<number[]> => {
+  const today = await attendanceToday();
+  const { rows } = await pool.query<{ id: string }>(
+    `SELECT s.id::text FROM attendance.vacation_semesters s
+      WHERE s.end_date >= $1::date
+        AND EXISTS (SELECT 1 FROM attendance.vacation_allotments a WHERE a.semester_id = s.id)
+      ORDER BY s.start_date`,
+    [today],
+  );
+  const ids = rows.map((row) => Number(row.id));
+  for (const id of ids) await computeAllotments(id, pool, [employeeId]);
+  return ids;
 };
 
 /**

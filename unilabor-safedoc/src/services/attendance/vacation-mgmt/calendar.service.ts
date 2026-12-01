@@ -131,6 +131,18 @@ export const deactivateCalendarDay = async (id: number, userId: string): Promise
   return toMark(row);
 };
 
+/** Baja logica de varios dias del catalogo en una sola operacion (un rango completo). */
+export const deactivateCalendarDays = async (ids: number[], userId: string): Promise<CalendarDayRow[]> => {
+  const { rows } = await pool.query<MarkDbRow>(
+    `UPDATE attendance.vacation_calendar_days SET is_active = FALSE, updated_by_user_id = $2, updated_at = NOW()
+      WHERE id = ANY($1::bigint[]) AND is_active
+      RETURNING id::text, day_date::text, kind, label, position_keys, branch_ids::text[] AS branch_ids, is_active, updated_at`,
+    [[...new Set(ids)], userId],
+  );
+  if (rows.length === 0) return notFound('Dias del catalogo no encontrados o ya retirados.');
+  return rows.map(toMark);
+};
+
 export interface MonthGridDay {
   date: string;
   holiday: string | null;

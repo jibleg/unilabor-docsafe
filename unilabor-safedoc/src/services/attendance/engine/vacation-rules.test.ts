@@ -41,7 +41,7 @@ const base = (overrides: Partial<DraftInput> = {}): DraftInput => ({
   legalAvailable: 15,
   sameRoleAbsences: new Map(),
   positionQuota: 1,
-  settings: { maxConsecutiveDays: 6, lateNoticeDays: 15, privilegedNoticeDays: 1 },
+  settings: { maxConsecutiveDays: 6, privilegedNoticeDays: 1 },
   ...overrides,
 });
 
@@ -117,23 +117,27 @@ describe('evaluateDraft', () => {
     expect(privileged.warnings.join(' ')).toMatch(/bloqueados/);
   });
 
-  it('el bloqueo de Direccion General es error incluso con privilegio; solo RH lo registra con aviso', () => {
+  it('el bloqueo de Direccion General es error sin privilegio y aviso con privilegio o para RH', () => {
     const dg: CalendarMark = { date: '2027-04-14', kind: 'dg_blocked', label: 'Instruccion DG: auditoria', positionKeys: null, branchIds: null };
     const marks = new Map([['2027-04-14', [dg]]]);
     expect(evaluateDraft(base({ marks, addDays: ['2027-04-13', '2027-04-14'] })).errors.join(' ')).toMatch(/Direccion General/);
     const privileged = evaluateDraft(base({ marks, privileged: true, addDays: ['2027-04-13', '2027-04-14'] }));
-    expect(privileged.errors.join(' ')).toMatch(/Direccion General/);
+    expect(privileged.errors.join(' ')).not.toMatch(/Direccion General/);
+    expect(privileged.warnings.join(' ')).toMatch(/Direccion General/);
     const direct = evaluateDraft(base({ marks, kind: 'direct_assignment', addDays: ['2027-04-13', '2027-04-14'] }));
     expect(direct.errors).toEqual([]);
     expect(direct.warnings.join(' ')).toMatch(/Direccion General/);
   });
 
-  it('fuera de ventana exige 15 dias; con privilegio, 1', () => {
-    const late = evaluateDraft(base({ windowOpen: false, today: '2027-04-05', addDays: ['2027-04-12'] }));
-    expect(late.errors.join(' ')).toMatch(/15 dias/);
+  it('fuera de ventana solo solicita un colaborador con privilegio, con 1 dia de anticipacion', () => {
+    const late = evaluateDraft(base({ windowOpen: false, today: '2027-03-01', addDays: ['2027-04-12'] }));
+    expect(late.errors.join(' ')).toMatch(/solo un colaborador con privilegio/);
     expect(late.extemporaneous).toBe(true);
     const privileged = evaluateDraft(base({ windowOpen: false, privileged: true, today: '2027-04-11', addDays: ['2027-04-12', '2027-04-13'] }));
     expect(privileged.errors).toEqual([]);
+    expect(privileged.extemporaneous).toBe(true);
+    const sameDay = evaluateDraft(base({ windowOpen: false, privileged: true, today: '2027-04-12', addDays: ['2027-04-12'] }));
+    expect(sameDay.errors.join(' ')).toMatch(/anticipacion|pasados/);
   });
 
   it('avisa si excede el cupo, el tope continuo o el cupo del puesto', () => {

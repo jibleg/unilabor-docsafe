@@ -13,6 +13,7 @@ import { conflict, invalid, notFound } from './attendance-errors';
 import { triggerEmployeeDeviceSync } from './device-reconcile.service';
 import { isDeviceNumber } from './device-number';
 import { syncVacationPeriodsForEmployee } from './vacation-periods.service';
+import { recomputeEmployeeAllotments } from './vacation-mgmt/semesters.service';
 
 /** Colaboradores de RH habilitados (o no) para el control de asistencia. */
 
@@ -400,7 +401,11 @@ export const updateAttendanceEmployee = async (
   return getAttendanceEmployee(employeeId);
 };
 
-/** Sincroniza los periodos de vacaciones tras cambiar la fecha de ingreso; si falla, el proceso nocturno lo repara. */
+/**
+ * Tras cambiar la fecha de ingreso: sincroniza los periodos de vacaciones (si
+ * falla, el proceso nocturno lo repara) y recalcula su cupo en los semestres
+ * vigentes o futuros que ya tienen cupos (si falla, RH usa «Recalcular cupos»).
+ */
 const syncVacationPeriodsQuietly = async (employeeId: number, userId: string): Promise<void> => {
   try {
     const result = await syncVacationPeriodsForEmployee(employeeId);
@@ -409,6 +414,12 @@ const syncVacationPeriodsQuietly = async (employeeId: number, userId: string): P
     }
   } catch (error) {
     console.error(`Vacaciones: no se pudieron sincronizar los periodos del colaborador ${employeeId}:`, error);
+  }
+  try {
+    const semesters = await recomputeEmployeeAllotments(employeeId);
+    if (semesters.length > 0) await auditEmployee(userId, 'attendance_vacation_allotments_recomputed', employeeId, { semester_ids: semesters });
+  } catch (error) {
+    console.error(`Vacaciones: no se pudo recalcular el cupo del colaborador ${employeeId}:`, error);
   }
 };
 

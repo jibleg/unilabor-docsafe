@@ -9,6 +9,7 @@ import {
   allotmentAdjustSchema,
   authoritySchema,
   calendarDaySchema,
+  calendarDaysRetireSchema,
   createSemesterSchema,
   documentSchema,
   positionQuotaSchema,
@@ -61,6 +62,7 @@ router.post(`${base}/documents/:id/cancel`, manage, validate(reasonSchema), setu
 
 router.get(`${base}/calendar-days`, read, setup.calendarDays);
 router.post(`${base}/calendar-days`, manage, validate(calendarDaySchema), setup.createCalendarDaysHandler);
+router.post(`${base}/calendar-days/retire`, manage, validate(calendarDaysRetireSchema), setup.deactivateCalendarDaysHandler);
 router.post(`${base}/calendar-days/:id/retire`, manage, setup.deactivateCalendarDayHandler);
 router.get(`${base}/position-keys`, read, setup.positionKeys);
 

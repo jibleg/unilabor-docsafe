@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Archive, CalendarRange, Plus } from 'lucide-react';
-import { createCalendarDays, listCalendarDays, listPositionKeys, retireCalendarDay } from '../../../../api/service.api-vacations';
+import { Archive, CalendarRange, ChevronDown, ChevronRight, Plus } from 'lucide-react';
+import { createCalendarDays, listCalendarDays, listPositionKeys, retireCalendarDay, retireCalendarDays } from '../../../../api/service.api-vacations';
 import type { AttendanceBranch } from '../../../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import { MultiSelectFilter } from '../../../MultiSelectFilter';
@@ -11,6 +11,7 @@ import { cardClass, iconButtonClass, inputClass, labelClass, primaryButtonClass,
 import { SemesterCalendar } from '../SemesterCalendar';
 import { MARK_LABELS, fmtDate } from '../vacationFormat';
 import { PrivilegesQuotasPanel } from './PrivilegesQuotasPanel';
+import { groupCatalogRanges, type CatalogRange } from './catalogRanges';
 
 interface CatalogTabProps {
   semester: Semester;
@@ -66,6 +67,8 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
   const [positionKeys, setPositionKeys] = useState<string[]>([]);
   const [branchIds, setBranchIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const ranges = useMemo(() => groupCatalogRanges(marks), [marks]);
 
   const load = useCallback(() => {
     void listCalendarDays(semester.start_date, semester.end_date)
@@ -114,6 +117,28 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
       notifyError(getApiErrorMessage(err, 'No se pudo retirar.'));
     }
   };
+
+  /** Retira de una vez todos los dias del rango (baja logica; los colaboradores ya pueden pedirlos). */
+  const retireRange = async (range: CatalogRange) => {
+    if (range.marks.length === 1 && range.marks[0]) return retire(range.marks[0]);
+    const text = `${fmtDate(range.from)} al ${fmtDate(range.to)} (${range.marks.length} días) · ${MARK_LABELS[range.marks[0]?.kind ?? 'blocked']} · ${range.marks[0]?.label ?? ''}. No afecta vacaciones ya registradas.`;
+    if (!(await confirmAction('Retirar rango del catálogo', text, 'Retirar rango'))) return;
+    try {
+      const retired = await retireCalendarDays(range.marks.map((mark) => mark.id));
+      notifySuccess(`${retired.length} día(s) retirados del catálogo.`);
+      load();
+      onChanged();
+    } catch (err) {
+      notifyError(getApiErrorMessage(err, 'No se pudo retirar el rango.'));
+    }
+  };
+  const toggleRange = (key: string) =>
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
 
   return (
     <div className="space-y-4">
@@ -168,8 +193,8 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
               </div>
               {form.kind === 'dg_blocked' ? (
                 <p className="rounded-lg bg-violet-50 px-3 py-2 text-[11px] text-violet-900">
-                  Por instrucción del Director General. Ningún colaborador podrá solicitar estos días, ni con privilegio; solo RH o el Director General los
-                  autorizan directamente (asignación directa o movimiento por autoridad).
+                  Por instrucción del Director General. Sin privilegio nadie puede solicitar estos días; un colaborador con privilegio sí puede pedirlos y RH o el
+                  Director General deciden. RH también puede asignarlos directamente.
                 </p>
               ) : null}
               {form.kind === 'position_blocked' ? (
@@ -195,19 +220,49 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
           ) : null}
           <h2 className="mb-1 mt-4 text-sm font-bold text-[var(--color-brand-700)]">Días del semestre</h2>
           <ul className="max-h-72 space-y-1 overflow-y-auto text-xs">
-            {marks.map((mark) => (
-              <li key={mark.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 hover:bg-[rgba(191,212,230,0.15)]">
-                <span>
-                  <b>{fmtDate(mark.date)}</b> · {MARK_LABELS[mark.kind]} · {mark.label}
-                  {mark.positionKeys ? <span className="block text-[10px] text-[var(--unilabor-neutral)]">{mark.positionKeys.join(', ')}</span> : null}
-                </span>
-                {canManage ? (
-                  <button type="button" className={iconButtonClass} title="Retirar del catálogo" onClick={() => void retire(mark)}>
-                    <Archive size={13} aria-hidden="true" />
-                  </button>
-                ) : null}
-              </li>
-            ))}
+            {ranges.map((range) => {
+              const first = range.marks[0];
+              if (!first) return null;
+              const multi = range.marks.length > 1;
+              const open = expanded.has(range.key);
+              return (
+                <li key={range.key} className="rounded-lg px-2 py-1 hover:bg-[rgba(191,212,230,0.15)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-start gap-1">
+                      {multi ? (
+                        <button type="button" className="mt-0.5 text-[var(--unilabor-neutral)]" title={open ? 'Ocultar días' : 'Ver días'} onClick={() => toggleRange(range.key)}>
+                          {open ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" />}
+                        </button>
+                      ) : null}
+                      <span>
+                        <b>{multi ? `${fmtDate(range.from)} – ${fmtDate(range.to)}` : fmtDate(range.from)}</b>
+                        {multi ? <span className="text-[var(--unilabor-neutral)]"> ({range.marks.length} días)</span> : null} · {MARK_LABELS[first.kind]} · {first.label}
+                        {first.positionKeys ? <span className="block text-[10px] text-[var(--unilabor-neutral)]">{first.positionKeys.join(', ')}</span> : null}
+                      </span>
+                    </span>
+                    {canManage ? (
+                      <button type="button" className={iconButtonClass} title={multi ? 'Retirar el rango completo' : 'Retirar del catálogo'} onClick={() => void retireRange(range)}>
+                        <Archive size={13} aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+                  {multi && open ? (
+                    <ul className="ml-5 mt-1 space-y-0.5">
+                      {range.marks.map((mark) => (
+                        <li key={mark.id} className="flex items-center justify-between gap-2">
+                          <span>{fmtDate(mark.date)}</span>
+                          {canManage ? (
+                            <button type="button" className={iconButtonClass} title="Retirar solo este día" onClick={() => void retire(mark)}>
+                              <Archive size={12} aria-hidden="true" />
+                            </button>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              );
+            })}
             {marks.length === 0 ? <li className="text-[var(--unilabor-neutral)]">Sin días en el catálogo.</li> : null}
           </ul>
         </div>

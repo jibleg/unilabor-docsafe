@@ -219,7 +219,7 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
       {shown && modal?.type === 'privilege' ? (
         <ReasonModal
           title="Otorgar privilegio"
-          description="Podrá solicitar con 1 día de anticipación y agregar, quitar o mover días aprobados, siempre con autorización de RH."
+          description="Podrá solicitar fuera de la ventana (extemporánea) con 1 día de anticipación y agregar, quitar o mover días aprobados, siempre con autorización de RH."
           confirmLabel="Otorgar"
           onClose={() => setModal(null)}
           onConfirm={async (reason) => {

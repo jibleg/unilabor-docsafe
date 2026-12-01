@@ -41,7 +41,6 @@ export interface AttendanceSettings {
   vacations_expire: 'never' | 'validity';
   vacations_share_percent: number;
   vacations_max_consecutive_days: number;
-  vacations_late_notice_days: number;
   vacations_privileged_notice_days: number;
   vacations_default_position_quota: number;
   vacations_holiday_adjacent_days: number;
@@ -156,14 +155,9 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     description: 'Dias de vacaciones seguidos a partir de los cuales la solicitud avisa que excede lo permitido; RH decide.',
   },
   {
-    key: 'vacations_late_notice_days', type: 'integer', default: 15, min: 0, max: 90, unit: 'dias', group: 'vacations',
-    label: 'Anticipacion fuera de ventana',
-    description: 'Dias naturales de anticipacion para solicitar fuera de la ventana del semestre.',
-  },
-  {
     key: 'vacations_privileged_notice_days', type: 'integer', default: 1, min: 0, max: 30, unit: 'dias', group: 'vacations',
     label: 'Anticipacion con privilegio',
-    description: 'Dias de anticipacion para un colaborador con privilegio (agregar, quitar o mover dias).',
+    description: 'Dias de anticipacion para un colaborador con privilegio: solicitud fuera de la ventana y agregar, quitar o mover dias.',
   },
   {
     key: 'vacations_start_year', type: 'integer', default: 2027, min: 2024, max: 2100, group: 'vacations',

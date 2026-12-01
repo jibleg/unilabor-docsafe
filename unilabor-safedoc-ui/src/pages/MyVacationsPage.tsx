@@ -83,8 +83,8 @@ export const MyVacationsPage = () => {
 
   const onDayClick = (date: string, day: GridDay) => {
     if (collective.has(date) || pending.has(date)) return;
-    if (isDgBlocked(day) && !approved.has(date)) {
-      return notifyError('Día bloqueado por Dirección General: no se puede solicitar. Solo RH o el Director General lo autorizan.');
+    if (isDgBlocked(day) && !approved.has(date) && !overview?.privileged) {
+      return notifyError('Día bloqueado por Dirección General: solo un colaborador con privilegio puede solicitarlo.');
     }
     if (approved.has(date)) {
       if (kind === 'request') return notifyError('Ese día ya es vacaciones aprobadas: para quitarlo elige un cambio.');
@@ -214,6 +214,12 @@ export const MyVacationsPage = () => {
           )}
         </div>
         <div className={cardClass}>
+          {current && !current.semester.window_open_today && !overview.privileged ? (
+            <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+              La ventana de solicitud de este semestre no está abierta. Fuera de ella solo un colaborador con privilegio puede solicitar vacaciones; tú
+              puedes hacer cambios por fuerza mayor.
+            </p>
+          ) : null}
           <MyRequestPanel
             kind={kind}
             kinds={kinds}

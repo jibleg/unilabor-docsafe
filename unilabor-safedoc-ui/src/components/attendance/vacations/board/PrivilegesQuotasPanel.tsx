@@ -50,7 +50,7 @@ export const PrivilegesQuotasPanel = ({ positions, canManage, onChanged }: Panel
     <div className="grid gap-4 lg:grid-cols-2">
       <div className={cardClass}>
         <h2 className="text-sm font-bold text-[var(--color-brand-700)]">Privilegio de anticipación corta</h2>
-        <p className="mb-2 text-[11px] text-[var(--unilabor-neutral)]">Solicitan con 1 día de anticipación y pueden agregar, quitar o mover días aprobados, siempre con autorización de RH.</p>
+        <p className="mb-2 text-[11px] text-[var(--unilabor-neutral)]">Pueden solicitar fuera de la ventana (extemporánea) con 1 día de anticipación y agregar, quitar o mover días aprobados, siempre con autorización de RH.</p>
         {canManage ? (
           <div className="mb-2 flex items-end gap-2">
             <div className="flex-1">

@@ -10,7 +10,8 @@ import { addDays, daysBetween, isoWeekday, type DateString } from './time';
  *   * Dias bloqueados: festivo +/- N dias habiles, catalogo del REH-REG-014
  *     (bloqueados, por puesto, evaluaciones externas). Para un colaborador con
  *     privilegio, y para las acciones de RH, el bloqueo es solo advertencia.
- *   * Anticipacion: dentro de la ventana no aplica; fuera, 15 dias (1 con privilegio).
+ *   * Fuera de la ventana (solicitud extemporanea) solo pide un colaborador con
+ *     privilegio, con 1 dia de anticipacion; dentro de la ventana no aplica.
  *   * No solo sabado, tope de dias continuos, cupo del semestre y cupo por puesto.
  */
 
@@ -21,7 +22,7 @@ export type VacationRequestKind =
   | 'authority_move'
   | 'direct_assignment';
 
-/** dg_blocked: bloqueo por instruccion del Director General (solo RH o el DG lo autorizan). */
+/** dg_blocked: bloqueo por instruccion del Director General (sin privilegio no se piden; con privilegio, RH o el DG deciden). */
 export type CalendarMarkKind = 'collective' | 'blocked' | 'position_blocked' | 'evaluation' | 'dg_blocked';
 
 export interface CalendarMark {
@@ -113,7 +114,6 @@ export const markApplies = (mark: CalendarMark, positionKey: string | null, bran
 
 export interface DraftSettings {
   maxConsecutiveDays: number;
-  lateNoticeDays: number;
   privilegedNoticeDays: number;
 }
 
@@ -220,16 +220,15 @@ const noticeIssue = (input: DraftInput, firstDay: DateString | null): { error: s
   if (!firstDay || RH_KINDS.has(input.kind) || input.kind === 'force_majeure') return { error: null, extemporaneous: false };
   const days = daysBetween(input.today, firstDay);
   if (input.kind === 'request' && input.windowOpen) return { error: null, extemporaneous: false };
-  const required = input.privileged ? input.settings.privilegedNoticeDays : input.settings.lateNoticeDays;
   const extemporaneous = input.kind === 'request';
-  if (days < required) {
+  if (extemporaneous && !input.privileged) {
     return {
-      error: input.privileged
-        ? `Se requiere al menos ${required} dia(s) de anticipacion.`
-        : `Fuera de la ventana de solicitud se requieren ${required} dias naturales de anticipacion.`,
+      error: 'La ventana de solicitud no esta abierta: fuera de ella solo un colaborador con privilegio puede solicitar vacaciones (solicitud extemporanea).',
       extemporaneous,
     };
   }
+  const required = input.settings.privilegedNoticeDays;
+  if (days < required) return { error: `Se requiere al menos ${required} dia(s) de anticipacion.`, extemporaneous };
   return { error: null, extemporaneous };
 };
 
@@ -313,9 +312,10 @@ export const evaluateDraft = (input: DraftInput): DraftEvaluation => {
   if (notApproved.length) errors.push(`Estos dias no son vacaciones aprobadas que se puedan quitar: ${listDates(notApproved)}.`);
   if (dgBlocked.length) {
     const list = `${dgBlocked.slice(0, 4).join(', ')}${dgBlocked.length > 4 ? ` y ${dgBlocked.length - 4} mas` : ''}`;
-    // Autoridad maxima: ni con privilegio; solo RH o el DG los autorizan (asignacion directa o movimiento por autoridad).
+    // Igual que los bloqueos de RH: el colaborador con privilegio puede pedirlos (aviso) y RH decide.
     if (rhKind) warnings.push(`Dias bloqueados por Direccion General: ${list}. Se registran por autorizacion directa de RH o del Director General.`);
-    else errors.push(`Dias bloqueados por Direccion General: ${list}. Nadie puede solicitarlos; solo RH o el Director General los autorizan directamente.`);
+    else if (input.privileged) warnings.push(`Dias bloqueados por Direccion General: ${list}. Requiere autorizacion expresa de RH o del Director General.`);
+    else errors.push(`Dias bloqueados por Direccion General: ${list}. Solo un colaborador con privilegio puede pedirlos; RH o el Director General deciden.`);
   }
   if (blocked.length) {
     const message = `Dias bloqueados en el calendario: ${blocked.slice(0, 4).join(', ')}${blocked.length > 4 ? ` y ${blocked.length - 4} mas` : ''}.`;

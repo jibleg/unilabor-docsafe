@@ -10,6 +10,7 @@ import {
   buildCalendarGrid,
   createCalendarDays,
   deactivateCalendarDay,
+  deactivateCalendarDays,
   listCalendarMarks,
   listPositionKeys,
 } from '../../services/attendance/vacation-mgmt/calendar.service';
@@ -132,6 +133,18 @@ export const deactivateCalendarDayHandler = handle('No se pudo retirar el dia', 
   const row = await deactivateCalendarDay(id, userIdOf(req));
   audit(req, 'attendance_vacation_calendar_day_retired', { type: 'attendance_vacation_calendar_day', id }, { date: row.date, kind: row.kind });
   res.json(row);
+});
+
+export const deactivateCalendarDaysHandler = handle('No se pudieron retirar los dias', async (req, res) => {
+  const { ids } = req.body as { ids: number[] };
+  const rows = await deactivateCalendarDays(ids, userIdOf(req));
+  audit(
+    req,
+    'attendance_vacation_calendar_days_retired',
+    { type: 'attendance_vacation_calendar_day' },
+    { ids: rows.map((row) => row.id), dates: rows.map((row) => row.date), kinds: [...new Set(rows.map((row) => row.kind))] },
+  );
+  res.json(rows);
 });
 
 export const positionKeys = handle('No se pudieron cargar los puestos', async (_req, res) => {

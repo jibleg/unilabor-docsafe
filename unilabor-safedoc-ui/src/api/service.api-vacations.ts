@@ -89,6 +89,7 @@ export const createCalendarDays = async (body: {
   day_date: string; end_date?: string; kind: MarkKind; label: string; position_keys?: string[]; branch_ids?: number[];
 }) => (await api.post(`${BASE}/calendar-days`, body)).data as CalendarMarkRow[];
 export const retireCalendarDay = async (id: number) => (await api.post(`${BASE}/calendar-days/${id}/retire`)).data;
+export const retireCalendarDays = async (ids: number[]) => (await api.post(`${BASE}/calendar-days/retire`, { ids })).data as CalendarMarkRow[];
 export const listPositionKeys = async (): Promise<PositionOption[]> => (await api.get(`${BASE}/position-keys`)).data;
 /** Puesto principal del colaborador (catalogo); null lo quita. */
 export const setPrimaryPosition = async (employeeId: number, positionId: number | null) =>

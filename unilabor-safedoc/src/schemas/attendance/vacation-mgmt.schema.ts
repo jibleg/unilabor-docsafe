@@ -110,6 +110,11 @@ export const calendarDaySchema = z.object({
   branch_ids: z.array(positiveId).max(20).optional(),
 });
 
+/** Retiro de varios dias del catalogo de una vez (p. ej. un rango completo). */
+export const calendarDaysRetireSchema = z.object({
+  ids: z.array(positiveId).min(1, 'Elige al menos un dia').max(400, 'Maximo 400 dias por retiro'),
+});
+
 export const calendarRangeQuerySchema = z.object({ from: dateString, to: dateString });
 
 export const privilegeSchema = z.object({

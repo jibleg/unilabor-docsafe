@@ -285,7 +285,6 @@ export const evaluateEmployeeDraft = async (draft: DraftRequest, db: Queryable =
     positionQuota: quota,
     settings: {
       maxConsecutiveDays: settings.vacations_max_consecutive_days,
-      lateNoticeDays: settings.vacations_late_notice_days,
       privilegedNoticeDays: settings.vacations_privileged_notice_days,
     },
   });

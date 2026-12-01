@@ -170,7 +170,7 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
                   </button>
                 </>
               )}
-              <button type="button" className={secondaryButtonClass} disabled={busy !== '' || semester.window_status === 'draft'} title="Vuelve a calcular el cupo de todos (tras capturar fechas de ingreso); no toca los ajustes" onClick={() => void run('recompute', async () => `Cupos recalculados para ${(await recomputeAllotments(semester.id)).employees} colaborador(es).`)}>
+              <button type="button" className={secondaryButtonClass} disabled={busy !== ''} title="Vuelve a calcular el cupo de todos con su fecha de ingreso actual; no toca los ajustes. Al corregir una fecha de ingreso, su cupo se recalcula solo" onClick={() => void run('recompute', async () => `Cupos recalculados para ${(await recomputeAllotments(semester.id)).employees} colaborador(es).`)}>
                 <Calculator size={15} aria-hidden="true" /> Recalcular cupos
               </button>
               <button
