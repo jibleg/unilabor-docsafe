@@ -182,7 +182,8 @@ export const computeAllotments = async (semesterId: number, db: Queryable = pool
       WHERE is_active AND ($1::bigint[] IS NULL OR id = ANY($1::bigint[])) ORDER BY id`,
     [employeeIds ?? null],
   );
-  const previous = await previousAvailability(semester, db);
+  // En borrador no hay arrastre: lo que no se use del 1.er semestre se calcula al abrir la ventana del 2.o.
+  const previous = semester.window_status === 'draft' ? new Map<number, number>() : await previousAvailability(semester, db);
   const ids: number[] = [];
   const eligible: boolean[] = [];
   const years: number[] = [];
