@@ -123,9 +123,10 @@ export const EmployeesTab = ({ semesterId, year, branchId, canManage, canEditHir
       {result && !result.computed ? (
         <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">La ventana del semestre aún no se abre: el cupo que se muestra es una proyección y se fija al abrirla.</p>
       ) : null}
-      <div className="overflow-x-auto">
+      {/* Desplazamiento propio con altura de la ventana: el encabezado queda fijo al bajar. */}
+      <div className="max-h-[calc(100vh-16rem)] min-h-[16rem] overflow-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-[rgba(0,65,106,0.08)]">
+          <thead className="sticky top-0 z-10 bg-white shadow-[0_1px_0_rgba(0,65,106,0.08)]">
             <tr>
               <th className={thClass}>Colaborador</th>
               <th className={thClass}>Puesto principal</th>
