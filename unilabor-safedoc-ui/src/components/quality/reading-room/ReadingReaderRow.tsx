@@ -17,6 +17,10 @@ interface ReadingReaderRowProps {
   onExtend: (reader: ReadingAssignment) => void;
   onCancel: (reader: ReadingAssignment) => void;
   onOpenSignedCopy: (reader: ReadingAssignment) => void;
+  /** Encabezado de la fila; por defecto, el colaborador y su área. */
+  heading?: { title: string; subtitle: string };
+  /** false oculta la casilla de selección (no hay ampliación en lote en ese contexto). */
+  selectable?: boolean;
 }
 
 const pagesPercent = (reader: ReadingAssignment): number =>
@@ -46,6 +50,8 @@ export const ReadingReaderRow = ({
   onExtend,
   onCancel,
   onOpenSignedCopy,
+  heading,
+  selectable = true,
 }: ReadingReaderRowProps) => {
   const extendable = publicationOpen && canExtendReader(reader);
   const blockReason = extendBlockReason(reader);
@@ -53,7 +59,7 @@ export const ReadingReaderRow = ({
   return (
     <li className={`rounded-xl border bg-white px-3 py-2.5 ${selected ? 'border-[var(--color-brand-300)] ring-1 ring-[var(--color-brand-300)]' : 'border-[rgba(0,65,106,0.1)]'}`}>
       <div className="flex flex-wrap items-center gap-2">
-        {publicationOpen ? (
+        {publicationOpen && selectable ? (
           // Casilla siempre en su lugar (deshabilitada si no aplica) para que la fila no salte.
           <span className="flex w-5 shrink-0 justify-center" title={extendable ? 'Seleccionar para ampliar el plazo' : blockReason ?? undefined}>
             {extendable || blockReason ? (
@@ -69,12 +75,14 @@ export const ReadingReaderRow = ({
           </span>
         ) : null}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-[var(--color-brand-700)]">{reader.user_name}</p>
-          <p className="truncate text-xs text-[var(--unilabor-neutral)]">{reader.employee_area ?? 'Sin área'}</p>
+          <p className="truncate text-sm font-semibold text-[var(--color-brand-700)]" title={heading?.title}>
+            {heading?.title ?? reader.user_name}
+          </p>
+          <p className="truncate text-xs text-[var(--unilabor-neutral)]">{heading?.subtitle ?? reader.employee_area ?? 'Sin área'}</p>
         </div>
         {reader.induction_linked ? (
           <span
-            title="Lectura de Inducción: su plazo lo amplía RH desde RH › Inducción"
+            title="Lectura de Inducción: solo consulta. RH la gestiona (plazo, cancelación) desde RH › Inducción"
             className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800"
           >
             <GraduationCap size={12} /> Inducción
@@ -114,7 +122,8 @@ export const ReadingReaderRow = ({
           >
             <FileCheck2 size={14} />
           </button>
-        ) : reader.status !== 'cancelled' ? (
+        ) : reader.status !== 'cancelled' && !reader.induction_linked ? (
+          // Las de Inducción solo se consultan aquí: las gestiona RH.
           <button
             type="button"
             onClick={() => onCancel(reader)}

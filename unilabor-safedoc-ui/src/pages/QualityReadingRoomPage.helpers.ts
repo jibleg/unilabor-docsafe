@@ -48,7 +48,7 @@ const EXTENDABLE_STATUSES: AcknowledgementStatus[] = ['pending', 'in_progress', 
  */
 export const extendBlockReason = (reader: ReadingAssignment): string | null => {
   if (!EXTENDABLE_STATUSES.includes(reader.status)) return null;
-  if (reader.induction_linked) return 'Lectura de Inducción: su plazo lo amplía RH desde RH › Inducción';
+  if (reader.induction_linked) return 'Lectura de Inducción: solo consulta. RH la gestiona desde RH › Inducción';
   if (reader.has_other_active) return 'Tiene otra lectura activa en esta publicación: amplía esa';
   return null;
 };

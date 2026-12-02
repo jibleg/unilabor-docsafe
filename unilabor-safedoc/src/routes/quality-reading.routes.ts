@@ -8,11 +8,14 @@ import {
   getPublicationController,
   listAssignableAreasController,
   listAssignableUsersController,
-  listPublicationsController,
   listRepublishCandidatesController,
   publishReadingController,
   republishController,
 } from '../controllers/quality-reading.controller';
+import {
+  getReadingBoardController,
+  listCollaboratorReadingsController,
+} from '../controllers/quality-reading-board.controller';
 import {
   downloadSignedCopyController,
   getMyReadingController,
@@ -43,8 +46,6 @@ router.use(verifyToken);
 const manageReading = requirePermission('QUALITY.READING.MANAGE');
 
 // --- Gestion de la sala de lectura ------------------------------------------
-router.get('/readings', manageReading, listPublicationsController);
-
 router.post(
   '/readings',
   manageReading,
@@ -55,7 +56,9 @@ router.post(
 router.get('/readings/areas', manageReading, listAssignableAreasController);
 router.get('/readings/assignable-users', manageReading, listAssignableUsersController);
 
-// Antes de /readings/:id para no ser opacada por el parametro.
+// Antes de /readings/:id para no ser opacadas por el parametro.
+router.get('/readings/board', manageReading, getReadingBoardController);
+router.get('/readings/board/users/:userId', manageReading, listCollaboratorReadingsController);
 router.get('/readings/republish-candidates', manageReading, listRepublishCandidatesController);
 
 router.get('/readings/:id', manageReading, getPublicationController);

@@ -204,3 +204,60 @@ export interface RepublishCandidate {
   assigned_readers: number;
   closed_at: string | null;
 }
+
+// --- Tablero de la Sala de Lectura ------------------------------------------
+// Cuenta una lectura vigente por documento y persona (una vencida que se
+// reasignó no se cuenta dos veces).
+
+/** Origen de las lecturas del tablero: todas, las publicadas por Calidad o las de Inducción. */
+export type ReadingBoardOrigin = 'all' | 'quality' | 'induction';
+
+export interface ReadingStatusCounts {
+  total: number;
+  signed: number;
+  read: number;
+  in_progress: number;
+  pending: number;
+  expired: number;
+  /** Activas cuyo plazo termina dentro de `due_soon_hours`. */
+  due_soon: number;
+}
+
+export interface BoardCollaborator {
+  user_id: string;
+  full_name: string;
+  email: string;
+  area: string | null;
+  position: string | null;
+  counts: ReadingStatusCounts;
+  next_deadline_at: string | null;
+  last_signed_at: string | null;
+}
+
+export interface BoardDocument {
+  publication_id: number;
+  document_id: string;
+  title: string;
+  status: ReadingPublicationStatus;
+  pages_total: number;
+  min_seconds_per_page: number;
+  published_at: string | null;
+  published_by_name: string | null;
+  closed_at: string | null;
+  counts: ReadingStatusCounts;
+}
+
+export interface ReadingBoard {
+  generated_at: string;
+  origin: ReadingBoardOrigin;
+  due_soon_hours: number;
+  collaborators: BoardCollaborator[];
+  documents: BoardDocument[];
+  signed_by_week: Array<{ week_start: string; total: number }>;
+}
+
+/** Lectura de un colaborador con el documento al que pertenece. */
+export interface CollaboratorReading extends ReadingAssignment {
+  publication_title: string;
+  publication_status: ReadingPublicationStatus;
+}

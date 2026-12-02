@@ -1,0 +1,245 @@
+import { useMemo, useState } from 'react';
+import { BookPlus, Loader2, Search } from 'lucide-react';
+import type {
+  AcknowledgementStatus,
+  BoardCollaborator,
+  BoardDocument,
+  CollaboratorReading,
+  ReadingAssignment,
+} from '../../../../types/models';
+import { matchesSearch } from '../../../../utils/search';
+import { DrawerShell } from '../../../attendance/schedule/DrawerShell';
+import { Pagination } from '../../../Pagination';
+import { SearchableSelect, type SearchableOption } from '../../../SearchableSelect';
+import { ReadingReaderRow } from '../ReadingReaderRow';
+import { StatusLegend, StatusStackBar } from './StatusStackBar';
+import { NO_AREA, SITUATION_META, emptyCounts, signedRate, situationOf } from './readingBoard.helpers';
+
+interface ReadingCollaboratorDrawerProps {
+  open: boolean;
+  person: BoardCollaborator | null;
+  /** null mientras carga. */
+  readings: CollaboratorReading[] | null;
+  /** Publicaciones abiertas, para asignarle una lectura nueva. */
+  openDocuments: BoardDocument[];
+  assigning: boolean;
+  onClose: () => void;
+  onAssign: (publicationId: number) => void;
+  onExtend: (reader: ReadingAssignment) => void;
+  onCancel: (reader: ReadingAssignment) => void;
+  onOpenSignedCopy: (reader: ReadingAssignment) => void;
+}
+
+const STATUS_FILTERS: Array<{ value: AcknowledgementStatus | 'todo' | 'all'; label: string }> = [
+  { value: 'todo', label: 'Sin firmar' },
+  { value: 'expired', label: 'Vencidas' },
+  { value: 'read', label: 'Falta firmar' },
+  { value: 'in_progress', label: 'En lectura' },
+  { value: 'pending', label: 'Sin iniciar' },
+  { value: 'signed', label: 'Firmadas' },
+  { value: 'all', label: 'Todas' },
+];
+
+const PAGE_SIZE_OPTIONS = [30, 50, 70];
+const ACTIVE: AcknowledgementStatus[] = ['pending', 'in_progress', 'read'];
+
+const countReadings = (readings: CollaboratorReading[]) => {
+  const counts = emptyCounts();
+  for (const reading of readings) {
+    counts.total += 1;
+    if (reading.status === 'signed' || reading.status === 'read' || reading.status === 'in_progress' || reading.status === 'pending' || reading.status === 'expired') {
+      counts[reading.status] += 1;
+    }
+  }
+  return counts;
+};
+
+/** Detalle de un colaborador: todas sus lecturas vigentes y lo que se puede hacer con cada una. */
+export const ReadingCollaboratorDrawer = ({
+  open,
+  person,
+  readings,
+  openDocuments,
+  assigning,
+  onClose,
+  onAssign,
+  onExtend,
+  onCancel,
+  onOpenSignedCopy,
+}: ReadingCollaboratorDrawerProps) => {
+  const [status, setStatus] = useState<AcknowledgementStatus | 'todo' | 'all'>('todo');
+  const [search, setSearch] = useState('');
+  const [assignTarget, setAssignTarget] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]!);
+
+  const all = useMemo(() => readings ?? [], [readings]);
+  const counts = useMemo(() => countReadings(all), [all]);
+  const unsigned = counts.total - counts.signed;
+
+  const filtered = useMemo(
+    () =>
+      all.filter(
+        (reading) =>
+          (status === 'all' || (status === 'todo' ? reading.status !== 'signed' : reading.status === status)) &&
+          matchesSearch(search, reading.publication_title),
+      ),
+    [all, status, search],
+  );
+
+  // Se le puede asignar cualquier publicación abierta donde no tenga lectura
+  // activa ni firmada (si solo tiene una vencida, se le reasigna desde cero).
+  const assignOptions = useMemo<SearchableOption[]>(() => {
+    const blocked = new Set(all.filter((reading) => reading.status === 'signed' || ACTIVE.includes(reading.status)).map((reading) => reading.publication_id));
+    const expired = new Set(all.filter((reading) => reading.status === 'expired').map((reading) => reading.publication_id));
+    return openDocuments
+      .filter((doc) => !blocked.has(doc.publication_id))
+      .sort((left, right) => left.title.localeCompare(right.title, 'es'))
+      .map((doc) => ({
+        value: String(doc.publication_id),
+        label: doc.title,
+        hint: expired.has(doc.publication_id) ? 'Tiene una vencida: se reasigna desde cero' : `${doc.pages_total} pág.`,
+      }));
+  }, [all, openDocuments]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const situation = SITUATION_META[situationOf({ ...counts, due_soon: person?.counts.due_soon ?? 0 })];
+
+  return (
+    <DrawerShell
+      open={open}
+      onClose={onClose}
+      widthClass="max-w-3xl"
+      title={person?.full_name ?? 'Colaborador'}
+      subtitle={person ? [person.position, person.area ?? NO_AREA, person.email].filter(Boolean).join(' · ') : 'Cargando…'}
+    >
+      {!person || readings === null ? (
+        <div className="flex justify-center py-16">
+          <Loader2 size={22} className="animate-spin text-[var(--unilabor-neutral)]" />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="rounded-xl bg-[rgba(0,65,106,0.04)] p-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${situation.tone}`}>{situation.label}</span>
+              <span className="text-sm font-bold tabular-nums text-[var(--color-brand-700)]">{signedRate(counts)}% firmado</span>
+              <span className="text-xs tabular-nums text-[var(--unilabor-neutral)]">
+                {counts.signed} de {counts.total} · {unsigned} sin firmar{counts.expired > 0 ? ` · ${counts.expired} vencida(s)` : ''}
+              </span>
+            </div>
+            {counts.total > 0 ? (
+              <div className="mt-2.5 space-y-2">
+                <StatusStackBar counts={counts} height={10} label={person.full_name} />
+                <StatusLegend />
+              </div>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-end gap-2 rounded-xl border border-[rgba(0,65,106,0.08)] p-3">
+            <div className="min-w-[240px] flex-1 text-xs font-semibold text-[var(--unilabor-neutral)]">
+              <span className="mb-1 block">Asignarle una lectura</span>
+              <SearchableSelect
+                value={assignTarget}
+                options={assignOptions}
+                onChange={setAssignTarget}
+                clearable={false}
+                disabled={assignOptions.length === 0}
+                placeholder={assignOptions.length === 0 ? 'Ya tiene todas las publicaciones abiertas' : 'Elige un documento publicado…'}
+                searchPlaceholder="Buscar documento…"
+              />
+            </div>
+            <button
+              type="button"
+              disabled={assigning || !assignTarget}
+              onClick={() => {
+                onAssign(Number(assignTarget));
+                setAssignTarget('');
+              }}
+              className="inline-flex h-[42px] items-center gap-1.5 rounded-full bg-[var(--color-brand-700)] px-5 text-xs font-semibold text-white disabled:opacity-60"
+            >
+              {assigning ? <Loader2 size={13} className="animate-spin" /> : <BookPlus size={13} />} Asignar
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative min-w-[200px] flex-1">
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" />
+              <input
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+                placeholder="Buscar documento"
+                aria-label="Buscar documento"
+                className="w-full rounded-xl border border-[rgba(0,65,106,0.15)] bg-white py-1.5 pl-8 pr-3 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
+              />
+            </label>
+            <select
+              value={status}
+              onChange={(event) => {
+                setStatus(event.target.value as AcknowledgementStatus | 'todo' | 'all');
+                setPage(1);
+              }}
+              aria-label="Estado de la lectura"
+              className="rounded-xl border border-[rgba(0,65,106,0.15)] bg-white px-3 py-1.5 text-sm text-[var(--color-brand-700)]"
+            >
+              {STATUS_FILTERS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <span className="text-xs tabular-nums text-[var(--unilabor-neutral)]">
+              {filtered.length} de {counts.total}
+            </span>
+          </div>
+
+          {counts.total === 0 ? (
+            <p className="py-8 text-center text-sm text-[var(--unilabor-neutral)]">No tiene lecturas asignadas.</p>
+          ) : filtered.length === 0 ? (
+            <p className="py-8 text-center text-sm text-[var(--unilabor-neutral)]">Ninguna lectura coincide con el filtro.</p>
+          ) : (
+            <ul className="space-y-2">
+              {pageRows.map((reading) => (
+                <ReadingReaderRow
+                  key={reading.id}
+                  reader={reading}
+                  heading={{
+                    title: reading.publication_title,
+                    subtitle: reading.publication_status === 'open' ? 'Publicación abierta' : 'Publicación cerrada',
+                  }}
+                  publicationOpen={reading.publication_status === 'open'}
+                  selectable={false}
+                  selected={false}
+                  onToggleSelected={() => undefined}
+                  onExtend={onExtend}
+                  onCancel={onCancel}
+                  onOpenSignedCopy={onOpenSignedCopy}
+                />
+              ))}
+            </ul>
+          )}
+
+          {filtered.length > PAGE_SIZE_OPTIONS[0]! ? (
+            <Pagination
+              compact
+              page={currentPage}
+              totalPages={totalPages}
+              total={filtered.length}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              pageSizeOptions={PAGE_SIZE_OPTIONS}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+            />
+          ) : null}
+        </div>
+      )}
+    </DrawerShell>
+  );
+};

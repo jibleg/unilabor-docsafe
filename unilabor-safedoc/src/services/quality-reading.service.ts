@@ -299,28 +299,6 @@ export const publishReading = async (
   return (await getPublicationById(Number(inserted.rows[0].id)))!;
 };
 
-export const listPublications = async (
-  filters: { status?: PublicationStatus } = {},
-): Promise<PublicationRecord[]> => {
-  await assertTables();
-
-  const values: unknown[] = [];
-  let where = '';
-  if (filters.status) {
-    values.push(filters.status);
-    where = `WHERE p.status = $1`;
-  }
-
-  const result = await pool.query(
-    `${PUBLICATION_SELECT} ${where}
-     GROUP BY p.id, d.title, u.full_name
-     ORDER BY p.published_at DESC;`,
-    values,
-  );
-
-  return result.rows.map(mapPublication);
-};
-
 export const getPublicationById = async (
   publicationId: number,
 ): Promise<PublicationRecord | null> => {
@@ -361,7 +339,7 @@ export const closePublication = async (publicationId: number): Promise<Publicati
 // Lectores
 // ---------------------------------------------------------------------------
 
-const READING_SELECT = `
+export const READING_SELECT = `
   SELECT
     a.*,
     u.full_name AS user_name,
@@ -383,7 +361,7 @@ const READING_SELECT = `
   LEFT JOIN public.employees e ON e.id = a.employee_id
 `;
 
-const mapReading = (row: any): ReadingRecord => ({
+export const mapReading = (row: any): ReadingRecord => ({
   id: Number(row.id),
   publication_id: Number(row.publication_id),
   user_id: String(row.user_id),
@@ -558,14 +536,22 @@ export const assignReaders = async (
  * Cancela una lectura aun no firmada. Una firmada es evidencia: no se cancela
  * ni se borra nunca.
  */
+/**
+ * Cancela una lectura sin firmar. Las de Induccion NO: su ciclo lo gobierna RH
+ * (cancelarla aqui romperia el avance de la fase sin que RH lo sepa).
+ */
 export const cancelReading = async (readingId: number): Promise<boolean> => {
   await assertTables();
 
   const result = await pool.query(
-    `UPDATE public.quality_reading_acknowledgements
+    `UPDATE public.quality_reading_acknowledgements a
         SET status = 'cancelled', updated_at = NOW()
-      WHERE id = $1 AND status IN ('pending', 'in_progress', 'read', 'expired')
-      RETURNING id;`,
+      WHERE a.id = $1
+        AND a.status IN ('pending', 'in_progress', 'read', 'expired')
+        AND NOT EXISTS (
+          SELECT 1 FROM public.rh_induction_reading_items ri WHERE ri.acknowledgement_id = a.id
+        )
+      RETURNING a.id;`,
     [readingId],
   );
 
@@ -574,11 +560,24 @@ export const cancelReading = async (readingId: number): Promise<boolean> => {
   }
 
   const existing = await pool.query(
-    `SELECT status FROM public.quality_reading_acknowledgements WHERE id = $1;`,
+    `SELECT a.status,
+            EXISTS (
+              SELECT 1 FROM public.rh_induction_reading_items ri WHERE ri.acknowledgement_id = a.id
+            ) AS induction_linked
+       FROM public.quality_reading_acknowledgements a
+      WHERE a.id = $1;`,
     [readingId],
   );
   if (existing.rows.length === 0) {
     return fail('QUALITY_READING_NOT_FOUND', 'La lectura no existe.');
+  }
+
+  const row = existing.rows[0];
+  if (row.induction_linked && row.status !== 'signed' && row.status !== 'cancelled') {
+    return fail(
+      'QUALITY_READING_INDUCTION_LINKED',
+      'Es parte de la Inducción: solo RH puede gestionarla desde RH › Inducción.',
+    );
   }
 
   return fail(

@@ -5,25 +5,32 @@ import type {
   AssignableUser,
   BulkExtendResult,
   BulkExtendScope,
+  CollaboratorReading,
   ExtendReadingDeadlineResult,
   MyReading,
   ReadingAssignment,
   RepublishCandidate,
   ReadingPublication,
-  ReadingPublicationStatus,
+  ReadingBoard,
+  ReadingBoardOrigin,
 } from '../types/models';
 
 // Sala de Lectura (Calidad). La fuente es un documento vigente del SGC: aqui no
 // se sube ni se copia nada, solo se publica a lectura lo que ya esta controlado.
 
-export const listReadingPublications = async (
-  status?: ReadingPublicationStatus,
-): Promise<ReadingPublication[]> => {
-  const response = await api.get('/quality/readings', {
-    params: status ? { status } : {},
-  });
-  return getArrayFromPayload(response.data, ['publications', 'items', 'results']) as
-    ReadingPublication[];
+/** Tablero: totales por colaborador y por documento, y firmas por semana. */
+export const getReadingBoard = async (origin: ReadingBoardOrigin): Promise<ReadingBoard> => {
+  const response = await api.get('/quality/readings/board', { params: { origin } });
+  return response.data as ReadingBoard;
+};
+
+/** Lecturas vigentes de un colaborador en todos los documentos. */
+export const listCollaboratorReadings = async (
+  userId: string,
+  origin: ReadingBoardOrigin,
+): Promise<CollaboratorReading[]> => {
+  const response = await api.get(`/quality/readings/board/users/${userId}`, { params: { origin } });
+  return getArrayFromPayload(response.data, ['readings', 'items', 'results']) as CollaboratorReading[];
 };
 
 export const publishReading = async (payload: {

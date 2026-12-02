@@ -8,12 +8,10 @@ import {
   getPublicationById,
   listAssignableAreas,
   listAssignableUsers,
-  listPublications,
   listReaders,
   listRepublishCandidates,
   publishReading,
   republishForNewVersion,
-  type PublicationStatus,
 } from '../services/quality-reading.service';
 import { extendReadingDeadline, extendReadingDeadlinesBulk } from '../services/quality-reading-extend.service';
 
@@ -81,23 +79,6 @@ export const publishReadingController = async (req: AuthRequest, res: Response) 
     }
     console.error('Error publicando documento a lectura:', error);
     return res.status(500).json({ message: 'No se pudo publicar el documento a lectura.' });
-  }
-};
-
-export const listPublicationsController = async (req: AuthRequest, res: Response) => {
-  const rawStatus = String(req.query.status ?? '').toLowerCase();
-  const status =
-    rawStatus === 'open' || rawStatus === 'closed' ? (rawStatus as PublicationStatus) : undefined;
-
-  try {
-    return res.json(await listPublications(status ? { status } : {}));
-  } catch (error: any) {
-    const mapped = mapError(res, error);
-    if (mapped) {
-      return mapped;
-    }
-    console.error('Error listando publicaciones de lectura:', error);
-    return res.status(500).json({ message: 'No se pudieron consultar las publicaciones.' });
   }
 };
 

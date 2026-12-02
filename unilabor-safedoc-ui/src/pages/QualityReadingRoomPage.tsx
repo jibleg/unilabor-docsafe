@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, BookOpen, FileClock, RefreshCw, Search, X } from 'lucide-react';
+import { AlertTriangle, BookOpen, FileClock, LayoutDashboard, RefreshCw, Users } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { getApiErrorMessage } from '../api/service.parsers';
 import { confirmAction } from '../utils/confirm';
@@ -8,76 +8,65 @@ import {
   cancelReadingAssignment,
   closeReadingPublication,
   getReaderSignedCopyUrl,
+  getReadingBoard,
   getReadingPublication,
   listAssignableAreas,
   listAssignableUsers,
-  listReadingPublications,
+  listCollaboratorReadings,
   listRepublishCandidates,
   republishForNewVersion,
   type AssignReadersPayload,
 } from '../api/service.api-quality-reading';
 import { Pagination } from '../components/Pagination';
+import { moduleVisuals } from '../components/brand/moduleVisuals';
 import { ExtendReadingDeadlineModal } from '../components/quality/reading-room/ExtendReadingDeadlineModal';
 import { PublishReadingModal } from '../components/quality/reading-room/PublishReadingModal';
 import { ReadingPublicationDrawer } from '../components/quality/reading-room/ReadingPublicationDrawer';
 import { RepublishCandidatesPanel } from '../components/quality/reading-room/RepublishCandidatesPanel';
+import { ReadingCollaboratorDrawer } from '../components/quality/reading-room/board/ReadingCollaboratorDrawer';
+import { ReadingCollaboratorsPanel, type SituationFilter } from '../components/quality/reading-room/board/ReadingCollaboratorsPanel';
+import { ReadingDocumentsPanel } from '../components/quality/reading-room/board/ReadingDocumentsPanel';
+import { ReadingOverviewPanel } from '../components/quality/reading-room/board/ReadingOverviewPanel';
+import { ORIGIN_OPTIONS, sumCounts } from '../components/quality/reading-room/board/readingBoard.helpers';
 import { ExpedientTabs } from '../components/rh/ExpedientTabs';
 import type {
   AssignableArea,
   AssignableUser,
+  CollaboratorReading,
   ReadingAssignment,
+  ReadingBoard,
+  ReadingBoardOrigin,
   ReadingPublication,
-  ReadingPublicationStatus,
   RepublishCandidate,
 } from '../types/models';
-import { formatStamp, signedPercent, type ExtendTarget } from './QualityReadingRoomPage.helpers';
-import { normalizeSearch } from '../utils/search';
-
-const ProgressBar = ({ percent }: { percent: number }) => (
-  <div className="h-2 w-full overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
-    <div
-      className="h-full rounded-full bg-emerald-500 transition-all"
-      style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
-    />
-  </div>
-);
-
-const SummaryPill = ({ label, value, tone }: { label: string; value: number; tone: string }) => (
-  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}>
-    {value} {label}
-  </span>
-);
-
-const FILTERS: Array<{ value: ReadingPublicationStatus | 'all'; label: string }> = [
-  { value: 'all', label: 'Todas' },
-  { value: 'open', label: 'Abiertas' },
-  { value: 'closed', label: 'Cerradas' },
-];
+import { formatStamp, type ExtendTarget } from './QualityReadingRoomPage.helpers';
 
 const PAGE_SIZE_OPTIONS = [30, 50, 70];
+const QUALITY = moduleVisuals.QUALITY;
 
-type RoomTab = 'publications' | 'candidates';
+type RoomTab = 'overview' | 'collaborators' | 'documents' | 'candidates';
 
-const paginate = <T,>(items: T[], page: number, pageSize: number) => {
-  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
-  const current = Math.min(page, totalPages);
-  return { totalPages, current, slice: items.slice((current - 1) * pageSize, current * pageSize) };
-};
-
+/**
+ * Tablero de la Sala de Lectura (Calidad): de lo general (panorama y áreas) a lo
+ * particular (cada colaborador y cada documento), con las acciones de gestión
+ * de cada lectura: asignar, ampliar plazo, cancelar y consultar el acuse.
+ */
 export const QualityReadingRoomPage = () => {
-  const [publications, setPublications] = useState<ReadingPublication[]>([]);
+  const [origin, setOrigin] = useState<ReadingBoardOrigin>('quality');
+  const [board, setBoard] = useState<ReadingBoard | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<ReadingPublicationStatus | 'all'>('all');
-  const [tab, setTab] = useState<RoomTab>('publications');
-  const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]!);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [candidatesPage, setCandidatesPage] = useState(1);
+  const [tab, setTab] = useState<RoomTab>('overview');
+  const [areaFilter, setAreaFilter] = useState('');
+  const [situationFilter, setSituationFilter] = useState<SituationFilter>('all');
 
+  const [candidates, setCandidates] = useState<RepublishCandidate[]>([]);
+  const [candidatesPage, setCandidatesPage] = useState(1);
+  const [candidatesPageSize, setCandidatesPageSize] = useState(PAGE_SIZE_OPTIONS[0]!);
+  const [republishing, setRepublishing] = useState<number | null>(null);
   const [publishOpen, setPublishOpen] = useState(false);
 
-  // El drawer se abre al instante (con spinner) y `detail` llega despues.
+  // Panel de una publicación: se abre al instante (con spinner) y `detail` llega después.
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [detail, setDetail] = useState<{ publication: ReadingPublication; readers: ReadingAssignment[] } | null>(null);
   const [areas, setAreas] = useState<AssignableArea[]>([]);
@@ -87,30 +76,54 @@ export const QualityReadingRoomPage = () => {
   // Cambia tras cada ampliación para que el panel limpie la selección del lote.
   const [selectionResetKey, setSelectionResetKey] = useState(0);
 
-  const [candidates, setCandidates] = useState<RepublishCandidate[]>([]);
-  const [republishing, setRepublishing] = useState<number | null>(null);
+  // Panel de un colaborador. El id se conserva al cerrar para no cortar la animación de salida.
+  const [collaboratorId, setCollaboratorId] = useState<string | null>(null);
+  const [collaboratorOpen, setCollaboratorOpen] = useState(false);
+  const [collaboratorReadings, setCollaboratorReadings] = useState<CollaboratorReading[] | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setPublications(await listReadingPublications(filter === 'all' ? undefined : filter));
+      const [nextBoard, nextCandidates] = await Promise.all([getReadingBoard(origin), listRepublishCandidates()]);
+      setBoard(nextBoard);
+      // Documentos con versión nueva vigente sin publicar: se proponen, no se publican solos.
+      setCandidates(nextCandidates);
       setLoadError(null);
-      // Documentos que ya tienen version nueva vigente sin publicar. Se
-      // proponen; republicar es decision de Calidad, no automatico.
-      setCandidates(await listRepublishCandidates());
     } catch (error) {
       const message = getApiErrorMessage(error, 'No se pudo cargar la sala de lectura.');
-      setPublications([]);
       setLoadError(message);
       toast.error(message);
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [origin]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  const refreshCollaborator = useCallback(
+    async (userId: string) => {
+      try {
+        setCollaboratorReadings(await listCollaboratorReadings(userId, origin));
+      } catch (error) {
+        toast.error(getApiErrorMessage(error, 'No se pudieron consultar las lecturas del colaborador.'));
+        setCollaboratorOpen(false);
+      }
+    },
+    [origin],
+  );
+
+  // El panel del colaborador sigue al filtro de origen.
+  useEffect(() => {
+    if (collaboratorOpen && collaboratorId) void refreshCollaborator(collaboratorId);
+  }, [collaboratorOpen, collaboratorId, refreshCollaborator]);
+
+  const openCollaborator = (userId: string) => {
+    setCollaboratorReadings(null);
+    setCollaboratorId(userId);
+    setCollaboratorOpen(true);
+  };
 
   const refreshDetail = async (publicationId: number) => {
     try {
@@ -132,20 +145,26 @@ export const QualityReadingRoomPage = () => {
     void refreshDetail(publicationId);
   };
 
-  const handleAssign = async (payload: AssignReadersPayload) => {
-    if (!detail) {
-      return;
+  /** Tras un cambio: recarga el tablero y los paneles abiertos. */
+  const refreshAll = async (publicationId?: number) => {
+    const tasks: Array<Promise<unknown>> = [load()];
+    if (drawerOpen && detail && (publicationId === undefined || detail.publication.id === publicationId)) {
+      tasks.push(refreshDetail(detail.publication.id));
     }
+    if (collaboratorOpen && collaboratorId) tasks.push(refreshCollaborator(collaboratorId));
+    await Promise.all(tasks);
+  };
+
+  const runAssign = async (publicationId: number, payload: AssignReadersPayload) => {
     setAssigning(true);
     try {
-      const result = await assignReaders(detail.publication.id, payload);
+      const result = await assignReaders(publicationId, payload);
       // Los omitidos no son un error: ya tenían la lectura asignada o firmada.
       toast.success(
         `${result.created.length} lector(es) asignado(s).` +
           (result.skipped_user_ids.length > 0 ? ` ${result.skipped_user_ids.length} ya la tenían.` : ''),
       );
-      await refreshDetail(detail.publication.id);
-      await load();
+      await refreshAll(publicationId);
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'No se pudieron asignar los lectores.'));
     } finally {
@@ -153,8 +172,7 @@ export const QualityReadingRoomPage = () => {
     }
   };
 
-  // La evidencia firmada completa la custodia Calidad en disco; por HTTP solo
-  // se sirve la hoja de acuse (el documento controlado nunca sale del visor).
+  // Por HTTP solo se sirve la hoja de acuse; el documento controlado nunca sale del visor.
   const handleOpenSignedCopy = async (reader: ReadingAssignment) => {
     try {
       const url = await getReaderSignedCopyUrl(reader.publication_id, reader.id);
@@ -165,23 +183,17 @@ export const QualityReadingRoomPage = () => {
   };
 
   const handleCancelReader = async (reader: ReadingAssignment) => {
-    if (!detail) {
-      return;
-    }
     const confirmed = await confirmAction(
       'Cancelar lectura',
       `¿Cancelar la lectura asignada a ${reader.user_name}?`,
       'Cancelar lectura',
     );
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     try {
-      await cancelReadingAssignment(detail.publication.id, reader.id);
+      await cancelReadingAssignment(reader.publication_id, reader.id);
       toast.success('Lectura cancelada.');
-      await refreshDetail(detail.publication.id);
-      await load();
+      await refreshAll(reader.publication_id);
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'No se pudo cancelar la lectura.'));
     }
@@ -193,16 +205,12 @@ export const QualityReadingRoomPage = () => {
       `Se abrirá la lectura de "${candidate.new_title}" y se asignará a los ${candidate.signed_readers} lector(es) que firmaron la versión anterior. Las firmas de la versión anterior se conservan.`,
       'Publicar',
     );
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     setRepublishing(candidate.publication_id);
     try {
       const result = await republishForNewVersion(candidate.publication_id);
-      toast.success(
-        `"${result.publication.title_snapshot}" publicado a ${result.created.length} lector(es).`,
-      );
+      toast.success(`"${result.publication.title_snapshot}" publicado a ${result.created.length} lector(es).`);
       await load();
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'No se pudo publicar la versión nueva.'));
@@ -217,9 +225,7 @@ export const QualityReadingRoomPage = () => {
       `¿Cerrar la lectura de "${publication.title_snapshot}"? No se podrán asignar lectores nuevos. Las firmas ya recabadas se conservan.`,
       'Cerrar',
     );
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     try {
       await closeReadingPublication(publication.id);
@@ -231,37 +237,34 @@ export const QualityReadingRoomPage = () => {
     }
   };
 
-  // Busqueda en el cliente: todas las palabras escritas deben aparecer en el
-  // titulo publicado o en el titulo del documento.
-  const visiblePublications = useMemo(() => {
-    const words = normalizeSearch(search).split(' ').filter(Boolean);
-    if (words.length === 0) {
-      return publications;
-    }
-    return publications.filter((publication) => {
-      const haystack = `${normalizeSearch(publication.title_snapshot)} ${normalizeSearch(publication.document_title)}`;
-      return words.every((word) => haystack.includes(word));
-    });
-  }, [publications, search]);
-  const hasSearch = search.trim().length > 0;
-  const changeSearch = (value: string) => {
-    setSearch(value);
-    setPage(1);
+  const goToCollaborators = (filters: { area?: string; situation?: SituationFilter }) => {
+    setAreaFilter(filters.area ?? '');
+    setSituationFilter(filters.situation ?? 'all');
+    setTab('collaborators');
   };
 
-  const publicationPages = useMemo(() => paginate(visiblePublications, page, pageSize), [visiblePublications, page, pageSize]);
-  const candidatePages = useMemo(() => paginate(candidates, candidatesPage, pageSize), [candidates, candidatesPage, pageSize]);
-  const changePageSize = (size: number) => {
-    setPageSize(size);
-    setPage(1);
-    setCandidatesPage(1);
-  };
+  const collaborators = useMemo(() => board?.collaborators ?? [], [board]);
+  const documents = useMemo(() => board?.documents ?? [], [board]);
+  const openDocuments = useMemo(() => documents.filter((doc) => doc.status === 'open'), [documents]);
+  const totals = useMemo(() => sumCounts(collaborators), [collaborators]);
+  const person = collaborators.find((candidate) => candidate.user_id === collaboratorId) ?? null;
+
+  const candidatesTotalPages = Math.max(1, Math.ceil(candidates.length / candidatesPageSize));
+  const candidatesCurrent = Math.min(candidatesPage, candidatesTotalPages);
 
   const tabs = [
-    { key: 'publications', label: 'Publicados a lectura', icon: <BookOpen size={15} />, badge: String(publications.length) },
+    { key: 'overview', label: 'Panorama', icon: <LayoutDashboard size={15} /> },
+    {
+      key: 'collaborators',
+      label: 'Colaboradores',
+      icon: <Users size={15} />,
+      badge: String(collaborators.length),
+      attention: totals.expired > 0 ? ('critical' as const) : totals.due_soon > 0 ? ('warning' as const) : null,
+    },
+    { key: 'documents', label: 'Documentos', icon: <BookOpen size={15} />, badge: String(documents.length) },
     {
       key: 'candidates',
-      label: 'Documentos con versión nueva sin publicar',
+      label: 'Versiones nuevas',
       icon: <FileClock size={15} />,
       badge: String(candidates.length),
       attention: candidates.length > 0 ? ('warning' as const) : null,
@@ -269,18 +272,45 @@ export const QualityReadingRoomPage = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--color-brand-700)]">Sala de lectura</h1>
-          <p className="mt-1 text-sm text-[var(--unilabor-neutral)]">
-            Publica documentos vigentes del SGC para su lectura y firma, y da seguimiento al avance.
-          </p>
+        <div className="flex items-start gap-3">
+          <span
+            className="rounded-2xl p-2.5 text-white shadow-md"
+            style={{ background: `linear-gradient(135deg, ${QUALITY.from}, ${QUALITY.to})`, boxShadow: `0 10px 22px -12px ${QUALITY.glow}` }}
+            aria-hidden
+          >
+            <BookOpen size={22} />
+          </span>
+          <div>
+            <h1 className="text-2xl font-bold text-[var(--color-brand-700)]">Sala de lectura</h1>
+            <p className="mt-0.5 text-sm text-[var(--unilabor-neutral)]">
+              Tablero de lecturas del SGC: avance general, por área, por colaborador y por documento.
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-full border border-[rgba(0,65,106,0.15)] bg-white p-0.5" role="group" aria-label="Origen de las lecturas">
+            {ORIGIN_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setOrigin(option.value)}
+                title={option.hint}
+                aria-pressed={origin === option.value}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  origin === option.value ? 'text-white' : 'text-[var(--color-brand-700)] hover:bg-[rgba(0,65,106,0.05)]'
+                }`}
+                style={origin === option.value ? { background: QUALITY.to } : undefined}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             onClick={() => void load()}
+            title={board ? `Actualizado ${formatStamp(board.generated_at)}` : 'Actualizar'}
             className="flex items-center gap-1.5 rounded-full border border-[rgba(0,65,106,0.15)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(0,65,106,0.05)]"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Actualizar
@@ -288,7 +318,8 @@ export const QualityReadingRoomPage = () => {
           <button
             type="button"
             onClick={() => setPublishOpen(true)}
-            className="flex items-center gap-1.5 rounded-full bg-[var(--color-brand-700)] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+            className="flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+            style={{ background: `linear-gradient(135deg, ${QUALITY.from}, ${QUALITY.to})` }}
           >
             <BookOpen size={14} /> Publicar a lectura
           </button>
@@ -297,161 +328,73 @@ export const QualityReadingRoomPage = () => {
 
       <ExpedientTabs tabs={tabs} active={tab} onChange={(key) => setTab(key as RoomTab)} ariaLabel="Secciones de la sala de lectura" />
 
-      {!loading && loadError && (
+      {!loading && loadError && !board ? (
         <div className="rounded-2xl border border-rose-200 bg-rose-50/80 px-5 py-6 text-center">
           <AlertTriangle className="mx-auto text-rose-500" size={28} />
           <p className="mt-2 text-sm font-medium text-rose-800">{loadError}</p>
         </div>
-      )}
+      ) : null}
+
+      {!board && loading ? <p className="text-sm text-[var(--unilabor-neutral)]">Cargando…</p> : null}
+
+      {board && tab === 'overview' ? (
+        <ReadingOverviewPanel
+          board={board}
+          onOpenArea={(area) => goToCollaborators({ area })}
+          onOpenSituation={(situation) => goToCollaborators({ situation })}
+          onOpenCollaborator={openCollaborator}
+          onOpenDocument={openDetail}
+        />
+      ) : null}
+
+      {board && tab === 'collaborators' ? (
+        <ReadingCollaboratorsPanel
+          collaborators={collaborators}
+          area={areaFilter}
+          situation={situationFilter}
+          onAreaChange={setAreaFilter}
+          onSituationChange={setSituationFilter}
+          onOpen={openCollaborator}
+          referenceTime={Date.parse(board.generated_at)}
+        />
+      ) : null}
+
+      {board && tab === 'documents' ? <ReadingDocumentsPanel documents={documents} onOpen={openDetail} /> : null}
 
       {tab === 'candidates' ? (
         <>
           <RepublishCandidatesPanel
-            candidates={candidatePages.slice}
+            candidates={candidates.slice((candidatesCurrent - 1) * candidatesPageSize, candidatesCurrent * candidatesPageSize)}
             total={candidates.length}
             republishingId={republishing}
             onRepublish={(candidate) => void handleRepublish(candidate)}
           />
           {candidates.length > PAGE_SIZE_OPTIONS[0]! ? (
             <Pagination
-              page={candidatePages.current}
-              totalPages={candidatePages.totalPages}
+              page={candidatesCurrent}
+              totalPages={candidatesTotalPages}
               total={candidates.length}
-              pageSize={pageSize}
+              pageSize={candidatesPageSize}
               onPageChange={setCandidatesPage}
               pageSizeOptions={PAGE_SIZE_OPTIONS}
-              onPageSizeChange={changePageSize}
+              onPageSizeChange={(size) => {
+                setCandidatesPageSize(size);
+                setCandidatesPage(1);
+              }}
             />
           ) : null}
         </>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-center gap-2">
-            {FILTERS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => {
-                  setFilter(option.value);
-                  setPage(1);
-                }}
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  filter === option.value
-                    ? 'bg-[var(--color-brand-700)] text-white'
-                    : 'border border-[rgba(0,65,106,0.15)] text-[var(--color-brand-700)]'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-            <label className="relative min-w-[220px] max-w-md flex-1">
-              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" />
-              <input
-                value={search}
-                onChange={(event) => changeSearch(event.target.value)}
-                placeholder="Buscar documento"
-                aria-label="Buscar documento"
-                className="w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white py-2 pl-9 pr-9 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
-              />
-              <button
-                type="button"
-                onClick={() => changeSearch('')}
-                title="Limpiar búsqueda"
-                aria-label="Limpiar búsqueda"
-                className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--unilabor-neutral)] hover:bg-[rgba(0,65,106,0.05)] hover:text-[var(--color-brand-700)] ${
-                  search ? '' : 'invisible'
-                }`}
-              >
-                <X size={14} />
-              </button>
-            </label>
-            <span className={`ml-auto text-xs text-[var(--unilabor-neutral)] ${hasSearch ? '' : 'invisible'}`} aria-live="polite">
-              {visiblePublications.length} de {publications.length}
-            </span>
-          </div>
+      ) : null}
 
-          {loading && publications.length === 0 && <p className="text-sm text-[var(--unilabor-neutral)]">Cargando…</p>}
-
-          {!loading && !loadError && publications.length === 0 && (
-            <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-5 py-8 text-center">
-              <BookOpen className="mx-auto text-[var(--color-brand-500)]" size={28} />
-              <p className="mt-2 text-sm text-[var(--unilabor-neutral)]">Todavía no hay documentos publicados a lectura.</p>
-            </div>
-          )}
-
-          {hasSearch && publications.length > 0 && visiblePublications.length === 0 && (
-            <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-5 py-8 text-center">
-              <Search className="mx-auto text-[var(--color-brand-500)]" size={28} />
-              <p className="mt-2 text-sm text-[var(--unilabor-neutral)]">Ningún documento coincide con la búsqueda.</p>
-            </div>
-          )}
-
-          <div className="grid gap-3">
-            {publicationPages.slice.map((publication) => (
-              <article key={publication.id}>
-                <button
-                  type="button"
-                  onClick={() => openDetail(publication.id)}
-                  title="Ver el avance de lectura de cada colaborador"
-                  className="w-full rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-5 py-4 text-left shadow-sm transition hover:border-[var(--color-brand-300)] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[rgba(124,173,211,0.4)]"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate font-semibold text-[var(--color-brand-700)]">{publication.title_snapshot}</h2>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        publication.status === 'open' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {publication.status === 'open' ? 'Abierta' : 'Cerrada'}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">
-                    {publication.pages_total} pág. · mín. {publication.min_seconds_per_page} s/pág · publicada{' '}
-                    {formatStamp(publication.published_at)}
-                    {publication.published_by_name ? ` por ${publication.published_by_name}` : ''}
-                  </p>
-
-                  <div className="mt-3 space-y-2">
-                    <ProgressBar percent={signedPercent(publication)} />
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-[var(--color-brand-700)]">{signedPercent(publication)}% firmado</span>
-                      <SummaryPill label="asignados" value={publication.readers_total} tone="bg-slate-100 text-slate-700" />
-                      <SummaryPill label="firmados" value={publication.readers_signed} tone="bg-emerald-100 text-emerald-800" />
-                      <SummaryPill label="en curso" value={publication.readers_in_progress} tone="bg-amber-100 text-amber-800" />
-                      {publication.readers_expired > 0 && (
-                        <SummaryPill label="vencidos" value={publication.readers_expired} tone="bg-rose-100 text-rose-800" />
-                      )}
-                    </div>
-                  </div>
-                </button>
-              </article>
-            ))}
-          </div>
-
-          {visiblePublications.length > PAGE_SIZE_OPTIONS[0]! ? (
-            <Pagination
-              page={publicationPages.current}
-              totalPages={publicationPages.totalPages}
-              total={visiblePublications.length}
-              pageSize={pageSize}
-              onPageChange={setPage}
-              pageSizeOptions={PAGE_SIZE_OPTIONS}
-              onPageSizeChange={changePageSize}
-            />
-          ) : null}
-        </>
-      )}
-
-      {publishOpen && (
+      {publishOpen ? (
         <PublishReadingModal
           onClose={() => setPublishOpen(false)}
           onPublished={(publication) => {
-            setTab('publications');
             void load();
             openDetail(publication.id);
           }}
         />
-      )}
+      ) : null}
 
       <ReadingPublicationDrawer
         open={drawerOpen}
@@ -460,21 +403,39 @@ export const QualityReadingRoomPage = () => {
         users={users}
         assigning={assigning}
         onClose={() => setDrawerOpen(false)}
-        onAssign={(payload) => void handleAssign(payload)}
+        onAssign={(payload) => {
+          if (detail) void runAssign(detail.publication.id, payload);
+        }}
         onCancelReader={(reader) => void handleCancelReader(reader)}
         onExtend={setExtendTarget}
         selectionResetKey={selectionResetKey}
         onOpenSignedCopy={(reader) => void handleOpenSignedCopy(reader)}
         onClosePublication={(publication) => void handleClose(publication)}
       />
+
+      <ReadingCollaboratorDrawer
+        key={collaboratorId ?? 'none'}
+        open={collaboratorOpen}
+        person={person}
+        readings={collaboratorReadings}
+        openDocuments={openDocuments}
+        assigning={assigning}
+        onClose={() => setCollaboratorOpen(false)}
+        onAssign={(publicationId) => {
+          if (collaboratorId) void runAssign(publicationId, { mode: 'users', user_ids: [collaboratorId] });
+        }}
+        onExtend={(reader) => setExtendTarget({ kind: 'one', reader })}
+        onCancel={(reader) => void handleCancelReader(reader)}
+        onOpenSignedCopy={(reader) => void handleOpenSignedCopy(reader)}
+      />
+
       {extendTarget ? (
         <ExtendReadingDeadlineModal
           target={extendTarget}
           onClose={() => setExtendTarget(null)}
           onExtended={() => {
             setSelectionResetKey((key) => key + 1);
-            void refreshDetail(extendTarget.kind === 'one' ? extendTarget.reader.publication_id : extendTarget.publicationId);
-            void load();
+            void refreshAll(extendTarget.kind === 'one' ? extendTarget.reader.publication_id : extendTarget.publicationId);
           }}
         />
       ) : null}

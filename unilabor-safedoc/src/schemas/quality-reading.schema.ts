@@ -102,3 +102,13 @@ export const republishSchema = z
     include_unsigned: z.boolean().optional(),
   })
   .passthrough();
+
+// Tablero de la Sala de Lectura: origen de las lecturas a resumir. Inducción
+// genera la mayoría; Calidad puede verlas juntas o por separado.
+export const readingBoardQuerySchema = z.object({
+  origin: z.enum(['all', 'quality', 'induction']).default('all'),
+});
+
+export const readingBoardUserParamsSchema = z.object({
+  userId: z.string().uuid('Colaborador inválido.'),
+});
