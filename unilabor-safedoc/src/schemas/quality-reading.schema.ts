@@ -112,3 +112,18 @@ export const readingBoardQuerySchema = z.object({
 export const readingBoardUserParamsSchema = z.object({
   userId: z.string().uuid('Colaborador inválido.'),
 });
+
+/** «Ampliar plazo» de las vencidas de varios documentos a la vez (pestaña Documentos). */
+export const EXTEND_DOCUMENTS_MAX = 300;
+
+export const extendExpiredDocumentsSchema = z.object({
+  publication_ids: z
+    .array(z.number().int('Cada documento debe ser un ID entero.').positive('Cada documento debe ser un ID positivo.'), {
+      message: 'Selecciona al menos un documento.',
+    })
+    .min(1, 'Selecciona al menos un documento.')
+    .max(EXTEND_DOCUMENTS_MAX, `Maximo ${EXTEND_DOCUMENTS_MAX} documentos por ampliacion.`)
+    .transform((ids) => [...new Set(ids)]),
+  hours: extendHoursField,
+  note: extendNoteField,
+});

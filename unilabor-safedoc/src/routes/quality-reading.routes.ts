@@ -14,6 +14,7 @@ import {
 } from '../controllers/quality-reading.controller';
 import {
   extendCollaboratorReadingsController,
+  extendExpiredDocumentsController,
   getReadingBoardController,
   listCollaboratorReadingsController,
 } from '../controllers/quality-reading-board.controller';
@@ -30,6 +31,7 @@ import { validate } from '../middlewares/validate.middleware';
 import {
   assignReadersSchema,
   bulkExtendReadingDeadlineSchema,
+  extendExpiredDocumentsSchema,
   extendReadingDeadlineSchema,
   publishReadingSchema,
   republishSchema,
@@ -59,6 +61,12 @@ router.get('/readings/assignable-users', manageReading, listAssignableUsersContr
 
 // Antes de /readings/:id para no ser opacadas por el parametro.
 router.get('/readings/board', manageReading, getReadingBoardController);
+router.post(
+  '/readings/board/documents/extend-expired',
+  manageReading,
+  validate(extendExpiredDocumentsSchema),
+  extendExpiredDocumentsController,
+);
 router.get('/readings/board/users/:userId', manageReading, listCollaboratorReadingsController);
 router.post(
   '/readings/board/users/:userId/extend',

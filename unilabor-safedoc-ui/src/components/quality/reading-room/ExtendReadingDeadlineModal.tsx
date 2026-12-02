@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { CalendarClock, Loader2, X } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { extendCollaboratorReadings, extendReadingDeadline, extendReadingDeadlinesBulk } from '../../../api/service.api-quality-reading';
+import {
+  extendCollaboratorReadings,
+  extendExpiredInDocuments,
+  extendReadingDeadline,
+  extendReadingDeadlinesBulk,
+} from '../../../api/service.api-quality-reading';
 import { getApiErrorMessage } from '../../../api/service.parsers';
 import type { ExtendTarget } from '../../../pages/QualityReadingRoomPage.helpers';
 import type { BulkExtendResult, BulkExtendScope } from '../../../types/models';
@@ -61,14 +66,19 @@ export const ExtendReadingDeadlineModal = ({ target, onClose, onExtended }: Exte
   const canConfirm = hoursValid && !shortens && !saving && !bulkResult;
 
   const confirmBulk = async (bulk: Exclude<ExtendTarget, { kind: 'one' }>) => {
+    const trimmedNote = note.trim() || undefined;
     const result =
       bulk.kind === 'collaborator'
-        ? await extendCollaboratorReadings(bulk.userId, bulk.scope, parsedHours, note.trim() || undefined, bulk.readingIds)
-        : await extendReadingDeadlinesBulk(bulk.publicationId, bulk.scope, parsedHours, note.trim() || undefined, bulk.readingIds);
+        ? await extendCollaboratorReadings(bulk.userId, bulk.scope, parsedHours, trimmedNote, bulk.readingIds)
+        : bulk.kind === 'documents'
+          ? await extendExpiredInDocuments(bulk.publicationIds, parsedHours, trimmedNote)
+          : await extendReadingDeadlinesBulk(bulk.publicationId, bulk.scope, parsedHours, trimmedNote, bulk.readingIds);
     const who =
       bulk.kind === 'collaborator'
         ? `${plural(result.extended.length, 'lectura', 'lecturas')} de ${bulk.userName}`
-        : plural(result.extended.length, 'lector', 'lectores');
+        : bulk.kind === 'documents'
+          ? plural(result.extended.length, 'lectura vencida', 'lecturas vencidas')
+          : plural(result.extended.length, 'lector', 'lectores');
     const extendedText = `Plazo ampliado a ${who}: vence ${formatDeadline(new Date(result.new_deadline_at))}.`;
     if (result.skipped.length === 0) {
       toast.success(extendedText);
@@ -118,7 +128,9 @@ export const ExtendReadingDeadlineModal = ({ target, onClose, onExtended }: Exte
                 ? target.reader.user_name
                 : target.kind === 'collaborator'
                   ? `${target.userName} · ${plural(target.count, 'lectura', 'lecturas')} ${COLLABORATOR_SCOPE_LABEL[target.scope]}`
-                  : `${plural(target.count, 'lector', 'lectores')} · ${SCOPE_LABEL[target.scope]}`}
+                  : target.kind === 'documents'
+                    ? `${plural(target.publicationIds.length, 'documento', 'documentos')} · ${plural(target.count, 'vencida', 'vencidas')}`
+                    : `${plural(target.count, 'lector', 'lectores')} · ${SCOPE_LABEL[target.scope]}`}
             </h2>
           </div>
           <button
@@ -152,7 +164,7 @@ export const ExtendReadingDeadlineModal = ({ target, onClose, onExtended }: Exte
                 <p>
                   Se ampliará el plazo de{' '}
                   <span className="font-semibold">
-                    {target.kind === 'collaborator'
+                    {target.kind === 'collaborator' || target.kind === 'documents'
                       ? plural(target.count, 'lectura', 'lecturas')
                       : plural(target.kind === 'bulk' ? target.count : 1, 'lector', 'lectores')}
                   </span>
@@ -161,7 +173,7 @@ export const ExtendReadingDeadlineModal = ({ target, onClose, onExtended }: Exte
                 </p>
               )}
               <p className="mt-2 text-xs text-[var(--unilabor-neutral)]">
-                {reader || target.kind === 'collaborator' ? 'Recibirá' : 'Cada uno recibirá'} el recordatorio por correo cuando le falten 24 h o menos.
+                {reader ? 'Recibirá' : target.kind === 'collaborator' ? 'Recibirá' : 'Cada uno recibirá'} el recordatorio por correo cuando le falten 24 h o menos.
               </p>
             </div>
 
@@ -270,10 +282,10 @@ const BulkResultSummary = ({ result }: { result: BulkExtendResult }) => (
       </p>
     ) : null}
     <ul className="max-h-64 space-y-1.5 overflow-y-auto">
-      {result.skipped.map((item) => (
-        <li key={item.reading_id} className="rounded-lg border border-[rgba(0,65,106,0.08)] px-3 py-2 text-xs">
+      {result.skipped.map((item, index) => (
+        <li key={`${item.reading_id}-${index}`} className="rounded-lg border border-[rgba(0,65,106,0.08)] px-3 py-2 text-xs">
           <span className="block font-semibold text-[var(--color-brand-700)]">
-            {item.publication_title || item.user_name || `Lectura ${item.reading_id}`}
+            {[item.publication_title, item.user_name].filter(Boolean).join(' · ') || `Lectura ${item.reading_id}`}
           </span>
           <span className="text-[var(--unilabor-neutral)]">{item.reason}</span>
         </li>

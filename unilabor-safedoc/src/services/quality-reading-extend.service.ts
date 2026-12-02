@@ -436,3 +436,91 @@ export const extendCollaboratorReadings = async (input: CollaboratorExtendInput)
       skipped,
     };
   });
+
+// ---------------------------------------------------------------------------
+// Vencidas de varios documentos (pestaña Documentos del tablero): cada
+// publicacion con sus reglas, todo en una sola transaccion.
+// ---------------------------------------------------------------------------
+
+export interface DocumentsExtendInput {
+  publicationIds: number[];
+  hours: number;
+}
+
+export interface DocumentsExtendResult {
+  new_deadline_at: string;
+  documents: number;
+  extended: CollaboratorExtendedReading[];
+  skipped: CollaboratorExtendSkip[];
+}
+
+/**
+ * Amplia todas las lecturas vencidas que Calidad gestiona en los documentos
+ * indicados. Una publicacion cerrada o inexistente se reporta como omitida y
+ * no hace fallar al resto.
+ */
+export const extendExpiredInPublications = async (input: DocumentsExtendInput): Promise<DocumentsExtendResult> =>
+  withTransaction(async (client) => {
+    const ids = [...new Set(input.publicationIds)].sort((left, right) => left - right);
+    const locked = await client.query(
+      `SELECT id, status, title_snapshot
+         FROM public.quality_reading_publications
+        WHERE id = ANY($1::bigint[])
+        ORDER BY id
+        FOR UPDATE;`,
+      [ids],
+    );
+    const clock = await client.query(`SELECT NOW() + make_interval(hours => $1::int) AS new_deadline_at;`, [input.hours]);
+    const newDeadline = new Date(clock.rows[0].new_deadline_at);
+    const publications = new Map(
+      locked.rows.map((row) => [Number(row.id), { open: String(row.status) === 'open', title: String(row.title_snapshot) }]),
+    );
+
+    const eligible: ExtendCandidate[] = [];
+    const skipped: CollaboratorExtendSkip[] = [];
+    const filter = collaboratorSelectorFilter({ kind: 'expired' });
+    for (const publicationId of ids) {
+      const publication = publications.get(publicationId);
+      if (!publication || !publication.open) {
+        skipped.push({
+          reading_id: 0,
+          user_id: null,
+          user_name: '',
+          publication_title: publication?.title ?? `Publicación ${publicationId}`,
+          reason_code: publication ? 'CLOSED' : 'NOT_FOUND',
+          reason: publication ? describeSkip('CLOSED') : 'La publicación no existe.',
+        });
+        continue;
+      }
+      const candidates = await loadCandidates(client, { column: 'publication_id', value: publicationId }, { kind: 'expired' }, filter);
+      const plan = planExtension(candidates, newDeadline);
+      eligible.push(...plan.eligible);
+      plan.skipped.forEach((skip) => skipped.push({ ...skip, publication_title: publication.title }));
+    }
+
+    const updated = await applyExtension(
+      client,
+      eligible.map((candidate) => candidate.reading_id),
+      newDeadline,
+    );
+
+    return {
+      new_deadline_at: toIsoDateTime(newDeadline),
+      documents: ids.length,
+      extended: eligible.map((candidate) => {
+        const row = updated.get(candidate.reading_id);
+        return {
+          reading_id: candidate.reading_id,
+          publication_id: candidate.publication_id ?? 0,
+          publication_title: publications.get(candidate.publication_id ?? 0)?.title ?? '',
+          user_id: candidate.user_id,
+          user_name: candidate.user_name,
+          previous_status: candidate.status,
+          status: row ? row.status : candidate.status,
+          previous_deadline_at: candidate.deadline_at ? toIsoDateTime(candidate.deadline_at) : null,
+          new_deadline_at: toIsoDateTime(row ? row.deadline_at : newDeadline),
+        };
+      }),
+      skipped,
+    };
+  });

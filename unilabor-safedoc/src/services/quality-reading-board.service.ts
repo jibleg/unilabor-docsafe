@@ -21,6 +21,8 @@ export interface ReadingStatusCounts {
   expired: number;
   /** Activas (sin firmar ni vencer) cuyo plazo termina dentro de DUE_SOON_HOURS. */
   due_soon: number;
+  /** Vencidas que Calidad puede ampliar (sin las de Inducción). */
+  extendable_expired: number;
 }
 
 export interface BoardCollaborator {
@@ -100,6 +102,7 @@ const COUNT_COLUMNS = `
   COUNT(r.id) FILTER (WHERE r.status = 'in_progress')::int AS in_progress,
   COUNT(r.id) FILTER (WHERE r.status = 'pending')::int AS pending,
   COUNT(r.id) FILTER (WHERE r.status = 'expired')::int AS expired,
+  COUNT(r.id) FILTER (WHERE r.status = 'expired' AND NOT r.induction_linked)::int AS extendable_expired,
   COUNT(r.id) FILTER (
     WHERE r.status IN ('pending', 'in_progress', 'read')
       AND r.deadline_at <= NOW() + make_interval(hours => ${DUE_SOON_HOURS})
@@ -114,6 +117,7 @@ const mapCounts = (row: any): ReadingStatusCounts => ({
   pending: Number(row.pending ?? 0),
   expired: Number(row.expired ?? 0),
   due_soon: Number(row.due_soon ?? 0),
+  extendable_expired: Number(row.extendable_expired ?? 0),
 });
 
 const optionalStamp = (value: unknown): string | null => (value ? toIsoDateTime(value as Date) : null);

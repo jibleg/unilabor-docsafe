@@ -222,6 +222,8 @@ export interface ReadingStatusCounts {
   expired: number;
   /** Activas cuyo plazo termina dentro de `due_soon_hours`. */
   due_soon: number;
+  /** Vencidas que Calidad puede ampliar (sin las de Inducción). */
+  extendable_expired: number;
 }
 
 export interface BoardCollaborator {

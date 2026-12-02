@@ -29,6 +29,7 @@ export const emptyCounts = (): ReadingStatusCounts => ({
   pending: 0,
   expired: 0,
   due_soon: 0,
+  extendable_expired: 0,
 });
 
 export const addCounts = (target: ReadingStatusCounts, source: ReadingStatusCounts): ReadingStatusCounts => ({
@@ -39,6 +40,7 @@ export const addCounts = (target: ReadingStatusCounts, source: ReadingStatusCoun
   pending: target.pending + source.pending,
   expired: target.expired + source.expired,
   due_soon: target.due_soon + source.due_soon,
+  extendable_expired: target.extendable_expired + source.extendable_expired,
 });
 
 /** % de lecturas firmadas: el avance que importa. */

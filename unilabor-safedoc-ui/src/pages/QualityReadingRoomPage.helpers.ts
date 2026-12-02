@@ -57,8 +57,9 @@ export const extendBlockReason = (reader: ReadingAssignment): string | null => {
 export const canExtendReader = (reader: ReadingAssignment): boolean =>
   EXTENDABLE_STATUSES.includes(reader.status) && extendBlockReason(reader) === null;
 
-/** Qué amplía el modal «Ampliar plazo»: un lector, un lote de la publicación o lecturas de un colaborador. */
+/** Qué amplía el modal «Ampliar plazo»: un lector, un lote de la publicación, lecturas de un colaborador o las vencidas de varios documentos. */
 export type ExtendTarget =
   | { kind: 'one'; reader: ReadingAssignment }
   | { kind: 'bulk'; publicationId: number; scope: BulkExtendScope; readingIds?: number[]; count: number }
-  | { kind: 'collaborator'; userId: string; userName: string; scope: BulkExtendScope; readingIds?: number[]; count: number };
+  | { kind: 'collaborator'; userId: string; userName: string; scope: BulkExtendScope; readingIds?: number[]; count: number }
+  | { kind: 'documents'; publicationIds: number[]; count: number };

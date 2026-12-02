@@ -359,7 +359,14 @@ export const QualityReadingRoomPage = () => {
         />
       ) : null}
 
-      {board && tab === 'documents' ? <ReadingDocumentsPanel documents={documents} onOpen={openDetail} /> : null}
+      {board && tab === 'documents' ? (
+        <ReadingDocumentsPanel
+          documents={documents}
+          onOpen={openDetail}
+          onExtendExpired={(publicationIds, count) => setExtendTarget({ kind: 'documents', publicationIds, count })}
+          selectionResetKey={selectionResetKey}
+        />
+      ) : null}
 
       {tab === 'candidates' ? (
         <>

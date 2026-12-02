@@ -144,6 +144,20 @@ export const extendCollaboratorReadings = async (
   return response.data as BulkExtendResult;
 };
 
+/** Amplía todas las lecturas vencidas (que gestiona Calidad) de varios documentos. */
+export const extendExpiredInDocuments = async (
+  publicationIds: number[],
+  hours: number,
+  note?: string,
+): Promise<BulkExtendResult> => {
+  const response = await api.post('/quality/readings/board/documents/extend-expired', {
+    publication_ids: publicationIds,
+    hours,
+    ...(note ? { note } : {}),
+  });
+  return response.data as BulkExtendResult;
+};
+
 // --- Sala de lectura del colaborador ----------------------------------------
 
 export const listMyReadings = async (): Promise<MyReading[]> => {
