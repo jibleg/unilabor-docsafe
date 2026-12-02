@@ -21,6 +21,7 @@ import { SearchableSelect, type SearchableOption } from '../../SearchableSelect'
 import { matchesSearch } from '../../../utils/search';
 import { ReadingBulkExtendBar } from './ReadingBulkExtendBar';
 import { ReadingReaderRow } from './ReadingReaderRow';
+import { ReadingStatusChips, type ChipTone, type StatusChipOption } from './ReadingStatusChips';
 
 interface ReadingPublicationDrawerProps {
   open: boolean;
@@ -40,13 +41,15 @@ interface ReadingPublicationDrawerProps {
   onClosePublication: (publication: ReadingPublication) => void;
 }
 
-const STATUS_FILTERS: Array<{ value: AcknowledgementStatus | 'all'; label: string }> = [
-  { value: 'all', label: 'Todos' },
-  { value: 'pending', label: 'Pendientes' },
-  { value: 'in_progress', label: 'En lectura' },
-  { value: 'read', label: 'Falta firmar' },
-  { value: 'signed', label: 'Firmados' },
-  { value: 'expired', label: 'Vencidos' },
+type StatusFilter = AcknowledgementStatus | 'all';
+
+const STATUS_FILTERS: Array<{ value: StatusFilter; label: string; tone: ChipTone }> = [
+  { value: 'all', label: 'Todos', tone: 'brand' },
+  { value: 'pending', label: 'Pendientes', tone: 'slate' },
+  { value: 'in_progress', label: 'En lectura', tone: 'amber' },
+  { value: 'read', label: 'Falta firmar', tone: 'sky' },
+  { value: 'signed', label: 'Firmados', tone: 'emerald' },
+  { value: 'expired', label: 'Vencidos', tone: 'rose' },
 ];
 
 const PAGE_SIZE_OPTIONS = [30, 50, 70];
@@ -54,13 +57,6 @@ const PAGE_SIZE_OPTIONS = [30, 50, 70];
 type AssignMode = 'all' | 'area' | 'user';
 
 const TARGET_LABEL: Record<AssignMode, string> = { all: 'Área o colaborador', area: 'Área', user: 'Colaborador' };
-
-const Stat = ({ label, value, tone }: { label: string; value: number; tone: string }) => (
-  <div className={`rounded-xl px-3 py-2 text-center ${tone}`}>
-    <span className="block text-lg font-bold leading-none">{value}</span>
-    <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wide">{label}</span>
-  </div>
-);
 
 /**
  * Panel de una publicación de la Sala de Lectura: avance de lectura y firma de
@@ -84,7 +80,7 @@ export const ReadingPublicationDrawer = ({
   // Área o colaborador elegido, según el modo; se limpia al cambiar de modo.
   const [assignTarget, setAssignTarget] = useState('');
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<AcknowledgementStatus | 'all'>('all');
+  const [status, setStatus] = useState<StatusFilter>('all');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0]!);
 
@@ -165,6 +161,10 @@ export const ReadingPublicationDrawer = ({
   const publication = detail?.publication ?? null;
   const total = detail?.readers.length ?? 0;
   const count = (value: AcknowledgementStatus) => detail?.readers.filter((reader) => reader.status === value).length ?? 0;
+  const statusOptions: Array<StatusChipOption<StatusFilter>> = STATUS_FILTERS.map((option) => ({
+    ...option,
+    count: option.value === 'all' ? total : count(option.value),
+  }));
 
   return (
     <DrawerShell
@@ -206,15 +206,6 @@ export const ReadingPublicationDrawer = ({
                 <Lock size={13} /> Cerrar
               </button>
             ) : null}
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            <Stat label="Asignados" value={total} tone="bg-slate-100 text-slate-700" />
-            <Stat label="Pendientes" value={count('pending')} tone="bg-slate-100 text-slate-700" />
-            <Stat label="En lectura" value={count('in_progress')} tone="bg-amber-100 text-amber-800" />
-            <Stat label="Falta firmar" value={count('read')} tone="bg-sky-100 text-sky-800" />
-            <Stat label="Firmados" value={count('signed')} tone="bg-emerald-100 text-emerald-800" />
-            <Stat label="Vencidos" value={count('expired')} tone="bg-rose-100 text-rose-800" />
           </div>
 
           {publication.status === 'open' ? (
@@ -272,25 +263,19 @@ export const ReadingPublicationDrawer = ({
                 className="w-full rounded-xl border border-[rgba(0,65,106,0.15)] bg-white py-1.5 pl-8 pr-3 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
               />
             </label>
-            <select
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as AcknowledgementStatus | 'all');
-                setPage(1);
-              }}
-              aria-label="Estado de la lectura"
-              className="rounded-xl border border-[rgba(0,65,106,0.15)] bg-white px-3 py-1.5 text-sm text-[var(--color-brand-700)]"
-            >
-              {STATUS_FILTERS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <span className="text-xs text-[var(--unilabor-neutral)]">
+            <span className="text-xs tabular-nums text-[var(--unilabor-neutral)]">
               {readers.length} de {total}
             </span>
           </div>
+
+          <ReadingStatusChips
+            options={statusOptions}
+            value={status}
+            onChange={(value) => {
+              setStatus(value);
+              setPage(1);
+            }}
+          />
 
           {publication.status === 'open' ? (
             <ReadingBulkExtendBar

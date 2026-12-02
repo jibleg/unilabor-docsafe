@@ -424,7 +424,8 @@ export const QualityReadingRoomPage = () => {
         onAssign={(publicationId) => {
           if (collaboratorId) void runAssign(publicationId, { mode: 'users', user_ids: [collaboratorId] });
         }}
-        onExtend={(reader) => setExtendTarget({ kind: 'one', reader })}
+        onExtend={setExtendTarget}
+        selectionResetKey={selectionResetKey}
         onCancel={(reader) => void handleCancelReader(reader)}
         onOpenSignedCopy={(reader) => void handleOpenSignedCopy(reader)}
       />
@@ -435,7 +436,13 @@ export const QualityReadingRoomPage = () => {
           onClose={() => setExtendTarget(null)}
           onExtended={() => {
             setSelectionResetKey((key) => key + 1);
-            void refreshAll(extendTarget.kind === 'one' ? extendTarget.reader.publication_id : extendTarget.publicationId);
+            void refreshAll(
+              extendTarget.kind === 'one'
+                ? extendTarget.reader.publication_id
+                : extendTarget.kind === 'bulk'
+                  ? extendTarget.publicationId
+                  : undefined,
+            );
           }}
         />
       ) : null}

@@ -13,6 +13,7 @@ import {
   republishController,
 } from '../controllers/quality-reading.controller';
 import {
+  extendCollaboratorReadingsController,
   getReadingBoardController,
   listCollaboratorReadingsController,
 } from '../controllers/quality-reading-board.controller';
@@ -59,6 +60,12 @@ router.get('/readings/assignable-users', manageReading, listAssignableUsersContr
 // Antes de /readings/:id para no ser opacadas por el parametro.
 router.get('/readings/board', manageReading, getReadingBoardController);
 router.get('/readings/board/users/:userId', manageReading, listCollaboratorReadingsController);
+router.post(
+  '/readings/board/users/:userId/extend',
+  manageReading,
+  validate(bulkExtendReadingDeadlineSchema),
+  extendCollaboratorReadingsController,
+);
 router.get('/readings/republish-candidates', manageReading, listRepublishCandidatesController);
 
 router.get('/readings/:id', manageReading, getPublicationController);

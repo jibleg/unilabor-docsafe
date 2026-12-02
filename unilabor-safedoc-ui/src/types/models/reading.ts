@@ -155,8 +155,9 @@ export type BulkExtendScope = 'expired' | 'unsigned' | 'selected';
 
 export interface BulkExtendResult {
   new_deadline_at: string;
-  extended: Array<{ reading_id: number; user_name: string; status: AcknowledgementStatus; new_deadline_at: string }>;
-  skipped: Array<{ reading_id: number; user_name: string; reason_code: string; reason: string }>;
+  /** `publication_title` viene en la ampliación por colaborador (cruza documentos). */
+  extended: Array<{ reading_id: number; user_name: string; publication_title?: string; status: AcknowledgementStatus; new_deadline_at: string }>;
+  skipped: Array<{ reading_id: number; user_name: string; publication_title?: string; reason_code: string; reason: string }>;
 }
 
 export interface AssignableArea {

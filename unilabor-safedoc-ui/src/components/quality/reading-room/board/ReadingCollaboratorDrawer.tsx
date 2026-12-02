@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { BookPlus, Loader2, Search } from 'lucide-react';
+import { canExtendReader, type ExtendTarget } from '../../../../pages/QualityReadingRoomPage.helpers';
 import type {
   AcknowledgementStatus,
   BoardCollaborator,
+  BulkExtendScope,
   BoardDocument,
   CollaboratorReading,
   ReadingAssignment,
@@ -11,7 +13,9 @@ import { matchesSearch } from '../../../../utils/search';
 import { DrawerShell } from '../../../attendance/schedule/DrawerShell';
 import { Pagination } from '../../../Pagination';
 import { SearchableSelect, type SearchableOption } from '../../../SearchableSelect';
+import { ReadingBulkExtendBar } from '../ReadingBulkExtendBar';
 import { ReadingReaderRow } from '../ReadingReaderRow';
+import { ReadingStatusChips, type ChipTone, type StatusChipOption } from '../ReadingStatusChips';
 import { StatusLegend, StatusStackBar } from './StatusStackBar';
 import { NO_AREA, SITUATION_META, emptyCounts, signedRate, situationOf } from './readingBoard.helpers';
 
@@ -25,20 +29,33 @@ interface ReadingCollaboratorDrawerProps {
   assigning: boolean;
   onClose: () => void;
   onAssign: (publicationId: number) => void;
-  onExtend: (reader: ReadingAssignment) => void;
+  /** Abre «Ampliar plazo» para una lectura o para un lote de este colaborador. */
+  onExtend: (target: ExtendTarget) => void;
+  /** Cambia tras una ampliación exitosa: limpia la selección. */
+  selectionResetKey: number;
   onCancel: (reader: ReadingAssignment) => void;
   onOpenSignedCopy: (reader: ReadingAssignment) => void;
 }
 
-const STATUS_FILTERS: Array<{ value: AcknowledgementStatus | 'todo' | 'all'; label: string }> = [
-  { value: 'todo', label: 'Sin firmar' },
-  { value: 'expired', label: 'Vencidas' },
-  { value: 'read', label: 'Falta firmar' },
-  { value: 'in_progress', label: 'En lectura' },
-  { value: 'pending', label: 'Sin iniciar' },
-  { value: 'signed', label: 'Firmadas' },
-  { value: 'all', label: 'Todas' },
+type StatusFilter = AcknowledgementStatus | 'todo' | 'all';
+
+// Mismos colores que la barra de estados; «Sin firmar» agrupa todo lo pendiente.
+const STATUS_FILTERS: Array<{ value: StatusFilter; label: string; tone: ChipTone }> = [
+  { value: 'todo', label: 'Sin firmar', tone: 'brand' },
+  { value: 'expired', label: 'Vencidas', tone: 'rose' },
+  { value: 'read', label: 'Falta firmar', tone: 'sky' },
+  { value: 'in_progress', label: 'En lectura', tone: 'amber' },
+  { value: 'pending', label: 'Sin iniciar', tone: 'slate' },
+  { value: 'signed', label: 'Firmadas', tone: 'emerald' },
+  { value: 'all', label: 'Todas', tone: 'brand' },
 ];
+
+const matchesStatus = (reading: CollaboratorReading, status: StatusFilter): boolean =>
+  status === 'all' || (status === 'todo' ? reading.status !== 'signed' : reading.status === status);
+
+/** Se puede ampliar desde aquí: sin firmar, de Calidad, vigente y en publicación abierta. */
+const isExtendable = (reading: CollaboratorReading): boolean =>
+  reading.publication_status === 'open' && canExtendReader(reading);
 
 const PAGE_SIZE_OPTIONS = [30, 50, 70];
 const ACTIVE: AcknowledgementStatus[] = ['pending', 'in_progress', 'read'];
@@ -66,8 +83,9 @@ export const ReadingCollaboratorDrawer = ({
   onExtend,
   onCancel,
   onOpenSignedCopy,
+  selectionResetKey,
 }: ReadingCollaboratorDrawerProps) => {
-  const [status, setStatus] = useState<AcknowledgementStatus | 'todo' | 'all'>('todo');
+  const [status, setStatus] = useState<StatusFilter>('todo');
   const [search, setSearch] = useState('');
   const [assignTarget, setAssignTarget] = useState('');
   const [page, setPage] = useState(1);
@@ -77,15 +95,46 @@ export const ReadingCollaboratorDrawer = ({
   const counts = useMemo(() => countReadings(all), [all]);
   const unsigned = counts.total - counts.signed;
 
-  const filtered = useMemo(
-    () =>
-      all.filter(
-        (reading) =>
-          (status === 'all' || (status === 'todo' ? reading.status !== 'signed' : reading.status === status)) &&
-          matchesSearch(search, reading.publication_title),
-      ),
-    [all, status, search],
-  );
+  const searched = useMemo(() => all.filter((reading) => matchesSearch(search, reading.publication_title)), [all, search]);
+  const filtered = useMemo(() => searched.filter((reading) => matchesStatus(reading, status)), [searched, status]);
+  const statusOptions: Array<StatusChipOption<StatusFilter>> = STATUS_FILTERS.map((option) => ({
+    ...option,
+    count: searched.filter((reading) => matchesStatus(reading, option.value)).length,
+  }));
+
+  // Selección para ampliar en lote; vale para la «ronda» actual y se vacía tras ampliar.
+  const [selection, setSelection] = useState<{ round: number; ids: number[] }>({ round: -1, ids: [] });
+  const eligibleIds = useMemo(() => new Set(all.filter(isExtendable).map((reading) => reading.id)), [all]);
+  const selectedIds = selection.round === selectionResetKey ? selection.ids.filter((id) => eligibleIds.has(id)) : [];
+  const selectedSet = new Set(selectedIds);
+  const filteredEligibleIds = filtered.filter((reading) => eligibleIds.has(reading.id)).map((reading) => reading.id);
+  const filteredSelectedCount = filteredEligibleIds.filter((id) => selectedSet.has(id)).length;
+  const expiredCount = all.filter((reading) => reading.status === 'expired' && eligibleIds.has(reading.id)).length;
+
+  const toggleReading = (reading: ReadingAssignment) => {
+    const next = selectedSet.has(reading.id) ? selectedIds.filter((id) => id !== reading.id) : [...selectedIds, reading.id];
+    setSelection({ round: selectionResetKey, ids: next });
+  };
+
+  const toggleAllFiltered = () => {
+    const allSelected = filteredEligibleIds.length > 0 && filteredSelectedCount === filteredEligibleIds.length;
+    const shown = new Set(filteredEligibleIds);
+    const next = allSelected ? selectedIds.filter((id) => !shown.has(id)) : [...new Set([...selectedIds, ...filteredEligibleIds])];
+    setSelection({ round: selectionResetKey, ids: next });
+  };
+
+  const requestBulkExtend = (scope: BulkExtendScope) => {
+    if (!person) return;
+    const count = scope === 'selected' ? selectedIds.length : scope === 'expired' ? expiredCount : eligibleIds.size;
+    onExtend({
+      kind: 'collaborator',
+      userId: person.user_id,
+      userName: person.full_name,
+      scope,
+      count,
+      ...(scope === 'selected' ? { readingIds: selectedIds } : {}),
+    });
+  };
 
   // Se le puede asignar cualquier publicación abierta donde no tenga lectura
   // activa ni firmada (si solo tiene una vencida, se le reasigna desde cero).
@@ -177,25 +226,31 @@ export const ReadingCollaboratorDrawer = ({
                 className="w-full rounded-xl border border-[rgba(0,65,106,0.15)] bg-white py-1.5 pl-8 pr-3 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
               />
             </label>
-            <select
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as AcknowledgementStatus | 'todo' | 'all');
-                setPage(1);
-              }}
-              aria-label="Estado de la lectura"
-              className="rounded-xl border border-[rgba(0,65,106,0.15)] bg-white px-3 py-1.5 text-sm text-[var(--color-brand-700)]"
-            >
-              {STATUS_FILTERS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
             <span className="text-xs tabular-nums text-[var(--unilabor-neutral)]">
               {filtered.length} de {counts.total}
             </span>
           </div>
+
+          <ReadingStatusChips
+            options={statusOptions}
+            value={status}
+            onChange={(value) => {
+              setStatus(value);
+              setPage(1);
+            }}
+          />
+
+          <ReadingBulkExtendBar
+            filteredEligibleCount={filteredEligibleIds.length}
+            filteredSelectedCount={filteredSelectedCount}
+            selectedCount={selectedIds.length}
+            expiredCount={expiredCount}
+            unsignedCount={eligibleIds.size}
+            onToggleAll={toggleAllFiltered}
+            onExtend={requestBulkExtend}
+            contextLabel="de este colaborador"
+            unitLabel="lecturas"
+          />
 
           {counts.total === 0 ? (
             <p className="py-8 text-center text-sm text-[var(--unilabor-neutral)]">No tiene lecturas asignadas.</p>
@@ -212,10 +267,9 @@ export const ReadingCollaboratorDrawer = ({
                     subtitle: reading.publication_status === 'open' ? 'Publicación abierta' : 'Publicación cerrada',
                   }}
                   publicationOpen={reading.publication_status === 'open'}
-                  selectable={false}
-                  selected={false}
-                  onToggleSelected={() => undefined}
-                  onExtend={onExtend}
+                  selected={selectedSet.has(reading.id)}
+                  onToggleSelected={toggleReading}
+                  onExtend={(target) => onExtend({ kind: 'one', reader: target })}
                   onCancel={onCancel}
                   onOpenSignedCopy={onOpenSignedCopy}
                 />

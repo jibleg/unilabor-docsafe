@@ -123,6 +123,27 @@ export const extendReadingDeadlinesBulk = async (
   return response.data as BulkExtendResult;
 };
 
+/**
+ * Amplía el plazo de varias lecturas de UN colaborador en distintos documentos:
+ * sus vencidas, todas las sin firmar o una selección. Las que no se pueden
+ * ampliar se omiten con su motivo.
+ */
+export const extendCollaboratorReadings = async (
+  userId: string,
+  scope: BulkExtendScope,
+  hours: number,
+  note?: string,
+  readingIds?: number[],
+): Promise<BulkExtendResult> => {
+  const response = await api.post(`/quality/readings/board/users/${userId}/extend`, {
+    scope,
+    hours,
+    ...(note ? { note } : {}),
+    ...(scope === 'selected' ? { reading_ids: readingIds ?? [] } : {}),
+  });
+  return response.data as BulkExtendResult;
+};
+
 // --- Sala de lectura del colaborador ----------------------------------------
 
 export const listMyReadings = async (): Promise<MyReading[]> => {

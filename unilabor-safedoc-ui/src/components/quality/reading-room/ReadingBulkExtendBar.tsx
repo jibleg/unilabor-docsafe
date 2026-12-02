@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
 import { CalendarClock } from 'lucide-react';
 import type { BulkExtendScope } from '../../../types/models';
+import { SelectToggle } from './SelectToggle';
 
 interface ReadingBulkExtendBarProps {
   /** Lectores ampliables que muestra el filtro actual (todas las páginas). */
@@ -12,6 +12,10 @@ interface ReadingBulkExtendBarProps {
   unsignedCount: number;
   onToggleAll: () => void;
   onExtend: (scope: BulkExtendScope) => void;
+  /** Ámbito para los tooltips: «de esta publicación» (por defecto) o «de este colaborador». */
+  contextLabel?: string;
+  /** Qué se selecciona: «lectores» (por defecto) o «lecturas». */
+  unitLabel?: string;
 }
 
 const actionClass =
@@ -29,40 +33,31 @@ export const ReadingBulkExtendBar = ({
   unsignedCount,
   onToggleAll,
   onExtend,
+  contextLabel = 'de esta publicación',
+  unitLabel = 'lectores',
 }: ReadingBulkExtendBarProps) => {
   const allChecked = filteredEligibleCount > 0 && filteredSelectedCount === filteredEligibleCount;
   const someChecked = filteredSelectedCount > 0 && !allChecked;
-  const toggleRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (toggleRef.current) {
-      toggleRef.current.indeterminate = someChecked;
-    }
-  }, [someChecked]);
+  const toggleTitle =
+    filteredEligibleCount > 0
+      ? allChecked
+        ? 'Quitar la selección de los que muestra el filtro'
+        : `Seleccionar los ${filteredEligibleCount} ${unitLabel} ampliables que muestra el filtro`
+      : `El filtro no muestra ${unitLabel} ampliables`;
 
   return (
     <div className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-xl bg-[rgba(0,65,106,0.04)] px-3 py-2">
-      <label
-        className="flex shrink-0 items-center gap-2 text-xs font-semibold text-[var(--color-brand-700)]"
-        title={
-          filteredEligibleCount > 0
-            ? allChecked
-              ? 'Quitar la selección de los que muestra el filtro'
-              : `Seleccionar los ${filteredEligibleCount} ampliables que muestra el filtro`
-            : 'El filtro no muestra lectores ampliables'
-        }
-      >
-        <input
-          ref={toggleRef}
-          type="checkbox"
+      <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-[var(--color-brand-700)]">
+        <SelectToggle
           checked={allChecked}
+          indeterminate={someChecked}
           disabled={filteredEligibleCount === 0}
           onChange={onToggleAll}
-          aria-label="Seleccionar todos los lectores ampliables del filtro"
-          className="h-4 w-4 accent-[var(--color-brand-700)] disabled:opacity-30"
+          title={toggleTitle}
+          ariaLabel={`Seleccionar todos los ${unitLabel} ampliables del filtro`}
         />
         <span className="tabular-nums">Todos ({filteredEligibleCount})</span>
-      </label>
+      </span>
       <span className="ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--unilabor-neutral)]">
         <CalendarClock size={13} /> Ampliar plazo:
       </span>
@@ -70,7 +65,7 @@ export const ReadingBulkExtendBar = ({
         type="button"
         disabled={selectedCount === 0}
         onClick={() => onExtend('selected')}
-        title="Ampliar el plazo a los lectores seleccionados"
+        title={`Ampliar el plazo a los ${unitLabel} seleccionados`}
         className={`${actionClass} shrink-0 border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white hover:opacity-90`}
       >
         <span className="tabular-nums">Seleccionados ({selectedCount})</span>
@@ -79,7 +74,7 @@ export const ReadingBulkExtendBar = ({
         type="button"
         disabled={expiredCount === 0}
         onClick={() => onExtend('expired')}
-        title="Ampliar el plazo a todos los vencidos de esta publicación (sin importar el filtro)"
+        title={`Ampliar el plazo a todos los vencidos ${contextLabel} (sin importar el filtro)`}
         className={`${actionClass} shrink-0 border-rose-200 text-rose-700 hover:bg-rose-50`}
       >
         <span className="tabular-nums">Vencidos ({expiredCount})</span>
@@ -88,7 +83,7 @@ export const ReadingBulkExtendBar = ({
         type="button"
         disabled={unsignedCount === 0}
         onClick={() => onExtend('unsigned')}
-        title="Ampliar el plazo a todos los que no han firmado (vencidos o no), sin importar el filtro"
+        title={`Ampliar el plazo a todos los sin firmar ${contextLabel} (vencidos o no), sin importar el filtro`}
         className={`${actionClass} shrink-0 border-[rgba(0,65,106,0.15)] text-[var(--color-brand-700)] hover:bg-[rgba(0,65,106,0.05)]`}
       >
         <span className="tabular-nums">Sin firmar ({unsignedCount})</span>

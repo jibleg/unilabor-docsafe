@@ -20,13 +20,16 @@ export type ExtendSkipCode =
   | 'INDUCTION_LINKED'
   | 'HAS_ACTIVE'
   | 'DUPLICATE_USER'
-  | 'NOT_LATER';
+  | 'NOT_LATER'
+  | 'CLOSED';
 
 export const EXTENDABLE_STATUSES = ['pending', 'in_progress', 'read', 'expired'];
 export const ACTIVE_STATUSES = ['pending', 'in_progress', 'read'];
 
 export interface ExtendCandidate {
   reading_id: number;
+  /** Solo en la ampliacion por colaborador, que cruza publicaciones. */
+  publication_id?: number;
   user_id: string;
   user_name: string;
   status: string;
@@ -78,6 +81,8 @@ export const describeSkip = (code: ExtendSkipCode, candidate?: ExtendCandidate):
       return candidate?.deadline_at
         ? `Su plazo actual vence el ${formatStamp(candidate.deadline_at)}: con esas horas el límite no se amplía.`
         : 'Con esas horas el límite no se amplía.';
+    case 'CLOSED':
+      return 'La publicación está cerrada (el documento se reemplazó o se dio por concluida): no se amplía.';
     default:
       return 'No se puede ampliar.';
   }
@@ -93,7 +98,7 @@ export const evaluateCandidate = (candidate: ExtendCandidate, newDeadline: Date)
   return null;
 };
 
-const skipOf = (candidate: ExtendCandidate, code: ExtendSkipCode): ExtendSkip => ({
+export const skipOf = (candidate: ExtendCandidate, code: ExtendSkipCode): ExtendSkip => ({
   reading_id: candidate.reading_id,
   user_id: candidate.user_id,
   user_name: candidate.user_name,

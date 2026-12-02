@@ -7,6 +7,7 @@ import {
   formatStamp,
 } from '../../../pages/QualityReadingRoomPage.helpers';
 import type { AcknowledgementStatus, ReadingAssignment } from '../../../types/models';
+import { SelectToggle } from './SelectToggle';
 
 interface ReadingReaderRowProps {
   reader: ReadingAssignment;
@@ -60,16 +61,15 @@ export const ReadingReaderRow = ({
     <li className={`rounded-xl border bg-white px-3 py-2.5 ${selected ? 'border-[var(--color-brand-300)] ring-1 ring-[var(--color-brand-300)]' : 'border-[rgba(0,65,106,0.1)]'}`}>
       <div className="flex flex-wrap items-center gap-2">
         {publicationOpen && selectable ? (
-          // Casilla siempre en su lugar (deshabilitada si no aplica) para que la fila no salte.
-          <span className="flex w-5 shrink-0 justify-center" title={extendable ? 'Seleccionar para ampliar el plazo' : blockReason ?? undefined}>
+          // Interruptor siempre en su lugar (deshabilitado si no aplica) para que la fila no salte.
+          <span className="flex w-9 shrink-0 justify-center">
             {extendable || blockReason ? (
-              <input
-                type="checkbox"
+              <SelectToggle
                 checked={selected}
                 disabled={!extendable}
                 onChange={() => onToggleSelected(reader)}
-                aria-label={`Seleccionar a ${reader.user_name} para ampliar el plazo`}
-                className="h-4 w-4 accent-[var(--color-brand-700)] disabled:opacity-30"
+                title={extendable ? 'Seleccionar para ampliar el plazo' : blockReason ?? undefined}
+                ariaLabel={`Seleccionar ${heading?.title ?? `a ${reader.user_name}`} para ampliar el plazo`}
               />
             ) : null}
           </span>

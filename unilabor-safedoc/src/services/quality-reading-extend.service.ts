@@ -4,6 +4,7 @@ import { withTransaction } from '../utils/transaction';
 import {
   describeSkip,
   planExtension,
+  skipOf,
   type ExtendCandidate,
   type ExtendSkip,
   type ExtendSkipCode,
@@ -85,6 +86,7 @@ const SKIP_ERROR_CODE: Record<ExtendSkipCode, string> = {
   HAS_ACTIVE: 'QUALITY_READING_HAS_ACTIVE',
   DUPLICATE_USER: 'QUALITY_READING_HAS_ACTIVE',
   NOT_LATER: 'QUALITY_READING_EXTEND_SHORTER',
+  CLOSED: 'QUALITY_READING_CLOSED',
 };
 
 /**
@@ -136,12 +138,12 @@ const selectorFilter = (selector: CandidateSelector): { sql: string; values: unk
  */
 const loadCandidates = async (
   client: PoolClient,
-  publicationId: number,
+  anchor: { column: 'publication_id' | 'user_id'; value: number | string },
   selector: CandidateSelector,
+  filter: { sql: string; values: unknown[] } = selectorFilter(selector),
 ): Promise<ExtendCandidate[]> => {
-  const filter = selectorFilter(selector);
   const result = await client.query(
-    `SELECT a.id, a.user_id, u.full_name AS user_name, a.status, a.deadline_at,
+    `SELECT a.id, a.publication_id, a.user_id, u.full_name AS user_name, a.status, a.deadline_at,
             EXISTS (
               SELECT 1 FROM public.rh_induction_reading_items ri
                WHERE ri.acknowledgement_id = a.id
@@ -161,14 +163,15 @@ const loadCandidates = async (
           ORDER BY o.id DESC
           LIMIT 1
        ) other ON TRUE
-      WHERE a.publication_id = $1 AND ${filter.sql}
+      WHERE a.${anchor.column} = $1 AND ${filter.sql}
       ORDER BY a.id
       FOR UPDATE OF a;`,
-    [publicationId, ...filter.values],
+    [anchor.value, ...filter.values],
   );
 
   return result.rows.map((row) => ({
     reading_id: Number(row.id),
+    publication_id: Number(row.publication_id),
     user_id: String(row.user_id),
     user_name: String(row.user_name ?? ''),
     status: String(row.status),
@@ -217,7 +220,7 @@ const runExtension = async (
   hours: number,
 ): Promise<BulkExtendResult> => {
   const newDeadline = await lockOpenPublication(client, publicationId, hours);
-  const candidates = await loadCandidates(client, publicationId, selector);
+  const candidates = await loadCandidates(client, { column: 'publication_id', value: publicationId }, selector);
   const plan = planExtension(candidates, newDeadline, selector.kind === 'selected' ? selector.readingIds : undefined);
   const updated = await applyExtension(
     client,
@@ -286,4 +289,150 @@ export const extendReadingDeadlinesBulk = async (input: BulkExtendInput): Promis
         ? { kind: 'selected', readingIds: [...new Set(input.readingIds ?? [])] }
         : { kind: input.scope };
     return runExtension(client, input.publicationId, selector, input.hours);
+  });
+
+// ---------------------------------------------------------------------------
+// Por colaborador: sus lecturas en TODAS las publicaciones (panel del
+// colaborador del tablero). Mismas reglas, aplicadas por publicacion.
+// ---------------------------------------------------------------------------
+
+export interface CollaboratorExtendInput {
+  userId: string;
+  scope: BulkExtendScope;
+  readingIds?: number[];
+  hours: number;
+}
+
+export interface CollaboratorExtendedReading extends BulkExtendedReading {
+  publication_id: number;
+  publication_title: string;
+}
+
+export interface CollaboratorExtendSkip extends ExtendSkip {
+  publication_title: string;
+}
+
+export interface CollaboratorExtendResult {
+  new_deadline_at: string;
+  extended: CollaboratorExtendedReading[];
+  skipped: CollaboratorExtendSkip[];
+}
+
+/**
+ * En «vencidas» y «sin firmar» solo entra lo que Calidad gestiona y sigue
+ * vigente: publicaciones abiertas, sin Induccion y la lectura mas reciente
+ * del colaborador en cada publicacion (una vencida reasignada no cuenta).
+ * Asi el lote coincide con lo que el panel ofrece; en una seleccion explicita
+ * cualquier excepcion se reporta con su motivo.
+ */
+const MANAGEABLE_CURRENT = `
+  AND NOT EXISTS (SELECT 1 FROM public.rh_induction_reading_items ri WHERE ri.acknowledgement_id = a.id)
+  AND NOT EXISTS (
+    SELECT 1 FROM public.quality_reading_acknowledgements n
+     WHERE n.publication_id = a.publication_id AND n.user_id = a.user_id
+       AND n.id > a.id AND n.status <> 'cancelled'
+  )
+  AND EXISTS (SELECT 1 FROM public.quality_reading_publications p WHERE p.id = a.publication_id AND p.status = 'open')
+`;
+
+const collaboratorSelectorFilter = (selector: CandidateSelector): { sql: string; values: unknown[] } => {
+  const base = selectorFilter(selector);
+  return selector.kind === 'expired' || selector.kind === 'unsigned'
+    ? { sql: `${base.sql} ${MANAGEABLE_CURRENT}`, values: base.values }
+    : base;
+};
+
+/** Amplia en una transaccion las lecturas de un colaborador: vencidas, sin firmar o una seleccion. */
+export const extendCollaboratorReadings = async (input: CollaboratorExtendInput): Promise<CollaboratorExtendResult> =>
+  withTransaction(async (client) => {
+    const selector: CandidateSelector =
+      input.scope === 'selected'
+        ? { kind: 'selected', readingIds: [...new Set(input.readingIds ?? [])] }
+        : { kind: input.scope };
+    const filter = collaboratorSelectorFilter(selector);
+
+    // 1) Publicaciones involucradas, bloqueadas en orden (como la masiva por publicacion).
+    const involved = await client.query(
+      `SELECT DISTINCT a.publication_id
+         FROM public.quality_reading_acknowledgements a
+         LEFT JOIN public.employees e ON e.id = a.employee_id
+        WHERE a.user_id = $1 AND ${filter.sql};`,
+      [input.userId, ...filter.values],
+    );
+    const publicationIds = involved.rows.map((row) => Number(row.publication_id));
+    const locked = await client.query(
+      `SELECT id, status, title_snapshot
+         FROM public.quality_reading_publications
+        WHERE id = ANY($1::bigint[])
+        ORDER BY id
+        FOR UPDATE;`,
+      [publicationIds],
+    );
+    const clock = await client.query(`SELECT NOW() + make_interval(hours => $1::int) AS new_deadline_at;`, [input.hours]);
+    const newDeadline = new Date(clock.rows[0].new_deadline_at);
+    const publications = new Map(
+      locked.rows.map((row) => [Number(row.id), { open: String(row.status) === 'open', title: String(row.title_snapshot) }]),
+    );
+
+    // 2) Candidatas del colaborador, bloqueadas, y plan por publicacion.
+    const found = await loadCandidates(client, { column: 'user_id', value: input.userId }, selector, filter);
+
+    const titleOf = (publicationId?: number) => publications.get(publicationId ?? 0)?.title ?? '';
+    const skipped: CollaboratorExtendSkip[] = [];
+    if (selector.kind === 'selected') {
+      const foundIds = new Set(found.map((candidate) => candidate.reading_id));
+      for (const id of selector.readingIds) {
+        if (!foundIds.has(id)) {
+          skipped.push({
+            reading_id: id,
+            user_id: null,
+            user_name: '',
+            reason_code: 'NOT_FOUND',
+            reason: 'La lectura no es de este colaborador.',
+            publication_title: '',
+          });
+        }
+      }
+    }
+
+    const byPublication = new Map<number, ExtendCandidate[]>();
+    for (const candidate of found) {
+      const key = candidate.publication_id ?? 0;
+      byPublication.set(key, [...(byPublication.get(key) ?? []), candidate]);
+    }
+    const eligible: ExtendCandidate[] = [];
+    for (const [publicationId, group] of byPublication) {
+      if (!publications.get(publicationId)?.open) {
+        group.forEach((candidate) => skipped.push({ ...skipOf(candidate, 'CLOSED'), publication_title: titleOf(publicationId) }));
+        continue;
+      }
+      const plan = planExtension(group, newDeadline);
+      eligible.push(...plan.eligible);
+      plan.skipped.forEach((skip) => skipped.push({ ...skip, publication_title: titleOf(publicationId) }));
+    }
+
+    const updated = await applyExtension(
+      client,
+      eligible.map((candidate) => candidate.reading_id),
+      newDeadline,
+    );
+
+    return {
+      new_deadline_at: toIsoDateTime(newDeadline),
+      extended: eligible.map((candidate) => {
+        const row = updated.get(candidate.reading_id);
+        return {
+          reading_id: candidate.reading_id,
+          publication_id: candidate.publication_id ?? 0,
+          publication_title: titleOf(candidate.publication_id),
+          user_id: candidate.user_id,
+          user_name: candidate.user_name,
+          previous_status: candidate.status,
+          status: row ? row.status : candidate.status,
+          previous_deadline_at: candidate.deadline_at ? toIsoDateTime(candidate.deadline_at) : null,
+          new_deadline_at: toIsoDateTime(row ? row.deadline_at : newDeadline),
+        };
+      }),
+      skipped,
+    };
   });
