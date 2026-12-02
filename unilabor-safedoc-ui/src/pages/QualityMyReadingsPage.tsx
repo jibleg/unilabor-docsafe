@@ -1,9 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowLeft, CheckCircle2, Clock, Download, FileText } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AlarmClock, AlertTriangle, BookOpen, CalendarClock, CheckCircle2, PenLine, RefreshCw, Search, Sparkles, X } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { PdfSafeViewer } from '../components/PdfSafeViewerSafe';
-import { SignaturePad } from '../components/helpdesk/SignaturePad';
-import { API_BASE_URL } from '../api/axios';
 import { getApiErrorMessage } from '../api/service.parsers';
 import {
   getMySignedReadingUrl,
@@ -11,33 +8,93 @@ import {
   reportReadingProgress,
   signMyReading,
 } from '../api/service.api-quality-reading';
+import { MyReadingCard } from '../components/quality/my-readings/MyReadingCard';
+import { MyReadingRow } from '../components/quality/my-readings/MyReadingRow';
+import { MyReadingsSignedTable } from '../components/quality/my-readings/MyReadingsSignedTable';
+import { MyReadingSignModal } from '../components/quality/my-readings/MyReadingSignModal';
+import { MyReadingViewerModal } from '../components/quality/my-readings/MyReadingViewerModal';
+import { MyReadingsHero } from '../components/quality/my-readings/MyReadingsHero';
+import {
+  AGENDA_BUCKETS,
+  ATTENTION_CARDS,
+  agendaBucketOf,
+  compareReadings,
+  groupOf,
+  needsAttention,
+  summarize,
+  type MyReadingGroup,
+} from '../components/quality/my-readings/myReadings.helpers';
+import { ReadingStatusChips, type ChipTone, type StatusChipOption } from '../components/quality/reading-room/ReadingStatusChips';
+import { useAuthStore } from '../store/useAuthStore';
 import type { MyReading } from '../types/models';
-import { READER_STATUS_LABEL, READER_STATUS_STYLE, formatStamp } from './QualityReadingRoomPage.helpers';
+import { matchesSearch } from '../utils/search';
 
-const formatDeadline = (value: string | null): string => {
-  if (!value) {
-    return 'Sin plazo';
-  }
-  const deadline = new Date(value);
-  const hours = (deadline.getTime() - Date.now()) / 3_600_000;
-  if (hours < 0) {
-    return `Vencido el ${formatStamp(value)}`;
-  }
-  if (hours < 24) {
-    return `Vence en ${Math.max(1, Math.round(hours))} h · ${formatStamp(value)}`;
-  }
-  return `Vence en ${Math.round(hours / 24)} d · ${formatStamp(value)}`;
-};
+type Filter = MyReadingGroup | 'all';
 
+const FILTERS: Array<{ value: Filter; label: string; tone: ChipTone; test: (reading: MyReading) => boolean }> = [
+  { value: 'all', label: 'Todas', tone: 'brand', test: (reading) => groupOf(reading) !== null },
+  { value: 'todo', label: 'Por leer', tone: 'amber', test: (reading) => groupOf(reading) === 'todo' },
+  { value: 'sign', label: 'Por firmar', tone: 'sky', test: (reading) => groupOf(reading) === 'sign' },
+  { value: 'expired', label: 'Vencidas', tone: 'rose', test: (reading) => groupOf(reading) === 'expired' },
+  { value: 'signed', label: 'Firmadas', tone: 'emerald', test: (reading) => groupOf(reading) === 'signed' },
+];
+
+const SectionTitle = ({ icon, title, hint }: { icon: ReactNode; title: string; hint?: string }) => (
+  <div className="flex items-center gap-2">
+    {icon}
+    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[var(--color-brand-700)]">{title}</h3>
+    {hint ? <span className="text-xs text-[var(--unilabor-neutral)]">· {hint}</span> : null}
+  </div>
+);
+
+interface StatTileProps {
+  label: string;
+  value: number;
+  hint: string;
+  icon: ReactNode;
+  tone: string;
+  active: boolean;
+  onClick: () => void;
+}
+
+const StatTile = ({ label, value, hint, icon, tone, active, onClick }: StatTileProps) => (
+  <button
+    type="button"
+    onClick={onClick}
+    title={hint}
+    aria-pressed={active}
+    className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3.5 text-left shadow-[0_1px_2px_rgba(11,34,53,0.04)] transition hover:-translate-y-0.5 hover:shadow-md ${
+      active ? 'border-[#0ea5a4] ring-2 ring-[rgba(14,165,164,0.2)]' : 'border-[rgba(0,65,106,0.08)]'
+    }`}
+  >
+    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>{icon}</span>
+    <span className="min-w-0">
+      <span className="block text-2xl font-bold leading-none tabular-nums text-[var(--unilabor-ink)]">{value}</span>
+      <span className="mt-1 block truncate text-xs font-medium text-[var(--unilabor-neutral)]">{label}</span>
+    </span>
+  </button>
+);
+
+/**
+ * «Mis lecturas»: tablero del colaborador con sus documentos del SGC por leer y
+ * firmar. El avance lo mide el servidor (latidos del visor) y la firma solo se
+ * acepta con la lectura completa.
+ */
 export const QualityMyReadingsPage = () => {
+  const userName = useAuthStore((state) => state.user?.full_name ?? null);
   const [items, setItems] = useState<MyReading[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  // Hora de referencia de plazos y saludo: se fija en cada carga.
+  const [now, setNow] = useState(0);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [signedOpen, setSignedOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
   const [active, setActive] = useState<MyReading | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
   const [signing, setSigning] = useState(false);
-  // Firma exprés desde la lista: documento ya leído por completo, solo falta la
-  // firma — modal directo sin reabrir el visor.
+  // Firma exprés: documento ya leído completo, solo falta la firma.
   const [signTarget, setSignTarget] = useState<MyReading | null>(null);
   const [modalSignature, setModalSignature] = useState<string | null>(null);
 
@@ -48,6 +105,7 @@ export const QualityMyReadingsPage = () => {
     setLoading(true);
     try {
       setItems(await listMyReadings());
+      setNow(Date.now());
       setLoadError(null);
     } catch (error) {
       const message = getApiErrorMessage(error, 'No se pudieron cargar tus lecturas.');
@@ -69,19 +127,22 @@ export const QualityMyReadingsPage = () => {
     setActive(reading);
   };
 
+  const openSign = (reading: MyReading) => {
+    setModalSignature(null);
+    setSignTarget(reading);
+  };
+
   const closeReader = () => {
     setActive(null);
     setSignature(null);
     void load();
   };
 
-  // El servidor devuelve el estado recalculado en cada latido; aqui solo se
+  // El servidor devuelve el estado recalculado en cada latido; aquí solo se
   // refleja. Nunca se calcula el avance en el cliente.
   const handleHeartbeat = useCallback(
     async (page: number) => {
-      if (!active) {
-        return;
-      }
+      if (!active) return;
       try {
         const updated = await reportReadingProgress(active.id, page);
         setActive(updated);
@@ -90,21 +151,18 @@ export const QualityMyReadingsPage = () => {
           toast.success('Lectura completa. Ya puedes firmar el documento.');
         }
       } catch {
-        // Un latido perdido no es critico: el siguiente reintenta.
+        // Un latido perdido no es crítico: el siguiente reintenta.
       }
     },
     [active],
   );
 
-  const handleSign = async () => {
-    if (!active || !signature) {
-      return;
-    }
+  const sign = async (readingId: number, value: string, onDone: () => void) => {
     setSigning(true);
     try {
-      await signMyReading(active.id, signature);
+      await signMyReading(readingId, value);
       toast.success('Documento firmado. La constancia queda en el expediente de Calidad.');
-      closeReader();
+      onDone();
     } catch (error) {
       // El servidor decide si la lectura basta; su mensaje es el bueno.
       toast.error(getApiErrorMessage(error, 'No se pudo firmar el documento.'));
@@ -113,27 +171,9 @@ export const QualityMyReadingsPage = () => {
     }
   };
 
-  const handleSignFromModal = async () => {
-    if (!signTarget || !modalSignature) {
-      return;
-    }
-    setSigning(true);
+  const openSignedCopy = async (reading: MyReading) => {
     try {
-      await signMyReading(signTarget.id, modalSignature);
-      toast.success('Documento firmado. La constancia queda en el expediente de Calidad.');
-      setSignTarget(null);
-      setModalSignature(null);
-      void load();
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'No se pudo firmar el documento.'));
-    } finally {
-      setSigning(false);
-    }
-  };
-
-  const openSignedCopy = async (readingId: number) => {
-    try {
-      const url = await getMySignedReadingUrl(readingId);
+      const url = await getMySignedReadingUrl(reading.id);
       window.open(url, '_blank', 'noopener');
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'No se pudo abrir la constancia de lectura.'));
@@ -141,43 +181,50 @@ export const QualityMyReadingsPage = () => {
   };
 
   const readComplete = active?.status === 'read' || active?.status === 'signed';
-
-  const coveragePercent = useMemo(() => {
-    if (!active || active.pages_total <= 0) {
-      return 0;
-    }
-    return Math.round((active.pages_seen_count / active.pages_total) * 100);
-  }, [active]);
-
-  // Paginas que aun no acumulan la permanencia minima: sin esto, al lector le
-  // toca adivinar cual le falta en un documento largo.
+  const coveragePercent = active && active.pages_total > 0 ? Math.round((active.pages_seen_count / active.pages_total) * 100) : 0;
+  // Páginas que aún no acumulan la permanencia mínima: sin esto, al lector le
+  // toca adivinar cuál le falta en un documento largo.
   const missingPages = useMemo(() => {
-    if (!active) {
-      return [];
-    }
+    if (!active) return [];
     const seen = new Set(active.pages_seen);
-    return Array.from({ length: active.pages_total }, (_, index) => index + 1).filter(
-      (page) => !seen.has(page),
-    );
+    return Array.from({ length: active.pages_total }, (_, index) => index + 1).filter((page) => !seen.has(page));
   }, [active]);
 
-  const pendingCount = items.filter((item) => item.status !== 'signed').length;
+  const sorted = useMemo(() => [...items].sort(compareReadings), [items]);
+  const summary = useMemo(() => summarize(items), [items]);
+  const next = sorted.find((reading) => groupOf(reading) === 'sign' || groupOf(reading) === 'todo') ?? null;
+
+  const searched = sorted.filter((reading) => matchesSearch(search, reading.document_title));
+  const chipOptions: Array<StatusChipOption<Filter>> = FILTERS.map((option) => ({
+    value: option.value,
+    label: option.label,
+    tone: option.tone,
+    count: searched.filter(option.test).length,
+  }));
+  const activeTest = FILTERS.find((option) => option.value === filter)!.test;
+  const visible = searched.filter(activeTest);
+
+  // Híbrido: lo urgente en tarjetas, el resto pendiente en agenda por plazo y
+  // las firmadas en un historial plegable.
+  const pendingVisible = visible.filter((reading) => groupOf(reading) !== 'signed');
+  const attentionCards = pendingVisible.filter((reading) => needsAttention(reading, now)).slice(0, ATTENTION_CARDS);
+  const attentionTotal = pendingVisible.filter((reading) => needsAttention(reading, now)).length;
+  const cardIds = new Set(attentionCards.map((reading) => reading.id));
+  const agenda = AGENDA_BUCKETS.map((bucket) => ({
+    ...bucket,
+    items: pendingVisible.filter((reading) => !cardIds.has(reading.id) && agendaBucketOf(reading, now) === bucket.key),
+  })).filter((bucket) => bucket.items.length > 0);
+  const signedVisible = visible.filter((reading) => groupOf(reading) === 'signed');
+  const showSigned = signedOpen || filter === 'signed' || pendingVisible.length === 0;
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-[var(--color-brand-700)]">Sala de lectura</h1>
-        <p className="mt-1 text-sm text-[var(--unilabor-neutral)]">
-          Documentos del SGC que debes leer y firmar. Hay que recorrer el documento completo antes
-          de poder firmarlo.
-          {pendingCount > 0 ? ` Tienes ${pendingCount} pendiente(s).` : ''}
-        </p>
-      </header>
+    <div className="mx-auto max-w-7xl space-y-6">
+      {loading && items.length === 0 && !loadError ? (
+        <div className="h-56 animate-pulse rounded-[28px] bg-gradient-to-br from-teal-100 to-teal-50" aria-label="Cargando" />
+      ) : null}
 
-      {loading && <p className="text-sm text-[var(--unilabor-neutral)]">Cargando…</p>}
-
-      {!loading && loadError && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/80 px-5 py-6 text-center">
+      {!loading && loadError ? (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/80 px-5 py-8 text-center">
           <AlertTriangle className="mx-auto text-rose-500" size={28} />
           <p className="mt-2 text-sm font-medium text-rose-800">{loadError}</p>
           <button
@@ -188,231 +235,195 @@ export const QualityMyReadingsPage = () => {
             Reintentar
           </button>
         </div>
-      )}
+      ) : null}
 
-      {!loading && !loadError && items.length === 0 && (
-        <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-5 py-8 text-center">
-          <CheckCircle2 className="mx-auto text-emerald-500" size={28} />
-          <p className="mt-2 text-sm text-[var(--unilabor-neutral)]">
-            No tienes documentos pendientes de leer.
-          </p>
-        </div>
-      )}
+      {!loadError && (!loading || items.length > 0) ? (
+        <>
+          <MyReadingsHero name={userName} summary={summary} next={next} now={now} onContinue={(reading) => (reading.status === 'read' ? openSign(reading) : openReader(reading))} />
 
-      <div className="grid gap-3">
-        {items.map((item) => {
-          const overdue = item.status === 'expired';
-          return (
-            <article
-              key={item.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-5 py-4 shadow-sm"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <FileText size={16} className="text-[var(--color-brand-500)]" />
-                  <h2 className="truncate font-semibold text-[var(--color-brand-700)]">
-                    {item.document_title}
-                  </h2>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      READER_STATUS_STYLE[item.status]
-                    }`}
-                  >
-                    {READER_STATUS_LABEL[item.status]}
-                  </span>
-                  {item.induction_phase_concluded && item.status !== 'signed' && (
-                    <span
-                      className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200"
-                      title="Ya aprobaste esta fase de Inducción; falta tu firma de lectura como evidencia para la acreditación"
-                    >
-                      Fase concluida · pendiente de firma
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--unilabor-neutral)]">
-                  {overdue ? (
-                    <AlertTriangle size={13} className="text-rose-500" />
-                  ) : (
-                    <Clock size={13} />
-                  )}
-                  {formatDeadline(item.deadline_at)} · {item.pages_seen_count}/{item.pages_total} pág.
-                </p>
-              </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatTile
+              label="Por leer"
+              value={summary.todo}
+              hint={`${summary.inProgress} en curso`}
+              icon={<BookOpen size={19} />}
+              tone="bg-amber-50 text-amber-600"
+              active={filter === 'todo'}
+              onClick={() => setFilter('todo')}
+            />
+            <StatTile
+              label="Por firmar"
+              value={summary.sign}
+              hint="Ya las leíste completas: solo falta tu firma"
+              icon={<PenLine size={19} />}
+              tone="bg-sky-50 text-sky-600"
+              active={filter === 'sign'}
+              onClick={() => setFilter('sign')}
+            />
+            <StatTile
+              label="Vencidas"
+              value={summary.expired}
+              hint="El plazo terminó: pide a Calidad que lo amplíe"
+              icon={<AlarmClock size={19} />}
+              tone="bg-rose-50 text-rose-600"
+              active={filter === 'expired'}
+              onClick={() => setFilter('expired')}
+            />
+            <StatTile
+              label="Firmadas"
+              value={summary.signed}
+              hint="Con constancia disponible"
+              icon={<CheckCircle2 size={19} />}
+              tone="bg-emerald-50 text-emerald-600"
+              active={filter === 'signed'}
+              onClick={() => {
+                setFilter('signed');
+                setSignedOpen(true);
+              }}
+            />
+          </div>
 
-              <div className="flex items-center gap-2">
-                {item.status === 'signed' && item.has_signed_copy && (
-                  <button
-                    type="button"
-                    onClick={() => void openSignedCopy(item.id)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(0,65,106,0.15)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(0,65,106,0.05)]"
-                  >
-                    <Download size={14} /> Constancia
-                  </button>
-                )}
-                {item.status !== 'signed' && item.status !== 'cancelled' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (item.status === 'read') {
-                        setModalSignature(null);
-                        setSignTarget(item);
-                      } else {
-                        openReader(item);
-                      }
-                    }}
-                    className="rounded-full bg-[var(--color-brand-700)] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-90"
-                  >
-                    {item.status === 'read' ? 'Firmar' : 'Leer'}
-                  </button>
-                )}
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      {active && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="my-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] bg-white/96 px-4 py-3">
-              <div className="min-w-0 truncate text-sm font-bold text-[var(--color-brand-700)]">
-                {active.document_title}
-              </div>
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Mis documentos</h2>
+              <label className="relative ml-auto min-w-[220px] max-w-sm flex-1">
+                <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" />
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Buscar documento"
+                  aria-label="Buscar documento"
+                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white py-2 pl-9 pr-9 text-sm text-[var(--unilabor-ink)] shadow-sm outline-none focus:border-[#0ea5a4] focus:ring-2 focus:ring-[rgba(14,165,164,0.15)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  title="Limpiar búsqueda"
+                  aria-label="Limpiar búsqueda"
+                  className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--unilabor-neutral)] hover:bg-[rgba(0,65,106,0.05)] ${search ? '' : 'invisible'}`}
+                >
+                  <X size={14} />
+                </button>
+              </label>
               <button
                 type="button"
-                onClick={closeReader}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] hover:text-[var(--color-brand-700)]"
+                onClick={() => void load()}
+                title="Actualizar"
+                aria-label="Actualizar"
+                className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-white p-2 text-[var(--color-brand-700)] shadow-sm hover:bg-[rgba(0,65,106,0.04)]"
               >
-                <ArrowLeft size={15} />
-                Cerrar
+                <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
               </button>
             </div>
 
-            <div className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.95)] px-4 py-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--color-brand-700)]">
-                  {readComplete
-                    ? 'Lectura completa · ya puedes firmar'
-                    : `Páginas leídas ${active.pages_seen_count} de ${active.pages_total}`}
-                </span>
-                {!readComplete && missingPages.length > 0 && missingPages.length <= 12 && (
-                  <span className="text-xs text-[var(--unilabor-neutral)]">
-                    {missingPages.length === 1
-                      ? `Te falta la página ${missingPages[0]}`
-                      : `Te faltan las páginas ${missingPages.join(', ')}`}
-                  </span>
-                )}
-              </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[rgba(0,65,106,0.1)]">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    readComplete ? 'bg-emerald-500' : 'bg-[var(--color-brand-500)]'
-                  }`}
-                  style={{ width: `${coveragePercent}%` }}
-                />
-              </div>
-            </div>
+            <ReadingStatusChips options={chipOptions} value={filter} onChange={setFilter} ariaLabel="Filtrar mis lecturas" />
 
-            <PdfSafeViewer
-              key={active.id}
-              fileUrl={`${API_BASE_URL}/quality/me/readings/${active.id}/view`}
-              tracking={{ onHeartbeat: handleHeartbeat }}
-            />
-
-            {active.status === 'read' && (
-              <div className="max-h-[38vh] overflow-y-auto border-t border-[rgba(0,65,106,0.08)] bg-white/96 px-4 py-4">
-                <p className="text-sm font-semibold text-[var(--color-brand-700)]">
-                  Declaración de conformidad
+            {visible.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.15)] bg-white/70 px-5 py-12 text-center">
+                <CheckCircle2 className="mx-auto text-emerald-500" size={32} />
+                <p className="mt-3 text-sm font-semibold text-[var(--color-brand-700)]">
+                  {items.length === 0 ? 'No tienes documentos asignados' : 'Nada por aquí'}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--unilabor-neutral)]">
-                  Declaro que recibí, consulté en su totalidad y comprendí el documento que
-                  antecede, y que manifiesto mi conformidad con su contenido. Firmo de manera
-                  autógrafa para constancia.
+                <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">
+                  {items.length === 0 ? 'Cuando Calidad te asigne un documento aparecerá aquí.' : 'Ninguna lectura coincide con el filtro o la búsqueda.'}
                 </p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {attentionCards.length > 0 ? (
+                  <div className="space-y-3">
+                    <SectionTitle
+                      icon={<Sparkles size={16} className="text-amber-500" />}
+                      title="Requiere tu atención"
+                      hint={attentionTotal > attentionCards.length ? `${attentionCards.length} de ${attentionTotal}; el resto está abajo` : 'por firmar, por vencer o vencidas'}
+                    />
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                      {attentionCards.map((reading) => (
+                        <MyReadingCard
+                          key={reading.id}
+                          reading={reading}
+                          now={now}
+                          onRead={openReader}
+                          onSign={openSign}
+                          onOpenSignedCopy={(item) => void openSignedCopy(item)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
 
-                <div className="mt-3">
-                  <SignaturePad
-                    label="Firma autógrafa"
-                    hint="Firma con el dedo, el Apple Pencil o el mouse."
-                    onChange={setSignature}
+                {agenda.length > 0 ? (
+                  <div className="space-y-3">
+                    <SectionTitle icon={<CalendarClock size={16} className="text-[#0ea5a4]" />} title={attentionCards.length > 0 ? 'Lo demás pendiente' : 'Pendientes'} hint="por plazo" />
+                    <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white shadow-[0_1px_2px_rgba(11,34,53,0.04)]">
+                      {agenda.map((bucket) => (
+                        <div key={bucket.key}>
+                          <p className="flex items-center justify-between border-b border-[rgba(0,65,106,0.06)] bg-[rgba(239,245,250,0.6)] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--unilabor-neutral)]">
+                            <span>{bucket.label}</span>
+                            <span className="tabular-nums">{bucket.items.length}</span>
+                          </p>
+                          <ul className="divide-y divide-[rgba(0,65,106,0.05)]">
+                            {bucket.items.map((reading) => (
+                              <MyReadingRow key={reading.id} reading={reading} now={now} onRead={openReader} onSign={openSign} />
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {signedVisible.length > 0 || filter === 'signed' ? (
+                  <MyReadingsSignedTable
+                    readings={signedVisible}
+                    open={showSigned}
+                    onToggle={() => setSignedOpen(!showSigned)}
+                    onOpenSignedCopy={(item) => void openSignedCopy(item)}
                   />
-                </div>
-
-                <div className="mt-3 flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={closeReader}
-                    disabled={signing}
-                    className="rounded-lg border border-[rgba(0,65,106,0.12)] px-4 py-2 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleSign()}
-                    disabled={signing || !signature}
-                    className="rounded-lg bg-[var(--color-brand-700)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
-                  >
-                    {signing ? 'Firmando…' : 'Firmar documento'}
-                  </button>
-                </div>
+                ) : null}
               </div>
             )}
-          </div>
-        </div>
-      )}
+          </section>
+        </>
+      ) : null}
 
-      {signTarget && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-            <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
-                Firma de conformidad
-              </p>
-              <h2 className="mt-1 text-base font-bold text-[var(--color-brand-700)]">
-                {signTarget.document_title}
-              </h2>
-            </div>
+      {active ? (
+        <MyReadingViewerModal
+          active={active}
+          readComplete={readComplete}
+          coveragePercent={coveragePercent}
+          missingPages={missingPages}
+          signature={signature}
+          signing={signing}
+          onClose={closeReader}
+          onHeartbeat={(page) => void handleHeartbeat(page)}
+          onSignatureChange={setSignature}
+          onSign={() => {
+            if (active && signature) void sign(active.id, signature, closeReader);
+          }}
+        />
+      ) : null}
 
-            <div className="overflow-y-auto px-5 py-4">
-              <p className="text-xs leading-relaxed text-[var(--unilabor-neutral)]">
-                Declaro que recibí, consulté en su totalidad y comprendí el documento que antecede,
-                y que manifiesto mi conformidad con su contenido. Firmo de manera autógrafa para
-                constancia.
-              </p>
-              <div className="mt-3">
-                <SignaturePad
-                  label="Firma autógrafa"
-                  hint="Firma con el dedo, el Apple Pencil o el mouse."
-                  onChange={setModalSignature}
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setSignTarget(null);
-                  setModalSignature(null);
-                }}
-                disabled={signing}
-                className="rounded-lg border border-[rgba(0,65,106,0.12)] px-4 py-2 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleSignFromModal()}
-                disabled={signing || !modalSignature}
-                className="rounded-lg bg-[var(--color-brand-700)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
-              >
-                {signing ? 'Firmando…' : 'Firmar documento'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {signTarget ? (
+        <MyReadingSignModal
+          signTarget={signTarget}
+          signature={modalSignature}
+          signing={signing}
+          onSignatureChange={setModalSignature}
+          onCancel={() => {
+            setSignTarget(null);
+            setModalSignature(null);
+          }}
+          onSign={() => {
+            if (modalSignature)
+              void sign(signTarget.id, modalSignature, () => {
+                setSignTarget(null);
+                setModalSignature(null);
+                void load();
+              });
+          }}
+        />
+      ) : null}
     </div>
   );
 };
