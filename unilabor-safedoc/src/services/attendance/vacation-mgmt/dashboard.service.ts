@@ -199,6 +199,7 @@ export interface EmployeeRow {
   adjustment_days: number;
   transfer_days: number;
   used_days: number;
+  collective_days: number;
   pending_days: number;
   available_days: number;
   /** Saldo del año del semestre (cada año inicia en 0). */
@@ -289,6 +290,7 @@ export const listEmployeesForSemester = async (filter: EmployeesFilter) => {
       carried_in_days: status?.carried_in_days ?? 0,
       adjustment_days: status?.adjustment_days ?? 0,
       transfer_days: status?.transfer_days ?? 0,
+      collective_days: status?.collective_days ?? 0,
       used_days: status?.used_days ?? 0,
       pending_days: status?.pending_days ?? 0,
       available_days: status?.available_days ?? 0,

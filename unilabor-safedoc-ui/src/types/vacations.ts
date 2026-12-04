@@ -43,6 +43,8 @@ export interface Allotment {
   transfer_days: number;
   used_days: number;
   pending_days: number;
+  /** Días colectivos (Semana Santa…) que descuentan y RH aún no aplica: ya restados del libre. */
+  collective_days: number;
   available_days: number;
 }
 
@@ -232,6 +234,8 @@ export interface YearSemesterSummary {
   transfer_days: number;
   used_days: number;
   pending_days: number;
+  /** Días colectivos (Semana Santa…) que descuentan y RH aún no aplica: ya restados del libre. */
+  collective_days: number;
   available_days: number;
 }
 
@@ -242,6 +246,8 @@ export interface YearSummary {
   total_days: number;
   used_days: number;
   pending_days: number;
+  /** Días colectivos (Semana Santa…) que descuentan y RH aún no aplica: ya restados del libre. */
+  collective_days: number;
   available_days: number;
 }
 

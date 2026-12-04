@@ -42,7 +42,7 @@ export const CollectiveDaysSection = ({ collective, years }: CollectiveDaysSecti
                 'ningún día colectivo descuenta de sus vacaciones'
               )}
               {pending > 0 ? (
-                <span className="text-[var(--unilabor-neutral)]"> · {pending} aún sin aplicar (RH: Semestres → «Aplicar días colectivos»)</span>
+                <span className="text-[var(--unilabor-neutral)]"> · {pending} aún sin aplicar: ya se restan del «Libre» de su semestre</span>
               ) : null}
             </p>
             <ul className="mt-1 space-y-0.5 text-[11px]">

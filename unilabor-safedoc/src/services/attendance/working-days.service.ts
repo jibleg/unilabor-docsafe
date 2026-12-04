@@ -30,24 +30,22 @@ interface AssignmentRow {
   weekdays: number[];
 }
 
-const loadWorkingDaysInput = async (
-  employeeId: number,
-  from: string,
-  to: string,
-  db: Queryable,
-): Promise<WorkingDaysInput> => {
-  const settings = await getAttendanceSettings();
-  // Margen de una semana a cada lado: la semana del primer/ultimo dia puede empezar antes o terminar despues.
-  const windowStart = addDays(from, -7);
-  const windowEnd = addDays(to, 7);
+const ASSIGNMENT_COLUMNS = `id::text, employee_id::text, shift_id::text, start_date::text, end_date::text, repeats_weekly, week_interval, weekdays::int[] AS weekdays`;
 
-  const [assignments, shifts, holidays] = await Promise.all([
-    db.query<AssignmentRow>(
-      `SELECT id::text, shift_id::text, start_date::text, end_date::text, repeats_weekly, week_interval, weekdays::int[] AS weekdays
-         FROM attendance.shift_assignments
-        WHERE employee_id = $1 AND start_date <= $3::date AND (end_date IS NULL OR end_date >= $2::date)`,
-      [employeeId, windowStart, windowEnd],
-    ),
+const toEngineAssignment = (row: AssignmentRow): EngineAssignment => ({
+  id: Number(row.id),
+  shiftId: row.shift_id === null ? null : Number(row.shift_id),
+  startDate: row.start_date,
+  endDate: row.end_date,
+  repeatsWeekly: row.repeats_weekly,
+  weekInterval: row.week_interval,
+  weekdays: row.weekdays,
+});
+
+/** Turnos y festivos del rango: lo comun a todos los colaboradores. */
+const loadCalendarBasis = async (from: string, to: string, db: Queryable) => {
+  const [settings, shifts, holidays] = await Promise.all([
+    getAttendanceSettings(),
     db.query<ShiftRow>(
       `SELECT id::text, name, to_char(start_time, 'HH24:MI') AS start_time, to_char(end_time, 'HH24:MI') AS end_time,
               break_minutes, shift_type, is_active
@@ -59,16 +57,6 @@ const loadWorkingDaysInput = async (
       [from, to],
     ),
   ]);
-
-  const engineAssignments: EngineAssignment[] = assignments.rows.map((row) => ({
-    id: Number(row.id),
-    shiftId: row.shift_id === null ? null : Number(row.shift_id),
-    startDate: row.start_date,
-    endDate: row.end_date,
-    repeatsWeekly: row.repeats_weekly,
-    weekInterval: row.week_interval,
-    weekdays: row.weekdays,
-  }));
   const shiftsById = new Map<number, EngineShift>(
     shifts.rows.map((row) => [
       Number(row.id),
@@ -83,15 +71,58 @@ const loadWorkingDaysInput = async (
       },
     ]),
   );
+  return { shiftsById, holidays: new Set(holidays.rows.map((row) => row.holiday_date)), weekStart: settings.week_start };
+};
 
-  return {
-    from,
-    to,
-    assignments: engineAssignments,
-    shiftsById,
-    holidays: new Set(holidays.rows.map((row) => row.holiday_date)),
-    weekStart: settings.week_start,
-  };
+// Margen de una semana a cada lado: la semana del primer/ultimo dia puede empezar antes o terminar despues.
+const assignmentWindow = (from: string, to: string): [string, string] => [addDays(from, -7), addDays(to, 7)];
+
+const loadWorkingDaysInput = async (
+  employeeId: number,
+  from: string,
+  to: string,
+  db: Queryable,
+): Promise<WorkingDaysInput> => {
+  const [windowStart, windowEnd] = assignmentWindow(from, to);
+  const [basis, assignments] = await Promise.all([
+    loadCalendarBasis(from, to, db),
+    db.query<AssignmentRow>(
+      `SELECT ${ASSIGNMENT_COLUMNS} FROM attendance.shift_assignments
+        WHERE employee_id = $1 AND start_date <= $3::date AND (end_date IS NULL OR end_date >= $2::date)`,
+      [employeeId, windowStart, windowEnd],
+    ),
+  ]);
+  return { from, to, assignments: assignments.rows.map(toEngineAssignment), ...basis };
+};
+
+/** Fechas laborables de varios colaboradores en el rango (mismas reglas que getWorkingDaySet, en pocas consultas). */
+export const getWorkingDaySets = async (
+  employeeIds: number[],
+  from: string,
+  to: string,
+  db: Queryable = pool,
+): Promise<Map<number, Set<string>>> => {
+  const result = new Map<number, Set<string>>();
+  if (employeeIds.length === 0 || to < from) return result;
+  const [windowStart, windowEnd] = assignmentWindow(from, to);
+  const [basis, assignments] = await Promise.all([
+    loadCalendarBasis(from, to, db),
+    db.query<AssignmentRow & { employee_id: string }>(
+      `SELECT ${ASSIGNMENT_COLUMNS} FROM attendance.shift_assignments
+        WHERE employee_id = ANY($1::bigint[]) AND start_date <= $3::date AND (end_date IS NULL OR end_date >= $2::date)`,
+      [employeeIds, windowStart, windowEnd],
+    ),
+  ]);
+  const byEmployee = new Map<number, EngineAssignment[]>();
+  for (const row of assignments.rows) {
+    const list = byEmployee.get(Number(row.employee_id)) ?? [];
+    list.push(toEngineAssignment(row));
+    byEmployee.set(Number(row.employee_id), list);
+  }
+  for (const id of employeeIds) {
+    result.set(id, new Set(listWorkingDays({ from, to, assignments: byEmployee.get(id) ?? [], ...basis })));
+  }
+  return result;
 };
 
 export const getWorkingDays = async (

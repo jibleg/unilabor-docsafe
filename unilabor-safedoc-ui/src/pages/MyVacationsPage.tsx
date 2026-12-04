@@ -181,6 +181,7 @@ export const MyVacationsPage = () => {
                 <p className="text-2xl font-bold text-[var(--color-brand-700)]">{allotment.available_days} libres</p>
                 <p className="text-[11px] text-[var(--unilabor-neutral)]">
                   Cupo {allotment.quota_days + allotment.carried_in_days + allotment.adjustment_days + allotment.transfer_days} · usado {allotment.used_days} · en análisis {allotment.pending_days}
+                  {allotment.collective_days ? ` · colectivos ${allotment.collective_days}` : ''}
                 </p>
               </>
             ) : (

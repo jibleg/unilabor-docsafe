@@ -1,0 +1,143 @@
+import pool from '../../../config/db';
+import type { Queryable } from '../../../utils/transaction';
+import { aniosCumplidos } from '../engine/vacations';
+import { markApplies, normalizePositionKey } from '../engine/vacation-rules';
+import { getWorkingDaySets } from '../working-days.service';
+import { listCalendarMarks, type CalendarDayRow } from './calendar.service';
+
+/**
+ * Dias colectivos (Semana Santa, 24 y 31 de diciembre) tal como le aplican a
+ * cada colaborador: misma regla que «Aplicar dias colectivos». Los que
+ * descuentan y RH aun no aplica se restan del «Libre» del semestre
+ * (loadAllotmentStatus), para que nadie elija ni apruebe dias ya comprometidos.
+ */
+
+/** Que pasa con un dia colectivo para un colaborador. */
+export type CollectiveOutcome = 'deducts' | 'granted' | 'no_seniority' | 'not_working';
+
+export const classifyCollectiveDay = (input: { date: string; working: boolean; granted: boolean; hireDate: string | null }): CollectiveOutcome => {
+  if (!input.working) return 'not_working';
+  if (input.granted) return 'granted';
+  const seniority = input.hireDate ? aniosCumplidos(input.hireDate, input.date) : 0;
+  return seniority >= 1 ? 'deducts' : 'no_seniority';
+};
+
+export interface EmployeeCollectiveDay {
+  date: string;
+  label: string;
+  half: 1 | 2;
+  outcome: CollectiveOutcome;
+  /** Ya registrado al colaborador (RH aplico los dias colectivos o ya tenia vacaciones ese dia). */
+  applied: boolean;
+}
+
+export interface EmployeeCollectiveYear {
+  year: number;
+  days: EmployeeCollectiveDay[];
+  /** Dias colectivos que descuentan de sus vacaciones del año. */
+  deducted_days: number;
+  /** De esos, los que RH aun no aplica, por semestre (ya restados del «Libre»). */
+  pending_by_half: { 1: number; 2: number };
+}
+
+interface EmployeeBasis { id: string; hire_date: string | null; branch_id: string | null; position_code: string | null }
+
+/** Dias ya registrados (vacaciones o descanso concedido) de cada colaborador en el rango. */
+const loadRegisteredDays = async (employeeIds: number[], from: string, to: string, db: Queryable): Promise<Map<number, Set<string>>> => {
+  const { rows } = await db.query<{ employee_id: string; day: string }>(
+    `SELECT DISTINCT i.employee_id::text, d::date::text AS day
+       FROM attendance.incidents i
+       JOIN attendance.incident_types t ON t.id = i.incident_type_id
+       CROSS JOIN LATERAL generate_series(GREATEST(i.start_date, $2::date), LEAST(i.end_date, $3::date), interval '1 day') AS d
+      WHERE i.employee_id = ANY($1::bigint[]) AND i.incident_status = 'authorized'
+        AND (t.deducts_vacation OR t.code = 'company_rest') AND NOT t.is_hourly
+        AND i.end_date >= $2::date AND i.start_date <= $3::date`,
+    [employeeIds, from, to],
+  );
+  const map = new Map<number, Set<string>>();
+  for (const row of rows) {
+    const set = map.get(Number(row.employee_id)) ?? new Set<string>();
+    set.add(row.day);
+    map.set(Number(row.employee_id), set);
+  }
+  return map;
+};
+
+/** Dias colectivos del rango de cada colaborador activo (o de los indicados), en pocas consultas. */
+const evaluateCollective = async (
+  from: string,
+  to: string,
+  employeeIds: number[] | null,
+  db: Queryable,
+): Promise<Map<number, EmployeeCollectiveDay[]>> => {
+  const result = new Map<number, EmployeeCollectiveDay[]>();
+  const marks = (await listCalendarMarks(from, to, db)).filter((mark) => mark.kind === 'collective');
+  if (marks.length === 0) return result;
+  const employees = await db.query<EmployeeBasis>(
+    `SELECT e.id::text, e.hire_date::text AS hire_date, e.branch_id::text, pp.code AS position_code
+       FROM public.employees e LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
+      WHERE e.is_active AND ($1::bigint[] IS NULL OR e.id = ANY($1::bigint[]))`,
+    [employeeIds],
+  );
+  const ids = employees.rows.map((row) => Number(row.id));
+  if (ids.length === 0) return result;
+  const first = marks[0]!.date;
+  const last = marks[marks.length - 1]!.date;
+  const [working, registered] = await Promise.all([getWorkingDaySets(ids, first, last, db), loadRegisteredDays(ids, first, last, db)]);
+  for (const employee of employees.rows) {
+    const id = Number(employee.id);
+    const positionKey = normalizePositionKey(employee.position_code);
+    const branchId = employee.branch_id === null ? null : Number(employee.branch_id);
+    const byDate = groupByDate(marks.filter((mark) => markApplies(mark, positionKey, branchId)));
+    result.set(
+      id,
+      [...byDate.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, mark]) => ({
+          date,
+          label: mark.label,
+          half: Number(date.slice(5, 7)) <= 6 ? 1 : 2,
+          outcome: classifyCollectiveDay({ date, working: working.get(id)?.has(date) ?? false, granted: mark.granted, hireDate: employee.hire_date }),
+          applied: registered.get(id)?.has(date) ?? false,
+        })),
+    );
+  }
+  return result;
+};
+
+/** Igual que al aplicar: el dia deja de descontar si alguna de sus marcas colectivas lo indica. */
+const groupByDate = (marks: CalendarDayRow[]): Map<string, { label: string; granted: boolean }> => {
+  const byDate = new Map<string, { label: string; granted: boolean }>();
+  for (const mark of marks) {
+    const prev = byDate.get(mark.date);
+    byDate.set(mark.date, { label: prev?.label ?? mark.label, granted: (prev?.granted ?? false) || !mark.deductsVacation });
+  }
+  return byDate;
+};
+
+/** Dias colectivos que descuentan y RH aun no aplica, por colaborador, en el rango del semestre. */
+export const loadPendingCollective = async (
+  range: { start: string; end: string },
+  employeeIds: number[] | null,
+  db: Queryable = pool,
+): Promise<Map<number, number>> => {
+  const evaluated = await evaluateCollective(range.start, range.end, employeeIds, db);
+  const pending = new Map<number, number>();
+  for (const [id, days] of evaluated) {
+    const count = days.filter((day) => day.outcome === 'deducts' && !day.applied).length;
+    if (count > 0) pending.set(id, count);
+  }
+  return pending;
+};
+
+/** Dias colectivos del año de un colaborador, para su ficha. */
+export const loadEmployeeCollectiveDays = async (employeeId: number, year: number): Promise<EmployeeCollectiveYear> => {
+  const days = (await evaluateCollective(`${year}-01-01`, `${year}-12-31`, [employeeId], pool)).get(employeeId) ?? [];
+  const result: EmployeeCollectiveYear = { year, days, deducted_days: 0, pending_by_half: { 1: 0, 2: 0 } };
+  for (const day of days) {
+    if (day.outcome !== 'deducts') continue;
+    result.deducted_days += 1;
+    if (!day.applied) result.pending_by_half[day.half] += 1;
+  }
+  return result;
+};

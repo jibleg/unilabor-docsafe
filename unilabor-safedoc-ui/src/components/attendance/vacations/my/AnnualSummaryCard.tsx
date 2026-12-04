@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { YearSummary } from '../../../../types/vacations';
 
-/** Colores validados (CVD y vision normal) para el orden ocupados → en espera → disponibles. */
+/** Colores para el orden ocupados → dias colectivos → en espera → disponibles. */
 const SEGMENTS = [
   { key: 'taken', label: 'Ocupados', color: '#059669', hint: 'Días ya autorizados y descontados' },
+  { key: 'collective', label: 'Colectivos', color: '#7c3aed', hint: 'Días colectivos (Semana Santa…) que se te descontarán' },
   { key: 'pending', label: 'En espera', color: '#f59e0b', hint: 'Días solicitados que RH aún analiza' },
   { key: 'available', label: 'Disponibles', color: '#1e73b4', hint: 'Días que aún puedes solicitar' },
 ] as const;
@@ -107,10 +108,15 @@ export const AnnualSummaryCard = ({ years, currentYear }: { years: YearSummary[]
 
   const selected = years.find((item) => item.year === (choice ?? currentYear)) ?? years[years.length - 1]!;
   const projected = selected.semesters.some((semester) => semester.projected);
-  const values: Record<SegmentKey, number> = { taken: selected.used_days, pending: selected.pending_days, available: selected.available_days };
+  const values: Record<SegmentKey, number> = {
+    taken: selected.used_days,
+    collective: selected.collective_days,
+    pending: selected.pending_days,
+    available: selected.available_days,
+  };
   const overdraft = values.available < 0 ? -values.available : 0;
   const shown: Record<SegmentKey, number> = { ...values, available: Math.max(0, values.available) };
-  const base = Math.max(selected.total_days, shown.taken + shown.pending + shown.available, 1);
+  const base = Math.max(selected.total_days, shown.taken + shown.collective + shown.pending + shown.available, 1);
 
   return (
     <div className="space-y-3">

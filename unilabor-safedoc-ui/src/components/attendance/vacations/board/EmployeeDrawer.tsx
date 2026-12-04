@@ -144,7 +144,6 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
             employeeId={shown.profile.id}
             allotments={shown.allotments}
             transfers={shown.transfers}
-            collective={shown.collective}
             today={today}
             canManage={canManage}
             onChanged={changed}

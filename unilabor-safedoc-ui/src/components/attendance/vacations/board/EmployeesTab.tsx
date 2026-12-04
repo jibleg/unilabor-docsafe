@@ -101,6 +101,7 @@ export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, toda
               <th className={thClass}>Cupo</th>
               <th className={thClass}>Usado</th>
               <th className={thClass}>Análisis</th>
+              <th className={thClass} title="Días colectivos (Semana Santa…) que le descuentan y RH aún no aplica">Colect.</th>
               <th className={thClass}>Libre</th>
               <th className={thClass} title={`Días de ${year} que le quedan (cupos de los dos semestres menos usado y en análisis)`}>Saldo {year}</th>
               <th className={thClass}>Solic.</th>
@@ -146,13 +147,14 @@ export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, toda
                 </td>
                 <td className="px-4 py-2 text-xs">{row.used_days}</td>
                 <td className="px-4 py-2 text-xs">{row.pending_days}</td>
+                <td className="px-4 py-2 text-xs">{row.collective_days}</td>
                 <td className="px-4 py-2 text-xs font-bold">{row.eligible ? row.available_days : '—'}</td>
                 <td className="px-4 py-2 text-xs font-semibold">{row.year_balance}</td>
                 <td className="px-4 py-2 text-xs">{row.requests}</td>
               </tr>
             ))}
             {result && result.data.length === 0 ? (
-              <tr><td colSpan={10} className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">Sin colaboradores con estos filtros.</td></tr>
+              <tr><td colSpan={11} className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">Sin colaboradores con estos filtros.</td></tr>
             ) : null}
           </tbody>
         </table>

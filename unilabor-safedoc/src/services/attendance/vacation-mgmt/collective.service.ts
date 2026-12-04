@@ -1,13 +1,13 @@
 import pool from '../../../config/db';
 import { withTransaction } from '../../../utils/transaction';
 import { conflict } from '../attendance-errors';
-import { aniosCumplidos } from '../engine/vacations';
 import { markApplies, normalizePositionKey } from '../engine/vacation-rules';
 import { getWorkingDaySet } from '../working-days.service';
 import { applyEffects, createVacationIncidents, loadTypeIds, type AffectedRange } from './apply.service';
 import { listCalendarMarks } from './calendar.service';
 import { loadEmployeeVacationDays } from './context.service';
 import { notifyMany, type NoticeInput } from './notices.service';
+import { classifyCollectiveDay } from './collective-days.service';
 import { getSemester } from './semesters.service';
 
 /**
@@ -20,16 +20,6 @@ import { getSemester } from './semesters.service';
  *     fecha, o Descanso concedido si aun no.
  * Idempotente: los dias ya aplicados no se repiten.
  */
-
-/** Que pasa con un dia colectivo para un colaborador (misma regla al aplicar y en su ficha). */
-export type CollectiveOutcome = 'deducts' | 'granted' | 'no_seniority' | 'not_working';
-
-export const classifyCollectiveDay = (input: { date: string; working: boolean; granted: boolean; hireDate: string | null }): CollectiveOutcome => {
-  if (!input.working) return 'not_working';
-  if (input.granted) return 'granted';
-  const seniority = input.hireDate ? aniosCumplidos(input.hireDate, input.date) : 0;
-  return seniority >= 1 ? 'deducts' : 'no_seniority';
-};
 
 export interface CollectiveSummary {
   employees: number;
@@ -132,67 +122,4 @@ export const applyCollectiveDays = async (semesterId: number, userId: string): P
   await applyEffects(ranges);
   await notifyMany(notices);
   return summary;
-};
-
-export interface EmployeeCollectiveDay {
-  date: string;
-  label: string;
-  half: 1 | 2;
-  outcome: CollectiveOutcome;
-  /** Ya registrado al colaborador (RH aplico los dias colectivos o ya tenia vacaciones ese dia). */
-  applied: boolean;
-}
-
-export interface EmployeeCollectiveYear {
-  year: number;
-  days: EmployeeCollectiveDay[];
-  /** Dias colectivos que descuentan de sus vacaciones del año. */
-  deducted_days: number;
-  /** De esos, los que RH aun no aplica, por semestre (se restaran del cupo al aplicarlos). */
-  pending_by_half: { 1: number; 2: number };
-}
-
-/**
- * Dias colectivos del año (Semana Santa, 24 y 31 de diciembre) tal como le
- * aplican a un colaborador: si descuentan de sus vacaciones, si los otorga el
- * DG, si aun no cumple un año o si no labora ese dia; y si ya estan registrados.
- */
-export const loadEmployeeCollectiveDays = async (employeeId: number, year: number): Promise<EmployeeCollectiveYear> => {
-  const from = `${year}-01-01`;
-  const to = `${year}-12-31`;
-  const marks = (await listCalendarMarks(from, to)).filter((mark) => mark.kind === 'collective');
-  const result: EmployeeCollectiveYear = { year, days: [], deducted_days: 0, pending_by_half: { 1: 0, 2: 0 } };
-  if (marks.length === 0) return result;
-  const { rows } = await pool.query<{ hire_date: string | null; branch_id: string | null; position_code: string | null }>(
-    `SELECT e.hire_date::text AS hire_date, e.branch_id::text, pp.code AS position_code
-       FROM public.employees e LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
-      WHERE e.id = $1`,
-    [employeeId],
-  );
-  const employee = rows[0];
-  if (!employee) return result;
-  const branchId = employee.branch_id === null ? null : Number(employee.branch_id);
-  const positionKey = normalizePositionKey(employee.position_code);
-  const applicable = marks.filter((mark) => markApplies(mark, positionKey, branchId));
-  if (applicable.length === 0) return result;
-  const first = applicable[0]!.date;
-  const last = applicable[applicable.length - 1]!.date;
-  const [working, existing] = await Promise.all([getWorkingDaySet(employeeId, first, last), loadEmployeeVacationDays(employeeId, first, last)]);
-  const byDate = new Map<string, { label: string; granted: boolean }>();
-  for (const mark of applicable) {
-    const prev = byDate.get(mark.date);
-    // Igual que al aplicar: el dia deja de descontar si alguna de sus marcas lo indica.
-    byDate.set(mark.date, { label: prev?.label ?? mark.label, granted: (prev?.granted ?? false) || !mark.deductsVacation });
-  }
-  for (const [date, mark] of [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-    const outcome = classifyCollectiveDay({ date, working: working.has(date), granted: mark.granted, hireDate: employee.hire_date });
-    const applied = existing.collective.has(date) || existing.approved.has(date);
-    const half: 1 | 2 = Number(date.slice(5, 7)) <= 6 ? 1 : 2;
-    result.days.push({ date, label: mark.label, half, outcome, applied });
-    if (outcome === 'deducts') {
-      result.deducted_days += 1;
-      if (!applied) result.pending_by_half[half] += 1;
-    }
-  }
-  return result;
 };

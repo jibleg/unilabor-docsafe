@@ -33,6 +33,8 @@ export interface YearSemesterSummary {
   transfer_days: number;
   used_days: number;
   pending_days: number;
+  /** Dias colectivos que descuentan y RH aun no aplica (ya restados del libre). */
+  collective_days: number;
   available_days: number;
 }
 
@@ -43,6 +45,7 @@ export interface YearSummary {
   total_days: number;
   used_days: number;
   pending_days: number;
+  collective_days: number;
   available_days: number;
 }
 
@@ -109,6 +112,7 @@ export const loadYearSummaries = async (
       const carried = beforeStart ? 0 : status?.carried_in_days ?? 0;
       const adjustment = beforeStart ? 0 : status?.adjustment_days ?? 0;
       const transfer = beforeStart ? 0 : status?.transfer_days ?? 0;
+      const collective = beforeStart ? 0 : status?.collective_days ?? 0;
       map.set(id, {
         semester_id: semesterId,
         half,
@@ -124,7 +128,8 @@ export const loadYearSummaries = async (
         transfer_days: transfer,
         used_days: used,
         pending_days: pending,
-        available_days: roundTo(quota + carried + adjustment + transfer - used - pending, 1),
+        collective_days: collective,
+        available_days: roundTo(quota + carried + adjustment + transfer - used - pending - collective, 1),
       });
     }
     perHalf.push(map);
@@ -136,7 +141,16 @@ export const loadYearSummaries = async (
     const total = roundTo(rows.reduce((sum, row) => sum + row.quota_days + row.adjustment_days + row.transfer_days, 0), 1);
     const used = roundTo(rows.reduce((sum, row) => sum + row.used_days, 0), 1);
     const pending = roundTo(rows.reduce((sum, row) => sum + row.pending_days, 0), 1);
-    result.set(id, { year, semesters: rows, total_days: total, used_days: used, pending_days: pending, available_days: roundTo(total - used - pending, 1) });
+    const collective = rows.reduce((sum, row) => sum + row.collective_days, 0);
+    result.set(id, {
+      year,
+      semesters: rows,
+      total_days: total,
+      used_days: used,
+      pending_days: pending,
+      collective_days: collective,
+      available_days: roundTo(total - used - pending - collective, 1),
+    });
   }
   return result;
 };

@@ -4,7 +4,7 @@ import { attendanceToday } from '../vacation-periods.service';
 import { hasActivePrivilege, loadEmployeeProfile, type EmployeeVacationProfile } from './context.service';
 import { listRequests, type RequestListItem } from './requests-query.service';
 import { loadAllotmentStatus, semesterLabel, type AllotmentStatus } from './semesters.service';
-import { loadEmployeeCollectiveDays, type EmployeeCollectiveYear } from './collective.service';
+import { loadEmployeeCollectiveDays, type EmployeeCollectiveYear } from './collective-days.service';
 import { listEmployeeTransfers, type AllotmentTransfer } from './transfers.service';
 import { loadYearSummaries, vacationYears, type YearSummary } from './year-summary.service';
 

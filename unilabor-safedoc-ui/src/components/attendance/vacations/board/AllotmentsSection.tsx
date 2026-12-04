@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowDownUp, SlidersHorizontal, Undo2 } from 'lucide-react';
 import { adjustAllotment, cancelAllotmentTransfer, createAllotmentTransfer } from '../../../../api/service.api-vacations';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
-import type { AllotmentTransfer, EmployeeCollectiveYear, EmployeeVacationFile } from '../../../../types/vacations';
+import type { AllotmentTransfer, EmployeeVacationFile } from '../../../../types/vacations';
 import { notifySuccess } from '../../../../utils/notify';
 import { iconButtonClass, inputClass, labelClass } from '../../employees/ui';
 import { ReasonModal } from '../ReasonModal';
@@ -14,8 +14,6 @@ interface AllotmentsSectionProps {
   employeeId: number;
   allotments: AllotmentRow[];
   transfers: AllotmentTransfer[];
-  /** Días colectivos por año: los que descuentan y aún no se aplican restan del semestre de origen. */
-  collective: EmployeeCollectiveYear[];
   today: string;
   canManage: boolean;
   onChanged: () => void;
@@ -48,7 +46,7 @@ const movablePairs = (allotments: AllotmentRow[], today: string): Array<{ year: 
  * semestres y libre; RH ajusta el cupo o mueve dias de un semestre al otro
  * (mismo año, semestres vigentes, sin tope) y puede cancelar un movimiento.
  */
-export const AllotmentsSection = ({ employeeId, allotments, transfers, collective, today, canManage, onChanged }: AllotmentsSectionProps) => {
+export const AllotmentsSection = ({ employeeId, allotments, transfers, today, canManage, onChanged }: AllotmentsSectionProps) => {
   const [modal, setModal] = useState<Modal>(null);
   const [adjustDays, setAdjustDays] = useState('0');
   const pairs = useMemo(() => movablePairs(allotments, today), [allotments, today]);
@@ -61,9 +59,8 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, collectiv
   const to = pair ? (direction === '1to2' ? pair.second : pair.first) : null;
   const days = Number(moveDays);
   const validDays = Number.isFinite(days) && days > 0 && Math.abs(days * 2 - Math.round(days * 2)) < 1e-9;
-  // Dias colectivos que descuentan y RH aun no aplica: tambien saldran del semestre de origen.
-  const pendingCollective = from && pair ? collective.find((item) => String(item.year) === pair.year)?.pending_by_half[halfOf(from)] ?? 0 : 0;
-  const fromAfter = from ? round1(from.available_days - days - pendingCollective) : 0;
+  // El libre ya descuenta los dias colectivos por aplicar (Semana Santa...).
+  const fromAfter = from ? round1(from.available_days - days) : 0;
   const movable = (transfer: AllotmentTransfer): boolean =>
     pairs.some((item) => [item.first.semester_id, item.second.semester_id].includes(transfer.from_semester_id) && [item.first.semester_id, item.second.semester_id].includes(transfer.to_semester_id));
 
@@ -92,7 +89,7 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, collectiv
       </div>
       <table className="w-full text-xs">
         <thead className="text-left text-[10px] uppercase text-[var(--unilabor-neutral)]">
-          <tr><th className="py-1">Semestre</th><th>Derecho</th><th>Cupo</th><th>Arrastre</th><th>Ajuste</th><th>Movido</th><th>Usado</th><th>En análisis</th><th>Libre</th><th /></tr>
+          <tr><th className="py-1">Semestre</th><th>Derecho</th><th>Cupo</th><th>Arrastre</th><th>Ajuste</th><th>Movido</th><th>Usado</th><th>En análisis</th><th title="Días colectivos (Semana Santa…) que descuentan y RH aún no aplica">Colect.</th><th>Libre</th><th /></tr>
         </thead>
         <tbody>
           {rows.map((row) => (
@@ -105,6 +102,7 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, collectiv
               <td>{row.transfer_days ? signed(row.transfer_days) : 0}</td>
               <td>{row.used_days}</td>
               <td>{row.pending_days}</td>
+              <td>{row.collective_days}</td>
               <td className={`font-bold ${row.available_days < 0 ? 'text-rose-700' : ''}`}>{row.available_days}</td>
               <td>
                 {canManage && row.allotment_id ? (
@@ -118,7 +116,7 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, collectiv
               </td>
             </tr>
           ))}
-          {allotments.length === 0 ? <tr><td colSpan={10} className="py-2 text-[var(--unilabor-neutral)]">Sin cupos: RH aún no pulsa «Calcular vacaciones» para este año.</td></tr> : null}
+          {allotments.length === 0 ? <tr><td colSpan={11} className="py-2 text-[var(--unilabor-neutral)]">Sin cupos: RH aún no pulsa «Calcular vacaciones» para este año.</td></tr> : null}
         </tbody>
       </table>
 
@@ -205,7 +203,7 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, collectiv
           {validDays ? (
             <div className="rounded-lg bg-[rgba(248,251,253,0.95)] px-3 py-2 text-xs">
               <p>Libre {shortLabel(from)}: {from.available_days} → <b className={fromAfter < 0 ? 'text-rose-700' : ''}>{fromAfter}</b>
-                {pendingCollective > 0 ? <span className="text-[var(--unilabor-neutral)]"> (ya resta {pendingCollective} día(s) colectivo(s) por aplicar)</span> : null}
+                {from.collective_days > 0 ? <span className="text-[var(--unilabor-neutral)]"> (ya descuenta {from.collective_days} día(s) colectivo(s) por aplicar)</span> : null}
               </p>
               <p>Libre {shortLabel(to)}: {to.available_days} → <b>{round1(to.available_days + days)}</b></p>
               {fromAfter < 0 ? (
