@@ -29,6 +29,8 @@ export interface YearSemesterSummary {
   quota_days: number;
   carried_in_days: number;
   adjustment_days: number;
+  /** Dias movidos por RH entre los semestres del año (+ entra, - sale). */
+  transfer_days: number;
   used_days: number;
   pending_days: number;
   available_days: number;
@@ -37,7 +39,7 @@ export interface YearSemesterSummary {
 export interface YearSummary {
   year: number;
   semesters: YearSemesterSummary[];
-  /** Cupos de los dos semestres mas ajustes de RH (lo que paso del 1.º al 2.º no se cuenta dos veces). */
+  /** Cupos de los dos semestres mas ajustes y movimientos de RH (lo que paso del 1.º al 2.º no se cuenta dos veces). */
   total_days: number;
   used_days: number;
   pending_days: number;
@@ -106,6 +108,7 @@ export const loadYearSummaries = async (
       const quota = beforeStart ? 0 : status?.quota_days ?? (eligible ? semesterQuota(annual, share, half) : 0);
       const carried = beforeStart ? 0 : status?.carried_in_days ?? 0;
       const adjustment = beforeStart ? 0 : status?.adjustment_days ?? 0;
+      const transfer = beforeStart ? 0 : status?.transfer_days ?? 0;
       map.set(id, {
         semester_id: semesterId,
         half,
@@ -118,9 +121,10 @@ export const loadYearSummaries = async (
         quota_days: quota,
         carried_in_days: carried,
         adjustment_days: adjustment,
+        transfer_days: transfer,
         used_days: used,
         pending_days: pending,
-        available_days: roundTo(quota + carried + adjustment - used - pending, 1),
+        available_days: roundTo(quota + carried + adjustment + transfer - used - pending, 1),
       });
     }
     perHalf.push(map);
@@ -129,7 +133,7 @@ export const loadYearSummaries = async (
   for (const employee of employees.rows) {
     const id = Number(employee.id);
     const rows = perHalf.map((map) => map.get(id)!);
-    const total = roundTo(rows.reduce((sum, row) => sum + row.quota_days + row.adjustment_days, 0), 1);
+    const total = roundTo(rows.reduce((sum, row) => sum + row.quota_days + row.adjustment_days + row.transfer_days, 0), 1);
     const used = roundTo(rows.reduce((sum, row) => sum + row.used_days, 0), 1);
     const pending = roundTo(rows.reduce((sum, row) => sum + row.pending_days, 0), 1);
     result.set(id, { year, semesters: rows, total_days: total, used_days: used, pending_days: pending, available_days: roundTo(total - used - pending, 1) });

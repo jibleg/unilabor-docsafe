@@ -14,7 +14,8 @@ import { notifyMany } from './notices.service';
  * propias: en la 1.a la prioridad es la antiguedad, en la 2.a la fecha de
  * solicitud. Al abrirla se fija el cupo de cada colaborador
  * (vacation_allotments): porcentaje del derecho vigente al inicio del semestre,
- * mas lo que no uso del 1.er semestre del MISMO año (cada año inicia en 0).
+ * mas lo que no uso del 1.er semestre del MISMO año (cada año inicia en 0) y
+ * los dias que RH mueva entre los dos semestres (transfers.service).
  */
 
 export type WindowStatus = 'draft' | 'open' | 'closed';
@@ -281,6 +282,8 @@ export interface AllotmentStatus {
   carried_in_days: number;
   adjustment_days: number;
   adjustment_reason: string | null;
+  /** Dias movidos por RH entre los semestres del año: + lo que entra, - lo que sale. */
+  transfer_days: number;
   used_days: number;
   pending_days: number;
   available_days: number;
@@ -296,12 +299,22 @@ export const loadAllotmentStatus = async (
   const { rows } = await db.query<{
     id: string; employee_id: string; eligible: boolean; seniority_years: number; annual_entitlement: number;
     quota_days: number; carried_in_days: number; adjustment_days: number; adjustment_reason: string | null;
-    used: number; pending: number;
+    transfer_days: number; used: number; pending: number;
   }>(
-    // Arrastre en vivo: solo en el 2.o semestre y una vez terminado el 1.o del mismo año,
-    // lo que quedo libre ahi (cupo + ajuste - usado). Mientras el 1.o sigue, 0.
-    `SELECT a.id::text, a.employee_id::text, a.eligible, a.seniority_years, a.annual_entitlement::float8,
+    // Arrastre en vivo, solo en el 2.o semestre: lo que quedo del 1.o del mismo año
+    // (cupo + ajuste + movido - usado). Si sobra, pasa al terminar el 1.o; si falta
+    // (se aprobo de mas como adelanto o se movio lo ya ocupado), se descuenta desde
+    // ya: asi el año nunca suma mas que sus cupos (los dias extra van como ajuste).
+    `WITH transfers AS (
+       SELECT employee_id, semester_id, SUM(days) AS days FROM (
+         SELECT employee_id, to_semester_id AS semester_id, days FROM attendance.vacation_allotment_transfers WHERE cancelled_at IS NULL
+         UNION ALL
+         SELECT employee_id, from_semester_id, -days FROM attendance.vacation_allotment_transfers WHERE cancelled_at IS NULL
+       ) moved GROUP BY employee_id, semester_id
+     )
+     SELECT a.id::text, a.employee_id::text, a.eligible, a.seniority_years, a.annual_entitlement::float8,
             a.quota_days::float8, COALESCE(prev.carried, 0)::float8 AS carried_in_days, a.adjustment_days::float8, a.adjustment_reason,
+            COALESCE(tr.days, 0)::float8 AS transfer_days,
             COALESCE((SELECT SUM(i.days) FROM attendance.incidents i
                         JOIN attendance.incident_types t ON t.id = i.incident_type_id
                        WHERE i.employee_id = a.employee_id AND i.incident_status = 'authorized'
@@ -311,16 +324,21 @@ export const loadAllotmentStatus = async (
                        WHERE r.employee_id = a.employee_id AND r.semester_id = s.id AND r.status = 'submitted'), 0)::float8 AS pending
        FROM attendance.vacation_allotments a
        JOIN attendance.vacation_semesters s ON s.id = a.semester_id
+       LEFT JOIN transfers tr ON tr.employee_id = a.employee_id AND tr.semester_id = a.semester_id
        LEFT JOIN LATERAL (
-         SELECT GREATEST(0, pa.quota_days + pa.adjustment_days - COALESCE((
-                  SELECT SUM(i.days) FROM attendance.incidents i
-                    JOIN attendance.incident_types t ON t.id = i.incident_type_id
-                   WHERE i.employee_id = pa.employee_id AND i.incident_status = 'authorized'
-                     AND t.deducts_vacation AND NOT t.is_hourly
-                     AND i.start_date BETWEEN ps.start_date AND ps.end_date), 0)) AS carried
+         SELECT CASE WHEN ps.end_date < $3::date THEN free.days ELSE LEAST(0, free.days) END AS carried
            FROM attendance.vacation_semesters ps
            JOIN attendance.vacation_allotments pa ON pa.semester_id = ps.id AND pa.employee_id = a.employee_id
-          WHERE s.half = 2 AND ps.year = s.year AND ps.half = 1 AND ps.end_date < $3::date
+           LEFT JOIN transfers ptr ON ptr.employee_id = pa.employee_id AND ptr.semester_id = ps.id
+          CROSS JOIN LATERAL (
+            SELECT pa.quota_days + pa.adjustment_days + COALESCE(ptr.days, 0) - COALESCE((
+                     SELECT SUM(i.days) FROM attendance.incidents i
+                       JOIN attendance.incident_types t ON t.id = i.incident_type_id
+                      WHERE i.employee_id = pa.employee_id AND i.incident_status = 'authorized'
+                        AND t.deducts_vacation AND NOT t.is_hourly
+                        AND i.start_date BETWEEN ps.start_date AND ps.end_date), 0) AS days
+          ) free
+          WHERE s.half = 2 AND ps.year = s.year AND ps.half = 1
        ) prev ON TRUE
       WHERE a.semester_id = $1 AND ($2::bigint IS NULL OR a.employee_id = $2)`,
     [semesterId, employeeId, today],
@@ -338,9 +356,10 @@ export const loadAllotmentStatus = async (
         carried_in_days: roundTo(row.carried_in_days, 1),
         adjustment_days: row.adjustment_days,
         adjustment_reason: row.adjustment_reason,
+        transfer_days: row.transfer_days,
         used_days: row.used,
         pending_days: row.pending,
-        available_days: roundTo(row.quota_days + row.carried_in_days + row.adjustment_days - row.used - row.pending, 1),
+        available_days: roundTo(row.quota_days + row.carried_in_days + row.adjustment_days + row.transfer_days - row.used - row.pending, 1),
       },
     ]),
   );
@@ -423,7 +442,7 @@ export const openWindow = async (id: number, userId: string): Promise<{ semester
       body:
         `${windowText(opened)} puedes y debes enviar tu ` +
         `solicitud de vacaciones (REH-REG-016) para el ${opened.label.toLowerCase()}. Tu cupo para este semestre es de ` +
-        `${status.quota_days + status.carried_in_days + status.adjustment_days} dia(s). Si no la envias en ese plazo, ` +
+        `${status.quota_days + status.carried_in_days + status.adjustment_days + status.transfer_days} dia(s). Si no la envias en ese plazo, ` +
         'Recursos Humanos te asignara las fechas.',
     })),
   );

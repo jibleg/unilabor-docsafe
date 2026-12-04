@@ -25,6 +25,7 @@ import {
   upsertPositionQuota,
 } from '../../services/attendance/vacation-mgmt/config.service';
 import { cancelDocument, createDocument, listDocuments } from '../../services/attendance/vacation-mgmt/documents.service';
+import { cancelTransfer, createTransfer } from '../../services/attendance/vacation-mgmt/transfers.service';
 import { renderVacationDocumentPdf } from '../../services/attendance/vacation-mgmt/pdf/calendar.pdf';
 import {
   adjustAllotment,
@@ -112,6 +113,37 @@ export const adjustAllotmentHandler = handle('No se pudo ajustar el cupo', async
     reason: body.reason,
   });
   res.json({ ok: true });
+});
+
+export const createTransferHandler = handle('No se pudieron mover los dias', async (req, res) => {
+  const body = req.body as { employee_id: number; from_semester_id: number; to_semester_id: number; days: number; reason: string };
+  const transfer = await createTransfer({
+    employeeId: body.employee_id,
+    fromSemesterId: body.from_semester_id,
+    toSemesterId: body.to_semester_id,
+    days: body.days,
+    reason: body.reason,
+    userId: userIdOf(req),
+  });
+  audit(req, 'attendance_vacation_allotment_transferred', { type: 'attendance_vacation_allotment_transfer', id: transfer.id, employeeId: transfer.employee_id }, {
+    year: transfer.year,
+    from_semester_id: transfer.from_semester_id,
+    to_semester_id: transfer.to_semester_id,
+    days: transfer.days,
+    reason: transfer.reason,
+  });
+  res.status(201).json(transfer);
+});
+
+export const cancelTransferHandler = handle('No se pudo cancelar el movimiento', async (req, res) => {
+  const id = idParam(req);
+  const body = req.body as { reason: string };
+  const transfer = await cancelTransfer(id, body.reason, userIdOf(req));
+  audit(req, 'attendance_vacation_allotment_transfer_cancelled', { type: 'attendance_vacation_allotment_transfer', id, employeeId: transfer.employee_id }, {
+    days: transfer.days,
+    reason: body.reason,
+  });
+  res.json(transfer);
 });
 
 export const applyCollective = handle('No se pudieron aplicar los dias colectivos', async (req, res) => {

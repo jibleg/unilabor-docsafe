@@ -7,6 +7,7 @@ import {
   accountingSchema,
   accountingSentSchema,
   allotmentAdjustSchema,
+  allotmentTransferSchema,
   authoritySchema,
   calendarDaySchema,
   calendarDaysDeductionSchema,
@@ -59,6 +60,8 @@ router.post(`${base}/semesters/:id/collective`, manage, setup.applyCollective);
 router.get(`${base}/semesters/:id/documents`, read, setup.documents);
 router.post(`${base}/semesters/:id/documents`, manage, validate(documentSchema), setup.createDocumentHandler);
 router.post(`${base}/allotments/:id/adjust`, manage, validate(allotmentAdjustSchema), setup.adjustAllotmentHandler);
+router.post(`${base}/allotment-transfers`, manage, validate(allotmentTransferSchema), setup.createTransferHandler);
+router.post(`${base}/allotment-transfers/:id/cancel`, manage, validate(reasonSchema), setup.cancelTransferHandler);
 
 router.get(`${base}/documents/:id/pdf`, read, setup.documentPdf);
 router.post(`${base}/documents/:id/cancel`, manage, validate(reasonSchema), setup.cancelDocumentHandler);

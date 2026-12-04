@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRightLeft, CalendarPlus, FileBadge, FilePen, Loader2, ShieldCheck, ShieldOff, SlidersHorizontal } from 'lucide-react';
-import { adjustAllotment, getEmployeeFile, grantPrivilege, listPositionKeys, revokePrivilege, VACATION_PATHS } from '../../../../api/service.api-vacations';
+import { ArrowRightLeft, CalendarPlus, FileBadge, FilePen, Loader2, ShieldCheck, ShieldOff } from 'lucide-react';
+import { getEmployeeFile, grantPrivilege, listPositionKeys, revokePrivilege, VACATION_PATHS } from '../../../../api/service.api-vacations';
 import { downloadAttendanceFile, openAttendanceFile } from '../../../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import type { EmployeeVacationFile, Semester } from '../../../../types/vacations';
@@ -12,6 +12,9 @@ import { RequestsTable } from '../RequestsTable';
 import { KIND_LABELS, fmtDate } from '../vacationFormat';
 import type { SearchableOption } from '../../../SearchableSelect';
 import { ActionDrawer, type ActionMode } from './ActionDrawer';
+import { AllotmentsSection } from './AllotmentsSection';
+import { CollectiveDaysSection } from './CollectiveDaysSection';
+import { HireDateField } from './HireDateField';
 import { PrimaryPositionField } from './PrimaryPositionField';
 
 interface EmployeeDrawerProps {
@@ -20,12 +23,14 @@ interface EmployeeDrawerProps {
   semesterId: number;
   today: string;
   canManage: boolean;
+  /** Puede corregir la fecha de ingreso (permiso de horarios). */
+  canEditHireDate: boolean;
   onClose: () => void;
   onChanged: () => void;
   onOpenRequest: (requestId: number) => void;
 }
 
-type Modal = { type: 'privilege' } | { type: 'revoke' } | { type: 'allotment'; allotmentId: number; current: number } | null;
+type Modal = { type: 'privilege' } | { type: 'revoke' } | null;
 
 const NOTICE_LABELS: Record<string, string> = {
   window_opened: 'Ventana abierta',
@@ -40,12 +45,11 @@ const NOTICE_LABELS: Record<string, string> = {
 };
 
 /** Ficha de vacaciones del colaborador: derecho, cupos, solicitudes, dias, avisos y acciones de RH. */
-export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canManage, onClose, onChanged, onOpenRequest }: EmployeeDrawerProps) => {
+export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canManage, canEditHireDate, onClose, onChanged, onOpenRequest }: EmployeeDrawerProps) => {
   const [file, setFile] = useState<EmployeeVacationFile | null>(null);
   const [action, setAction] = useState<ActionMode | null>(null);
   const [modal, setModal] = useState<Modal>(null);
   const [validUntil, setValidUntil] = useState('');
-  const [adjustDays, setAdjustDays] = useState('0');
   const [positions, setPositions] = useState<SearchableOption[]>([]);
 
   useEffect(() => {
@@ -110,7 +114,7 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
               <FileBadge size={15} aria-hidden="true" />
             </button>
             <span className="text-xs text-[var(--unilabor-neutral)]">
-              Ingreso {fmtDate(shown.profile.hire_date)} · saldo {shown.current_year}{' '}
+              Saldo {shown.current_year}{' '}
               <b>{shown.years.find((item) => item.year === shown.current_year)?.available_days ?? 0}</b> día(s)
             </span>
           </div>
@@ -125,43 +129,28 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
               editable={canManage}
               onSaved={changed}
             />
-            <span className="text-[11px] text-[var(--unilabor-neutral)]">Nadie más con este puesto puede estar de vacaciones a la vez, en ninguna sucursal.</span>
+            <span className="ml-2 font-semibold text-[var(--color-brand-700)]">Ingreso</span>
+            <HireDateField
+              employeeId={shown.profile.id}
+              employeeName={shown.profile.full_name}
+              hireDate={shown.profile.hire_date}
+              editable={canEditHireDate}
+              onSaved={changed}
+            />
+            <span className="w-full text-[11px] text-[var(--unilabor-neutral)]">Nadie más con este puesto puede estar de vacaciones a la vez, en ninguna sucursal.</span>
           </div>
 
-          <section>
-            <h3 className="mb-1 text-xs font-bold uppercase text-[var(--color-brand-700)]">Cupo por semestre</h3>
-            <table className="w-full text-xs">
-              <thead className="text-left text-[10px] uppercase text-[var(--unilabor-neutral)]">
-                <tr><th className="py-1">Semestre</th><th>Derecho</th><th>Cupo</th><th>Arrastre</th><th>Ajuste</th><th>Usado</th><th>En análisis</th><th>Libre</th><th /></tr>
-              </thead>
-              <tbody>
-                {/* El semestre más reciente arriba (start_date en ISO: el orden de texto es cronológico). */}
-                {[...shown.allotments].sort((a, b) => b.start_date.localeCompare(a.start_date)).map((row) => (
-                  <tr key={row.semester_id} className="border-t border-[rgba(0,65,106,0.05)]">
-                    <td className="py-1">{row.label}{!row.eligible ? ' · sin derecho aún' : ''}</td>
-                    <td>{row.annual_entitlement}</td>
-                    <td>{row.quota_days}</td>
-                    <td>{row.carried_in_days}</td>
-                    <td title={row.adjustment_reason ?? undefined}>{row.adjustment_days}</td>
-                    <td>{row.used_days}</td>
-                    <td>{row.pending_days}</td>
-                    <td className="font-bold">{row.available_days}</td>
-                    <td>
-                      {canManage && row.allotment_id ? (
-                        <button type="button" className={iconButtonClass} title="Ajustar cupo del semestre (adelanto o corrección)" onClick={() => {
-                          setAdjustDays(String(row.adjustment_days));
-                          setModal({ type: 'allotment', allotmentId: row.allotment_id!, current: row.adjustment_days });
-                        }}>
-                          <SlidersHorizontal size={13} aria-hidden="true" />
-                        </button>
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-                {shown.allotments.length === 0 ? <tr><td colSpan={9} className="py-2 text-[var(--unilabor-neutral)]">Sin cupos: RH aún no pulsa «Calcular vacaciones» para este año.</td></tr> : null}
-              </tbody>
-            </table>
-          </section>
+          <AllotmentsSection
+            employeeId={shown.profile.id}
+            allotments={shown.allotments}
+            transfers={shown.transfers}
+            collective={shown.collective}
+            today={today}
+            canManage={canManage}
+            onChanged={changed}
+          />
+
+          <CollectiveDaysSection collective={shown.collective} years={shown.years} />
 
           <section>
             <h3 className="mb-1 text-xs font-bold uppercase text-[var(--color-brand-700)]">Solicitudes y cambios</h3>
@@ -256,29 +245,6 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
             }
           }}
         />
-      ) : null}
-      {modal?.type === 'allotment' ? (
-        <ReasonModal
-          title="Ajustar cupo del semestre"
-          description="Días que se suman (o restan) al cupo: adelantos autorizados, correcciones o saldos de antes del sistema."
-          confirmLabel="Guardar ajuste"
-          onClose={() => setModal(null)}
-          onConfirm={async (reason) => {
-            try {
-              await adjustAllotment(modal.allotmentId, Number(adjustDays), reason);
-              notifySuccess('Cupo ajustado.');
-              changed();
-              return null;
-            } catch (err) {
-              return getApiErrorMessage(err, 'No se pudo ajustar.');
-            }
-          }}
-        >
-          <div>
-            <label className={labelClass} htmlFor="allotment-days">Ajuste total (días, en pasos de 0.5)</label>
-            <input id="allotment-days" type="number" step="0.5" min={-60} max={60} className={inputClass} value={adjustDays} onChange={(event) => setAdjustDays(event.target.value)} />
-          </div>
-        </ReasonModal>
       ) : null}
     </DrawerShell>
   );

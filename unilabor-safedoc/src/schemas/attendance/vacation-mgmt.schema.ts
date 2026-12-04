@@ -106,6 +106,19 @@ export const allotmentAdjustSchema = z.object({
   reason: z.string().trim().min(5, 'Escribe el motivo del ajuste (minimo 5 caracteres)').max(500),
 });
 
+/** Mover dias de cupo entre los dos semestres del mismo año (sin tope; RH decide). */
+export const allotmentTransferSchema = z.object({
+  employee_id: positiveId,
+  from_semester_id: positiveId,
+  to_semester_id: positiveId,
+  days: z
+    .number()
+    .positive('Indica cuantos dias mover')
+    .max(365)
+    .refine((value) => Math.abs(value * 2 - Math.round(value * 2)) < 1e-9, 'En pasos de 0.5 dias'),
+  reason: z.string().trim().min(5, 'Escribe el motivo del movimiento (minimo 5 caracteres)').max(500),
+});
+
 export const calendarDaySchema = z.object({
   day_date: dateString,
   end_date: optional(dateString),

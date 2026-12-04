@@ -74,11 +74,12 @@ const Cell = ({ cell, half, first }: { cell: DayCell; half: 1 | 2; first: boolea
 
 const semesterOf = (row: DayCardRow, half: 1 | 2): DayCardSemester | undefined => row.semesters.find((item) => item.half === half);
 
-/** Cupo del semestre para la cabecera de la fila: «10» o «11 + 3» con arrastre/ajuste. */
+/** Cupo del semestre para la cabecera de la fila: «10», «11 + 3» o «8 − 3» con arrastre, ajuste y movimientos. */
 const quotaText = (semester: DayCardSemester | undefined): string => {
   if (!semester || !semester.eligible) return '—';
-  const extra = semester.carried_in_days + semester.adjustment_days;
-  return extra ? `${semester.quota_days} + ${extra}` : String(semester.quota_days);
+  const extra = semester.carried_in_days + semester.adjustment_days + semester.transfer_days;
+  if (!extra) return String(semester.quota_days);
+  return extra > 0 ? `${semester.quota_days} + ${extra}` : `${semester.quota_days} − ${-extra}`;
 };
 
 /**

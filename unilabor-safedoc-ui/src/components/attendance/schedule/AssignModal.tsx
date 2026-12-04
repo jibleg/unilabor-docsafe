@@ -34,13 +34,19 @@ interface AssignModalProps {
   onClose: () => void;
   onSaved: () => void;
   onShiftCreated: (shift: AttendanceShift) => void;
+  /** Mostrar como drawer lateral (p. ej. desde Vacaciones) en lugar de modal. */
+  asDrawer?: boolean;
+  /** Repeticion semanal al abrir (por defecto un solo dia). */
+  initialRepeat?: RepeatState;
 }
 
-export const AssignModal = ({ employees, shifts, weekdayOrder, maxShiftsPerDay, initialDate, hasExistingOnDate, onClose, onSaved, onShiftCreated }: AssignModalProps) => {
+export const AssignModal = ({
+  employees, shifts, weekdayOrder, maxShiftsPerDay, initialDate, hasExistingOnDate, onClose, onSaved, onShiftCreated, asDrawer = false, initialRepeat,
+}: AssignModalProps) => {
   const [selection, setSelection] = useState<ShiftSelection>([]);
   const [startDate, setStartDate] = useState(initialDate);
   const [endDate, setEndDate] = useState('');
-  const [repeat, setRepeat] = useState<RepeatState>({ repeats: false, weekInterval: 1, weekdays: [1, 2, 3, 4, 5] });
+  const [repeat, setRepeat] = useState<RepeatState>(initialRepeat ?? { repeats: false, weekInterval: 1, weekdays: [1, 2, 3, 4, 5] });
   const [notes, setNotes] = useState('');
   const [keepExisting, setKeepExisting] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -94,96 +100,103 @@ export const AssignModal = ({ employees, shifts, weekdayOrder, maxShiftsPerDay, 
     }
   };
 
+  const title = 'Programar turno';
+  const subtitle = employees.length === 1 ? employees[0]?.name : `${employees.length} colaboradores`;
+  const footer = (
+    <>
+      <button type="button" className={secondaryButton} onClick={onClose} disabled={saving}>Cancelar</button>
+      <button type="button" className={primaryButton} onClick={() => void submit()} disabled={saving || selection.length === 0}>
+        <Save size={15} /> {saving ? 'Guardando…' : 'Programar'}
+      </button>
+    </>
+  );
+  const body = (
+    <div className="space-y-4">
+      {employees.length > 1 && (
+        <p className="max-h-16 overflow-y-auto rounded-lg bg-slate-50 px-3 py-2 text-xs text-[var(--unilabor-neutral)]">
+          {employees.map((e) => e.name).join(' · ')}
+        </p>
+      )}
+
+      <div>
+        <div className="mb-1 flex items-center justify-between">
+          <span className={`${labelClass} mb-0`}>Turnos</span>
+          <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brand-700)] hover:underline" onClick={() => setCreating(true)}>
+            <Plus size={13} /> Nuevo turno
+          </button>
+        </div>
+        <ShiftMultiSelect shifts={shifts} selection={selection} onToggle={toggleShift} />
+        {shifts.length === 0 && <p className="mt-2 text-xs text-[var(--unilabor-neutral)]">No hay turnos activos; crea uno con “Nuevo turno”.</p>}
+      </div>
+
+      {chosen.length > 1 && (
+        <div className={`rounded-xl border p-2.5 text-xs ${overLimit || overlaps.length ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
+          <p className="font-semibold">Jornada partida · {chosen.length} tramos · {formatHoursValue(totalNetHours(chosen))}</p>
+          {overLimit && <p className="mt-1 flex items-center gap-1"><AlertTriangle size={12} /> Máximo {maxShiftsPerDay} turnos por día.</p>}
+          {overlaps.map(([a, b]) => (
+            <p key={`${a}-${b}`} className="mt-1 flex items-center gap-1"><AlertTriangle size={12} /> «{a}» se encima con «{b}».</p>
+          ))}
+        </div>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className={labelClass} htmlFor="assign-start">Desde</label>
+          <input id="assign-start" type="date" min={ATTENDANCE_MIN_DATE} className={inputClass} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="assign-end">Hasta</label>
+          <input id="assign-end" type="date" className={inputClass} value={endDate} min={startDate || ATTENDANCE_MIN_DATE} onChange={(e) => setEndDate(e.target.value)} />
+          <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{repeat.repeats ? 'Vacío = sin fin' : 'Vacío = solo ese día'}</p>
+        </div>
+      </div>
+
+      <RepeatFields value={repeat} onChange={setRepeat} weekdayOrder={weekdayOrder} />
+      {repeat.repeats && repeat.weekdays.length > 0 && (
+        <p className="-mt-2 text-xs text-[var(--unilabor-neutral)]">
+          {describeWeekdays(repeat.weekdays)}{repeat.weekInterval > 1 ? ` · cada ${repeat.weekInterval} semanas` : ''}
+        </p>
+      )}
+
+      {!repeat.repeats && !isRest && (existing !== false) && (
+        <fieldset className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-sm">
+          <legend className="px-1 text-xs font-semibold text-amber-800">
+            {existing ? 'Ese día ya tiene turnos' : 'Si ese día ya tiene turnos'}
+          </legend>
+          <label className="flex items-center gap-2"><input type="radio" checked={keepExisting} onChange={() => setKeepExisting(true)} /> Agregar a los turnos del día</label>
+          <label className="mt-1 flex items-center gap-2"><input type="radio" checked={!keepExisting} onChange={() => setKeepExisting(false)} /> Reemplazar los turnos del día</label>
+        </fieldset>
+      )}
+
+      <div>
+        <label className={labelClass} htmlFor="assign-notes">Notas</label>
+        <input id="assign-notes" className={inputClass} value={notes} maxLength={200} onChange={(e) => setNotes(e.target.value)} placeholder="Opcional" />
+      </div>
+
+      {chosen.length > 0 && (
+        <div className="flex flex-wrap gap-1.5" aria-label="Turnos elegidos">
+          {chosen.map((s) => (
+            <span key={s.id} className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: s.color_hex, color: readableTextColor(s.color_hex) }}>{s.name}</span>
+          ))}
+        </div>
+      )}
+
+      {conflicts && <ConflictList message={conflicts.message} conflicts={conflicts.details} />}
+    </div>
+  );
+
   return (
     <>
-      <ModalShell
-        title="Programar turno"
-        subtitle={employees.length === 1 ? employees[0]?.name : `${employees.length} colaboradores`}
-        onClose={onClose}
-        busy={saving}
-        widthClass="max-w-2xl"
-        footer={
-          <>
-            <button type="button" className={secondaryButton} onClick={onClose} disabled={saving}>Cancelar</button>
-            <button type="button" className={primaryButton} onClick={() => void submit()} disabled={saving || selection.length === 0}>
-              <Save size={15} /> {saving ? 'Guardando…' : 'Programar'}
-            </button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          {employees.length > 1 && (
-            <p className="max-h-16 overflow-y-auto rounded-lg bg-slate-50 px-3 py-2 text-xs text-[var(--unilabor-neutral)]">
-              {employees.map((e) => e.name).join(' · ')}
-            </p>
-          )}
-
-          <div>
-            <div className="mb-1 flex items-center justify-between">
-              <span className={`${labelClass} mb-0`}>Turnos</span>
-              <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brand-700)] hover:underline" onClick={() => setCreating(true)}>
-                <Plus size={13} /> Nuevo turno
-              </button>
-            </div>
-            <ShiftMultiSelect shifts={shifts} selection={selection} onToggle={toggleShift} />
-            {shifts.length === 0 && <p className="mt-2 text-xs text-[var(--unilabor-neutral)]">No hay turnos activos; crea uno con “Nuevo turno”.</p>}
-          </div>
-
-          {chosen.length > 1 && (
-            <div className={`rounded-xl border p-2.5 text-xs ${overLimit || overlaps.length ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
-              <p className="font-semibold">Jornada partida · {chosen.length} tramos · {formatHoursValue(totalNetHours(chosen))}</p>
-              {overLimit && <p className="mt-1 flex items-center gap-1"><AlertTriangle size={12} /> Máximo {maxShiftsPerDay} turnos por día.</p>}
-              {overlaps.map(([a, b]) => (
-                <p key={`${a}-${b}`} className="mt-1 flex items-center gap-1"><AlertTriangle size={12} /> «{a}» se encima con «{b}».</p>
-              ))}
-            </div>
-          )}
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className={labelClass} htmlFor="assign-start">Desde</label>
-              <input id="assign-start" type="date" min={ATTENDANCE_MIN_DATE} className={inputClass} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="assign-end">Hasta</label>
-              <input id="assign-end" type="date" className={inputClass} value={endDate} min={startDate || ATTENDANCE_MIN_DATE} onChange={(e) => setEndDate(e.target.value)} />
-              <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{repeat.repeats ? 'Vacío = sin fin' : 'Vacío = solo ese día'}</p>
-            </div>
-          </div>
-
-          <RepeatFields value={repeat} onChange={setRepeat} weekdayOrder={weekdayOrder} />
-          {repeat.repeats && repeat.weekdays.length > 0 && (
-            <p className="-mt-2 text-xs text-[var(--unilabor-neutral)]">
-              {describeWeekdays(repeat.weekdays)}{repeat.weekInterval > 1 ? ` · cada ${repeat.weekInterval} semanas` : ''}
-            </p>
-          )}
-
-          {!repeat.repeats && !isRest && (existing !== false) && (
-            <fieldset className="rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-sm">
-              <legend className="px-1 text-xs font-semibold text-amber-800">
-                {existing ? 'Ese día ya tiene turnos' : 'Si ese día ya tiene turnos'}
-              </legend>
-              <label className="flex items-center gap-2"><input type="radio" checked={keepExisting} onChange={() => setKeepExisting(true)} /> Agregar a los turnos del día</label>
-              <label className="mt-1 flex items-center gap-2"><input type="radio" checked={!keepExisting} onChange={() => setKeepExisting(false)} /> Reemplazar los turnos del día</label>
-            </fieldset>
-          )}
-
-          <div>
-            <label className={labelClass} htmlFor="assign-notes">Notas</label>
-            <input id="assign-notes" className={inputClass} value={notes} maxLength={200} onChange={(e) => setNotes(e.target.value)} placeholder="Opcional" />
-          </div>
-
-          {chosen.length > 0 && (
-            <div className="flex flex-wrap gap-1.5" aria-label="Turnos elegidos">
-              {chosen.map((s) => (
-                <span key={s.id} className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: s.color_hex, color: readableTextColor(s.color_hex) }}>{s.name}</span>
-              ))}
-            </div>
-          )}
-
-          {conflicts && <ConflictList message={conflicts.message} conflicts={conflicts.details} />}
-        </div>
-      </ModalShell>
+      {asDrawer ? (
+        <DrawerShell open title={title} subtitle={subtitle} onClose={onClose} busy={saving} widthClass="max-w-2xl">
+          {body}
+          <div className="mt-4 flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] pt-3">{footer}</div>
+        </DrawerShell>
+      ) : (
+        <ModalShell title={title} subtitle={subtitle} onClose={onClose} busy={saving} widthClass="max-w-2xl" footer={footer}>
+          {body}
+        </ModalShell>
+      )}
 
       <DrawerShell open={creating} title="Nuevo turno" onClose={() => setCreating(false)}>
         <ShiftForm

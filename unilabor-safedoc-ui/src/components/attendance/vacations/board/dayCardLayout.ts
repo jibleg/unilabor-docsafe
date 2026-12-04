@@ -8,7 +8,7 @@ export type DayCell =
 
 /** Casillas del cupo del semestre: cupo + arrastre + ajuste (0 si aún no tiene derecho). */
 export const capacityOf = (semester: DayCardSemester | undefined): number =>
-  semester && semester.eligible ? Math.max(0, Math.ceil(semester.quota_days + semester.carried_in_days + semester.adjustment_days)) : 0;
+  semester && semester.eligible ? Math.max(0, Math.ceil(semester.quota_days + semester.carried_in_days + semester.adjustment_days + semester.transfer_days)) : 0;
 
 /** Columnas del semestre en la página: el cupo o los días ocupados más grandes (al menos 1). */
 export const columnsFor = (rows: DayCardRow[], half: 1 | 2): number =>

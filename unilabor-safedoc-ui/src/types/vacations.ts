@@ -39,6 +39,8 @@ export interface Allotment {
   carried_in_days: number;
   adjustment_days: number;
   adjustment_reason: string | null;
+  /** Días que RH movió entre los semestres del año: + entran, − salen. */
+  transfer_days: number;
   used_days: number;
   pending_days: number;
   available_days: number;
@@ -227,6 +229,7 @@ export interface YearSemesterSummary {
   quota_days: number;
   carried_in_days: number;
   adjustment_days: number;
+  transfer_days: number;
   used_days: number;
   pending_days: number;
   available_days: number;
@@ -270,6 +273,7 @@ export interface DayCardSemester {
   quota_days: number;
   carried_in_days: number;
   adjustment_days: number;
+  transfer_days: number;
   used_days: number;
   pending_days: number;
   available_days: number;
@@ -347,6 +351,36 @@ export interface EmployeeProfile {
   is_active: boolean;
 }
 
+/** Días de cupo que RH movió entre los dos semestres del mismo año. */
+export interface AllotmentTransfer {
+  id: number;
+  employee_id: number;
+  year: number;
+  from_semester_id: number;
+  from_label: string;
+  to_semester_id: number;
+  to_label: string;
+  days: number;
+  reason: string;
+  created_by_name: string | null;
+  created_at: string;
+  cancelled_at: string | null;
+  cancelled_by_name: string | null;
+  cancel_reason: string | null;
+}
+
+/** Qué pasa con un día colectivo para el colaborador. */
+export type CollectiveOutcome = 'deducts' | 'granted' | 'no_seniority' | 'not_working';
+
+export interface EmployeeCollectiveYear {
+  year: number;
+  days: Array<{ date: string; label: string; half: 1 | 2; outcome: CollectiveOutcome; applied: boolean }>;
+  /** Días colectivos que descuentan de sus vacaciones del año. */
+  deducted_days: number;
+  /** De esos, los que RH aún no aplica, por semestre. */
+  pending_by_half: { 1: number; 2: number };
+}
+
 export interface EmployeeVacationFile {
   profile: EmployeeProfile;
   legal: { hire_date: string | null; periods: LegalPeriod[]; balance: { entitled: number; adjustment: number; taken: number; balance: number } };
@@ -355,6 +389,10 @@ export interface EmployeeVacationFile {
   privileged: boolean;
   privilege: { id: number; reason: string; valid_until: string | null; granted_at: string } | null;
   allotments: Array<Allotment & { semester_id: number; label: string; start_date: string; end_date: string }>;
+  /** Días que RH movió entre semestres (vigentes y cancelados). */
+  transfers: AllotmentTransfer[];
+  /** Días colectivos (Semana Santa…) de los años vigentes y si descuentan de sus vacaciones. */
+  collective: EmployeeCollectiveYear[];
   requests: VacationRequestItem[];
   incidents: VacationIncident[];
   notices: Array<{ id: number; kind: string; title: string; created_at: string; delivered_at: string | null; read_at: string | null; email_sent_at: string | null }>;

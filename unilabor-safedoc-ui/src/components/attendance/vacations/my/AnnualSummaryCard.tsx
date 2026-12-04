@@ -118,7 +118,7 @@ export const AnnualSummaryCard = ({ years, currentYear }: { years: YearSummary[]
         <div>
           <h2 className="text-sm font-bold text-[var(--color-brand-700)]">Resumen {selected.year}</h2>
           <p className="text-[11px] text-[var(--unilabor-neutral)]">
-            {selected.semesters.map((semester) => `${semester.half === 1 ? 'Ene–Jun' : 'Jul–Dic'}: ${num(semester.quota_days + semester.adjustment_days)}`).join(' · ')}
+            {selected.semesters.map((semester) => `${semester.half === 1 ? 'Ene–Jun' : 'Jul–Dic'}: ${num(semester.quota_days + semester.adjustment_days + semester.transfer_days)}`).join(' · ')}
             {projected ? ' · proyección hasta que RH calcule las vacaciones' : ''}
           </p>
         </div>

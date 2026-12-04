@@ -5,7 +5,7 @@ import { capacityOf, cellsFor } from './dayCardLayout';
 const day = (date: string, status: DayCardDay['status']): DayCardDay => ({ date, status, amount: 1, folio: null, request_id: null });
 const semester = (over: Partial<DayCardSemester> = {}): DayCardSemester => ({
   half: 1, label: 'Ene–Jun', projected: false, eligible: true, annual_entitlement: 20, quota_days: 10, carried_in_days: 0,
-  adjustment_days: 0, used_days: 0, pending_days: 0, available_days: 10, days: [], ...over,
+  adjustment_days: 0, transfer_days: 0, used_days: 0, pending_days: 0, available_days: 10, days: [], ...over,
 });
 
 describe('tarjeta de días', () => {

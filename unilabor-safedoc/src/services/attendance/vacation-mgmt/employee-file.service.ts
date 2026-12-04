@@ -4,6 +4,8 @@ import { attendanceToday } from '../vacation-periods.service';
 import { hasActivePrivilege, loadEmployeeProfile, type EmployeeVacationProfile } from './context.service';
 import { listRequests, type RequestListItem } from './requests-query.service';
 import { loadAllotmentStatus, semesterLabel, type AllotmentStatus } from './semesters.service';
+import { loadEmployeeCollectiveDays, type EmployeeCollectiveYear } from './collective.service';
+import { listEmployeeTransfers, type AllotmentTransfer } from './transfers.service';
 import { loadYearSummaries, vacationYears, type YearSummary } from './year-summary.service';
 
 /** Ficha de vacaciones de un colaborador: derecho, cupos por semestre, solicitudes, dias y avisos. */
@@ -47,6 +49,10 @@ export interface EmployeeVacationFile {
   privileged: boolean;
   privilege: { id: number; reason: string; valid_until: string | null; granted_at: string } | null;
   allotments: SemesterAllotment[];
+  /** Dias que RH movio entre semestres (vigentes y cancelados). */
+  transfers: AllotmentTransfer[];
+  /** Dias colectivos (Semana Santa...) de los años con semestres vigentes y si descuentan de sus vacaciones. */
+  collective: EmployeeCollectiveYear[];
   requests: RequestListItem[];
   incidents: VacationIncident[];
   notices: NoticeTrace[];
@@ -75,7 +81,7 @@ export const getEmployeeVacationFile = async (employeeId: number): Promise<Emplo
       });
     }
   }
-  const [legal, privileged, privilege, requests, incidents, notices] = await Promise.all([
+  const [legal, privileged, privilege, requests, incidents, notices, transfers] = await Promise.all([
     getEmployeeVacations(employeeId),
     hasActivePrivilege(employeeId, today),
     pool.query<{ id: string; reason: string; valid_until: string | null; granted_at: Date }>(
@@ -102,8 +108,11 @@ export const getEmployeeVacationFile = async (employeeId: number): Promise<Emplo
          FROM attendance.vacation_notices WHERE employee_id = $1 ORDER BY created_at DESC LIMIT 50`,
       [employeeId],
     ),
+    listEmployeeTransfers(employeeId),
   ]);
   const iso = (value: Date | null) => (value ? value.toISOString() : null);
+  const liveYears = [...new Set(allotments.filter((item) => item.end_date >= today).map((item) => Number(item.start_date.slice(0, 4))))].sort();
+  const collective = await Promise.all(liveYears.map((year) => loadEmployeeCollectiveDays(employeeId, year)));
   const { current, years: yearList } = await vacationYears();
   const years: YearSummary[] = [];
   for (const year of yearList) {
@@ -125,6 +134,8 @@ export const getEmployeeVacationFile = async (employeeId: number): Promise<Emplo
         }
       : null,
     allotments,
+    transfers,
+    collective,
     requests: requests.data,
     incidents: incidents.rows.map((row) => ({
       id: Number(row.id),

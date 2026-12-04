@@ -172,7 +172,7 @@ export const AttendanceVacationsPage = () => {
           {tab === 'requests' ? <RequestsTab semesterId={semester.id} branchId={branchId} canManage={canManage} reloadKey={reloadKey} onChanged={changed} /> : null}
           {tab === 'calendar' ? <CalendarTab semesterId={semester.id} branchId={branchId} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} /> : null}
           {tab === 'employees' ? (
-            <EmployeesTab semesterId={semester.id} year={semester.year} branchId={branchId} canManage={canManage} canEditHireDate={canEditHireDate} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} onChanged={changed} />
+            <EmployeesTab semesterId={semester.id} year={semester.year} branchId={branchId} canEditSchedule={canEditHireDate} today={today} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} onChanged={changed} />
           ) : null}
           {tab === 'days' ? <DayCardTab semesterId={semester.id} year={semester.year} branchId={branchId} reloadKey={reloadKey} onOpenEmployee={setEmployeeId} /> : null}
           {tab === 'semesters' ? <SemestersTab semester={semester} canManage={canManage} onChanged={changed} /> : null}
@@ -186,6 +186,7 @@ export const AttendanceVacationsPage = () => {
         semesterId={semesterId ?? 0}
         today={summary?.today ?? today}
         canManage={canManage}
+        canEditHireDate={canEditHireDate}
         onClose={() => setEmployeeId(null)}
         onChanged={changed}
         onOpenRequest={setRequestId}

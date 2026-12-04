@@ -1,22 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Check, Loader2, ShieldCheck } from 'lucide-react';
-import { listEmployees, listPositionKeys } from '../../../../api/service.api-vacations';
-import { patchAttendanceEmployee } from '../../../../api/service.api-attendance-employees';
+import { Loader2, ShieldCheck } from 'lucide-react';
+import { listEmployees } from '../../../../api/service.api-vacations';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import { Pagination } from '../../../Pagination';
 import type { EmployeeSemesterRow, Paged } from '../../../../types/vacations';
-import { notifyError, notifySuccess } from '../../../../utils/notify';
-import { cardClass, iconButtonClass, inputClass, thClass } from '../../employees/ui';
-import type { SearchableOption } from '../../../SearchableSelect';
-import { PrimaryPositionField } from './PrimaryPositionField';
+import { notifyError } from '../../../../utils/notify';
+import { cardClass, inputClass, thClass } from '../../employees/ui';
+import { fmtDate } from '../vacationFormat';
+import { ScheduleAssignDrawer } from './ScheduleAssignDrawer';
 
 interface EmployeesTabProps {
   semesterId: number;
   /** Año del semestre: el saldo que se muestra es el de ese año (cada año inicia en 0). */
   year: number;
   branchId: string;
-  canManage: boolean;
-  canEditHireDate: boolean;
+  /** Puede programar turnos (Horarios): el aviso «Sin turno» abre el drawer para configurarlo. */
+  canEditSchedule: boolean;
+  today: string;
   reloadKey: number;
   onOpenEmployee: (employeeId: number) => void;
   onChanged: () => void;
@@ -37,37 +37,8 @@ export const Toggle = ({ checked, onChange, label }: { checked: boolean; onChang
   </label>
 );
 
-const HireDateCell = ({ row, editable, onSaved }: { row: EmployeeSemesterRow; editable: boolean; onSaved: () => void }) => {
-  const [value, setValue] = useState(row.hire_date ?? '');
-  const [saving, setSaving] = useState(false);
-  useEffect(() => setValue(row.hire_date ?? ''), [row.hire_date]);
-  if (!editable) return <span>{row.hire_date ? row.hire_date.split('-').reverse().join('/') : <span className="text-amber-700">Sin fecha</span>}</span>;
-  const save = async () => {
-    setSaving(true);
-    try {
-      await patchAttendanceEmployee(row.employee_id, { hire_date: value || null });
-      notifySuccess(`Fecha de ingreso de ${row.full_name} guardada.`);
-      onSaved();
-    } catch (err) {
-      notifyError(getApiErrorMessage(err, 'No se pudo guardar la fecha.'));
-    } finally {
-      setSaving(false);
-    }
-  };
-  return (
-    <div className="flex items-center gap-1" onClick={(event) => event.stopPropagation()}>
-      <input type="date" className={`${inputClass} max-w-[9rem] py-1 ${row.hire_date ? '' : 'border-amber-400'}`} value={value} onChange={(event) => setValue(event.target.value)} aria-label="Fecha de ingreso" />
-      {value !== (row.hire_date ?? '') ? (
-        <button type="button" className={iconButtonClass} title="Guardar fecha de ingreso" disabled={saving} onClick={() => void save()}>
-          {saving ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
-        </button>
-      ) : null}
-    </div>
-  );
-};
-
-/** Colaboradores del semestre: puesto principal, derecho, cupo, usado, libre, saldo del año y datos que faltan. */
-export const EmployeesTab = ({ semesterId, year, branchId, canManage, canEditHireDate, reloadKey, onOpenEmployee, onChanged }: EmployeesTabProps) => {
+/** Colaboradores del semestre: derecho, cupo, usado, libre, saldo del año y datos que faltan (puesto principal y fecha de ingreso se editan en la ficha). */
+export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, today, reloadKey, onOpenEmployee, onChanged }: EmployeesTabProps) => {
   const [search, setSearch] = useState('');
   const [missing, setMissing] = useState(false);
   const [withoutRequest, setWithoutRequest] = useState(false);
@@ -76,12 +47,7 @@ export const EmployeesTab = ({ semesterId, year, branchId, canManage, canEditHir
   const [result, setResult] = useState<(Paged<EmployeeSemesterRow> & { computed: boolean }) | null>(null);
   const [loading, setLoading] = useState(false);
   const [localReload, setLocalReload] = useState(0);
-  const [positions, setPositions] = useState<SearchableOption[]>([]);
-  useEffect(() => {
-    void listPositionKeys()
-      .then((list) => setPositions(list.map((item) => ({ value: String(item.id), label: item.label, hint: `${item.employees} con este puesto principal` }))))
-      .catch(() => setPositions([]));
-  }, [localReload]);
+  const [scheduleFor, setScheduleFor] = useState<{ id: number; name: string } | null>(null);
   const refresh = () => {
     setLocalReload((value) => value + 1);
     onChanged();
@@ -129,7 +95,6 @@ export const EmployeesTab = ({ semesterId, year, branchId, canManage, canEditHir
           <thead className="sticky top-0 z-10 bg-white shadow-[0_1px_0_rgba(0,65,106,0.08)]">
             <tr>
               <th className={thClass}>Colaborador</th>
-              <th className={thClass}>Puesto principal</th>
               <th className={thClass}>Ingreso</th>
               <th className={thClass}>Antig.</th>
               <th className={thClass}>Derecho</th>
@@ -151,27 +116,32 @@ export const EmployeesTab = ({ semesterId, year, branchId, canManage, canEditHir
                   </p>
                   <p className="text-xs text-[var(--unilabor-neutral)]">
                     {row.branch_name ?? 'Sin sucursal'}
-                    {!row.has_schedule ? <span className="ml-1 text-amber-700" title="Sin turno: se supone lunes a viernes">· sin turno</span> : null}
+                    {!row.has_schedule ? (
+                      canEditSchedule ? (
+                        <button
+                          type="button"
+                          className="ml-1 rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-semibold text-amber-800 hover:bg-amber-200"
+                          title="Sin turno: se supone lunes a viernes. Clic para configurar su turno."
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setScheduleFor({ id: row.employee_id, name: row.full_name });
+                          }}
+                        >
+                          Sin turno
+                        </button>
+                      ) : (
+                        <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-semibold text-amber-800" title="Sin turno: se supone lunes a viernes">Sin turno</span>
+                      )
+                    ) : null}
                   </p>
                 </td>
                 <td className="px-4 py-2 text-xs">
-                  <PrimaryPositionField
-                    employeeId={row.employee_id}
-                    employeeName={row.full_name}
-                    positionId={row.primary_position_id}
-                    positionLabel={row.position}
-                    options={positions}
-                    editable={canManage}
-                    onSaved={refresh}
-                  />
-                </td>
-                <td className="px-4 py-2 text-xs">
-                  <HireDateCell row={row} editable={canEditHireDate} onSaved={refresh} />
+                  {row.hire_date ? fmtDate(row.hire_date) : <span className="text-amber-700">Sin fecha</span>}
                 </td>
                 <td className="px-4 py-2 text-xs">{row.seniority_years}</td>
                 <td className="px-4 py-2 text-xs">{row.annual_entitlement}</td>
                 <td className="px-4 py-2 text-xs" title={row.projected ? 'Proyección: se fija con «Calcular vacaciones»' : undefined}>
-                  {row.quota_days + row.carried_in_days + row.adjustment_days}
+                  {row.quota_days + row.carried_in_days + row.adjustment_days + row.transfer_days}
                   {row.projected ? <span className="text-[var(--unilabor-neutral)]">*</span> : null}
                 </td>
                 <td className="px-4 py-2 text-xs">{row.used_days}</td>
@@ -182,7 +152,7 @@ export const EmployeesTab = ({ semesterId, year, branchId, canManage, canEditHir
               </tr>
             ))}
             {result && result.data.length === 0 ? (
-              <tr><td colSpan={11} className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">Sin colaboradores con estos filtros.</td></tr>
+              <tr><td colSpan={10} className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">Sin colaboradores con estos filtros.</td></tr>
             ) : null}
           </tbody>
         </table>
@@ -191,6 +161,17 @@ export const EmployeesTab = ({ semesterId, year, branchId, canManage, canEditHir
         <div className="mt-3">
           <Pagination page={result.pagination.page} totalPages={result.pagination.pages} total={result.pagination.total} pageSize={limit} onPageChange={setPage} pageSizeOptions={PAGE_SIZES} onPageSizeChange={withReset(setLimit)} />
         </div>
+      ) : null}
+      {scheduleFor ? (
+        <ScheduleAssignDrawer
+          employee={scheduleFor}
+          today={today}
+          onClose={() => setScheduleFor(null)}
+          onSaved={() => {
+            setScheduleFor(null);
+            refresh();
+          }}
+        />
       ) : null}
     </div>
   );

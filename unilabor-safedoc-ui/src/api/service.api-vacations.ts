@@ -1,5 +1,6 @@
 import api from './axios';
 import type {
+  AllotmentTransfer,
   DayCardRow,
   AccountingReport,
   CalendarMarkRow,
@@ -53,6 +54,11 @@ export const calculateYearVacations = async (year: number) =>
 export const applyCollective = async (id: number) =>
   (await api.post(`${BASE}/semesters/${id}/collective`)).data as { employees: number; vacation_days: number; company_rest_days: number; granted_days: number; skipped_existing: number };
 export const adjustAllotment = async (id: number, adjustment: number, reason: string) => (await api.post(`${BASE}/allotments/${id}/adjust`, { adjustment, reason })).data;
+/** Mueve días del cupo entre los dos semestres vigentes del mismo año (sin tope). */
+export const createAllotmentTransfer = async (body: { employee_id: number; from_semester_id: number; to_semester_id: number; days: number; reason: string }) =>
+  (await api.post(`${BASE}/allotment-transfers`, body)).data as AllotmentTransfer;
+export const cancelAllotmentTransfer = async (id: number, reason: string) =>
+  (await api.post(`${BASE}/allotment-transfers/${id}/cancel`, { reason })).data as AllotmentTransfer;
 
 export const getSummary = async (semesterId: number, branchId?: string): Promise<DashboardSummary> =>
   (await api.get(`${BASE}/summary`, { params: clean({ semester_id: semesterId, branch_id: branchId }) })).data;

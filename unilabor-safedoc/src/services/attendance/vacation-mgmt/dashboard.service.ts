@@ -115,7 +115,7 @@ export const getDashboardSummary = async (semesterId: number, branchId: number |
     pending_by_kind: pendingByKind,
     totals: {
       eligible: eligible.length,
-      quota: sum((s) => s.quota_days + s.carried_in_days + s.adjustment_days),
+      quota: sum((s) => s.quota_days + s.carried_in_days + s.adjustment_days + s.transfer_days),
       used: sum((s) => s.used_days),
       pending: sum((s) => s.pending_days),
       available: sum((s) => s.available_days),
@@ -197,6 +197,7 @@ export interface EmployeeRow {
   quota_days: number;
   carried_in_days: number;
   adjustment_days: number;
+  transfer_days: number;
   used_days: number;
   pending_days: number;
   available_days: number;
@@ -287,6 +288,7 @@ export const listEmployeesForSemester = async (filter: EmployeesFilter) => {
       quota_days: status?.quota_days ?? 0,
       carried_in_days: status?.carried_in_days ?? 0,
       adjustment_days: status?.adjustment_days ?? 0,
+      transfer_days: status?.transfer_days ?? 0,
       used_days: status?.used_days ?? 0,
       pending_days: status?.pending_days ?? 0,
       available_days: status?.available_days ?? 0,

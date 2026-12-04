@@ -6,6 +6,13 @@ import { getEmployeeVacationFile } from '../employee-file.service';
 import { loadYearSummaries } from '../year-summary.service';
 import { COLORS, P_CONTENT, P_M, createPortraitKit, longDate, shortDate } from './portrait.kit';
 
+/** Lo que paso del 1.er semestre: sobrante (+) o adelanto que se descuenta (-). */
+const carriedText = (carried: number): string => {
+  if (carried > 0) return ` + ${carried} del semestre anterior`;
+  if (carried < 0) return ` - ${-carried} adelantados en el semestre anterior`;
+  return '';
+};
+
 /**
  * Constancia anual de vacaciones (art. 81 LFT): antigüedad, días que le
  * corresponden en el año (cupos de sus dos semestres; cada año inicia en 0
@@ -45,8 +52,8 @@ export const renderCertificatePdf = async (employeeId: number, year: number): Pr
       summary.semesters.map((semester) => [
         `${semester.half === 1 ? 'Enero a junio' : 'Julio a diciembre'} ${year}`,
         semester.eligible
-          ? `Antigüedad ${semester.seniority_years} año(s) · ${semester.annual_entitlement} días al año · cupo ${semester.quota_days + semester.adjustment_days}` +
-            `${semester.carried_in_days ? ` + ${semester.carried_in_days} del semestre anterior` : ''}${semester.projected ? ' (proyección)' : ''}`
+          ? `Antigüedad ${semester.seniority_years} año(s) · ${semester.annual_entitlement} días al año · cupo ${semester.quota_days + semester.adjustment_days + semester.transfer_days}` +
+            `${carriedText(semester.carried_in_days)}${semester.projected ? ' (proyección)' : ''}`
           : 'Sin vacaciones: aún no cumple un año de servicio',
       ]),
       200,

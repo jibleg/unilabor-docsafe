@@ -61,7 +61,7 @@ export const YearSemestersTable = ({ years, currentYear }: { years: YearSummary[
                 </td>
                 <td className="px-4 py-2 text-right text-xs">{semester.seniority_years}</td>
                 <td className="px-4 py-2 text-right text-xs">{num(semester.annual_entitlement)}</td>
-                <td className="px-4 py-2 text-right text-xs">{num(semester.quota_days + semester.adjustment_days)}</td>
+                <td className="px-4 py-2 text-right text-xs">{num(semester.quota_days + semester.adjustment_days + semester.transfer_days)}</td>
                 <td className="px-4 py-2 text-right text-xs">{num(semester.carried_in_days)}</td>
                 <td className="px-4 py-2 text-right text-xs text-emerald-700">{num(semester.used_days)}</td>
                 <td className="px-4 py-2 text-right text-xs text-amber-700">{num(semester.pending_days)}</td>

@@ -92,7 +92,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
               <p><span className="block text-[10px] uppercase text-[var(--unilabor-neutral)]">Suplente</span>{detail.substitute?.full_name ?? '—'}</p>
               {detail.allotment ? (
                 <>
-                  <p><span className="block text-[10px] uppercase text-[var(--unilabor-neutral)]">Cupo semestre</span>{detail.allotment.quota_days + detail.allotment.carried_in_days + detail.allotment.adjustment_days}</p>
+                  <p><span className="block text-[10px] uppercase text-[var(--unilabor-neutral)]">Cupo semestre</span>{detail.allotment.quota_days + detail.allotment.carried_in_days + detail.allotment.adjustment_days + detail.allotment.transfer_days}</p>
                   <p><span className="block text-[10px] uppercase text-[var(--unilabor-neutral)]">Usado</span>{detail.allotment.used_days}</p>
                   <p><span className="block text-[10px] uppercase text-[var(--unilabor-neutral)]">En análisis</span>{detail.allotment.pending_days}</p>
                   <p><span className="block text-[10px] uppercase text-[var(--unilabor-neutral)]">Libre</span>{detail.allotment.available_days}</p>
@@ -169,7 +169,9 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                 </div>
                 <label className="flex items-center gap-2 text-xs">
                   <input type="checkbox" checked={advance} onChange={(event) => setAdvance(event.target.checked)} />
-                  Autorizar como adelanto si excede el cupo del semestre
+                  <span title="Lo que exceda en enero–junio se descuenta del cupo de julio–diciembre. Para darle días de más (con autorización del DG) usa «Ajustar cupo» en la ficha del colaborador.">
+                    Autorizar como adelanto si excede el cupo del semestre
+                  </span>
                 </label>
               </>
             ) : detail.resolved_at ? (
