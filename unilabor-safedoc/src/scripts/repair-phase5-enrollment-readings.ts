@@ -2,23 +2,18 @@
  * Completa las lecturas de inscripciones de Fase 5 que quedaron a medias
  * (incidencia 2026-10-06: la asignacion se cortaba en un documento reemplazado
  * o por dos avances simultaneos). Solo AGREGA lo que falta: documentos vigentes
- * del puesto sin lectura, sincroniza el plazo, avisa por SMS y refresca el
- * estado. No borra ni modifica lecturas existentes.
+ * del puesto sin lectura, sincroniza el plazo y refresca el estado (sin SMS:
+ * solo la Fase 1 avisa). No borra ni modifica lecturas existentes.
  *
  * Uso (prod, en el servidor de la app):
- *   node dist/scripts/repair-phase5-enrollment-readings.js [--dry-run] [--no-notify]
+ *   node dist/scripts/repair-phase5-enrollment-readings.js [--dry-run]
  */
 import pool from '../config/db';
 import { assignEnrollmentReadings, refreshEnrollmentReadingStatus } from '../services/rh-induction.service';
-import {
-  queueNotifyInductionReadingsAssigned,
-  waitForInductionNotificationQueue,
-} from '../services/rh-induction-notification.service';
 import { syncInductionReadingDeadlines } from '../services/rh-induction-reading-deadline.service';
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
-const notify = !args.includes('--no-notify');
 
 const main = async () => {
   const pending = await pool.query(
@@ -55,13 +50,9 @@ const main = async () => {
     const documents = docs.rows.map((doc) => ({ document_id: String(doc.document_id), title: String(doc.title) }));
     await assignEnrollmentReadings(Number(row.enrollment_id), String(row.user_id), documents, String(row.enrolled_by_user_id));
     await syncInductionReadingDeadlines({ enrollmentId: Number(row.enrollment_id) });
-    if (notify) {
-      queueNotifyInductionReadingsAssigned(Number(row.enrollment_id));
-    }
     await refreshEnrollmentReadingStatus(Number(row.enrollment_id));
     console.log(`OK ${label}`);
   }
-  await waitForInductionNotificationQueue();
 };
 
 main()

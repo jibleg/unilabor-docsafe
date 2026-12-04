@@ -142,15 +142,3 @@ export const certificate = handle('No se pudo generar tu constancia', async (req
   sendPdf(res, rendered.pdf, rendered.fileName);
 });
 
-/** Compañeros activos para elegir suplente (solo nombre). */
-export const colleagues = handle('No se pudieron cargar los compañeros', async (req, res) => {
-  const employeeId = await myEmployeeId(req);
-  const { rows } = await pool.query<{ id: string; full_name: string; position: string | null }>(
-    `SELECT e.id::text, e.full_name, COALESCE(pp.name, e.position) AS position FROM public.employees e
-       LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
-      WHERE e.is_active AND e.id <> $1 AND e.branch_id IS NOT DISTINCT FROM (SELECT branch_id FROM public.employees WHERE id = $1)
-      ORDER BY e.full_name`,
-    [employeeId],
-  );
-  res.json(rows.map((row) => ({ id: Number(row.id), full_name: row.full_name, position: row.position })));
-});

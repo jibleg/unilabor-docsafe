@@ -1,7 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { CalendarDays, FileText, Loader2, Save, SlidersHorizontal, Upload } from 'lucide-react';
+import { SLIDING_INDICATOR_CLASS, useSlidingIndicator } from '../../hooks/useSlidingIndicator';
 import { FormFieldError } from '../FormFieldError';
 import { SearchableSelect } from '../SearchableSelect';
+import { QualityModal } from '../quality/ui/QualityModal';
+import { QualityPrimaryButton } from '../quality/ui/QualityPageHeader';
+import { qGhostButton, qInput, qLabel, QUALITY, qualityGradient } from '../quality/ui/qualityStyles';
 import type { Category } from '../../types/models';
 
 export interface DocumentEditorFormData {
@@ -23,6 +28,8 @@ const TABS: Array<{ key: EditorTab; label: string; icon: typeof FileText }> = [
 
 interface DocumentEditorModalProps {
   isOpen: boolean;
+  /** Ícono del encabezado hero (por defecto, un documento). */
+  icon?: LucideIcon;
   title: string;
   subtitle: string;
   error: string | null;
@@ -54,6 +61,7 @@ interface DocumentEditorModalProps {
 
 export const DocumentEditorModal = ({
   isOpen,
+  icon = FileText,
   title,
   subtitle,
   error,
@@ -87,7 +95,9 @@ export const DocumentEditorModal = ({
   // modal no desborde en altura. Ambos paneles quedan montados (solo se ocultan)
   // para que la validación nativa del formulario siga viendo todos los campos.
   const [activeTab, setActiveTab] = useState<EditorTab>('properties');
+  const { containerRef: tabsContainerRef, indicatorRef: tabsIndicatorRef, itemRef: tabsItemRef } = useSlidingIndicator(activeTab);
   const fileInputId = useId();
+  const formId = useId();
   // La categoria se elige en un dropdown con buscador; un input oculto conserva
   // la validacion nativa (obligatorio) y avisa al formulario cuando cambia.
   const categoryInputRef = useRef<HTMLInputElement>(null);
@@ -143,304 +153,281 @@ export const DocumentEditorModal = ({
     applySelectedFile(selectedFile);
   };
 
+  const inputClass = (hasError = false) =>
+    hasError ? `${qInput} !border-rose-400/70 !bg-rose-50/60 focus:!border-rose-500 focus:!ring-rose-500/10` : qInput;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)] backdrop-blur-xl">
-        <div className="border-b border-[rgba(0,65,106,0.08)] bg-white/96 px-6 py-4">
-          <h2 className="text-lg font-bold text-[var(--color-brand-700)]">{title}</h2>
-          <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{subtitle}</p>
-          <div className="mt-3 flex gap-1.5" role="tablist" aria-label="Secciones del documento">
-            {TABS.map((tab) => {
-              const active = activeTab === tab.key;
-              const hasError = tab.key === 'properties' ? propertiesHasError : fileHasError;
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white shadow-md'
-                      : 'border-[rgba(0,65,106,0.12)] bg-white text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]'
-                  }`}
-                >
-                  <Icon size={13} /> {tab.label}
-                  {hasError ? <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-label="Con errores" /> : null}
-                </button>
-              );
-            })}
-          </div>
+    <QualityModal
+      icon={icon}
+      title={title}
+      subtitle={subtitle}
+      eyebrow="Calidad · Repositorio"
+      onClose={onClose}
+      busy={submitting}
+      widthClass="max-w-3xl"
+      footer={
+        <>
+          <button type="button" onClick={onClose} disabled={submitting} className={qGhostButton}>
+            Cancelar
+          </button>
+          <QualityPrimaryButton type="submit" form={formId} disabled={submitting || loadingCategories}>
+            {submitting ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+            {submitting ? submittingLabel : submitLabel}
+          </QualityPrimaryButton>
+        </>
+      }
+    >
+      <form id={formId} onSubmit={onSubmit} onInvalidCapture={handleInvalid} onChangeCapture={onChangeCapture} className="space-y-5">
+        <div
+          ref={tabsContainerRef}
+          className="relative inline-flex gap-1 rounded-2xl border border-white/80 bg-slate-100/70 p-1 ring-1 ring-slate-900/[0.04]"
+          role="tablist"
+          aria-label="Secciones del documento"
+        >
+          <span
+            ref={tabsIndicatorRef}
+            className={`${SLIDING_INDICATOR_CLASS} rounded-xl`}
+            style={{ background: qualityGradient(), boxShadow: `0 10px 20px -12px ${QUALITY.glow}` }}
+            aria-hidden
+          />
+          {TABS.map((tab) => {
+            const active = activeTab === tab.key;
+            const hasError = tab.key === 'properties' ? propertiesHasError : fileHasError;
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.key}
+                ref={tabsItemRef(tab.key)}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.key)}
+                className={`relative z-10 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors duration-300 ${
+                  active ? 'text-white' : 'text-slate-600 hover:text-teal-800'
+                }`}
+              >
+                <Icon size={13} /> {tab.label}
+                {hasError ? <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-label="Con errores" /> : null}
+              </button>
+            );
+          })}
         </div>
 
-        <form
-          onSubmit={onSubmit}
-          onInvalidCapture={handleInvalid}
-          onChangeCapture={onChangeCapture}
-          className="flex min-h-0 flex-1 flex-col"
-        >
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6">
-            {error && (
-              <div className="rounded-2xl border border-rose-500/20 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                {error}
-              </div>
-            )}
+        {error && (
+          <div className="myv-rise rounded-2xl border border-rose-200 bg-rose-50/80 px-4 py-3 text-sm text-rose-700">
+            {error}
+          </div>
+        )}
 
-            <div className="grid">
-            <div className={panelClass('properties')} role="tabpanel" aria-label="Propiedades" aria-hidden={activeTab !== 'properties'}>
-              <div className="md:col-span-2">
-                <label className="mb-1 block text-xs font-bold uppercase text-[var(--unilabor-neutral)]">
-                  Título del documento <span className="text-rose-300">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.title}
-                  data-value-missing="Ingresa el título del documento."
-                  {...getFieldProps('title')}
-                  className={`w-full rounded-xl border px-4 py-2.5 text-[var(--unilabor-ink)] outline-none transition-all ${
-                    titleError
-                      ? 'border-rose-500/60 bg-rose-950/20 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20'
-                      : 'border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]'
-                  }`}
-                  onChange={(event) =>
-                    setFormData((currentForm) => ({
-                      ...currentForm,
-                      title: event.target.value,
-                    }))
-                  }
-                />
-                <FormFieldError id="title-error" message={titleError} />
-              </div>
+        <div className="grid">
+          <div className={panelClass('properties')} role="tabpanel" aria-label="Propiedades" aria-hidden={activeTab !== 'properties'}>
+            <div className="md:col-span-2">
+              <label className={qLabel}>
+                Título del documento <span className="text-rose-400">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={formData.title}
+                data-value-missing="Ingresa el título del documento."
+                {...getFieldProps('title')}
+                className={inputClass(Boolean(titleError))}
+                onChange={(event) =>
+                  setFormData((currentForm) => ({
+                    ...currentForm,
+                    title: event.target.value,
+                  }))
+                }
+              />
+              <FormFieldError id="title-error" message={titleError} />
+            </div>
 
-              <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-[var(--unilabor-neutral)]">
-                  Área / Categoría <span className="text-rose-300">*</span>
-                </label>
-                <div className={categoryError ? 'rounded-xl ring-2 ring-rose-500/30' : ''}>
-                  <SearchableSelect
-                    value={formData.category_id}
-                    onChange={(value) =>
-                      setFormData((currentForm) => ({
-                        ...currentForm,
-                        category_id: value,
-                      }))
-                    }
-                    options={categories.map((category) => ({ value: String(category.id), label: category.name }))}
-                    placeholder={loadingCategories ? 'Cargando categorías...' : 'Seleccionar área...'}
-                    searchPlaceholder="Buscar área o categoría..."
-                    disabled={loadingCategories}
-                    clearable={false}
-                  />
-                </div>
-                <input
-                  ref={categoryInputRef}
-                  type="text"
-                  required
-                  tabIndex={-1}
-                  aria-hidden="true"
+            <div>
+              <label className={qLabel}>
+                Área / Categoría <span className="text-rose-400">*</span>
+              </label>
+              <div className={categoryError ? 'rounded-xl ring-2 ring-rose-500/30' : ''}>
+                <SearchableSelect
                   value={formData.category_id}
-                  // readOnly dejaria al campo fuera de la validacion nativa; el valor lo fija el dropdown.
-                  onChange={() => undefined}
-                  data-value-missing="Selecciona el área o categoría del documento."
-                  {...getFieldProps('category_id')}
-                  className="sr-only"
+                  onChange={(value) =>
+                    setFormData((currentForm) => ({
+                      ...currentForm,
+                      category_id: value,
+                    }))
+                  }
+                  options={categories.map((category) => ({ value: String(category.id), label: category.name }))}
+                  placeholder={loadingCategories ? 'Cargando categorías...' : 'Seleccionar área...'}
+                  searchPlaceholder="Buscar área o categoría..."
+                  disabled={loadingCategories}
+                  clearable={false}
                 />
-                <FormFieldError id="category_id-error" message={categoryError} />
               </div>
+              <input
+                ref={categoryInputRef}
+                type="text"
+                required
+                tabIndex={-1}
+                aria-hidden="true"
+                value={formData.category_id}
+                // readOnly dejaria al campo fuera de la validacion nativa; el valor lo fija el dropdown.
+                onChange={() => undefined}
+                data-value-missing="Selecciona el área o categoría del documento."
+                {...getFieldProps('category_id')}
+                className="sr-only"
+              />
+              <FormFieldError id="category_id-error" message={categoryError} />
+            </div>
 
-              <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-[var(--unilabor-neutral)]">
-                  Código del documento (SGC)
-                </label>
+            <div>
+              <label className={qLabel}>Código del documento (SGC)</label>
+              <input
+                type="text"
+                value={formData.code}
+                placeholder="Ej. REH-INS-001"
+                className={inputClass()}
+                onChange={(event) =>
+                  setFormData((currentForm) => ({
+                    ...currentForm,
+                    code: event.target.value,
+                  }))
+                }
+              />
+            </div>
+
+            <div>
+              <label className={qLabel}>Fecha de publicación</label>
+              <div className="relative">
+                <CalendarDays size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
-                  type="text"
-                  value={formData.code}
-                  placeholder="Ej. REH-INS-001"
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-[var(--unilabor-ink)] outline-none transition-all focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  type="date"
+                  value={formData.publish_date}
+                  className={`${inputClass()} !pl-10`}
                   onChange={(event) =>
                     setFormData((currentForm) => ({
                       ...currentForm,
-                      code: event.target.value,
+                      publish_date: event.target.value,
                     }))
                   }
                 />
               </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-[var(--unilabor-neutral)]">
-                  Fecha de publicación
-                </label>
-                <div className="relative">
-                  <CalendarDays
-                    size={16}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]"
-                  />
-                  <input
-                    type="date"
-                    value={formData.publish_date}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] py-2.5 pl-10 pr-4 text-[var(--unilabor-ink)] outline-none transition-all focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
-                    onChange={(event) =>
-                      setFormData((currentForm) => ({
-                        ...currentForm,
-                        publish_date: event.target.value,
-                      }))
-                    }
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold uppercase text-[var(--unilabor-neutral)]">
-                  Fecha de vencimiento
-                </label>
-                <div className="relative">
-                  <CalendarDays
-                    size={16}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]"
-                  />
-                  <input
-                    type="date"
-                    value={formData.expiry_date}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] py-2.5 pl-10 pr-4 text-[var(--unilabor-ink)] outline-none transition-all focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
-                    onChange={(event) =>
-                      setFormData((currentForm) => ({
-                        ...currentForm,
-                        expiry_date: event.target.value,
-                      }))
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="mb-1 block text-xs font-bold uppercase text-[var(--unilabor-neutral)]">
-                  Descripción y metadatos de búsqueda
-                </label>
-                <textarea
-                  rows={3}
-                  value={formData.description}
-                  className="w-full resize-none rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-[var(--unilabor-ink)] outline-none transition-all focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
-                  onChange={(event) =>
-                    setFormData((currentForm) => ({
-                      ...currentForm,
-                      description: event.target.value,
-                    }))
-                  }
-                />
-              </div>
-
             </div>
 
-            <div className={panelClass('file')} role="tabpanel" aria-label="Archivo PDF" aria-hidden={activeTab !== 'file'}>
-              <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.95)] p-4 md:col-span-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
-                  {fileSectionTitle}
-                </p>
-                <p className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-brand-700)]">
-                  <FileText size={16} className="text-[var(--color-brand-500)]" />
-                  {existingFileName || formData.file?.name || emptyFileStateLabel}
-                </p>
+            <div>
+              <label className={qLabel}>Fecha de vencimiento</label>
+              <div className="relative">
+                <CalendarDays size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="date"
+                  value={formData.expiry_date}
+                  className={`${inputClass()} !pl-10`}
+                  onChange={(event) =>
+                    setFormData((currentForm) => ({
+                      ...currentForm,
+                      expiry_date: event.target.value,
+                    }))
+                  }
+                />
               </div>
+            </div>
 
-              <div className="md:col-span-2">
-                <div className="mb-2 flex items-center justify-between">
-                  <label className="block text-xs font-bold uppercase text-[var(--unilabor-neutral)]">
-                    Archivo PDF {fileRequired ? <span className="text-rose-300">*</span> : null}
-                  </label>
-                  {allowRemoveSelectedFile && formData.file && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFormData((currentForm) => ({
-                          ...currentForm,
-                          file: null,
-                        }))
-                      }
-                      className="text-xs font-semibold text-[var(--color-brand-500)] transition hover:text-[var(--color-brand-700)]"
-                    >
-                      Quitar archivo
-                    </button>
-                  )}
-                </div>
+            <div className="md:col-span-2">
+              <label className={qLabel}>Descripción y metadatos de búsqueda</label>
+              <textarea
+                rows={3}
+                value={formData.description}
+                className={`${inputClass()} resize-none`}
+                onChange={(event) =>
+                  setFormData((currentForm) => ({
+                    ...currentForm,
+                    description: event.target.value,
+                  }))
+                }
+              />
+            </div>
+          </div>
 
-                <div className="rounded-2xl border border-[rgba(124,173,211,0.2)] bg-[rgba(191,212,230,0.24)] px-4 py-3 text-xs leading-6 text-[var(--color-brand-700)]">
-                  {fileSectionDescription}
-                </div>
+          <div className={panelClass('file')} role="tabpanel" aria-label="Archivo PDF" aria-hidden={activeTab !== 'file'}>
+            <div className="rounded-2xl border border-white/80 bg-teal-50/50 p-4 ring-1 ring-teal-600/10 md:col-span-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{fileSectionTitle}</p>
+              <p className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-slate-800">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-teal-600 ring-1 ring-teal-600/15">
+                  <FileText size={16} />
+                </span>
+                {existingFileName || formData.file?.name || emptyFileStateLabel}
+              </p>
+            </div>
 
-                {allowFileSelection ? (
-                  <label
-                    htmlFor={fileInputId}
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                    className={`relative mt-3 flex cursor-pointer justify-center rounded-2xl border-2 border-dashed px-6 pb-6 pt-5 transition-all ${
-                      fileError
-                        ? 'border-rose-500/30 bg-rose-50'
-                        : isDragActive
-                          ? 'border-[rgba(0,105,166,0.4)] bg-[rgba(191,212,230,0.28)] shadow-[0_16px_32px_rgba(0,65,106,0.08)]'
-                        : 'border-[rgba(0,65,106,0.16)] bg-[rgba(248,251,253,0.95)] hover:border-[rgba(124,173,211,0.4)] hover:bg-white'
-                    }`}
+            <div className="md:col-span-2">
+              <div className="mb-2 flex items-center justify-between">
+                <label className={`${qLabel} !mb-0`}>
+                  Archivo PDF {fileRequired ? <span className="text-rose-400">*</span> : null}
+                </label>
+                {allowRemoveSelectedFile && formData.file && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData((currentForm) => ({
+                        ...currentForm,
+                        file: null,
+                      }))
+                    }
+                    className="text-xs font-medium text-slate-500 transition hover:text-rose-600"
                   >
-                    <div className="space-y-2 text-center">
-                      <p className={`inline-flex items-center gap-2 text-sm ${fileError ? 'text-rose-700' : 'text-[var(--unilabor-ink)]'}`}>
-                        <Upload size={16} className="text-[var(--color-brand-500)]" />
-                        {formData.file ? (
-                          <span className="font-bold text-[var(--color-brand-700)]">{formData.file.name}</span>
-                        ) : (
-                          fileInputPlaceholder
-                        )}
-                      </p>
-                      <p className="text-xs text-[var(--unilabor-neutral)]">
-                        {isDragActive ? 'Suelta el archivo aquí para cargarlo.' : fileHint}
-                      </p>
-                    </div>
-                    <input
-                      id={fileInputId}
-                      type="file"
-                      accept=".pdf"
-                      required={fileRequired}
-                      data-value-missing="Adjunta el archivo PDF que deseas publicar."
-                      {...getFieldProps('file')}
-                      className="absolute inset-0 cursor-pointer opacity-0"
-                      onChange={(event) =>
-                        applySelectedFile(event.target.files ? event.target.files[0] : null)
-                      }
-                    />
-                  </label>
-                ) : (
-                  <div className="mt-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.95)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
-                    {fileHint}
-                  </div>
+                    Quitar archivo
+                  </button>
                 )}
-                <FormFieldError id="file-error" message={fileError} />
               </div>
-            </div>
-            </div>
-          </div>
 
-          <div className="flex justify-end gap-3 border-t border-[rgba(0,65,106,0.08)] bg-white/96 px-6 py-4">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="rounded-xl border border-[rgba(0,65,106,0.12)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || loadingCategories}
-              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {submitting ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-              {submitting ? submittingLabel : submitLabel}
-            </button>
+              <div className="rounded-2xl bg-slate-50/80 px-4 py-3 text-xs leading-6 text-slate-600 ring-1 ring-slate-900/[0.04]">
+                {fileSectionDescription}
+              </div>
+
+              {allowFileSelection ? (
+                <label
+                  htmlFor={fileInputId}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  className={`group relative mt-3 flex cursor-pointer justify-center rounded-2xl border-2 border-dashed px-6 pb-6 pt-5 transition duration-300 ${
+                    fileError
+                      ? 'border-rose-300 bg-rose-50/70'
+                      : isDragActive
+                        ? 'border-teal-400 bg-teal-50/70 shadow-[0_16px_32px_-18px_rgba(14,165,164,0.45)]'
+                        : 'border-slate-200 bg-white/60 hover:border-teal-300 hover:bg-teal-50/40'
+                  }`}
+                >
+                  <div className="space-y-2 text-center">
+                    <span
+                      className={`mx-auto flex h-11 w-11 items-center justify-center rounded-2xl ring-1 transition duration-300 group-hover:-translate-y-0.5 group-hover:scale-105 ${
+                        fileError ? 'bg-rose-50 text-rose-500 ring-rose-600/10' : 'bg-teal-50 text-teal-600 ring-teal-600/10'
+                      }`}
+                    >
+                      <Upload size={19} />
+                    </span>
+                    <p className={`text-sm ${fileError ? 'text-rose-700' : 'text-slate-700'}`}>
+                      {formData.file ? <span className="font-semibold text-slate-900">{formData.file.name}</span> : fileInputPlaceholder}
+                    </p>
+                    <p className="text-xs text-slate-500">{isDragActive ? 'Suelta el archivo aquí para cargarlo.' : fileHint}</p>
+                  </div>
+                  <input
+                    id={fileInputId}
+                    type="file"
+                    accept=".pdf"
+                    required={fileRequired}
+                    data-value-missing="Adjunta el archivo PDF que deseas publicar."
+                    {...getFieldProps('file')}
+                    className="absolute inset-0 cursor-pointer opacity-0"
+                    onChange={(event) => applySelectedFile(event.target.files ? event.target.files[0] : null)}
+                  />
+                </label>
+              ) : (
+                <div className="mt-3 rounded-2xl bg-slate-50/80 px-4 py-3 text-xs text-slate-500 ring-1 ring-slate-900/[0.04]">{fileHint}</div>
+              )}
+              <FormFieldError id="file-error" message={fileError} />
+            </div>
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+      </form>
+    </QualityModal>
   );
 };

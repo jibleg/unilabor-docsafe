@@ -23,7 +23,7 @@ interface InductionTransitionModalProps {
 }
 
 const TARGET_EXPLANATION: Record<InductionTransitionTarget, string> = {
-  5: 'Quedan inscritos en la Fase 5 con una inscripción por cada puesto, uno tras otro: inicia el primero (lecturas, plazo y SMS) y, al acreditar su cuestionario, se abre el siguiente sin descanso. Pasan a la Fase 6 solo con TODOS sus puestos acreditados.',
+  5: 'Quedan inscritos en la Fase 5 con una inscripción por cada puesto, uno tras otro: inicia el primero (lecturas y plazo) y, al acreditar su cuestionario, se abre el siguiente sin descanso. Pasan a la Fase 6 solo con TODOS sus puestos acreditados.',
   6: 'Quedan inscritos en la Fase 6 (práctica supervisada, sin lectura) por cada puesto, en el orden de la Fase 5: RH captura la práctica del puesto en curso y al acreditarla se abre la del siguiente.',
   7: 'Normalmente esta evaluación se abre sola al acreditar la Fase 6 de todos los puestos; aquí abres las que el sistema no pudo abrir. Se abre en borrador la evaluación de competencia inicial (REH-REG-003) del siguiente puesto de su ruta, con sus competencias precargadas. Al autorizarla, se abre sola la del siguiente puesto.',
 };

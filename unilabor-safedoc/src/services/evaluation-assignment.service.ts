@@ -91,7 +91,7 @@ const ASSIGNMENT_BASE_QUERY = `
 
 /** Instancia una evaluacion para una lista de colaboradores. Idempotente. */
 export interface AssignEvaluationOptions {
-  /** false = no avisar al colaborador (correo + SMS); p. ej. Induccion, que solo avisa al inicio de la fase. */
+  /** false = no avisar al colaborador (correo); p. ej. Induccion, que solo avisa por SMS al inicio de la Fase 1. */
   notify?: boolean;
 }
 
@@ -182,7 +182,7 @@ export const assignEvaluation = async (
     }
   }
 
-  // Aviso de disponibilidad (correo + SMS) fuera de las transacciones, best-effort.
+  // Aviso de disponibilidad (solo correo) fuera de las transacciones, best-effort.
   if (options.notify !== false) {
     for (const assignmentId of createdAssignmentIds) {
       await tryNotifyEvaluationAvailable(assignmentId);

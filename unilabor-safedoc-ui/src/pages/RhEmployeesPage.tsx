@@ -662,7 +662,7 @@ export const RhEmployeesPage = () => {
                     placeholder="000 000 0000"
                   />
                   <p className="mt-1 text-[10px] text-[var(--unilabor-neutral)]">
-                    10 dígitos (XXX XXX XXXX). Se usará para avisar por SMS las evaluaciones de capacitación (se antepone la lada 52).
+                    10 dígitos (XXX XXX XXXX). Se usará para avisar por SMS el inicio de la inducción (Fase 1; se antepone la lada 52).
                   </p>
                 </div>
                 <div>

@@ -1,5 +1,4 @@
 import pool from '../config/db';
-import { queueNotifyInductionReadingsAssigned } from './rh-induction-notification.service';
 import { syncInductionReadingDeadlines } from './rh-induction-reading-deadline.service';
 import { assignEnrollmentReadings, getPhaseDocuments, refreshEnrollmentReadingStatus } from './rh-induction.service';
 
@@ -8,10 +7,10 @@ import { assignEnrollmentReadings, getPhaseDocuments, refreshEnrollmentReadingSt
 //
 // Regla por fase (2-4), opcional e independiente: "Periodo de descanso antes de
 // iniciar esta fase (horas)". Al AVANZAR a la fase la inscripcion se crea de
-// inmediato con `readings_start_at = NOW() + horas`, sin lecturas ni plazo ni
-// SMS. Cuando llega esa hora, este servicio activa la inscripcion: asigna las
-// lecturas en Sala de Lectura, fija el limite de lectura desde ese momento y
-// manda el unico SMS de la fase. Corre en el cron de induccion (cada 10 min) y
+// inmediato con `readings_start_at = NOW() + horas`, sin lecturas ni plazo.
+// Cuando llega esa hora, este servicio activa la inscripcion: asigna las
+// lecturas en Sala de Lectura y fija el limite de lectura desde ese momento
+// (sin SMS: solo la Fase 1 avisa). Corre en el cron de induccion (cada 10 min) y
 // de forma lazy al consultar el progreso. Idempotente.
 // -----------------------------------------------------------------------------
 
@@ -92,7 +91,6 @@ const activateOne = async (row: DeferredRow): Promise<boolean> => {
     [row.id, row.reading_time_limit_hours ? Number(row.reading_time_limit_hours) : null],
   );
   await syncInductionReadingDeadlines({ enrollmentId: row.id });
-  queueNotifyInductionReadingsAssigned(row.id);
   await refreshEnrollmentReadingStatus(row.id);
   return true;
 };

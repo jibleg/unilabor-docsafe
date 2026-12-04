@@ -24,7 +24,7 @@ export const runInductionReadingSweep = async (): Promise<void> => {
     if (!(await tablesExist())) {
       return;
     }
-    // Descanso entre fases: activa lecturas/plazo/SMS de quien ya termino su descanso.
+    // Descanso entre fases: activa lecturas/plazo de quien ya termino su descanso.
     const activated = await activateDeferredEnrollments();
     if (activated > 0) {
       console.log(`Induccion: ${activated} inscripcion(es) terminaron su descanso y recibieron sus lecturas.`);

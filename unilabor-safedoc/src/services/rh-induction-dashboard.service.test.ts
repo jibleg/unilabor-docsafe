@@ -89,12 +89,17 @@ describe('mapRosterRow acciones y alertas', () => {
     checklist_total: 3, checklist_completed: 0, next_phase_id: 3, next_phase_published: false, next_phase_enrolled: false,
     quiz_published: true,
   };
-  it('lectura vencida -> reabrir lectura + reenviar aviso + datos de constancia', () => {
+  it('lectura vencida -> reabrir lectura + datos de constancia; sin reenviar aviso fuera de la Fase 1', () => {
     const row = mapRosterRow(dbRow, NOW);
     expect(row.stage).toBe('LECTURA_VENCIDA');
     expect(row.alerts).toContain('LECTURA_VENCIDA');
     expect(row.alerts).toContain('DATOS_CONSTANCIA');
-    expect(row.actions).toEqual(expect.arrayContaining(['REOPEN_READING', 'RESEND_NOTICE', 'COMPLETE_DATA', 'UNENROLL']));
+    expect(row.actions).toEqual(expect.arrayContaining(['REOPEN_READING', 'COMPLETE_DATA', 'UNENROLL']));
+    expect(row.actions).not.toContain('RESEND_NOTICE');
+  });
+  it('Fase 1 con lectura incompleta -> reenviar aviso SMS', () => {
+    const row = mapRosterRow({ ...dbRow, phase_number: 1 }, NOW);
+    expect(row.actions).toContain('RESEND_NOTICE');
   });
   it('aprobada sin avanzar y sin constancia -> avanzar + emitir constancia', () => {
     const row = mapRosterRow(

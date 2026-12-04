@@ -146,7 +146,6 @@ export const getMyVacations = async (): Promise<MyVacationsOverview> => (await a
 export const getMyNotices = async (): Promise<VacationNotice[]> => (await api.get('/my/vacations/notices')).data;
 export const readMyNotices = async () => (await api.post('/my/vacations/notices/read')).data;
 export const getMyCalendar = async (semesterId: number): Promise<MyCalendar> => (await api.get('/my/vacations/calendar', { params: { semester_id: semesterId } })).data;
-export const getMyColleagues = async (): Promise<Array<{ id: number; full_name: string; position: string | null }>> => (await api.get('/my/vacations/colleagues')).data;
 export const previewMine = async (body: { kind: string; add_days: string[]; remove_days: string[] }): Promise<DraftEvaluation> =>
   (await api.post('/my/vacations/preview', body)).data;
 export const submitMine = async (body: {

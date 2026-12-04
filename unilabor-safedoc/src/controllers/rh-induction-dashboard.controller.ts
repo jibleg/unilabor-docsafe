@@ -411,7 +411,7 @@ export const updatePhaseAdvanceGraceController = async (req: AuthRequest, res: R
     });
     return res.json({
       message: applied
-        ? `Descanso de ${applied} h antes de iniciar esta fase: al avanzar, las lecturas y el SMS se activan cuando termina.`
+        ? `Descanso de ${applied} h antes de iniciar esta fase: al avanzar, las lecturas se activan cuando termina.`
         : 'Sin periodo de descanso: al avanzar, las lecturas arrancan de inmediato.',
       advance_grace_hours: applied,
     });
@@ -439,7 +439,7 @@ export const startDeferredEnrollmentController = async (req: AuthRequest, res: R
     });
     return res.json({
       message: result.activated
-        ? 'Descanso terminado: lecturas asignadas, plazo iniciado y SMS enviado.'
+        ? 'Descanso terminado: lecturas asignadas y plazo iniciado.'
         : 'Descanso terminado; las lecturas se activaran en cuanto la fase tenga documentos y este publicada.',
       ...result,
     });

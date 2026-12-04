@@ -22,8 +22,9 @@ const parseArgs = (): { phaseNumber: number; dryRun: boolean } => {
   const args = process.argv.slice(2);
   const phaseIndex = args.indexOf('--phase');
   const phaseNumber = phaseIndex >= 0 ? Number.parseInt(args[phaseIndex + 1] ?? '', 10) : Number.NaN;
-  if (!Number.isInteger(phaseNumber) || phaseNumber < 1 || phaseNumber > 7) {
-    console.error('Uso: --phase <1-7> [--dry-run]');
+  // Solo la Fase 1 avisa por SMS (decision RH 2026-12-04).
+  if (phaseNumber !== 1) {
+    console.error('Uso: --phase 1 [--dry-run]  (solo la Fase 1 avisa por SMS)');
     process.exit(1);
   }
   return { phaseNumber, dryRun: args.includes('--dry-run') };

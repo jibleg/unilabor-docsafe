@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookPlus, Loader2, Search } from 'lucide-react';
+import { BookPlus, Loader2, Search, UserRound } from 'lucide-react';
 import { canExtendReader, type ExtendTarget } from '../../../../pages/QualityReadingRoomPage.helpers';
 import type {
   AcknowledgementStatus,
@@ -10,9 +10,11 @@ import type {
   ReadingAssignment,
 } from '../../../../types/models';
 import { matchesSearch } from '../../../../utils/search';
-import { DrawerShell } from '../../../attendance/schedule/DrawerShell';
 import { Pagination } from '../../../Pagination';
 import { SearchableSelect, type SearchableOption } from '../../../SearchableSelect';
+import { QualityDrawer } from '../../ui/QualityDrawer';
+import { QualityPrimaryButton } from '../../ui/QualityPageHeader';
+import { qInput, qLabel } from '../../ui/qualityStyles';
 import { ReadingBulkExtendBar } from '../ReadingBulkExtendBar';
 import { ReadingReaderRow } from '../ReadingReaderRow';
 import { ReadingStatusChips, type ChipTone, type StatusChipOption } from '../ReadingStatusChips';
@@ -157,38 +159,45 @@ export const ReadingCollaboratorDrawer = ({
   const situation = SITUATION_META[situationOf({ ...counts, due_soon: person?.counts.due_soon ?? 0 })];
 
   return (
-    <DrawerShell
+    <QualityDrawer
       open={open}
       onClose={onClose}
+      icon={UserRound}
+      eyebrow="Sala de lectura"
       widthClass="max-w-3xl"
       title={person?.full_name ?? 'Colaborador'}
       subtitle={person ? [person.position, person.area ?? NO_AREA, person.email].filter(Boolean).join(' · ') : 'Cargando…'}
     >
       {!person || readings === null ? (
-        <div className="flex justify-center py-16">
-          <Loader2 size={22} className="animate-spin text-[var(--unilabor-neutral)]" />
+        <div className="space-y-3 py-2" aria-busy="true">
+          <div className="h-24 animate-pulse rounded-2xl bg-slate-200/70" />
+          <div className="h-16 animate-pulse rounded-2xl bg-slate-200/60" />
+          <div className="h-12 animate-pulse rounded-xl bg-slate-200/50" />
+          <div className="flex justify-center pt-2">
+            <Loader2 size={20} className="animate-spin text-teal-600" />
+          </div>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-xl bg-[rgba(0,65,106,0.04)] p-3">
+          <div className="myv-rise rounded-2xl bg-gradient-to-br from-teal-50/80 to-white p-4 ring-1 ring-teal-600/10">
             <div className="flex flex-wrap items-center gap-3">
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${situation.tone}`}>{situation.label}</span>
-              <span className="text-sm font-bold tabular-nums text-[var(--color-brand-700)]">{signedRate(counts)}% firmado</span>
-              <span className="text-xs tabular-nums text-[var(--unilabor-neutral)]">
+              <span className="text-sm font-semibold tabular-nums tracking-tight text-teal-800">{signedRate(counts)}% firmado</span>
+              <span className="text-xs tabular-nums text-slate-500">
                 {counts.signed} de {counts.total} · {unsigned} sin firmar{counts.expired > 0 ? ` · ${counts.expired} vencida(s)` : ''}
               </span>
             </div>
             {counts.total > 0 ? (
-              <div className="mt-2.5 space-y-2">
+              <div className="mt-3 space-y-2">
                 <StatusStackBar counts={counts} height={10} label={person.full_name} />
                 <StatusLegend />
               </div>
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-end gap-2 rounded-xl border border-[rgba(0,65,106,0.08)] p-3">
-            <div className="min-w-[240px] flex-1 text-xs font-semibold text-[var(--unilabor-neutral)]">
-              <span className="mb-1 block">Asignarle una lectura</span>
+          <div className="myv-rise flex flex-wrap items-end gap-2 rounded-2xl border border-slate-200/70 bg-white/70 p-3.5" style={{ animationDelay: '60ms' }}>
+            <div className="min-w-[240px] flex-1">
+              <span className={qLabel}>Asignarle una lectura</span>
               <SearchableSelect
                 value={assignTarget}
                 options={assignOptions}
@@ -199,22 +208,21 @@ export const ReadingCollaboratorDrawer = ({
                 searchPlaceholder="Buscar documento…"
               />
             </div>
-            <button
-              type="button"
+            <QualityPrimaryButton
               disabled={assigning || !assignTarget}
               onClick={() => {
                 onAssign(Number(assignTarget));
                 setAssignTarget('');
               }}
-              className="inline-flex h-[42px] items-center gap-1.5 rounded-full bg-[var(--color-brand-700)] px-5 text-xs font-semibold text-white disabled:opacity-60"
+              className="h-[42px]"
             >
-              {assigning ? <Loader2 size={13} className="animate-spin" /> : <BookPlus size={13} />} Asignar
-            </button>
+              {assigning ? <Loader2 size={14} className="animate-spin" /> : <BookPlus size={14} />} Asignar
+            </QualityPrimaryButton>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative min-w-[200px] flex-1">
-              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" />
+              <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 value={search}
                 onChange={(event) => {
@@ -223,10 +231,10 @@ export const ReadingCollaboratorDrawer = ({
                 }}
                 placeholder="Buscar documento"
                 aria-label="Buscar documento"
-                className="w-full rounded-xl border border-[rgba(0,65,106,0.15)] bg-white py-1.5 pl-8 pr-3 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
+                className={`${qInput} py-2 pl-9`}
               />
             </label>
-            <span className="text-xs tabular-nums text-[var(--unilabor-neutral)]">
+            <span className="text-xs tabular-nums text-slate-500">
               {filtered.length} de {counts.total}
             </span>
           </div>
@@ -253,9 +261,9 @@ export const ReadingCollaboratorDrawer = ({
           />
 
           {counts.total === 0 ? (
-            <p className="py-8 text-center text-sm text-[var(--unilabor-neutral)]">No tiene lecturas asignadas.</p>
+            <p className="rounded-2xl bg-slate-50/70 py-8 text-center text-sm text-slate-500 ring-1 ring-slate-900/[0.03]">No tiene lecturas asignadas.</p>
           ) : filtered.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[var(--unilabor-neutral)]">Ninguna lectura coincide con el filtro.</p>
+            <p className="rounded-2xl bg-slate-50/70 py-8 text-center text-sm text-slate-500 ring-1 ring-slate-900/[0.03]">Ninguna lectura coincide con el filtro.</p>
           ) : (
             <ul className="space-y-2">
               {pageRows.map((reading) => (
@@ -279,6 +287,7 @@ export const ReadingCollaboratorDrawer = ({
 
           {filtered.length > PAGE_SIZE_OPTIONS[0]! ? (
             <Pagination
+              tone="quality"
               compact
               page={currentPage}
               totalPages={totalPages}
@@ -294,6 +303,6 @@ export const ReadingCollaboratorDrawer = ({
           ) : null}
         </div>
       )}
-    </DrawerShell>
+    </QualityDrawer>
   );
 };

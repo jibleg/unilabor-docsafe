@@ -1,10 +1,10 @@
 import cron from 'node-cron';
 import pool from '../config/db';
-import { sendGenericNotification } from './notification.service';
+import { sendEmailNotification } from './notification.service';
 
 /**
  * Scheduler in-process (node-cron) de recordatorios de servicio: avisa al
- * operador y al responsable del activo, por correo y SMS, cuando un
+ * operador y al responsable del activo, solo por correo, cuando un
  * mantenimiento o una calibracion esta por vencer (dentro de la ventana de
  * dias configurada). Idempotente por orden via `reminder_sent_at`.
  *
@@ -56,31 +56,24 @@ const formatDate = (value: string): string =>
 
 interface Recipient {
   name: string;
-  email: string | null;
-  phone: string | null;
+  email: string;
 }
 
-// Operador y responsable del activo, deduplicados y solo con algun contacto.
+// Operador y responsable del activo, deduplicados y solo con correo (sin SMS:
+// decision RH 2026-12-04).
 const collectRecipients = (row: any): Recipient[] => {
-  const raw: Recipient[] = [
-    { name: String(row.op_name ?? ''), email: row.op_email ? String(row.op_email) : null, phone: row.op_phone ? String(row.op_phone) : null },
-    { name: String(row.rs_name ?? ''), email: row.rs_email ? String(row.rs_email) : null, phone: row.rs_phone ? String(row.rs_phone) : null },
+  const raw = [
+    { name: String(row.op_name ?? ''), email: row.op_email ? String(row.op_email) : null },
+    { name: String(row.rs_name ?? ''), email: row.rs_email ? String(row.rs_email) : null },
   ];
   const seen = new Set<string>();
   const out: Recipient[] = [];
   for (const r of raw) {
-    if (!r.name && !r.email && !r.phone) {
+    if (!r.email || seen.has(r.email.toLowerCase())) {
       continue;
     }
-    if (!r.email && !r.phone) {
-      continue; // sin canal de contacto: nada que enviar
-    }
-    const key = (r.email ?? '').toLowerCase() || (r.phone ?? '');
-    if (seen.has(key)) {
-      continue;
-    }
-    seen.add(key);
-    out.push(r);
+    seen.add(r.email.toLowerCase());
+    out.push({ name: r.name, email: r.email });
   }
   return out;
 };
@@ -98,8 +91,8 @@ export const processServiceReminders = async (kind: ServiceKind): Promise<number
       SELECT o.id, o.scheduled_for, COALESCE(p.plan_code, 'VERIFICACION') AS plan_code,
              COALESCE(p.title, 'Verificacion post-reparacion') AS plan_title,
              a.asset_code, a.name AS asset_name,
-             op.full_name AS op_name, op.email AS op_email, op.phone AS op_phone,
-             rs.full_name AS rs_name, rs.email AS rs_email, rs.phone AS rs_phone
+             op.full_name AS op_name, op.email AS op_email,
+             rs.full_name AS rs_name, rs.email AS rs_email
         FROM public.${cfg.ordersTable} o
         LEFT JOIN public.${cfg.plansTable} p ON p.id = o.plan_id
         JOIN public.helpdesk_assets a ON a.id = o.asset_id
@@ -117,7 +110,7 @@ export const processServiceReminders = async (kind: ServiceKind): Promise<number
   for (const row of candidates.rows) {
     const recipients = collectRecipients(row);
     if (recipients.length === 0) {
-      // Sin contacto: no marcamos, para reintentar cuando se capture correo/telefono.
+      // Sin correo: no marcamos, para reintentar cuando se capture.
       continue;
     }
 
@@ -132,8 +125,7 @@ export const processServiceReminders = async (kind: ServiceKind): Promise<number
         `Plan ${row.plan_code}: ${row.plan_title}.\n` +
         `Como operador/responsable del equipo, coordina su atencion oportuna.\n` +
         `Consulta el detalle en SafeDoc.`;
-      const smsBody = `SafeDoc: ${cfg.label} de ${row.asset_code} programada el ${date} (plan ${row.plan_code}).`;
-      await sendGenericNotification(r, subject, emailBody, smsBody, cfg.template);
+      await sendEmailNotification(r.email, subject, emailBody, cfg.template);
     }
 
     await pool.query(`UPDATE public.${cfg.ordersTable} SET reminder_sent_at = NOW() WHERE id = $1;`, [row.id]);
@@ -162,8 +154,8 @@ export const processMaintenanceOverdue = async (): Promise<number> => {
     `
       SELECT o.id, o.order_code, o.scheduled_for, o.window_ends_on, COALESCE(p.title, 'Verificacion post-reparacion') AS plan_title,
              a.asset_code, a.name AS asset_name,
-             op.full_name AS op_name, op.email AS op_email, op.phone AS op_phone,
-             rs.full_name AS rs_name, rs.email AS rs_email, rs.phone AS rs_phone
+             op.full_name AS op_name, op.email AS op_email,
+             rs.full_name AS rs_name, rs.email AS rs_email
         FROM public.helpdesk_maintenance_orders o
         LEFT JOIN public.helpdesk_maintenance_plans p ON p.id = o.plan_id
         JOIN public.helpdesk_assets a ON a.id = o.asset_id
@@ -186,11 +178,10 @@ export const processMaintenanceOverdue = async (): Promise<number> => {
     const assetLabel = `${row.asset_code} — ${row.asset_name}`;
     const subject = `Mantenimiento VENCIDO: ${row.asset_code} (${row.order_code})`;
     for (const r of recipients) {
-      await sendGenericNotification(
-        r,
+      await sendEmailNotification(
+        r.email,
         subject,
         `Hola ${r.name},\nLa orden ${row.order_code} (${row.plan_title}) del equipo ${assetLabel} vencio el ${limit} sin registrar su ejecucion.\nRegistra el servicio o reprograma con justificacion en SafeDoc > Programa de Mantenimiento.`,
-        `SafeDoc: mantenimiento VENCIDO ${row.asset_code} (${row.order_code}), limite ${limit}.`,
         'maintenance_overdue',
       );
     }
@@ -240,11 +231,11 @@ export const processMaintenanceEscalation = async (): Promise<number> => {
     for (const r of responsibles) {
       if (r.email && !seen.has(r.email.toLowerCase())) {
         seen.add(r.email.toLowerCase());
-        recipients.push({ name: r.name ?? '', email: r.email, phone: null });
+        recipients.push({ name: r.name ?? '', email: r.email });
       }
     }
     if (coordinatorEmail && !seen.has(coordinatorEmail.toLowerCase())) {
-      recipients.push({ name: 'Coordinacion Help Desk', email: coordinatorEmail, phone: null });
+      recipients.push({ name: 'Coordinacion Help Desk', email: coordinatorEmail });
     }
     if (recipients.length === 0) {
       continue;
@@ -252,11 +243,10 @@ export const processMaintenanceEscalation = async (): Promise<number> => {
     const limit = formatDate(String(row.window_ends_on));
     const subject = `ESCALAMIENTO: activo critico ${row.asset_code} con mantenimiento vencido (${row.order_code})`;
     for (const r of recipients) {
-      await sendGenericNotification(
-        r,
+      await sendEmailNotification(
+        r.email,
         subject,
         `Hola ${r.name},\nEl activo CRITICO ${row.asset_code} — ${row.asset_name} (area ${row.area_name ?? 'N/E'}) tiene la orden ${row.order_code} (${row.plan_title}) vencida desde el ${limit}, mas de ${afterDays} dia(s).\nSe requiere intervencion: registrar el servicio, reprogramar con justificacion o poner el equipo fuera de servicio.`,
-        `SafeDoc ESCALAMIENTO: ${row.asset_code} critico, orden ${row.order_code} vencida desde ${limit}.`,
         'maintenance_escalation',
       );
     }

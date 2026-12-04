@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { YearSummary } from '../../../../types/vacations';
 import { thClass } from '../../employees/ui';
 import { WINDOW_LABELS } from '../vacationFormat';
+import { nearbyYears } from './vacationPalette';
 
 const num = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
 
@@ -12,13 +13,14 @@ const num = (value: number) => (Number.isInteger(value) ? String(value) : value.
  */
 export const YearSemestersTable = ({ years, currentYear }: { years: YearSummary[]; currentYear: number }) => {
   const [choice, setChoice] = useState<number | null>(null);
-  const selected = years.find((item) => item.year === (choice ?? currentYear)) ?? years[years.length - 1];
+  const shownYears = nearbyYears(years, currentYear);
+  const selected = shownYears.find((item) => item.year === (choice ?? currentYear)) ?? shownYears[shownYears.length - 1];
   if (!selected) return <p className="text-sm text-[var(--unilabor-neutral)]">Sin vacaciones calculadas todavía.</p>;
   return (
     <div className="space-y-2">
-      {years.length > 1 ? (
+      {shownYears.length > 1 ? (
         <div className="flex flex-wrap gap-1">
-          {years.map((item) => (
+          {shownYears.map((item) => (
             <button
               key={item.year}
               type="button"

@@ -63,7 +63,7 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
   QUALITY: [
     {
       items: [
-        { icon: LayoutDashboard, label: 'Dashboard', path: '/quality/dashboard', permission: 'QUALITY.DOCUMENTS.READ' },
+        { icon: LayoutDashboard, label: 'Principal', path: '/quality/dashboard', permission: 'QUALITY.DOCUMENTS.READ' },
         { icon: FileText, label: 'Documentos', path: '/quality/documents', permission: 'QUALITY.DOCUMENTS.READ' },
         { icon: BookOpen, label: 'Sala de lectura', path: '/quality/reading-room', permission: 'QUALITY.READING.MANAGE' },
       ],
@@ -158,7 +158,7 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
   HELPDESK: [
     {
       items: [
-        { icon: LayoutDashboard, label: 'Dashboard', path: '/helpdesk/dashboard', permission: 'HELPDESK.DASHBOARD.READ' },
+        { icon: LayoutDashboard, label: 'Principal', path: '/helpdesk/dashboard', permission: 'HELPDESK.DASHBOARD.READ' },
         { icon: UserCircle2, label: 'Mi portal', path: '/helpdesk/my-portal', permission: 'HELPDESK.SELF.TICKETS' },
       ],
     },

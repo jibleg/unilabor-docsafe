@@ -1,6 +1,6 @@
 import pool from '../../../config/db';
 import type { Queryable } from '../../../utils/transaction';
-import { sendGenericNotification } from '../../notification.service';
+import { sendEmailNotification } from '../../notification.service';
 
 /**
  * Avisos de vacaciones al colaborador dentro de la aplicacion (Mis vacaciones).
@@ -60,14 +60,13 @@ export const emailNotice = async (noticeId: number): Promise<void> => {
     );
     const info = rows[0];
     if (!info?.email) return;
-    const result = await sendGenericNotification(
-      { email: info.email, phone: null },
+    const emailSent = await sendEmailNotification(
+      info.email,
       info.title,
       `Hola ${info.full_name},\n\n${info.body}\n\nConsulta el detalle en SafeDoc, en Mis vacaciones.\n\nRecursos Humanos.`,
-      '',
       'attendance_vacation_notice',
     );
-    if (result.emailSent) await pool.query('UPDATE attendance.vacation_notices SET email_sent_at = NOW() WHERE id = $1', [noticeId]);
+    if (emailSent) await pool.query('UPDATE attendance.vacation_notices SET email_sent_at = NOW() WHERE id = $1', [noticeId]);
   } catch (error) {
     console.error('[vacaciones] correo del aviso:', error);
   }

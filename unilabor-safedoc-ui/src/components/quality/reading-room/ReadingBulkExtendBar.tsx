@@ -19,7 +19,7 @@ interface ReadingBulkExtendBarProps {
 }
 
 const actionClass =
-  'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40';
+  'inline-flex h-8 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition duration-200 enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40';
 
 /**
  * Barra de «Ampliar plazo» en lote del panel de una publicación abierta. Está
@@ -46,8 +46,8 @@ export const ReadingBulkExtendBar = ({
       : `El filtro no muestra ${unitLabel} ampliables`;
 
   return (
-    <div className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-xl bg-[rgba(0,65,106,0.04)] px-3 py-2">
-      <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-[var(--color-brand-700)]">
+    <div className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-2xl border border-white/80 bg-slate-50/70 px-3 py-2 ring-1 ring-slate-900/[0.04] backdrop-blur">
+      <span className="flex shrink-0 items-center gap-2 text-xs font-medium text-slate-700">
         <SelectToggle
           checked={allChecked}
           indeterminate={someChecked}
@@ -58,15 +58,15 @@ export const ReadingBulkExtendBar = ({
         />
         <span className="tabular-nums">Todos ({filteredEligibleCount})</span>
       </span>
-      <span className="ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--unilabor-neutral)]">
-        <CalendarClock size={13} /> Ampliar plazo:
+      <span className="ml-auto flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+        <CalendarClock size={13} className="text-teal-600" /> Ampliar plazo:
       </span>
       <button
         type="button"
         disabled={selectedCount === 0}
         onClick={() => onExtend('selected')}
         title={`Ampliar el plazo a los ${unitLabel} seleccionados`}
-        className={`${actionClass} shrink-0 border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white hover:opacity-90`}
+        className={`${actionClass} shrink-0 border-teal-600 bg-teal-600 text-white shadow-sm shadow-teal-600/25 enabled:hover:bg-teal-700`}
       >
         <span className="tabular-nums">Seleccionados ({selectedCount})</span>
       </button>
@@ -75,7 +75,7 @@ export const ReadingBulkExtendBar = ({
         disabled={expiredCount === 0}
         onClick={() => onExtend('expired')}
         title={`Ampliar el plazo a todos los vencidos ${contextLabel} (sin importar el filtro)`}
-        className={`${actionClass} shrink-0 border-rose-200 text-rose-700 hover:bg-rose-50`}
+        className={`${actionClass} shrink-0 border-rose-200 bg-white/80 text-rose-700 enabled:hover:border-rose-300 enabled:hover:bg-rose-50`}
       >
         <span className="tabular-nums">Vencidos ({expiredCount})</span>
       </button>
@@ -84,7 +84,7 @@ export const ReadingBulkExtendBar = ({
         disabled={unsignedCount === 0}
         onClick={() => onExtend('unsigned')}
         title={`Ampliar el plazo a todos los sin firmar ${contextLabel} (vencidos o no), sin importar el filtro`}
-        className={`${actionClass} shrink-0 border-[rgba(0,65,106,0.15)] text-[var(--color-brand-700)] hover:bg-[rgba(0,65,106,0.05)]`}
+        className={`${actionClass} shrink-0 border-slate-200/80 bg-white/80 text-slate-700 enabled:hover:border-teal-300 enabled:hover:bg-teal-50/60 enabled:hover:text-teal-800`}
       >
         <span className="tabular-nums">Sin firmar ({unsignedCount})</span>
       </button>

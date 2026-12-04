@@ -194,7 +194,7 @@ export const RhInductionDashboardPage = () => {
       case 'START_NOW': {
         const ok = await confirmAction(
           'Terminar el descanso ahora',
-          `${row.employee_name} está en periodo de descanso (sus lecturas se activarían ${formatDateTime(row.readings_start_at)}). Al confirmar recibe sus lecturas, su plazo empieza a contar y se le envía el SMS de la fase.`,
+          `${row.employee_name} está en periodo de descanso (sus lecturas se activarían ${formatDateTime(row.readings_start_at)}). Al confirmar recibe sus lecturas y su plazo empieza a contar.`,
           'Iniciar lectura ahora',
           'primary',
         );
@@ -230,7 +230,7 @@ export const RhInductionDashboardPage = () => {
           `Avanzar a la Fase ${row.phase_number + 1}`,
           `${row.employee_name} aprobó la Fase ${row.phase_number}. ${
             row.next_phase_published
-              ? 'Quedará inscrito con sus lecturas asignadas desde ahora y recibirá un SMS.'
+              ? 'Quedará inscrito con sus lecturas asignadas desde ahora.'
               : 'La siguiente fase sigue en borrador: quedará en espera hasta publicarla.'
           }`,
           'Avanzar',

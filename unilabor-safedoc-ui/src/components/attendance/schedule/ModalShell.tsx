@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useScrollLock } from '../../../hooks/useScrollLock';
 
 // Pila de modales abiertos: Escape solo cierra el de encima.
 const openModals: symbol[] = [];
@@ -18,6 +19,8 @@ interface ModalShellProps {
 /** Modal base con cabecera, cuerpo desplazable y pie; cierra con Escape. */
 /** Registra el panel en la pila de superpuestos: Escape solo cierra el de encima. */
 export const useEscapeStack = (onClose: () => void, busy: boolean) => {
+  // Todo superpuesto que usa la pila de Escape también bloquea el scroll de la página.
+  useScrollLock();
   const [token] = useState(() => Symbol('overlay'));
   useEffect(() => {
     openModals.push(token);

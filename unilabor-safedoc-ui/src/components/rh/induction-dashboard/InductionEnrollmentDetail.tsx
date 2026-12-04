@@ -101,7 +101,7 @@ export const InductionEnrollmentDetail = ({ row, employeeName, documents, attemp
           {documents.length === 0 ? (
             <p className="text-xs text-[var(--unilabor-neutral)]">
               {row.stage === 'EN_DESCANSO'
-                ? `Periodo de descanso: las lecturas, el plazo y el SMS se activan ${formatDateTime(row.readings_start_at)}.`
+                ? `Periodo de descanso: las lecturas y el plazo se activan ${formatDateTime(row.readings_start_at)}.`
                 : row.phase_published
                   ? 'Sin lecturas asignadas.'
                   : 'Las lecturas se asignan al publicar la fase.'}

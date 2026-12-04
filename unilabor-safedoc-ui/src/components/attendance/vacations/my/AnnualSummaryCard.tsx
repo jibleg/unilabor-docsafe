@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { YearSummary } from '../../../../types/vacations';
+import { nearbyYears } from './vacationPalette';
 
 /** Colores para el orden ocupados → dias colectivos → en espera → disponibles. */
 const SEGMENTS = [
@@ -91,7 +92,7 @@ const Donut = ({ values, total, base, hover, onHover }: DonutProps) => {
 /**
  * Tarjeta con el resumen anual de vacaciones: total de dias del año (cupos de
  * sus dos semestres) y su reparto en ocupados, en espera y disponibles. Cada
- * año inicia en 0; si hay varios años se elige con los botones.
+ * año inicia en 0; se elige entre el año vigente, el anterior y el siguiente.
  */
 export const AnnualSummaryCard = ({ years, currentYear }: { years: YearSummary[]; currentYear: number }) => {
   const [choice, setChoice] = useState<number | null>(null);
@@ -106,7 +107,8 @@ export const AnnualSummaryCard = ({ years, currentYear }: { years: YearSummary[]
     );
   }
 
-  const selected = years.find((item) => item.year === (choice ?? currentYear)) ?? years[years.length - 1]!;
+  const shownYears = nearbyYears(years, currentYear);
+  const selected = shownYears.find((item) => item.year === (choice ?? currentYear)) ?? shownYears[shownYears.length - 1]!;
   const projected = selected.semesters.some((semester) => semester.projected);
   const values: Record<SegmentKey, number> = {
     taken: selected.used_days,
@@ -120,17 +122,17 @@ export const AnnualSummaryCard = ({ years, currentYear }: { years: YearSummary[]
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
           <h2 className="text-sm font-bold text-[var(--color-brand-700)]">Resumen {selected.year}</h2>
           <p className="text-[11px] text-[var(--unilabor-neutral)]">
             {selected.semesters.map((semester) => `${semester.half === 1 ? 'Ene–Jun' : 'Jul–Dic'}: ${num(semester.quota_days + semester.adjustment_days + semester.transfer_days)}`).join(' · ')}
             {projected ? ' · proyección hasta que RH calcule las vacaciones' : ''}
           </p>
         </div>
-        {years.length > 1 ? (
-          <div className="flex flex-wrap gap-1">
-            {years.map((item) => (
+        {shownYears.length > 1 ? (
+          <div className="flex shrink-0 gap-1">
+            {shownYears.map((item) => (
               <button
                 key={item.year}
                 type="button"

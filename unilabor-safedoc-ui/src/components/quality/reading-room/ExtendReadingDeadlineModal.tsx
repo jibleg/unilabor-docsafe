@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock, Loader2, X } from 'lucide-react';
+import { CalendarClock, Loader2, Mail } from 'lucide-react';
 import { toast } from 'react-toastify';
 import {
   extendCollaboratorReadings,
@@ -10,6 +10,9 @@ import {
 import { getApiErrorMessage } from '../../../api/service.parsers';
 import type { ExtendTarget } from '../../../pages/QualityReadingRoomPage.helpers';
 import type { BulkExtendResult, BulkExtendScope } from '../../../types/models';
+import { QualityModal } from '../ui/QualityModal';
+import { QualityPrimaryButton } from '../ui/QualityPageHeader';
+import { qGhostButton, qInput, qLabel, rise } from '../ui/qualityStyles';
 
 interface ExtendReadingDeadlineModalProps {
   target: ExtendTarget;
@@ -117,71 +120,78 @@ export const ExtendReadingDeadlineModal = ({ target, onClose, onExtended }: Exte
     }
   };
 
+  const targetText =
+    target.kind === 'one'
+      ? target.reader.user_name
+      : target.kind === 'collaborator'
+        ? `${target.userName} · ${plural(target.count, 'lectura', 'lecturas')} ${COLLABORATOR_SCOPE_LABEL[target.scope]}`
+        : target.kind === 'documents'
+          ? `${plural(target.publicationIds.length, 'documento', 'documentos')} · ${plural(target.count, 'vencida', 'vencidas')}`
+          : `${plural(target.count, 'lector', 'lectores')} · ${SCOPE_LABEL[target.scope]}`;
+
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">Ampliar plazo</p>
-            <h2 className="mt-1 truncate text-lg font-bold text-[var(--color-brand-700)]">
-              {target.kind === 'one'
-                ? target.reader.user_name
-                : target.kind === 'collaborator'
-                  ? `${target.userName} · ${plural(target.count, 'lectura', 'lecturas')} ${COLLABORATOR_SCOPE_LABEL[target.scope]}`
-                  : target.kind === 'documents'
-                    ? `${plural(target.publicationIds.length, 'documento', 'documentos')} · ${plural(target.count, 'vencida', 'vencidas')}`
-                    : `${plural(target.count, 'lector', 'lectores')} · ${SCOPE_LABEL[target.scope]}`}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
-          >
-            <X size={16} />
+    <QualityModal
+      icon={CalendarClock}
+      eyebrow="Sala de lectura · Ampliar plazo"
+      title={targetText}
+      onClose={onClose}
+      busy={saving}
+      widthClass="max-w-md"
+      footer={
+        <>
+          <button type="button" onClick={onClose} disabled={saving} className={qGhostButton}>
+            {bulkResult ? 'Cerrar' : 'Cancelar'}
           </button>
-        </div>
-
-        {bulkResult ? (
-          <BulkResultSummary result={bulkResult} />
-        ) : (
-          <div className="space-y-4 overflow-y-auto px-5 py-4">
-            <div className="rounded-xl bg-[rgba(191,212,230,0.22)] px-4 py-3 text-sm text-[var(--unilabor-ink)]">
-              {reader ? (
-                <p>
-                  Lleva{' '}
-                  <span className="font-semibold">
-                    {reader.pages_seen_count} de {reader.pages_total}
-                  </span>{' '}
-                  páginas
-                  {currentDeadline
-                    ? ` y su plazo ${expired ? 'venció' : 'vence'} el ${formatDeadline(currentDeadline).replace(/\.$/, '')}`
-                    : ''}
-                  . El nuevo plazo cuenta a partir de ahora; lo que ya leyó se conserva.
-                </p>
-              ) : (
-                <p>
-                  Se ampliará el plazo de{' '}
-                  <span className="font-semibold">
-                    {target.kind === 'collaborator' || target.kind === 'documents'
-                      ? plural(target.count, 'lectura', 'lecturas')
-                      : plural(target.kind === 'bulk' ? target.count : 1, 'lector', 'lectores')}
-                  </span>
-                  . El nuevo plazo cuenta a partir de ahora y lo ya leído se conserva. Las lecturas que no se puedan
-                  ampliar se omiten y verás el motivo.
-                </p>
-              )}
-              <p className="mt-2 text-xs text-[var(--unilabor-neutral)]">
-                {reader ? 'Recibirá' : target.kind === 'collaborator' ? 'Recibirá' : 'Cada uno recibirá'} el recordatorio por correo cuando le falten 24 h o menos.
+          {bulkResult ? null : (
+            <QualityPrimaryButton onClick={() => void handleConfirm()} disabled={!canConfirm}>
+              {saving ? <Loader2 size={16} className="animate-spin" /> : <CalendarClock size={16} />}
+              Ampliar {hoursValid ? `${parsedHours} h` : 'plazo'}
+            </QualityPrimaryButton>
+          )}
+        </>
+      }
+    >
+      {bulkResult ? (
+        <BulkResultSummary result={bulkResult} />
+      ) : (
+        <div className="space-y-5">
+          <div className="myv-rise rounded-2xl bg-teal-50/70 px-4 py-3 text-sm leading-relaxed text-slate-700 ring-1 ring-teal-600/10" style={rise(0, 60)}>
+            {reader ? (
+              <p>
+                Lleva{' '}
+                <span className="font-semibold text-slate-900">
+                  {reader.pages_seen_count} de {reader.pages_total}
+                </span>{' '}
+                páginas
+                {currentDeadline
+                  ? ` y su plazo ${expired ? 'venció' : 'vence'} el ${formatDeadline(currentDeadline).replace(/\.$/, '')}`
+                  : ''}
+                . El nuevo plazo cuenta a partir de ahora; lo que ya leyó se conserva.
               </p>
-            </div>
+            ) : (
+              <p>
+                Se ampliará el plazo de{' '}
+                <span className="font-semibold text-slate-900">
+                  {target.kind === 'collaborator' || target.kind === 'documents'
+                    ? plural(target.count, 'lectura', 'lecturas')
+                    : plural(target.kind === 'bulk' ? target.count : 1, 'lector', 'lectores')}
+                </span>
+                . El nuevo plazo cuenta a partir de ahora y lo ya leído se conserva. Las lecturas que no se puedan
+                ampliar se omiten y verás el motivo.
+              </p>
+            )}
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
+              <Mail size={13} className="shrink-0 text-teal-600" />
+              {reader ? 'Recibirá' : target.kind === 'collaborator' ? 'Recibirá' : 'Cada uno recibirá'} el recordatorio por correo cuando le falten 24 h o menos.
+            </p>
+          </div>
 
-            <div>
-              <label htmlFor="extend-hours" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--color-brand-700)]">
-                Horas a partir de ahora
-              </label>
-              <div className="flex items-center gap-3">
+          <div className="myv-rise" style={rise(1, 60)}>
+            <label htmlFor="extend-hours" className={qLabel}>
+              Horas a partir de ahora
+            </label>
+            <div className="flex items-center gap-3">
+              <div className="w-28 shrink-0">
                 <input
                   id="extend-hours"
                   type="number"
@@ -190,104 +200,84 @@ export const ExtendReadingDeadlineModal = ({ target, onClose, onExtended }: Exte
                   step={1}
                   value={hours}
                   onChange={(event) => setHours(event.target.value)}
-                  className="w-28 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-500)]"
+                  className={qInput}
                 />
-                <div className="flex gap-1.5">
-                  {PRESETS.map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setHours(String(preset))}
-                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition ${
-                        parsedHours === preset
-                          ? 'bg-[var(--color-brand-700)] text-white ring-[var(--color-brand-700)]'
-                          : 'bg-white text-[var(--color-brand-700)] ring-[rgba(0,65,106,0.14)] hover:bg-[rgba(191,212,230,0.2)]'
-                      }`}
-                    >
-                      {preset} h
-                    </button>
-                  ))}
-                </div>
               </div>
-              <p className={`mt-1 h-4 text-[11px] ${shortens ? 'text-rose-700' : 'text-[var(--unilabor-neutral)]'}`}>
-                {!hoursValid || !resultingDeadline
-                  ? `Indica un número entero entre 1 y ${HOURS_MAX} horas.`
-                  : shortens
-                    ? 'Con esas horas el límite queda antes del actual: indica más horas.'
-                    : `Nuevo límite: ${formatDeadline(resultingDeadline)}`}
-              </p>
+              <div className="flex gap-1.5">
+                {PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setHours(String(preset))}
+                    className={`rounded-full px-3 py-1 text-xs font-medium ring-1 transition duration-200 hover:-translate-y-0.5 ${
+                      parsedHours === preset
+                        ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/30 ring-teal-600'
+                        : 'bg-white/80 text-slate-600 ring-slate-200 hover:bg-teal-50 hover:text-teal-700 hover:ring-teal-300'
+                    }`}
+                  >
+                    {preset} h
+                  </button>
+                ))}
+              </div>
             </div>
-
-            <div>
-              <label htmlFor="extend-note" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--color-brand-700)]">
-                Motivo (opcional)
-              </label>
-              <textarea
-                id="extend-note"
-                value={note}
-                onChange={(event) => setNote(event.target.value.slice(0, NOTE_MAX))}
-                rows={2}
-                placeholder="Ej. Estuvo de incapacidad la semana del vencimiento."
-                className="w-full resize-none rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-500)]"
-              />
-              <p className="mt-1 text-right text-[11px] text-[var(--unilabor-neutral)]">
-                {note.length}/{NOTE_MAX} · queda registrado en la auditoría
-              </p>
-            </div>
+            <p className={`mt-1.5 h-4 text-[11px] ${shortens ? 'text-rose-700' : 'text-slate-500'}`}>
+              {!hoursValid || !resultingDeadline
+                ? `Indica un número entero entre 1 y ${HOURS_MAX} horas.`
+                : shortens
+                  ? 'Con esas horas el límite queda antes del actual: indica más horas.'
+                  : `Nuevo límite: ${formatDeadline(resultingDeadline)}`}
+            </p>
           </div>
-        )}
 
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="rounded-xl border border-[rgba(0,65,106,0.14)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.2)] disabled:opacity-50"
-          >
-            {bulkResult ? 'Cerrar' : 'Cancelar'}
-          </button>
-          {bulkResult ? null : (
-            <button
-              type="button"
-              onClick={() => void handleConfirm()}
-              disabled={!canConfirm}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-brand-700)] px-4 py-2 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {saving ? <Loader2 size={14} className="animate-spin" /> : <CalendarClock size={14} />}
-              Ampliar {hoursValid ? `${parsedHours} h` : 'plazo'}
-            </button>
-          )}
+          <div className="myv-rise" style={rise(2, 60)}>
+            <label htmlFor="extend-note" className={qLabel}>
+              Motivo (opcional)
+            </label>
+            <textarea
+              id="extend-note"
+              value={note}
+              onChange={(event) => setNote(event.target.value.slice(0, NOTE_MAX))}
+              rows={2}
+              placeholder="Ej. Estuvo de incapacidad la semana del vencimiento."
+              className={`${qInput} resize-none`}
+            />
+            <p className="mt-1 text-right text-[11px] text-slate-400">
+              {note.length}/{NOTE_MAX} · queda registrado en la auditoría
+            </p>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+    </QualityModal>
   );
 };
 
 /** Detalle de un lote con omisiones: cuántos se ampliaron y por qué se omitió cada uno. */
 const BulkResultSummary = ({ result }: { result: BulkExtendResult }) => (
-  <div className="space-y-3 overflow-y-auto px-5 py-4">
+  <div className="space-y-3">
     <div className="grid grid-cols-2 gap-2">
-      <div className="rounded-xl bg-emerald-50 px-3 py-2 text-center text-emerald-800">
-        <span className="block text-lg font-bold leading-none">{result.extended.length}</span>
-        <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wide">Ampliados</span>
+      <div className="myv-rise rounded-2xl bg-emerald-50 px-3 py-3 text-center text-emerald-800 ring-1 ring-emerald-600/15" style={rise(0)}>
+        <span className="block text-2xl font-semibold leading-none tabular-nums">{result.extended.length}</span>
+        <span className="mt-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em]">Ampliados</span>
       </div>
-      <div className="rounded-xl bg-amber-50 px-3 py-2 text-center text-amber-800">
-        <span className="block text-lg font-bold leading-none">{result.skipped.length}</span>
-        <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wide">Omitidos</span>
+      <div className="myv-rise rounded-2xl bg-amber-50 px-3 py-3 text-center text-amber-800 ring-1 ring-amber-600/15" style={rise(1)}>
+        <span className="block text-2xl font-semibold leading-none tabular-nums">{result.skipped.length}</span>
+        <span className="mt-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em]">Omitidos</span>
       </div>
     </div>
     {result.extended.length > 0 ? (
-      <p className="text-xs text-[var(--unilabor-neutral)]">
-        Nuevo límite de los ampliados: {formatDeadline(new Date(result.new_deadline_at))}.
-      </p>
+      <p className="text-xs text-slate-500">Nuevo límite de los ampliados: {formatDeadline(new Date(result.new_deadline_at))}.</p>
     ) : null}
     <ul className="max-h-64 space-y-1.5 overflow-y-auto">
       {result.skipped.map((item, index) => (
-        <li key={`${item.reading_id}-${index}`} className="rounded-lg border border-[rgba(0,65,106,0.08)] px-3 py-2 text-xs">
-          <span className="block font-semibold text-[var(--color-brand-700)]">
+        <li
+          key={`${item.reading_id}-${index}`}
+          className="myv-rise rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs transition-colors hover:bg-amber-50/40"
+          style={rise(Math.min(index, 12), 120, 40)}
+        >
+          <span className="block font-semibold text-slate-800">
             {[item.publication_title, item.user_name].filter(Boolean).join(' · ') || `Lectura ${item.reading_id}`}
           </span>
-          <span className="text-[var(--unilabor-neutral)]">{item.reason}</span>
+          <span className="text-slate-500">{item.reason}</span>
         </li>
       ))}
     </ul>

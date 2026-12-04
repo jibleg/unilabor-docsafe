@@ -2,7 +2,7 @@ import pool from '../config/db';
 import { toIsoDateTime } from '../utils/date-serialization';
 import { withTransaction } from '../utils/transaction';
 import { issueCertificateForAssignment } from './certificate-issuance.service';
-import { notifyInductionReadingsAssigned } from './rh-induction-notification.service';
+import { inductionPhaseSendsSms, notifyInductionReadingsAssigned } from './rh-induction-notification.service';
 import { authorizeInductionRetry } from './rh-induction-retry.service';
 import type { InductionRetryResult } from './rh-induction-retry.service';
 
@@ -242,7 +242,7 @@ export interface ResendReadingNoticeResult {
   reading_deadline_at: string | null;
 }
 
-/** Reenvia el aviso SMS de lecturas asignadas (antes: CLI notify:induction-readings). */
+/** Reenvia el aviso SMS de lecturas asignadas. Solo la Fase 1 avisa por SMS (decision RH 2026-12-04). */
 export const resendReadingNotice = async (enrollmentId: number): Promise<ResendReadingNoticeResult> => {
   const result = await pool.query(
     `SELECT e.id, e.employee_id, e.reading_completed_at, e.evaluation_assignment_id, e.reading_deadline_at,
@@ -257,6 +257,9 @@ export const resendReadingNotice = async (enrollmentId: number): Promise<ResendR
     throwCoded('RH_INDUCTION_ENROLLMENT_NOT_FOUND', 'La inscripcion no existe.');
   }
   const row = result.rows[0];
+  if (!inductionPhaseSendsSms(Number(row.phase_number))) {
+    throwCoded('RH_INDUCTION_NOTICE_NOT_APPLICABLE', 'Solo la Fase 1 avisa al colaborador por SMS.');
+  }
   if (!row.published_at || Number(row.reading_total ?? 0) === 0) {
     throwCoded('RH_INDUCTION_NOTICE_NOT_APPLICABLE', 'La fase no esta publicada o el inscrito no tiene lecturas asignadas.');
   }

@@ -6,6 +6,7 @@ import { Pagination } from '../../../Pagination';
 import { formatStamp } from '../../../../pages/QualityReadingRoomPage.helpers';
 import { ReadingStatusChips, type ChipTone, type StatusChipOption } from '../ReadingStatusChips';
 import { SelectToggle } from '../SelectToggle';
+import { qCard, qChip, qInput, qualityGradient, rise } from '../../ui/qualityStyles';
 import { StatusLegend, StatusStackBar } from './StatusStackBar';
 import { openCount, signedRate } from './readingBoard.helpers';
 
@@ -44,6 +45,8 @@ const SORTS: Array<{ value: SortKey; label: string }> = [
 ];
 
 const PAGE_SIZE_OPTIONS = [30, 50, 70];
+const ROW_STAGGER = 12;
+const selectClass = `${qInput} w-auto py-2 pr-8 font-medium text-slate-700`;
 
 const compare: Record<SortKey, (left: BoardDocument, right: BoardDocument) => number> = {
   attention: (left, right) =>
@@ -114,7 +117,7 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <label className="relative min-w-[220px] max-w-md flex-1">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" />
+          <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             value={search}
             onChange={(event) => {
@@ -123,14 +126,14 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
             }}
             placeholder="Buscar documento"
             aria-label="Buscar documento"
-            className="w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white py-2 pl-9 pr-9 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
+            className={`${qInput} py-2 pl-10 pr-9`}
           />
           <button
             type="button"
             onClick={() => setSearch('')}
             title="Limpiar búsqueda"
             aria-label="Limpiar búsqueda"
-            className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--unilabor-neutral)] hover:bg-[rgba(0,65,106,0.05)] ${search ? '' : 'invisible'}`}
+            className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition hover:bg-teal-50 hover:text-teal-700 ${search ? '' : 'invisible'}`}
           >
             <X size={14} />
           </button>
@@ -142,7 +145,7 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
             resetPage();
           }}
           aria-label="Estado de la publicación"
-          className="rounded-xl border border-[rgba(0,65,106,0.15)] bg-white px-3 py-2 text-sm text-[var(--color-brand-700)]"
+          className={selectClass}
         >
           {PUBLICATION_FILTERS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -154,7 +157,7 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
           value={sort}
           onChange={(event) => setSort(event.target.value as SortKey)}
           aria-label="Ordenar documentos"
-          className="rounded-xl border border-[rgba(0,65,106,0.15)] bg-white px-3 py-2 text-sm text-[var(--color-brand-700)]"
+          className={selectClass}
         >
           {SORTS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -178,8 +181,8 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
       />
 
       {selecting ? (
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-xl bg-rose-50/70 px-3 py-2">
-          <label className="flex shrink-0 items-center gap-2 text-xs font-semibold text-[var(--color-brand-700)]">
+        <div className="myv-rise flex flex-nowrap items-center gap-2 overflow-x-auto rounded-2xl bg-rose-50/70 px-3.5 py-2.5 ring-1 ring-rose-600/10 backdrop-blur">
+          <label className="flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-700">
             <SelectToggle
               checked={allChecked}
               indeterminate={visibleSelected > 0 && !allChecked}
@@ -190,7 +193,7 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
             />
             <span className="tabular-nums">Todos ({visibleEligibleIds.length})</span>
           </label>
-          <span className="ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--unilabor-neutral)]">
+          <span className="ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-500">
             <CalendarClock size={13} /> Ampliar plazo:
           </span>
           <button
@@ -198,7 +201,8 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
             disabled={selectedIds.length === 0}
             onClick={() => onExtendExpired(selectedIds, readingsOf(selectedIds))}
             title="Ampliar las vencidas de los documentos seleccionados"
-            className={`${actionClass} border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white hover:opacity-90`}
+            className={`${actionClass} border-transparent text-white shadow-[0_6px_16px_-8px_rgba(13,148,136,0.7)] enabled:hover:-translate-y-0.5 enabled:hover:brightness-110`}
+            style={{ background: qualityGradient() }}
           >
             Seleccionados ({selectedIds.length} · {readingsOf(selectedIds)} venc.)
           </button>
@@ -207,7 +211,7 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
             disabled={visibleEligibleIds.length === 0}
             onClick={() => onExtendExpired(visibleEligibleIds, readingsOf(visibleEligibleIds))}
             title="Ampliar las vencidas de todos los documentos que muestra el filtro"
-            className={`${actionClass} border-rose-200 bg-white text-rose-700 hover:bg-rose-50`}
+            className={`${actionClass} border-rose-200 bg-white/80 text-rose-700 enabled:hover:border-rose-300 enabled:hover:bg-rose-50`}
           >
             Todos los vencidos ({readingsOf(visibleEligibleIds)})
           </button>
@@ -215,19 +219,21 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
       ) : null}
 
       {visible.length === 0 ? (
-        <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-5 py-8 text-center">
-          <BookOpen className="mx-auto text-[var(--color-brand-500)]" size={28} />
-          <p className="mt-2 text-sm text-[var(--unilabor-neutral)]">
+        <div className={`${qCard} myv-rise flex flex-col items-center px-5 py-10 text-center`}>
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 ring-1 ring-teal-600/10">
+            <BookOpen size={26} />
+          </span>
+          <p className="mt-3 text-sm text-slate-500">
             {documents.length === 0 ? 'Todavía no hay documentos publicados a lectura.' : 'Ningún documento coincide con los filtros.'}
           </p>
         </div>
       ) : (
-        <ul className="grid gap-2">
-          {pageRows.map((doc) => {
+        <ul className="grid gap-2.5">
+          {pageRows.map((doc, index) => {
             const extendable = canExtendExpired(doc);
             const selected = selectedSet.has(doc.publication_id);
             return (
-              <li key={doc.publication_id} className="flex items-center gap-3">
+              <li key={doc.publication_id} className="myv-rise flex items-center gap-3" style={rise(Math.min(index, ROW_STAGGER), 40, 35)}>
                 {selecting ? (
                   <SelectToggle
                     checked={selected}
@@ -241,37 +247,38 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
                   type="button"
                   onClick={() => onOpen(doc.publication_id)}
                   title="Ver y gestionar a los lectores de este documento"
-                  className={`grid min-w-0 flex-1 grid-cols-1 items-center gap-x-4 gap-y-2 rounded-2xl border bg-white/92 px-4 py-3 text-left shadow-sm transition hover:border-[var(--color-brand-300)] hover:shadow-md md:grid-cols-[minmax(0,2fr)_minmax(160px,1.3fr)_auto_auto] ${
-                    selected ? 'border-[var(--color-brand-300)] ring-1 ring-[var(--color-brand-300)]' : 'border-[rgba(0,65,106,0.08)]'
+                  className={`group grid min-w-0 flex-1 grid-cols-1 items-center gap-x-4 gap-y-2 rounded-2xl border bg-white/70 px-4 py-3 text-left ring-1 backdrop-blur-xl shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-20px_rgba(15,23,42,0.2)] transition duration-200 hover:-translate-y-0.5 hover:border-teal-300/70 hover:bg-white hover:shadow-[0_14px_30px_-18px_rgba(13,148,136,0.4)] md:grid-cols-[minmax(0,2fr)_minmax(160px,1.3fr)_auto_auto] ${
+                    selected ? 'border-teal-300 ring-teal-500/40' : 'border-white/80 ring-slate-900/[0.04]'
                   }`}
                 >
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">
-                      <span className="truncate font-semibold text-[var(--color-brand-700)]">{doc.title}</span>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${doc.status === 'open' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
+                      <span className="truncate font-semibold tracking-tight text-slate-800 transition-colors group-hover:text-teal-800">{doc.title}</span>
+                      <span className={`${qChip} shrink-0 ring-1 ${doc.status === 'open' ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/15' : 'bg-slate-100 text-slate-600 ring-slate-500/15'}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${doc.status === 'open' ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden />
                         {doc.status === 'open' ? 'Abierta' : 'Cerrada'}
                       </span>
                     </span>
-                    <span className="mt-0.5 block truncate text-[11px] text-[var(--unilabor-neutral)]">
+                    <span className="mt-0.5 block truncate text-[11px] text-slate-500">
                       {doc.pages_total} pág. · mín. {doc.min_seconds_per_page} s/pág · publicada {formatStamp(doc.published_at)}
                       {doc.published_by_name ? ` por ${doc.published_by_name}` : ''}
                     </span>
                   </span>
                   <span className="flex items-center gap-2">
-                    {doc.counts.total > 0 ? <StatusStackBar counts={doc.counts} height={8} label={doc.title} /> : <span className="text-xs text-[var(--unilabor-neutral)]">Sin lectores</span>}
-                    <span className="w-20 shrink-0 text-right text-[11px] font-semibold tabular-nums text-[var(--color-brand-700)]">
+                    {doc.counts.total > 0 ? <StatusStackBar counts={doc.counts} height={8} label={doc.title} /> : <span className="text-xs text-slate-400">Sin lectores</span>}
+                    <span className="w-20 shrink-0 text-right text-[11px] font-semibold tabular-nums text-teal-700">
                       {doc.counts.signed}/{doc.counts.total} · {signedRate(doc.counts)}%
                     </span>
                   </span>
                   <span className="flex flex-wrap gap-1.5 md:justify-end">
                     {doc.counts.expired > 0 ? (
-                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-rose-800">{doc.counts.expired} venc.</span>
+                      <span className={`${qChip} bg-rose-50 font-semibold tabular-nums text-rose-700 ring-1 ring-rose-600/15`}>{doc.counts.expired} venc.</span>
                     ) : null}
                     {doc.counts.due_soon > 0 ? (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-amber-800">{doc.counts.due_soon} por vencer</span>
+                      <span className={`${qChip} bg-amber-50 font-semibold tabular-nums text-amber-700 ring-1 ring-amber-600/15`}>{doc.counts.due_soon} por vencer</span>
                     ) : null}
                   </span>
-                  <ChevronRight size={15} className="hidden text-[var(--unilabor-neutral)] md:block" />
+                  <ChevronRight size={15} className="hidden text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-teal-600 md:block" />
                 </button>
               </li>
             );
@@ -281,6 +288,7 @@ export const ReadingDocumentsPanel = ({ documents, onOpen, onExtendExpired, sele
 
       {visible.length > PAGE_SIZE_OPTIONS[0]! ? (
         <Pagination
+          tone="quality"
           page={currentPage}
           totalPages={totalPages}
           total={visible.length}

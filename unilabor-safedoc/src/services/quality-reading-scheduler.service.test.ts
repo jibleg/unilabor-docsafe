@@ -4,14 +4,14 @@ vi.mock('../config/db', () => ({
   default: { query: vi.fn() },
 }));
 vi.mock('./notification.service', () => ({
-  sendGenericNotification: vi.fn(),
+  sendEmailNotification: vi.fn(),
 }));
 vi.mock('./quality-reading.service', () => ({
   expireOverdueReadings: vi.fn(),
 }));
 
 import pool from '../config/db';
-import { sendGenericNotification } from './notification.service';
+import { sendEmailNotification } from './notification.service';
 import { expireOverdueReadings } from './quality-reading.service';
 import {
   runQualityReadingSchedulerTick,
@@ -19,7 +19,7 @@ import {
 } from './quality-reading-scheduler.service';
 
 const mockedQuery = pool.query as unknown as ReturnType<typeof vi.fn>;
-const mockedNotify = sendGenericNotification as unknown as ReturnType<typeof vi.fn>;
+const mockedNotify = sendEmailNotification as unknown as ReturnType<typeof vi.fn>;
 const mockedExpire = expireOverdueReadings as unknown as ReturnType<typeof vi.fn>;
 
 const NOW = new Date('2026-07-22T12:00:00Z');
@@ -27,7 +27,6 @@ const NOW = new Date('2026-07-22T12:00:00Z');
 const pendingRow = {
   id: 42,
   email: 'lector@unilabor.mx',
-  phone: '5512345678',
   user_name: 'Ada Lovelace',
   document_title: 'Procedimiento de control de documentos',
   deadline_at: '2026-07-22T20:00:00Z',
@@ -44,12 +43,12 @@ describe('sendPendingReminders', () => {
     mockedQuery
       .mockResolvedValueOnce({ rows: [pendingRow] }) // busqueda
       .mockResolvedValueOnce({ rows: [] }); // marcado
-    mockedNotify.mockResolvedValueOnce({ emailSent: true, smsSent: false });
+    mockedNotify.mockResolvedValueOnce(true);
 
     expect(await sendPendingReminders(NOW)).toBe(1);
 
     const [recipient, subject] = mockedNotify.mock.calls[0];
-    expect(recipient).toEqual({ email: 'lector@unilabor.mx', phone: '5512345678' });
+    expect(recipient).toBe('lector@unilabor.mx');
     expect(subject).toContain('SGC');
     // El marcado ocurre DESPUES del envio.
     expect(mockedQuery.mock.calls[1][0]).toContain('reminder_sent_at');
@@ -70,7 +69,7 @@ describe('sendPendingReminders', () => {
       .mockResolvedValueOnce({ rows: [] });
     mockedNotify
       .mockRejectedValueOnce(new Error('SMTP caido'))
-      .mockResolvedValueOnce({ emailSent: true, smsSent: false });
+      .mockResolvedValueOnce(true);
 
     expect(await sendPendingReminders(NOW)).toBe(1);
     expect(mockedNotify).toHaveBeenCalledTimes(2);
@@ -96,7 +95,7 @@ describe('runQualityReadingSchedulerTick', () => {
       .mockResolvedValueOnce({ rows: [{ exists: true }] })
       .mockResolvedValueOnce({ rows: [pendingRow] })
       .mockResolvedValueOnce({ rows: [] });
-    mockedNotify.mockResolvedValueOnce({ emailSent: true, smsSent: false });
+    mockedNotify.mockResolvedValueOnce(true);
     mockedExpire.mockResolvedValueOnce(3);
 
     expect(await runQualityReadingSchedulerTick(NOW)).toEqual({ reminders: 1, expired: 3 });

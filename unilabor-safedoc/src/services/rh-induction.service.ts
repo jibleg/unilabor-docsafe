@@ -3,6 +3,7 @@ import { withTransaction } from '../utils/transaction';
 import { assignEvaluation } from './evaluation-assignment.service';
 import { assignReaders, getPublicationById, publishReading } from './quality-reading.service';
 import {
+  inductionPhaseSendsSms,
   queueNotifyInductionReadingsAssigned,
   tryNotifyInductionPhaseReady,
 } from './rh-induction-notification.service';
@@ -448,7 +449,7 @@ export interface RhInductionPhasePublishResult {
   deadlines_updated: number;
   /** Fecha limite resultante (ISO); null si la fase no tiene limite de lectura. */
   reading_deadline_at: string | null;
-  /** Colaboradores a los que se encolo el aviso por correo + SMS. */
+  /** Colaboradores a los que se encolo el aviso por SMS (solo Fase 1). */
   notified: number;
 }
 
@@ -524,8 +525,8 @@ export const publishInductionPhase = async (phaseId: number, userId: string): Pr
 
   // Inscritos sin examen abierto: a los que estaban en espera se les asignan
   // sus lecturas; a TODOS los que aun no terminan de leer (incluidos los que ya
-  // traian lecturas de antes) se les fija la fecha limite desde este momento y
-  // se les avisa por correo + SMS. La Fase 6 no lleva lectura.
+  // traian lecturas de antes) se les fija la fecha limite desde este momento;
+  // solo en la Fase 1 se les avisa por SMS. La Fase 6 no lleva lectura.
   let readingsAssigned = 0;
   let deadlinesUpdated = 0;
   let notified = 0;
@@ -589,8 +590,10 @@ export const publishInductionPhase = async (phaseId: number, userId: string): Pr
         if (deadline && !readingDeadlineAt) {
           readingDeadlineAt = new Date(deadline).toISOString();
         }
-        queueNotifyInductionReadingsAssigned(enrollmentId);
-        notified += 1;
+        if (inductionPhaseSendsSms(phaseNumber)) {
+          queueNotifyInductionReadingsAssigned(enrollmentId);
+          notified += 1;
+        }
       }
       // Los acuses de Sala de Lectura deben vencer junto con la inscripcion,
       // no con el plazo por defecto de su publicacion.
@@ -726,7 +729,7 @@ export interface EnrollEmployeeOptions {
   /** Inscripcion aprobada de la fase anterior que origino este avance automatico. */
   advancedFromEnrollmentId?: number | null;
   /**
-   * Periodo de descanso (horas) antes de activar lecturas/plazo/SMS. Solo lo
+   * Periodo de descanso (horas) antes de activar lecturas/plazo. Solo lo
    * pasan los avances entre fases; 0/undefined = arranque inmediato.
    */
   graceHours?: number | null;
@@ -843,7 +846,7 @@ export const enrollEmployeeInPhase = async (
   // config de la fase no mueven inscripciones existentes). Solo aplica cuando
   // la fase lleva lectura y ya esta publicada (en borrador arranca al publicar).
   // Descanso entre fases: la inscripcion existe desde ya, pero lecturas, plazo
-  // y SMS se activan cuando termina (cron de induccion / auto-sanado).
+  // se activan cuando termina (cron de induccion / auto-sanado).
   const deferredHours =
     phasePublished && documents.length > 0 && options.graceHours && options.graceHours > 0 ? Math.floor(options.graceHours) : null;
   const readingDeadlineHours =
@@ -876,7 +879,7 @@ export const enrollEmployeeInPhase = async (
     await assignEnrollmentReadings(enrollmentId, employeeUserId, documents, userId);
     await syncInductionReadingDeadlines({ enrollmentId });
     if (documents.length > 0) {
-      // Aviso al colaborador (correo + SMS) con sus documentos y fecha limite.
+      // Aviso al colaborador por SMS (solo Fase 1; la cola lo filtra) con sus documentos y fecha limite.
       queueNotifyInductionReadingsAssigned(enrollmentId);
     }
   }

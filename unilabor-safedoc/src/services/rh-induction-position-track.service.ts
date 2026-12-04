@@ -1,6 +1,5 @@
 import pool from '../config/db';
 import { withTransaction } from '../utils/transaction';
-import { queueNotifyInductionReadingsAssigned, queueNotifyPracticalStarted } from './rh-induction-notification.service';
 import {
   evaluationModeForPhase,
   loadCourseEvaluationState,
@@ -30,7 +29,7 @@ import {
 // Ruta por puesto de las Fases 5 y 6 (decision RH 2026-10-07).
 //
 // Al entrar a la fase se crea UNA inscripcion por cada puesto elegible del
-// colaborador. En la Fase 5 la primera se activa (lecturas, plazo, SMS) y las
+// colaborador. En la Fase 5 la primera se activa (lecturas, plazo) y las
 // demas quedan EN COLA; al acreditar un puesto se activa el siguiente sin
 // descanso. En la Fase 6 (decision RH 2026-11-12) se activan TODAS a la vez:
 // solo queda en cola el puesto que aun no puede activarse (sin habilitar o
@@ -192,7 +191,7 @@ const loadEmployeeUserId = async (employeeId: number): Promise<string | null> =>
   return result.rows[0]?.user_id ? String(result.rows[0].user_id) : null;
 };
 
-/** Activa una inscripcion en cola: curso del puesto, plazo de lectura, lecturas, SMS (Fase 5) o practica lista (Fase 6). */
+/** Activa una inscripcion en cola: curso del puesto, plazo de lectura y lecturas (Fase 5) o practica lista (Fase 6). */
 const activateEnrollment = async (
   enrollmentId: number,
   phase: TrackPhaseInfo,
@@ -202,7 +201,7 @@ const activateEnrollment = async (
 ): Promise<boolean> => {
   const readingHours = phase.phase_number === 5 && phase.reading_time_limit_hours ? phase.reading_time_limit_hours : null;
   // El UPDATE condicionado a QUEUED es el candado: si otro proceso (gancho y
-  // cron a la vez) ya la activo, este no repite lecturas ni SMS.
+  // cron a la vez) ya la activo, este no repite lecturas.
   const updated = await pool.query(
     `UPDATE public.rh_induction_enrollments
         SET queue_status = 'ACTIVE', activated_at = NOW(), training_course_id = $2,
@@ -215,13 +214,10 @@ const activateEnrollment = async (
   if ((updated.rowCount ?? 0) === 0) {
     return false;
   }
+  // Sin SMS: solo la Fase 1 avisa al colaborador (decision RH 2026-12-04).
   if (phase.phase_number === 5) {
     await assignEnrollmentReadings(enrollmentId, employeeUserId, check.documents, actorUserId);
     await syncInductionReadingDeadlines({ enrollmentId });
-    queueNotifyInductionReadingsAssigned(enrollmentId);
-  } else {
-    // Fase 6: aviso al colaborador de que inicia la practica supervisada de este puesto.
-    queueNotifyPracticalStarted(enrollmentId);
   }
   await refreshEnrollmentReadingStatus(enrollmentId);
   return true;

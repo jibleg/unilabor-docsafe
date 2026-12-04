@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   Camera,
@@ -24,6 +25,11 @@ import { useAuthStore } from '../store/useAuthStore';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
 import { normalizeRole } from '../utils/roles';
 import { useUserAvatar } from '../hooks/useUserAvatar';
+import { useScrollLock } from '../hooks/useScrollLock';
+import { moduleGradient, moduleVisuals } from '../components/brand/moduleVisuals';
+
+// Acento por defecto (azul institucional) cuando no hay módulo activo.
+const DEFAULT_ACCENT = { from: '#1e73b4', to: '#00416a', glow: 'rgba(30,115,180,0.35)' };
 
 interface PasswordRule {
   label: string;
@@ -69,18 +75,18 @@ const getPasswordStrengthLabel = (score: number): string => {
 
 const getPasswordStrengthColor = (score: number): string => {
   if (score <= 1) {
-    return 'bg-[linear-gradient(90deg,#fda4af_0%,#fb7185_100%)]';
+    return 'bg-[linear-gradient(90deg,#fda4af_0%,#f43f5e_100%)]';
   }
   if (score === 2) {
-    return 'bg-[linear-gradient(90deg,#f9c98b_0%,#f59e0b_100%)]';
+    return 'bg-[linear-gradient(90deg,#fcd34d_0%,#f59e0b_100%)]';
   }
   if (score === 3) {
-    return 'bg-[linear-gradient(90deg,#c9dff0_0%,#7cadd3_100%)]';
+    return 'bg-[linear-gradient(90deg,#7dd3fc_0%,#0ea5e9_100%)]';
   }
   if (score === 4) {
-    return 'bg-[linear-gradient(90deg,#7cadd3_0%,#0069a6_100%)]';
+    return 'bg-[linear-gradient(90deg,#6ee7b7_0%,#10b981_100%)]';
   }
-  return 'bg-[linear-gradient(90deg,#00416a_0%,#0069a6_58%,#7cadd3_100%)]';
+  return 'bg-[linear-gradient(90deg,#34d399_0%,#059669_100%)]';
 };
 
 const loadImageFromBlob = (blob: Blob): Promise<HTMLImageElement> =>
@@ -144,6 +150,8 @@ const buildAvatarFile = async (blob: Blob): Promise<File> => {
 export const ProfilePage = () => {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
+  const activeModule = useAuthStore((state) => state.activeModule);
+  const accent = activeModule ? moduleVisuals[activeModule] : DEFAULT_ACCENT;
   const { avatarUrl, loading: avatarLoading } = useUserAvatar();
 
   const [newPassword, setNewPassword] = useState('');
@@ -154,6 +162,7 @@ export const ProfilePage = () => {
 
   const [avatarSubmitting, setAvatarSubmitting] = useState(false);
   const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
+  useScrollLock(isCameraModalOpen);
   const [cameraLoading, setCameraLoading] = useState(false);
   const [capturingFromCamera, setCapturingFromCamera] = useState(false);
 
@@ -418,8 +427,24 @@ export const ProfilePage = () => {
     }
   };
 
+  const accentVars = {
+    '--accent-from': accent.from,
+    '--accent-to': accent.to,
+    '--accent-glow': accent.glow,
+  } as CSSProperties;
+  const accentGradient = moduleGradient(accent, 135);
+  const glassButton =
+    'inline-flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/30 backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/25 disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-50';
+  const card =
+    'rounded-2xl border border-white/80 bg-white/70 p-6 ring-1 ring-slate-900/[0.04] backdrop-blur-xl shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_36px_-20px_rgba(15,23,42,0.18)]';
+  const infoTile = 'group rounded-xl border border-slate-200/70 bg-white/60 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300/80 hover:bg-white/90';
+  const tileLabel = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500';
+  const passwordInput =
+    'w-full rounded-xl border border-slate-200/80 bg-white/80 py-2.5 pl-10 pr-11 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[var(--accent-from)] focus:ring-4 focus:ring-[var(--accent-glow)]';
+  const eyeButton = 'absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-[var(--accent-to)]';
+
   return (
-    <>
+    <div style={accentVars}>
       <input
         ref={fileInputRef}
         type="file"
@@ -437,14 +462,18 @@ export const ProfilePage = () => {
       />
 
       <div className="space-y-6">
-        <section className="relative overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-[linear-gradient(135deg,#ffffff_0%,#eef5fa_56%,#dbe8f2_100%)] p-6 shadow-2xl shadow-[rgba(0,65,106,0.1)] backdrop-blur-xl lg:p-8">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[rgba(124,173,211,0.22)] blur-3xl" />
-          <div className="pointer-events-none absolute -left-10 -bottom-20 h-56 w-56 rounded-full bg-[rgba(191,212,230,0.28)] blur-3xl" />
+        <section
+          className="myv-rise relative isolate overflow-hidden rounded-3xl p-6 text-white lg:p-8"
+          style={{ background: accentGradient, boxShadow: `0 30px 60px -30px ${accent.glow}` }}
+        >
+          <span className="q-aurora pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full bg-white/20 blur-3xl" aria-hidden />
+          <span className="q-aurora-slow pointer-events-none absolute -bottom-24 -left-12 -z-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" aria-hidden />
+          <UserRound className="myv-float pointer-events-none absolute -bottom-8 right-8 -z-10 text-white/10" size={160} strokeWidth={1.1} aria-hidden />
 
-          <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="relative">
-                <div className="h-24 w-24 overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.12)] bg-[linear-gradient(135deg,#bfd4e6_0%,#7cadd3_55%,#00416a_100%)] shadow-xl shadow-[rgba(0,65,106,0.18)]">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-5">
+              <div className="relative shrink-0">
+                <div className="relative h-24 w-24 overflow-hidden rounded-3xl bg-white/15 ring-4 ring-white/30 shadow-xl shadow-black/10 backdrop-blur">
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
@@ -452,33 +481,34 @@ export const ProfilePage = () => {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-2xl font-black text-white">
+                    <div className="flex h-full w-full items-center justify-center text-2xl font-semibold tracking-tight text-white">
                       {avatarInitials || 'U'}
                     </div>
                   )}
 
                   {avatarLoading && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-[rgba(11,34,53,0.42)]">
+                    <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40">
                       <Loader2 size={18} className="animate-spin text-white" />
                     </div>
                   )}
                 </div>
-                <span className="absolute -bottom-2 -right-2 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/90 bg-white text-[var(--color-brand-700)] shadow-lg shadow-[rgba(0,65,106,0.16)]">
+                <span className="absolute -bottom-2 -right-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[var(--accent-to)] shadow-lg shadow-black/10">
                   <ShieldCheck size={14} />
                 </span>
               </div>
 
-              <div>
-                <p className="text-xs uppercase tracking-[0.25em] text-[var(--color-brand-500)]">Perfil personal</p>
-                <h1 className="mt-1 text-2xl font-black tracking-tight text-[var(--color-brand-700)]">
-                  {displayName}
-                </h1>
-                <p className="mt-1 text-sm text-[var(--unilabor-neutral)]">{displayEmail}</p>
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">Perfil personal</p>
+                <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight">{displayName}</h1>
+                <p className="mt-1 inline-flex items-center gap-1.5 truncate text-sm text-white/80">
+                  <Mail size={14} className="shrink-0" />
+                  {displayEmail}
+                </p>
               </div>
             </div>
 
             <div className="flex flex-col gap-3">
-              <div className="inline-flex items-center gap-2 self-start rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.34)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)]">
+              <div className="inline-flex items-center gap-2 self-start rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/30 backdrop-blur">
                 <ShieldCheck size={14} />
                 Acceso activo: {roleLabel}
               </div>
@@ -488,16 +518,16 @@ export const ProfilePage = () => {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={avatarSubmitting}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className={glassButton}
                 >
-                  <ImagePlus size={14} />
+                  {avatarSubmitting ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
                   Subir foto
                 </button>
                 <button
                   type="button"
                   onClick={() => void openCameraModal()}
                   disabled={cameraLoading || avatarSubmitting}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/92 px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className={glassButton}
                 >
                   {cameraLoading ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
                   Cámara en vivo
@@ -506,13 +536,13 @@ export const ProfilePage = () => {
                   type="button"
                   onClick={() => void handleRemoveAvatar()}
                   disabled={avatarSubmitting || !user?.avatar_path}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(151,163,172,0.28)] bg-[rgba(151,163,172,0.16)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(151,163,172,0.24)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className={`${glassButton} hover:bg-rose-500/30`}
                 >
                   <Trash2 size={14} />
                   Quitar foto
                 </button>
               </div>
-              <p className="text-[11px] text-[var(--unilabor-neutral)]">
+              <p className="text-[11px] text-white/70">
                 Tu avatar se guarda de forma segura en el servidor y se sincroniza entre dispositivos.
               </p>
             </div>
@@ -520,47 +550,53 @@ export const ProfilePage = () => {
         </section>
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <section className="rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-6 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl xl:col-span-1">
-            <h2 className="text-base font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
+          <section className={`myv-rise ${card} xl:col-span-1`} style={{ animationDelay: '80ms' }}>
+            <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl text-white" style={{ background: accentGradient }}>
+                <UserRound size={15} />
+              </span>
               Información de cuenta
             </h2>
-            <div className="mt-5 space-y-4">
-              <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.92)] p-4">
-                <p className="text-[11px] uppercase tracking-wide text-[var(--unilabor-neutral)]">Nombre</p>
-                <p className="mt-1 text-sm font-semibold text-[var(--color-brand-700)]">{displayName}</p>
+            <div className="mt-5 space-y-3">
+              <div className={infoTile}>
+                <p className={tileLabel}>Nombre</p>
+                <p className="mt-1 text-sm font-semibold text-slate-800">{displayName}</p>
               </div>
-              <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.92)] p-4">
-                <p className="text-[11px] uppercase tracking-wide text-[var(--unilabor-neutral)]">Correo institucional</p>
-                <p className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-brand-700)]">
-                  <Mail size={14} className="text-[var(--color-brand-500)]" />
+              <div className={infoTile}>
+                <p className={tileLabel}>Correo institucional</p>
+                <p className="mt-1 inline-flex items-center gap-2 break-all text-sm font-semibold text-slate-800">
+                  <Mail size={14} className="shrink-0 text-[var(--accent-to)]" />
                   {displayEmail}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.92)] p-4">
-                <p className="text-[11px] uppercase tracking-wide text-[var(--unilabor-neutral)]">Rol</p>
-                <p className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-brand-700)]">
-                  <UserRound size={14} />
+              <div className={infoTile}>
+                <p className={tileLabel}>Rol</p>
+                <p className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-slate-800">
+                  <UserRound size={14} className="text-[var(--accent-to)]" />
                   {roleLabel}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[rgba(124,173,211,0.2)] bg-[rgba(191,212,230,0.24)] p-4">
-                <p className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--color-brand-700)]">
+              <div className="rounded-xl bg-amber-50/80 p-4 ring-1 ring-amber-600/15">
+                <p className="inline-flex items-center gap-2 text-xs font-semibold text-amber-800">
                   <AlertTriangle size={14} />
                   Recomendación de seguridad
                 </p>
-                <p className="mt-2 text-xs leading-5 text-[var(--unilabor-ink)]">
+                <p className="mt-2 text-xs leading-5 text-amber-900/80">
                   Actualiza tu contraseña periódicamente y evita reutilizar claves de otros sistemas.
                 </p>
               </div>
             </div>
           </section>
 
-          <section className="rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-6 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl xl:col-span-2">
+          <section className={`myv-rise ${card} xl:col-span-2`} style={{ animationDelay: '160ms' }}>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-base font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
+              <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl text-white" style={{ background: accentGradient }}>
+                  <LockKeyhole size={15} />
+                </span>
                 Seguridad y contraseña
               </h2>
-              <span className="text-xs text-[var(--unilabor-neutral)]">
+              <span className="text-xs text-slate-500">
                 La clave debe cumplir política corporativa de complejidad
               </span>
             </div>
@@ -568,21 +604,21 @@ export const ProfilePage = () => {
             <form onSubmit={handleChangePassword} className="mt-6 space-y-5">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-[var(--color-brand-700)]">Nueva contraseña</label>
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Nueva contraseña</label>
                   <div className="relative">
-                    <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" size={16} />
+                    <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                     <input
                       type={showNewPassword ? 'text' : 'password'}
                       autoComplete="new-password"
                       value={newPassword}
                       onChange={(event) => setNewPassword(event.target.value)}
                       placeholder="NuevaClaveSegura123*"
-                      className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] py-2.5 pl-10 pr-11 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                      className={passwordInput}
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPassword((value) => !value)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)] transition hover:text-[var(--color-brand-700)]"
+                      className={eyeButton}
                       aria-label={showNewPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     >
                       {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -591,21 +627,21 @@ export const ProfilePage = () => {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-[var(--color-brand-700)]">Confirmar contraseña</label>
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Confirmar contraseña</label>
                   <div className="relative">
-                    <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" size={16} />
+                    <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                     <input
                       type={showConfirmPassword ? 'text' : 'password'}
                       autoComplete="new-password"
                       value={confirmPassword}
                       onChange={(event) => setConfirmPassword(event.target.value)}
                       placeholder="Repite la nueva contraseña"
-                      className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] py-2.5 pl-10 pr-11 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                      className={passwordInput}
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword((value) => !value)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)] transition hover:text-[var(--color-brand-700)]"
+                      className={eyeButton}
                       aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     >
                       {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -614,18 +650,18 @@ export const ProfilePage = () => {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.95)] p-4">
+              <div className="rounded-xl border border-slate-200/70 bg-slate-50/60 p-4">
                 <div className="mb-3 flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
                     Fortaleza de contraseña
                   </p>
-                  <p className="text-xs font-bold text-[var(--color-brand-700)]">
+                  <p className="text-xs font-semibold text-slate-800">
                     {getPasswordStrengthLabel(passwordScore)}
                   </p>
                 </div>
-                <div className="h-2 rounded-full bg-[rgba(191,212,230,0.55)]">
+                <div className="h-2 overflow-hidden rounded-full bg-slate-200/70">
                   <div
-                    className={`h-full rounded-full transition-all ${getPasswordStrengthColor(passwordScore)}`}
+                    className={`h-full rounded-full transition-all duration-500 ${getPasswordStrengthColor(passwordScore)}`}
                     style={{ width: `${(passwordScore / passwordRules.length) * 100}%` }}
                   />
                 </div>
@@ -633,8 +669,8 @@ export const ProfilePage = () => {
                   {passwordRules.map((rule) => (
                     <p
                       key={rule.label}
-                      className={`inline-flex items-center gap-2 text-xs ${
-                        rule.valid ? 'text-[var(--color-brand-700)]' : 'text-[var(--unilabor-neutral)]'
+                      className={`inline-flex items-center gap-2 text-xs transition-colors ${
+                        rule.valid ? 'font-medium text-emerald-700' : 'text-slate-400'
                       }`}
                     >
                       <CheckCircle2 size={14} />
@@ -642,8 +678,8 @@ export const ProfilePage = () => {
                     </p>
                   ))}
                   <p
-                    className={`inline-flex items-center gap-2 text-xs ${
-                      passwordsMatch ? 'text-[var(--color-brand-700)]' : 'text-[var(--unilabor-neutral)]'
+                    className={`inline-flex items-center gap-2 text-xs transition-colors ${
+                      passwordsMatch ? 'font-medium text-emerald-700' : 'text-slate-400'
                     }`}
                   >
                     <CheckCircle2 size={14} />
@@ -656,7 +692,8 @@ export const ProfilePage = () => {
                 <button
                   type="submit"
                   disabled={!canSubmit}
-                  className="inline-flex min-w-56 items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#00416a_0%,#0069a6_58%,#7cadd3_100%)] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[rgba(0,65,106,0.24)] transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:translate-y-0 disabled:bg-[rgba(191,212,230,0.9)] disabled:text-[var(--color-brand-700)] disabled:shadow-none"
+                  className="q-sheen inline-flex min-w-56 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-45 disabled:shadow-none"
+                  style={{ background: accentGradient, boxShadow: `0 12px 24px -12px ${accent.glow}` }}
                 >
                   {submitting ? (
                     <>
@@ -673,40 +710,57 @@ export const ProfilePage = () => {
         </div>
       </div>
 
-      {isCameraModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
-              <div>
-                <p className="text-sm font-bold text-[var(--color-brand-700)]">Captura de avatar</p>
-                <p className="text-xs text-[var(--unilabor-neutral)]">Alinea tu rostro al centro y toma la foto</p>
+      {isCameraModalOpen &&
+        createPortal(
+          <div
+            className="module-switch-fade fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/35 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Captura de avatar"
+            style={accentVars}
+          >
+            <div
+              className="myv-rise flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white/95 ring-1 ring-white/60 backdrop-blur-xl"
+              style={{ boxShadow: `0 40px 80px -30px ${accent.glow}` }}
+            >
+              <div className="relative isolate shrink-0 overflow-hidden px-6 pb-5 pt-5 text-white" style={{ background: moduleGradient(accent, 125) }}>
+                <span className="q-aurora pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-white/20 blur-2xl" aria-hidden />
+                <Camera className="myv-float pointer-events-none absolute -bottom-5 right-6 -z-10 text-white/10" size={100} strokeWidth={1.2} aria-hidden />
+                <div className="flex items-start justify-between gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/30 backdrop-blur">
+                    <Camera size={20} />
+                  </span>
+                  <button
+                    type="button"
+                    onClick={closeCameraModal}
+                    className="rounded-full p-1.5 text-white/80 transition hover:bg-white/15 hover:text-white"
+                    aria-label="Cerrar cámara"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">Perfil personal</p>
+                <h2 className="text-xl font-semibold tracking-tight">Captura de avatar</h2>
+                <p className="mt-1 text-sm text-white/80">Alinea tu rostro al centro y toma la foto</p>
               </div>
-              <button
-                type="button"
-                onClick={closeCameraModal}
-                className="rounded-lg p-2 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] hover:text-[var(--color-brand-700)]"
-                aria-label="Cerrar cámara"
-              >
-                <X size={16} />
-              </button>
-            </div>
 
-            <div className="space-y-4 p-4">
-              <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.92)]">
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="h-full max-h-[60vh] w-full object-cover"
-                />
+              <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+                <div className="overflow-hidden rounded-2xl bg-slate-900/5 ring-1 ring-slate-900/[0.06]">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="h-full max-h-[60vh] w-full object-cover"
+                  />
+                </div>
               </div>
 
-              <div className="flex justify-end gap-2">
+              <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-6 py-3.5">
                 <button
                   type="button"
                   onClick={closeCameraModal}
-                  className="rounded-xl border border-[rgba(0,65,106,0.12)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-white"
                 >
                   Cancelar
                 </button>
@@ -714,7 +768,8 @@ export const ProfilePage = () => {
                   type="button"
                   onClick={() => void captureCameraPhoto()}
                   disabled={capturingFromCamera || avatarSubmitting}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="q-sheen inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-50"
+                  style={{ background: accentGradient, boxShadow: `0 12px 24px -12px ${accent.glow}` }}
                 >
                   {capturingFromCamera ? (
                     <Loader2 size={16} className="animate-spin" />
@@ -725,9 +780,9 @@ export const ProfilePage = () => {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
-    </>
+          </div>,
+          document.body,
+        )}
+    </div>
   );
 };

@@ -1,11 +1,11 @@
 import cron from 'node-cron';
 import pool from '../config/db';
-import { sendGenericNotification } from './notification.service';
+import { sendEmailNotification } from './notification.service';
 import { expireOverdueReadings } from './quality-reading.service';
 
 /**
  * Scheduler in-process de la sala de lectura (SL-05):
- * - Recordatorio cuando falta <= 24h del plazo, una sola vez por lectura.
+ * - Recordatorio por correo (sin SMS) cuando falta <= 24h del plazo, una sola vez por lectura.
  * - Marcado de vencidas. Idempotente.
  *
  * A diferencia del scheduler de acuses de RH, aqui el aviso SI se envia: el
@@ -19,7 +19,6 @@ export const REMINDER_WINDOW_HOURS = 24;
 interface PendingReminder {
   id: number;
   email: string | null;
-  phone: string | null;
   user_name: string;
   document_title: string;
   deadline_at: string;
@@ -40,7 +39,7 @@ export const findReadingsDueForReminder = async (
   now: Date = new Date(),
 ): Promise<PendingReminder[]> => {
   const result = await pool.query(
-    `SELECT a.id, u.email, u.full_name AS user_name, e.phone,
+    `SELECT a.id, u.email, u.full_name AS user_name,
             p.title_snapshot AS document_title, a.deadline_at
        FROM public.quality_reading_acknowledgements a
        INNER JOIN public.quality_reading_publications p ON p.id = a.publication_id
@@ -62,7 +61,6 @@ export const findReadingsDueForReminder = async (
   return result.rows.map((row) => ({
     id: Number(row.id),
     email: row.email ? String(row.email) : null,
-    phone: row.phone ? String(row.phone) : null,
     user_name: String(row.user_name ?? ''),
     document_title: String(row.document_title),
     deadline_at: String(row.deadline_at),
@@ -91,17 +89,9 @@ export const sendPendingReminders = async (now: Date = new Date()): Promise<numb
       `<p>Tienes pendiente leer y firmar el documento <strong>${reading.document_title}</strong>.</p>` +
       `<p>El plazo vence el <strong>${deadline}</strong>.</p>` +
       '<p>Ingresa a SafeDoc, en Calidad &rarr; Sala de lectura.</p>';
-    const smsBody =
-      `SafeDoc: te falta leer y firmar "${reading.document_title}". Vence el ${deadline}.`;
 
     try {
-      await sendGenericNotification(
-        { email: reading.email, phone: reading.phone },
-        subject,
-        emailBody,
-        smsBody,
-        'QUALITY_READING_REMINDER',
-      );
+      await sendEmailNotification(reading.email, subject, emailBody, 'QUALITY_READING_REMINDER');
     } catch (error) {
       // Un fallo de envio no debe frenar al resto ni marcar como recordada:
       // el proximo ciclo lo reintenta.

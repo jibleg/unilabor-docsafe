@@ -24,13 +24,13 @@ export const SelectToggle = ({ checked, onChange, ariaLabel, disabled = false, t
       title={title}
       disabled={disabled}
       onClick={onChange}
-      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(124,173,211,0.6)] disabled:cursor-not-allowed disabled:opacity-35 ${
-        on ? 'bg-[var(--color-brand-700)]' : 'bg-[rgba(0,65,106,0.18)]'
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/20 disabled:cursor-not-allowed disabled:opacity-35 ${
+        on ? 'bg-teal-600 shadow-sm shadow-teal-600/30' : 'bg-slate-200 hover:bg-slate-300'
       }`}
     >
       <span
         aria-hidden
-        className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+        className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm ring-1 ring-slate-900/5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           checked ? 'translate-x-[18px]' : indeterminate ? 'translate-x-[9px]' : 'translate-x-0.5'
         }`}
       />

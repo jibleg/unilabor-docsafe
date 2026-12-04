@@ -1,43 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Edit3, Eye, FilterX, History, Plus, Power, RotateCcw, Search } from 'lucide-react';
-import { toast } from 'react-toastify';
+import { Archive, Eye, FileCheck2, FilterX, FolderOpen, History, PauseCircle, Plus, Search } from 'lucide-react';
 import { EditDocumentModal } from '../components/admin/EditDocumentModal';
 import { UploadDocumentModal } from '../components/admin/UploadDocumentModalStyled';
 import { useDocumentStore } from '../store/useDocumentStore';
-import { API_BASE_URL } from '../api/axios';
 import { useAuthStore } from '../store/useAuthStore';
-import { PdfSafeViewer } from '../components/PdfSafeViewerSafe';
+import { DocumentCard } from '../components/quality/documents/DocumentCard';
+import { byLastUpdate, viewerUrlFor } from '../components/quality/documents/documentDisplay';
+import { SecureViewerModal } from '../components/quality/documents/SecureViewerModal';
+import { QualityPageHeader, QualityPrimaryButton } from '../components/quality/ui/QualityPageHeader';
+import { QualitySegmented } from '../components/quality/ui/QualitySegmented';
+import { QualityStatTile } from '../components/quality/ui/QualityStatTile';
+import { qCard, qChip, qGhostButton, qInput, qLabel } from '../components/quality/ui/qualityStyles';
+import { confirmAction } from '../utils/confirm';
 import { hasAnyRole } from '../utils/roles';
 import { Pagination } from '../components/Pagination';
-import { Tooltip } from '../components/Tooltip';
 import type { Category, Document, DocumentStatus } from '../types/models';
 import type { ListDocumentsOptions } from '../api/service';
 import { fetchDocumentCategories, getApiErrorMessage, updateDocumentStatusById } from '../api/service';
 import { notifyError, notifySuccess } from '../utils/notify';
-
-const getStatusLabel = (status: DocumentStatus): string => {
-  switch (status) {
-    case 'inactive':
-      return 'Inactivo';
-    case 'superseded':
-      return 'Derogado';
-    case 'active':
-    default:
-      return 'Vigente';
-  }
-};
-
-const getStatusBadgeClassName = (status: DocumentStatus): string => {
-  switch (status) {
-    case 'inactive':
-      return 'border-[rgba(151,163,172,0.28)] bg-[rgba(151,163,172,0.16)] text-[var(--color-brand-700)]';
-    case 'superseded':
-      return 'border-[rgba(124,173,211,0.28)] bg-[rgba(191,212,230,0.34)] text-[var(--color-brand-700)]';
-    case 'active':
-    default:
-      return 'border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] text-[var(--color-brand-700)]';
-  }
-};
 
 interface DocumentFilterFormState {
   category_id: string;
@@ -117,15 +97,8 @@ export const DocumentsPage = () => {
     };
   }, [token]);
 
-  const sortedDocuments = useMemo(
-    () =>
-      [...documents].sort(
-        (a, b) =>
-          new Date(b.updated_at ?? b.created_at).getTime() -
-          new Date(a.updated_at ?? a.created_at).getTime(),
-      ),
-    [documents],
-  );
+  const sortedDocuments = useMemo(() => [...documents].sort(byLastUpdate), [documents]);
+  const closeViewer = useCallback(() => setSelectedPdfUrl(null), []);
 
   // Resumen agregado del lado servidor (no se limita a la pagina visible).
   const documentSummary = stats;
@@ -141,29 +114,9 @@ export const DocumentsPage = () => {
   const hasAppliedFilters = appliedFiltersCount > 0;
 
   const handleView = (filename: string) => {
-    const safeFileName = filename.split(/[\\/]/).pop();
-    if (!safeFileName) {
-      return;
-    }
-
-    setSelectedPdfUrl(`${API_BASE_URL}/documents/view/${encodeURIComponent(safeFileName)}`);
+    const url = viewerUrlFor(filename);
+    if (url) setSelectedPdfUrl(url);
   };
-
-  const formatDisplayDate = (value?: string): string => {
-    if (!value) {
-      return 'Sin fecha';
-    }
-
-    const parsedDate = new Date(value);
-    if (Number.isNaN(parsedDate.getTime())) {
-      return value;
-    }
-
-    return parsedDate.toLocaleDateString();
-  };
-
-  const isExpired = (document: Document): boolean =>
-    Boolean(document.expiry_date && new Date(document.expiry_date).getTime() < Date.now());
 
   const applyFilters = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -203,72 +156,6 @@ export const DocumentsPage = () => {
     setPage(1);
   };
 
-  const confirmDocumentAction = ({
-    title,
-    description,
-    confirmLabel,
-    tone = 'cyan',
-  }: {
-    title: string;
-    description: string;
-    confirmLabel: string;
-    tone?: 'cyan' | 'rose';
-  }): Promise<boolean> =>
-    new Promise((resolve) => {
-      let settled = false;
-
-      const settle = (value: boolean) => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        resolve(value);
-      };
-
-      const confirmClassName =
-        tone === 'rose'
-          ? 'rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]'
-          : 'rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]';
-
-      toast.warning(
-        ({ closeToast }) => (
-          <div className="space-y-3">
-            <p className="text-sm font-semibold text-[var(--color-brand-700)]">{title}</p>
-            <p className="text-xs leading-5 text-[var(--unilabor-neutral)]">{description}</p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                className="rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
-                onClick={() => {
-                  settle(false);
-                  closeToast();
-                }}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className={confirmClassName}
-                onClick={() => {
-                  settle(true);
-                  closeToast();
-                }}
-              >
-                {confirmLabel}
-              </button>
-            </div>
-          </div>
-        ),
-        {
-          autoClose: false,
-          closeOnClick: false,
-          closeButton: false,
-          draggable: false,
-          onClose: () => settle(false),
-        },
-      );
-    });
-
   const handleDocumentUpdated = async ({ replacedFile }: { replacedFile: boolean }) => {
     if (replacedFile) {
       setSelectedPdfUrl(null);
@@ -292,17 +179,14 @@ export const DocumentsPage = () => {
     const nextStatus: Exclude<DocumentStatus, 'superseded'> =
       document.status === 'inactive' ? 'active' : 'inactive';
 
-    const shouldContinue = await confirmDocumentAction({
-      title:
-        nextStatus === 'inactive'
-          ? `Inactivar "${document.title}"`
-          : `Reactivar "${document.title}"`,
-      description:
-        nextStatus === 'inactive'
-          ? 'El documento dejará de estar vigente para los usuarios finales, pero se conservará en el historial.'
-          : 'El documento volverá a mostrarse como vigente si las reglas del backend lo permiten.',
-      confirmLabel: nextStatus === 'inactive' ? 'Inactivar' : 'Reactivar',
-    });
+    const shouldContinue = await confirmAction(
+      nextStatus === 'inactive' ? `Inactivar «${document.title}»` : `Reactivar «${document.title}»`,
+      nextStatus === 'inactive'
+        ? 'El documento dejará de estar vigente para los usuarios, pero se conservará en el historial.'
+        : 'El documento volverá a mostrarse como vigente si las reglas del sistema lo permiten.',
+      nextStatus === 'inactive' ? 'Inactivar' : 'Reactivar',
+      nextStatus === 'inactive' ? 'danger' : 'primary',
+    );
 
     if (!shouldContinue) {
       return;
@@ -326,113 +210,72 @@ export const DocumentsPage = () => {
     }
   };
 
+  const fieldUpdater =
+    (key: keyof DocumentFilterFormState) =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setFilterForm((current) => ({ ...current, [key]: event.target.value }));
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--color-brand-700)]">
-            {isViewer ? 'Consulta documental' : 'Gestor de documentos'}
-          </h1>
-          <p className="text-sm text-[var(--unilabor-neutral)]">
-            {isViewer
-              ? 'Acceso de solo lectura a los documentos vigentes de las categorías asignadas.'
-              : 'Administra documentos vigentes, historial derogado y estados operativos.'}
-          </p>
-          {canManageDocuments && (
-            <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-wide">
-              <span className="rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1 text-[var(--color-brand-700)]">
-                Vigentes: {documentSummary.active}
-              </span>
-              <span className="rounded-full border border-[rgba(151,163,172,0.28)] bg-[rgba(151,163,172,0.16)] px-3 py-1 text-[var(--color-brand-700)]">
-                Inactivos: {documentSummary.inactive}
-              </span>
-              <span className="rounded-full border border-[rgba(124,173,211,0.28)] bg-[rgba(191,212,230,0.34)] px-3 py-1 text-[var(--color-brand-700)]">
-                Derogados: {documentSummary.superseded}
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {canManageDocuments && (
-            <button
-              type="button"
-              onClick={() => {
-                setShowAllStatuses((current) => !current);
-                setPage(1);
-              }}
-              className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition ${
-                showAllStatuses
-                  ? 'border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.38)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'
-                  : 'border-[rgba(0,65,106,0.12)] bg-white/90 text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.28)]'
-              }`}
-            >
-              <History size={18} />
-              {showAllStatuses ? 'Solo vigentes' : 'Ver historial completo'}
-            </button>
-          )}
-
-          {canManageDocuments ? (
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className="unilabor-button-primary inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm"
-            >
-              <Plus size={18} />
-              PUBLICAR DOCUMENTO
-            </button>
+    <div className="space-y-6">
+      <QualityPageHeader
+        icon={FolderOpen}
+        title={isViewer ? 'Consulta documental' : 'Repositorio de documentos'}
+        subtitle={
+          isViewer
+            ? 'Documentos vigentes de las categorías que tienes asignadas, en modo lectura.'
+            : 'Documentos vigentes, historial derogado y estado de cada versión.'
+        }
+        actions={
+          canManageDocuments ? (
+            <>
+              <QualitySegmented
+                ariaLabel="Documentos a mostrar"
+                value={showAllStatuses ? 'all' : 'active'}
+                options={[
+                  { value: 'active', label: 'Vigentes', icon: FileCheck2 },
+                  { value: 'all', label: 'Historial completo', icon: History },
+                ]}
+                onChange={(value) => {
+                  setShowAllStatuses(value === 'all');
+                  setPage(1);
+                }}
+              />
+              <QualityPrimaryButton onClick={() => setIsModalOpen(true)}>
+                <Plus size={17} /> Publicar documento
+              </QualityPrimaryButton>
+            </>
           ) : (
-            <span className="inline-flex items-center rounded-2xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-brand-700)]">
-              Modo lectura
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-teal-50/80 px-3 py-1.5 text-xs font-semibold text-teal-700 ring-1 ring-teal-600/15">
+              <Eye size={14} /> Modo lectura
             </span>
-          )}
-        </div>
-      </div>
-
-      <form
-        onSubmit={applyFilters}
-        className="rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]"
+          )
+        }
       >
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 className="text-sm font-bold uppercase tracking-[0.18em] text-[var(--color-brand-700)]">
-              Filtros de búsqueda
-            </h2>
-            <p className="mt-1 text-sm text-[var(--unilabor-neutral)]">
-              Filtra por categoría, nombre o descripción, título y fecha de publicación.
-            </p>
+        {canManageDocuments && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <QualityStatTile icon={FileCheck2} label="Vigentes" value={documentSummary.active} tone="emerald" index={0} />
+            <QualityStatTile icon={PauseCircle} label="Inactivos" value={documentSummary.inactive} tone="slate" index={1} />
+            <QualityStatTile icon={Archive} label="Derogados" value={documentSummary.superseded} tone="amber" index={2} />
           </div>
+        )}
+      </QualityPageHeader>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {hasAppliedFilters && (
-              <span className="rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-brand-700)]">
-                {appliedFiltersCount} filtro{appliedFiltersCount === 1 ? '' : 's'} activo
-                {appliedFiltersCount === 1 ? '' : 's'}
-              </span>
-            )}
-            {canManageDocuments && showAllStatuses && (
-              <span className="rounded-full border border-[rgba(124,173,211,0.28)] bg-[rgba(191,212,230,0.34)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-brand-700)]">
-                Incluyendo historial
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <form onSubmit={applyFilters} className={`${qCard} myv-rise p-4`} style={{ animationDelay: '220ms' }}>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.2fr_1.2fr_1fr_0.8fr_auto] xl:items-end">
           <div>
-                <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">
-              Categoría
-            </label>
-            <select
-              value={filterForm.category_id}
-              onChange={(event) =>
-                setFilterForm((current) => ({
-                  ...current,
-                  category_id: event.target.value,
-                }))
-              }
-              className="w-full appearance-none rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
-            >
+            <label className={qLabel} htmlFor="doc-filter-title">Título</label>
+            <div className="relative">
+              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input id="doc-filter-title" type="text" value={filterForm.title} onChange={fieldUpdater('title')} placeholder="Ej: bloqueo y etiquetado" className={`${qInput} pl-9`} />
+            </div>
+          </div>
+          <div>
+            <label className={qLabel} htmlFor="doc-filter-description">Nombre / descripción</label>
+            <input id="doc-filter-description" type="text" value={filterForm.description} onChange={fieldUpdater('description')} placeholder="Ej: procedimiento vigente" className={qInput} />
+          </div>
+          <div>
+            <label className={qLabel} htmlFor="doc-filter-category">Categoría</label>
+            <select id="doc-filter-category" value={filterForm.category_id} onChange={fieldUpdater('category_id')} className={qInput}>
               <option value="">Todas las categorías</option>
               {filterCategories.map((category) => (
                 <option key={category.id} value={category.id}>
@@ -441,245 +284,90 @@ export const DocumentsPage = () => {
               ))}
             </select>
           </div>
-
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">
-              Nombre / descripción
-            </label>
-            <input
-              type="text"
-              value={filterForm.description}
-              onChange={(event) =>
-                setFilterForm((current) => ({
-                  ...current,
-                  description: event.target.value,
-                }))
-              }
-              placeholder="Ej: procedimiento vigente"
-              className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition placeholder:text-[var(--unilabor-neutral)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
-            />
+            <label className={qLabel} htmlFor="doc-filter-date">Publicación</label>
+            <input id="doc-filter-date" type="date" value={filterForm.publish_date} onChange={fieldUpdater('publish_date')} className={qInput} />
           </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">
-              Título
-            </label>
-            <input
-              type="text"
-              value={filterForm.title}
-              onChange={(event) =>
-                setFilterForm((current) => ({
-                  ...current,
-                  title: event.target.value,
-                }))
-              }
-              placeholder="Ej: bloqueo y etiquetado"
-              className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition placeholder:text-[var(--unilabor-neutral)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">
-              Fecha de publicación
-            </label>
-            <input
-              type="date"
-              value={filterForm.publish_date}
-              onChange={(event) =>
-                setFilterForm((current) => ({
-                  ...current,
-                  publish_date: event.target.value,
-                }))
-              }
-              className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
-            />
+          <div className="flex gap-2 md:col-span-2 xl:col-span-1">
+            {hasAppliedFilters && (
+              <button type="button" onClick={clearFilters} className={qGhostButton} title="Limpiar filtros">
+                <FilterX size={16} />
+                <span className="xl:hidden">Limpiar</span>
+              </button>
+            )}
+            <QualityPrimaryButton type="submit" className="flex-1 xl:flex-none">
+              <Search size={16} /> Buscar
+            </QualityPrimaryButton>
           </div>
         </div>
-
-        <div className="mt-5 flex flex-wrap justify-end gap-3">
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(0,65,106,0.12)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
-          >
-            <FilterX size={16} />
-            Limpiar filtros
-          </button>
-          <button
-            type="submit"
-            className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
-          >
-            <Search size={16} />
-            Buscar documentos
-          </button>
-        </div>
+        {(hasAppliedFilters || (canManageDocuments && showAllStatuses)) && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+            {hasAppliedFilters && (
+              <span className={`${qChip} bg-teal-50 text-teal-700 ring-1 ring-teal-600/15`}>
+                {appliedFiltersCount} filtro{appliedFiltersCount === 1 ? '' : 's'} activo{appliedFiltersCount === 1 ? '' : 's'}
+              </span>
+            )}
+            {canManageDocuments && showAllStatuses && (
+              <span className={`${qChip} bg-amber-50 text-amber-700 ring-1 ring-amber-600/15`}>Incluye inactivos y derogados</span>
+            )}
+            {!loading && <span>{pagination.total.toLocaleString('es-MX')} documento{pagination.total === 1 ? '' : 's'}</span>}
+          </div>
+        )}
       </form>
 
-      {selectedPdfUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] bg-white/96 px-4 py-3">
-              <span className="text-sm font-bold text-[var(--color-brand-700)]">VISOR SEGURO SAFEDOC</span>
-              <button
-                type="button"
-                onClick={() => setSelectedPdfUrl(null)}
-                className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] hover:text-[var(--color-brand-700)]"
-              >
-                Cerrar
-              </button>
-            </div>
-            <PdfSafeViewer key={selectedPdfUrl} fileUrl={selectedPdfUrl} />
-          </div>
-        </div>
-      )}
-
-      {error && (
-        <div className="rounded-2xl border border-rose-500/20 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          {error}
-        </div>
-      )}
+      {error && <div className="rounded-2xl bg-rose-50/90 px-4 py-3 text-sm text-rose-700 ring-1 ring-rose-600/15">{error}</div>}
 
       {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="h-10 w-10 animate-spin rounded-full border-b-2 border-[var(--color-brand-500)]"></div>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Cargando documentos">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className={`${qCard} h-56 animate-pulse p-5`}>
+              <div className="h-10 w-10 rounded-xl bg-slate-200/70" />
+              <div className="mt-5 h-3 w-1/3 rounded bg-slate-200/70" />
+              <div className="mt-3 h-4 w-4/5 rounded bg-slate-200/70" />
+              <div className="mt-2 h-3 w-2/3 rounded bg-slate-200/60" />
+            </div>
+          ))}
         </div>
       ) : sortedDocuments.length === 0 ? (
-        <div className="rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-10 text-center shadow-xl shadow-[rgba(0,65,106,0.08)]">
-          <p className="text-base font-semibold text-[var(--color-brand-700)]">
+        <div className={`${qCard} myv-rise flex flex-col items-center px-6 py-14 text-center`}>
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 ring-1 ring-teal-600/10">
+            <FolderOpen size={26} strokeWidth={1.6} />
+          </span>
+          <p className="mt-4 text-base font-semibold text-slate-800">
             {hasAppliedFilters
-              ? 'No hay documentos que coincidan con los filtros aplicados.'
+              ? 'Ningún documento coincide con los filtros.'
               : showAllStatuses
                 ? 'No hay documentos en el historial.'
                 : 'No hay documentos vigentes para mostrar.'}
           </p>
-          <p className="mt-2 text-sm text-[var(--unilabor-neutral)]">
+          <p className="mt-1 max-w-md text-sm text-slate-500">
             {hasAppliedFilters
-              ? 'Prueba ajustando la categoría, el texto de búsqueda o la fecha de publicación.'
+              ? 'Ajusta la categoría, el texto de búsqueda o la fecha de publicación.'
               : canManageDocuments
-                ? 'Publica un nuevo documento o cambia el filtro para revisar documentos inactivos y derogados.'
+                ? 'Publica un documento o revisa el historial completo.'
                 : 'Consulta más tarde o verifica que tengas categorías asignadas.'}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {sortedDocuments.map((doc) => {
-            const statusLabel = getStatusLabel(doc.status);
-            const allowStatusToggle = canManageDocuments && doc.status !== 'superseded';
-            const allowEdit = canManageDocuments && doc.status !== 'superseded';
-
-            return (
-              <div
-                key={doc.id}
-                className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(124,173,211,0.35)]"
-              >
-                <div className="mb-4 flex flex-wrap items-start gap-2">
-                  <span className="rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
-                    {doc.category_name || 'Sin área'}
-                  </span>
-                  <span
-                    className={`rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${getStatusBadgeClassName(doc.status)}`}
-                  >
-                    {statusLabel}
-                  </span>
-                  {isExpired(doc) && (
-                    <span className="rounded-full border border-rose-500/20 bg-rose-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-rose-700">
-                      Vencido
-                    </span>
-                  )}
-                </div>
-
-                <Tooltip
-                  className="block w-full"
-                  content={
-                    <div className="space-y-1.5">
-                      <p className="text-sm font-bold text-white">{doc.title}</p>
-                      <p className="text-xs leading-5 text-[rgba(255,255,255,0.75)]">
-                        {doc.description || 'Sin descripción'}
-                      </p>
-                    </div>
-                  }
-                >
-                  <h3 className="truncate text-base font-bold text-[var(--color-brand-700)]">{doc.title}</h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-[var(--unilabor-neutral)]">
-                    {doc.description || 'Sin descripción'}
-                  </p>
-                </Tooltip>
-
-                {(doc.replaced_by_document_id || doc.replaces_document_id) && (
-                  <div className="mt-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.9)] px-3 py-2 text-xs text-[var(--unilabor-ink)]">
-                    {doc.status === 'superseded' && doc.replaced_by_document_id
-                      ? `Derogado por la versión ${doc.replaced_by_document_id}.`
-                      : doc.replaces_document_id
-                        ? `Esta versión sustituye al documento ${doc.replaces_document_id}.`
-                        : ''}
-                  </div>
-                )}
-
-                <div className="mt-4 grid gap-2 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.92)] p-3 text-xs text-[var(--unilabor-neutral)]">
-                  <p className="inline-flex items-center gap-2">
-                    <CalendarDays size={14} className="text-[var(--color-brand-500)]" />
-                    Publicado:{' '}
-                    <span className="font-semibold text-[var(--color-brand-700)]">
-                      {formatDisplayDate(doc.publish_date ?? doc.created_at)}
-                    </span>
-                  </p>
-                  <p className="inline-flex items-center gap-2">
-                    <CalendarDays size={14} className="text-[var(--color-brand-300)]" />
-                    Expira:{' '}
-                    <span className="font-semibold text-[var(--color-brand-700)]">
-                      {doc.expiry_date ? formatDisplayDate(doc.expiry_date) : 'Sin vencimiento'}
-                    </span>
-                  </p>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-[rgba(0,65,106,0.08)] pt-3">
-                  <span className="text-[11px] text-[var(--unilabor-neutral)]">
-                    Actualizado: {formatDisplayDate(doc.updated_at ?? doc.created_at)}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleView(doc.filename)}
-                      className="rounded-lg p-2 text-[var(--color-brand-500)] transition hover:bg-[rgba(191,212,230,0.3)] hover:text-[var(--color-brand-700)]"
-                      title={isViewer ? 'Visualizar documento protegido' : 'Ver documento'}
-                    >
-                      <Eye size={18} />
-                    </button>
-                    {allowEdit && (
-                      <button
-                        type="button"
-                        onClick={() => setEditingDocument(doc)}
-                        className="rounded-lg p-2 text-[var(--color-brand-500)] transition hover:bg-[rgba(191,212,230,0.3)] hover:text-[var(--color-brand-700)]"
-                        title="Editar metadata o reemplazar documento vigente"
-                      >
-                        <Edit3 size={18} />
-                      </button>
-                    )}
-                    {allowStatusToggle && (
-                      <button
-                        type="button"
-                        onClick={() => void toggleDocumentStatus(doc)}
-                        disabled={statusUpdatingDocumentId === doc.id}
-                        className={`rounded-lg p-2 transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                          doc.status === 'inactive'
-                            ? 'text-[var(--color-brand-500)] hover:bg-[rgba(191,212,230,0.3)] hover:text-[var(--color-brand-700)]'
-                            : 'text-[var(--color-brand-500)] hover:bg-[rgba(191,212,230,0.3)] hover:text-[var(--color-brand-700)]'
-                        }`}
-                        title={doc.status === 'inactive' ? 'Reactivar documento' : 'Inactivar documento'}
-                      >
-                        {doc.status === 'inactive' ? <RotateCcw size={18} /> : <Power size={18} />}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {sortedDocuments.map((doc, index) => (
+            <DocumentCard
+              key={doc.id}
+              document={doc}
+              index={index}
+              canManage={canManageDocuments}
+              busy={statusUpdatingDocumentId === doc.id}
+              onView={() => handleView(doc.filename)}
+              onEdit={() => setEditingDocument(doc)}
+              onToggleStatus={() => void toggleDocumentStatus(doc)}
+            />
+          ))}
         </div>
       )}
 
       {!loading && (
         <Pagination
+          tone="quality"
           page={page}
           totalPages={pagination.totalPages}
           total={pagination.total}
@@ -688,6 +376,8 @@ export const DocumentsPage = () => {
           loading={loading}
         />
       )}
+
+      <SecureViewerModal fileUrl={selectedPdfUrl} onClose={closeViewer} />
 
       {canManageDocuments && (
         <UploadDocumentModal

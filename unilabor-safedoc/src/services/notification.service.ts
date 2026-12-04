@@ -5,7 +5,7 @@ import { recordOutbound } from './outbox.service';
 
 /**
  * Notificaciones del modulo de evaluaciones por canales (correo, SMS y
- * WhatsApp). Cada canal registra su propio envio en la bandeja de salida
+ * WhatsApp). SMS solo para el aviso de la Fase 1 de Induccion. Cada canal registra su propio envio en la bandeja de salida
  * (correo en email.service; SMS/WhatsApp aqui). `dispatch` solo registra el
  * caso "sin destino" y devuelve si se envio.
  */
@@ -207,23 +207,20 @@ const dispatch = async (
 };
 
 /**
- * Envio generico por correo + SMS, reutilizable fuera de evaluaciones (p. ej.
+ * Envio generico solo por correo, reutilizable fuera de evaluaciones (p. ej.
  * recordatorios de mantenimiento/calibracion). Registra en la bandeja de salida
- * con assignment_id nulo; `template` distingue el tipo de aviso.
+ * con assignment_id nulo; `template` distingue el tipo de aviso. Sin SMS: el
+ * unico SMS de SafeDoc es el inicio de la Fase 1 de Induccion (decision RH
+ * 2026-12-04).
  */
-export const sendGenericNotification = async (
-  recipient: { email: string | null; phone: string | null },
+export const sendEmailNotification = async (
+  email: string | null,
   subject: string,
-  emailBody: string,
-  smsBody: string,
+  body: string,
   template: string,
-): Promise<{ emailSent: boolean; smsSent: boolean }> => {
-  const emailSent = await dispatch(emailChannel, recipient.email, subject, emailBody, template, null);
-  const smsSent = await dispatch(smsChannel, recipient.phone, subject, smsBody, template, null);
-  return { emailSent, smsSent };
-};
+): Promise<boolean> => dispatch(emailChannel, email, subject, body, template, null);
 
-/** Envio suelto solo por SMS (LabsMobile), sin correo. */
+/** Envio suelto solo por SMS (LabsMobile), sin correo: solo el aviso de la Fase 1 de Induccion. */
 export const sendSmsNotification = async (
   phone: string | null,
   subject: string,
@@ -246,16 +243,15 @@ interface AvailableContext {
   assignmentId: number;
   employeeName: string;
   email: string | null;
-  phone: string | null;
   courseTitle: string;
   templateTitle: string;
   deadlineAt: string;
 }
 
-/** Aviso al colaborador (correo + SMS) de que tiene una evaluacion disponible 72h. */
+/** Aviso al colaborador (solo correo) de que tiene una evaluacion disponible 72h. */
 export const notifyEvaluationAvailable = async (assignmentId: number): Promise<void> => {
   const result = await pool.query(
-    `SELECT e.full_name, e.email, e.phone, c.title AS course_title, t.title AS template_title, a.deadline_at
+    `SELECT e.full_name, e.email, c.title AS course_title, t.title AS template_title, a.deadline_at
        FROM public.evaluation_assignments a
        JOIN public.evaluation_templates t ON t.id = a.template_id
        JOIN public.training_courses c ON c.id = t.training_course_id
@@ -271,7 +267,6 @@ export const notifyEvaluationAvailable = async (assignmentId: number): Promise<v
     assignmentId,
     employeeName: String(row.full_name),
     email: row.email ? String(row.email) : null,
-    phone: row.phone ? String(row.phone) : null,
     courseTitle: String(row.course_title),
     templateTitle: String(row.template_title),
     deadlineAt: String(row.deadline_at),
@@ -285,12 +280,8 @@ export const notifyEvaluationAvailable = async (assignmentId: number): Promise<v
     `Cuentas con 72 horas para realizarla (hasta el ${deadline}).\n` +
     `Ingresa a SafeDoc, en tu modulo de evaluaciones, para responderla.\n` +
     `Si no alcanzas a realizarla en el plazo, contacta a RH para una autorizacion extemporanea.`;
-  const smsBody =
-    `SafeDoc: tienes una evaluacion de "${ctx.courseTitle}" disponible. ` +
-    `Tienes 72h (hasta ${deadline}). Ingresa a SafeDoc para responderla.`;
 
   const emailSent = await dispatch(emailChannel, ctx.email, subject, emailBody, 'evaluation_available', assignmentId);
-  const smsSent = await dispatch(smsChannel, ctx.phone, subject, smsBody, 'evaluation_available', assignmentId);
 
   if (emailSent) {
     await pool.query(
@@ -298,18 +289,12 @@ export const notifyEvaluationAvailable = async (assignmentId: number): Promise<v
       [assignmentId],
     );
   }
-  if (smsSent) {
-    await pool.query(
-      `UPDATE public.evaluation_assignments SET notified_sms_at = NOW(), updated_at = NOW() WHERE id = $1;`,
-      [assignmentId],
-    );
-  }
 };
 
-/** Recordatorio (correo + SMS) cuando la ventana esta por vencer (<= 24h). */
+/** Recordatorio (solo correo) cuando la ventana esta por vencer (<= 24h). */
 export const notifyEvaluationReminder = async (assignmentId: number): Promise<void> => {
   const result = await pool.query(
-    `SELECT e.full_name, e.email, e.phone, c.title AS course_title, a.deadline_at
+    `SELECT e.full_name, e.email, c.title AS course_title, a.deadline_at
        FROM public.evaluation_assignments a
        JOIN public.evaluation_templates t ON t.id = a.template_id
        JOIN public.training_courses c ON c.id = t.training_course_id
@@ -327,10 +312,8 @@ export const notifyEvaluationReminder = async (assignmentId: number): Promise<vo
     `Hola ${row.full_name},\n` +
     `Te recordamos que tu evaluacion de "${row.course_title}" vence pronto (${deadline}).\n` +
     `Ingresa a SafeDoc para realizarla antes de que se cierre la ventana.`;
-  const smsBody = `SafeDoc: tu evaluacion de "${row.course_title}" vence el ${deadline}. Realizala pronto.`;
 
   await dispatch(emailChannel, row.email ? String(row.email) : null, subject, emailBody, 'evaluation_reminder', assignmentId);
-  await dispatch(smsChannel, row.phone ? String(row.phone) : null, subject, smsBody, 'evaluation_reminder', assignmentId);
 };
 
 /** Aviso a RH (correo) de que una evaluacion vencio sin realizarse. */

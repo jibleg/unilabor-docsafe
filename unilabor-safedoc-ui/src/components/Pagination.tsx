@@ -12,9 +12,14 @@ interface PaginationProps {
   /** Tamaños de página a ofrecer. El selector solo aparece si también se pasa `onPageSizeChange`. */
   pageSizeOptions?: number[];
   onPageSizeChange?: (size: number) => void;
+  /** Paleta: la institucional (por defecto) o la del módulo de Calidad (teal). */
+  tone?: 'brand' | 'quality';
 }
 
-const buttonClass =
+const qualityButtonClass =
+  'inline-flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-700 backdrop-blur transition hover:border-teal-300 hover:bg-teal-50/60 hover:text-teal-800 disabled:cursor-not-allowed disabled:opacity-40';
+
+const brandButtonClass =
   'inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-40';
 
 export const Pagination = ({
@@ -27,7 +32,9 @@ export const Pagination = ({
   compact = false,
   pageSizeOptions,
   onPageSizeChange,
+  tone = 'brand',
 }: PaginationProps) => {
+  const buttonClass = tone === 'quality' ? qualityButtonClass : brandButtonClass;
   if (total === 0) {
     return null;
   }
@@ -45,7 +52,7 @@ export const Pagination = ({
 
   return (
     <div
-      className={`flex flex-col items-center justify-between gap-3 py-3 text-xs text-[var(--color-brand-700)] ${
+      className={`flex flex-col items-center justify-between gap-3 py-3 text-xs ${tone === 'quality' ? 'text-slate-600' : 'text-[var(--color-brand-700)]'} ${
         compact ? 'px-0' : 'px-4 sm:flex-row'
       }`}
     >

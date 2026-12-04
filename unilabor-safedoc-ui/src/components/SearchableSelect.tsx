@@ -8,6 +8,26 @@ export interface SearchableOption {
   hint?: string;
 }
 
+// Clases por paleta: institucional (por defecto) o la del módulo de Calidad.
+const TONE_CLASSES = {
+  brand: {
+    trigger:
+      'border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] text-[var(--unilabor-ink)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]',
+    panel: 'border-[rgba(0,65,106,0.12)] shadow-[rgba(0,65,106,0.18)]',
+    divider: 'border-[rgba(0,65,106,0.08)]',
+    option: 'hover:bg-[rgba(191,212,230,0.28)]',
+    check: 'text-[var(--color-brand-700)]',
+  },
+  quality: {
+    trigger:
+      'border-slate-200/80 bg-white/80 text-slate-800 hover:border-slate-300 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10',
+    panel: 'border-slate-200/80 shadow-slate-900/15',
+    divider: 'border-slate-100',
+    option: 'hover:bg-teal-50/70',
+    check: 'text-teal-600',
+  },
+} as const;
+
 interface SearchableSelectProps {
   value: string;
   options: SearchableOption[];
@@ -18,6 +38,8 @@ interface SearchableSelectProps {
   disabled?: boolean;
   // false oculta la opcion vacia: para campos obligatorios que siempre tienen valor.
   clearable?: boolean;
+  /** Paleta: institucional (por defecto) o Calidad (teal). */
+  tone?: 'brand' | 'quality';
 }
 
 const COMBINING_MARKS = /[̀-ͯ]/g;
@@ -34,7 +56,9 @@ export const SearchableSelect = ({
   searchPlaceholder = 'Escribe para filtrar...',
   disabled = false,
   clearable = true,
+  tone = 'brand',
 }: SearchableSelectProps) => {
+  const toneClasses = TONE_CLASSES[tone];
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [pos, setPos] = useState({ top: 0, left: 0, width: 0 });
@@ -120,7 +144,7 @@ export const SearchableSelect = ({
         type="button"
         onClick={openMenu}
         disabled={disabled}
-        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-left text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)] disabled:opacity-60"
+        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-sm outline-none transition disabled:opacity-60 ${toneClasses.trigger}`}
       >
         {/* Una sola linea con puntos suspensivos: una etiqueta larga no debe hacer crecer el control
             (el texto completo queda en el tooltip). */}
@@ -135,9 +159,9 @@ export const SearchableSelect = ({
             <div
               ref={menuRef}
               style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width }}
-              className="z-[90] overflow-hidden rounded-xl border border-[rgba(0,65,106,0.12)] bg-white shadow-2xl shadow-[rgba(0,65,106,0.18)]"
+              className={`z-[90] overflow-hidden rounded-xl border bg-white shadow-2xl ${toneClasses.panel}`}
             >
-              <div className="flex items-center gap-2 border-b border-[rgba(0,65,106,0.08)] px-3 py-2">
+              <div className={`flex items-center gap-2 border-b px-3 py-2 ${toneClasses.divider}`}>
                 <Search size={15} className="text-[var(--unilabor-neutral)]" />
                 <input
                   ref={inputRef}
@@ -152,10 +176,10 @@ export const SearchableSelect = ({
                   <button
                     type="button"
                     onClick={() => select('')}
-                    className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                    className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-[var(--unilabor-neutral)] transition ${toneClasses.option}`}
                   >
                     <span className="inline-flex items-center gap-2"><X size={14} /> {emptyLabel}</span>
-                    {value === '' ? <Check size={14} className="text-[var(--color-brand-700)]" /> : null}
+                    {value === '' ? <Check size={14} className={toneClasses.check} /> : null}
                   </button>
                 ) : null}
                 {filtered.length === 0 ? (
@@ -166,13 +190,13 @@ export const SearchableSelect = ({
                       key={option.value}
                       type="button"
                       onClick={() => select(option.value)}
-                      className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-[var(--unilabor-ink)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                      className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-[var(--unilabor-ink)] transition ${toneClasses.option}`}
                     >
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{option.label}</span>
                         {option.hint ? <span className="block truncate text-xs text-[var(--unilabor-neutral)]">{option.hint}</span> : null}
                       </span>
-                      {option.value === value ? <Check size={14} className="shrink-0 text-[var(--color-brand-700)]" /> : null}
+                      {option.value === value ? <Check size={14} className={`shrink-0 ${toneClasses.check}`} /> : null}
                     </button>
                   ))
                 )}

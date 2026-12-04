@@ -5,7 +5,6 @@ import { hasEvaluatorInput, proposePhase7Evaluator } from './rh-competency-evalu
 import { tryAssignPhase5Knowledge } from './rh-competency-course-knowledge.service';
 import { normalizeSearchText } from './rh-induction-dashboard.service';
 import { enrollEmployeeInPhase } from './rh-induction.service';
-import { queueNotifyCompetencyOpened } from './rh-induction-notification.service';
 import {
   courseEvaluationLateral,
   evaluationModeForPhase,
@@ -652,8 +651,6 @@ export const openPhase7Evaluation = async (row: TransitionRow, input: OpenPhase7
   });
   // Seccion 3 "Conocimiento": el cuestionario de la Fase 5 que acredito en este puesto.
   await tryAssignPhase5Knowledge(evaluation.id);
-  // Aviso al colaborador (SMS): se abrio su evaluacion de competencia de este puesto.
-  queueNotifyCompetencyOpened(row.employee_id, positionId);
   return {
     evaluation_id: evaluation.id,
     position_code: String(row.position_code ?? ''),
@@ -727,7 +724,7 @@ const runOne = async (row: TransitionRow, phase: TransitionPhaseInfo, input: Exe
 /**
  * Mueve a la fase destino a los colaboradores indicados. Revalida cada uno al
  * momento (la bandeja pudo cambiar) y solo procesa a los LISTOS; los demas
- * regresan con su motivo. Secuencial: cada inscripcion asigna lecturas y SMS.
+ * regresan con su motivo. Secuencial: cada inscripcion asigna sus lecturas.
  */
 export const executeTransition = async (input: ExecuteTransitionInput): Promise<TransitionResult[]> => {
   const phase = await loadTransitionPhase(input.target);

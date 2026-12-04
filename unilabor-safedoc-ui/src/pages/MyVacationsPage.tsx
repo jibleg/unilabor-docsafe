@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bell, FileBadge, Loader2, RefreshCw } from 'lucide-react';
+import { CalendarDays, ClipboardList, Layers, Loader2, PieChart, Send } from 'lucide-react';
 import { cancelMine, getMyCalendar, getMyNotices, getMyVacations, readMyNotices, VACATION_PATHS } from '../api/service.api-vacations';
 import { downloadAttendanceFile, openAttendanceFile } from '../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../api/service.parsers';
 import { DrawerShell } from '../components/attendance/schedule/DrawerShell';
-import { cardClass, iconButtonClass } from '../components/attendance/employees/ui';
 import { AnnualSummaryCard } from '../components/attendance/vacations/my/AnnualSummaryCard';
 import { MyRequestPanel, type MyKind } from '../components/attendance/vacations/my/MyRequestPanel';
+import { MySection } from '../components/attendance/vacations/my/MySection';
+import { MyVacationsHero } from '../components/attendance/vacations/my/MyVacationsHero';
+import { SemesterTile } from '../components/attendance/vacations/my/SemesterTile';
+import { ATTENDANCE_COLORS, HALF_COLORS } from '../components/attendance/vacations/my/vacationPalette';
 import { YearSemestersTable } from '../components/attendance/vacations/my/YearSemestersTable';
 import { RequestsTable } from '../components/attendance/vacations/RequestsTable';
 import { SemesterCalendar } from '../components/attendance/vacations/SemesterCalendar';
-import { WINDOW_LABELS, fmtDate, isDgBlocked, toggleInSet, windowRangeText } from '../components/attendance/vacations/vacationFormat';
+import { isDgBlocked, toggleInSet } from '../components/attendance/vacations/vacationFormat';
 import type { GridDay, MyCalendar, MyVacationsOverview, VacationNotice } from '../types/vacations';
 import { confirmAction } from '../utils/confirm';
 import { notifyError, notifySuccess } from '../utils/notify';
@@ -21,6 +24,13 @@ import { notifyError, notifySuccess } from '../utils/notify';
  * Al abrir la pagina, los avisos quedan entregados (en una asignacion directa
  * de RH esa entrega es la aceptacion).
  */
+const withoutDate = (set: Set<string>, date: string): Set<string> => {
+  if (!set.has(date)) return set;
+  const next = new Set(set);
+  next.delete(date);
+  return next;
+};
+
 export const MyVacationsPage = () => {
   const [overview, setOverview] = useState<MyVacationsOverview | null>(null);
   const [notices, setNotices] = useState<VacationNotice[]>([]);
@@ -126,79 +136,53 @@ export const MyVacationsPage = () => {
   // Constancia del año de vacaciones vigente (desde el arranque; hoy 2027).
   const year = overview.year_summaries.current_year;
   const currentYear = overview.year_summaries.years.find((item) => item.year === overview.year_summaries.current_year);
+  const nextVacation = [...approved].filter((date) => date > overview.today).sort()[0] ?? null;
+  const half = current?.semester.half ?? 1;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-[var(--color-brand-700)]">Mis vacaciones</h1>
-          <p className="text-xs text-[var(--unilabor-neutral)]">
-            {overview.profile.full_name} · Ingreso {fmtDate(overview.hire_date)} {overview.privileged ? '· Con privilegio de anticipación corta' : ''}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button type="button" className={`${iconButtonClass} relative`} title="Avisos de Recursos Humanos" onClick={() => void openNotices()}>
-            <Bell size={16} aria-hidden="true" />
-            {overview.unread_notices ? (
-              <span className="absolute -right-1 -top-1 rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white">{overview.unread_notices}</span>
-            ) : null}
-          </button>
-          <button
-            type="button"
-            className={iconButtonClass}
-            title={`Constancia anual de vacaciones ${year} (art. 81)`}
-            onClick={() => void downloadAttendanceFile(VACATION_PATHS.myCertificate, { year }, `Constancia-vacaciones-${year}.pdf`).catch((err) => notifyError(getApiErrorMessage(err, 'No se pudo generar la constancia.')))}
-          >
-            <FileBadge size={16} aria-hidden="true" />
-          </button>
-          <button type="button" className={iconButtonClass} title="Actualizar" onClick={() => void load()}>
-            <RefreshCw size={16} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <MyVacationsHero
+        fullName={overview.profile.full_name}
+        hireDate={overview.hire_date}
+        privileged={overview.privileged}
+        year={year}
+        summary={currentYear}
+        nextVacation={nextVacation}
+        unreadNotices={overview.unread_notices}
+        loading={loading}
+        onNotices={() => void openNotices()}
+        onCertificate={() =>
+          void downloadAttendanceFile(VACATION_PATHS.myCertificate, { year }, `Constancia-vacaciones-${year}.pdf`).catch((err) =>
+            notifyError(getApiErrorMessage(err, 'No se pudo generar la constancia.')),
+          )
+        }
+        onRefresh={() => void load()}
+      />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className={cardClass}>
-          <p className="text-xs uppercase text-[var(--unilabor-neutral)]">Saldo {overview.year_summaries.current_year}</p>
-          <p className="text-2xl font-bold text-[var(--color-brand-700)]">{currentYear?.available_days ?? 0}</p>
-          <p className="text-[11px] text-[var(--unilabor-neutral)]">
-            Días de {overview.year_summaries.current_year} que aún puedes solicitar. Cada año inicia en 0.
-          </p>
-        </div>
-        {overview.semesters.map(({ semester, allotment }) => (
-          <button
+      <div className={`grid gap-4 md:grid-cols-2 ${overview.semesters.length >= 3 ? 'xl:grid-cols-3' : ''}`}>
+        {overview.semesters.map(({ semester, allotment }, index) => (
+          <SemesterTile
             key={semester.id}
-            type="button"
-            onClick={() => {
+            semester={semester}
+            allotment={allotment}
+            selected={semester.id === current?.semester.id}
+            delay={120 + index * 90}
+            onSelect={() => {
               setSemesterId(semester.id);
               clear();
             }}
-            className={`${cardClass} text-left transition ${semester.id === current?.semester.id ? 'ring-2 ring-[var(--color-brand-500)]' : ''}`}
-          >
-            <p className="text-xs uppercase text-[var(--unilabor-neutral)]">{semester.label}</p>
-            {allotment?.eligible ? (
-              <>
-                <p className="text-2xl font-bold text-[var(--color-brand-700)]">{allotment.available_days} libres</p>
-                <p className="text-[11px] text-[var(--unilabor-neutral)]">
-                  Cupo {allotment.quota_days + allotment.carried_in_days + allotment.adjustment_days + allotment.transfer_days} · usado {allotment.used_days} · en análisis {allotment.pending_days}
-                  {allotment.collective_days ? ` · colectivos ${allotment.collective_days}` : ''}
-                </p>
-              </>
-            ) : (
-              <p className="mt-1 text-sm text-[var(--unilabor-neutral)]">
-                {allotment ? 'Sin vacaciones en este semestre: aún no cumples un año de servicio.' : 'Recursos Humanos aún no abre la ventana de este semestre.'}
-              </p>
-            )}
-            <p className="mt-1 text-[11px] font-semibold text-[var(--color-brand-600)]">
-              Ventana: {WINDOW_LABELS[semester.window_status]}
-              {semester.window_opens_on ? ` · ${windowRangeText(semester)}` : ''}
-            </p>
-          </button>
+          />
         ))}
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
-        <div className={cardClass}>
+        <MySection
+          icon={CalendarDays}
+          colors={HALF_COLORS[half]}
+          title={`Calendario ${current?.semester.label ?? ''}`}
+          subtitle="Toca los días que quieres y envíalos a RH desde el panel."
+          delay={260}
+        >
           {calendar ? (
             <SemesterCalendar
               days={calendar.days}
@@ -213,10 +197,10 @@ export const MyVacationsPage = () => {
           ) : (
             <Loader2 size={16} className="animate-spin" aria-hidden="true" />
           )}
-        </div>
-        <div className={cardClass}>
+        </MySection>
+        <MySection icon={Send} colors={ATTENDANCE_COLORS} title="Tu solicitud" subtitle="Formato REH-REG-016 con tu firma." delay={320} className="xl:sticky xl:top-4 xl:self-start">
           {current && !current.semester.window_open_today && !overview.privileged ? (
-            <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+            <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
               La ventana de solicitud de este semestre no está abierta. Fuera de ella solo un colaborador con privilegio puede solicitar vacaciones; tú
               puedes hacer cambios por fuerza mayor.
             </p>
@@ -230,34 +214,36 @@ export const MyVacationsPage = () => {
             }}
             addDays={addDays}
             removeDays={removeDays}
+            onUnselect={(date) => {
+              setAddDays((set) => withoutDate(set, date));
+              setRemoveDays((set) => withoutDate(set, date));
+            }}
             onClear={clear}
             onSubmitted={() => {
               clear();
               void load();
             }}
           />
-        </div>
+        </MySection>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
-        <div className={cardClass}>
+        <MySection icon={PieChart} colors={['#34d399', '#059669']} delay={380}>
           <AnnualSummaryCard years={overview.year_summaries.years} currentYear={overview.year_summaries.current_year} />
-        </div>
-        <div className={cardClass}>
-          <h2 className="mb-2 text-sm font-bold text-[var(--color-brand-700)]">Mis vacaciones por semestre</h2>
+        </MySection>
+        <MySection icon={Layers} colors={['#a78bfa', '#7c3aed']} title="Mis vacaciones por semestre" delay={440}>
           <YearSemestersTable years={overview.year_summaries.years} currentYear={overview.year_summaries.current_year} />
-        </div>
+        </MySection>
       </div>
 
-      <div className={cardClass}>
-        <h2 className="mb-2 text-sm font-bold text-[var(--color-brand-700)]">Mis solicitudes</h2>
+      <MySection icon={ClipboardList} colors={['#fbbf24', '#ea580c']} title="Mis solicitudes" subtitle={`${overview.requests.length} en total`} delay={500}>
         <RequestsTable
           items={overview.requests}
           onPdf={(item) => void openAttendanceFile(VACATION_PATHS.myRequestPdf(item.id)).catch((err) => notifyError(getApiErrorMessage(err, 'No se pudo abrir el PDF.')))}
           onCancel={(item) => void cancelRequest(item.id, item.folio)}
           empty="Aún no envías solicitudes."
         />
-      </div>
+      </MySection>
 
       <DrawerShell open={noticesOpen} title="Avisos de Recursos Humanos" onClose={() => setNoticesOpen(false)}>
         <div className="space-y-2">

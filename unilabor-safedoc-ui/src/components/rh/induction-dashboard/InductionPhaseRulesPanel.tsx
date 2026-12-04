@@ -132,7 +132,7 @@ export const InductionPhaseRulesPanel = ({ phase, pendingReaders, onChanged }: I
       : null;
     const ok = await confirmAction(
       `Publicar la Fase ${phase.phase_number}`,
-      `Los ${phase.enrolled} inscritos en espera reciben sus lecturas ahora${deadline ? ` (límite: ${deadline})` : ' (sin límite de lectura)'} y un SMS. Además, quienes ya aprobaron la fase anterior y no estaban inscritos se inscriben automáticamente.`,
+      `Los ${phase.enrolled} inscritos en espera reciben sus lecturas ahora${deadline ? ` (límite: ${deadline})` : ' (sin límite de lectura)'}${phase.phase_number === 1 ? ' y un SMS' : ''}. Además, quienes ya aprobaron la fase anterior y no estaban inscritos se inscriben automáticamente.`,
       'Publicar fase',
       'primary',
     );
@@ -212,7 +212,7 @@ export const InductionPhaseRulesPanel = ({ phase, pendingReaders, onChanged }: I
     const ok = await confirmAction(
       'Sincronizar avances',
       `Se inscribirá en la Fase ${phase.phase_number} a todo colaborador activo que ya aprobó la Fase ${phase.phase_number - 1} y aún no está inscrito.${
-        readiness.published ? ' Recibirán sus lecturas y un SMS de inmediato.' : ' Quedarán en espera hasta publicar la fase.'
+        readiness.published ? ` Recibirán sus lecturas de inmediato${phase.phase_number === 1 ? ' y un SMS' : ''}.` : ' Quedarán en espera hasta publicar la fase.'
       }`,
       'Sincronizar',
       'primary',
@@ -308,7 +308,7 @@ export const InductionPhaseRulesPanel = ({ phase, pendingReaders, onChanged }: I
               </div>
               <p className="mt-1 text-[11px] leading-4 text-amber-900/80">
                 {graceEnabled
-                  ? `Al avanzar desde la Fase ${phase.phase_number - 1}, la inscripción se crea de inmediato pero las lecturas, el plazo y el SMS se activan cuando termina el descanso.`
+                  ? `Al avanzar desde la Fase ${phase.phase_number - 1}, la inscripción se crea de inmediato pero las lecturas y el plazo se activan cuando termina el descanso.`
                   : `No aplica: al avanzar desde la Fase ${phase.phase_number - 1}, las lecturas y el plazo arrancan en el mismo instante de la aprobación.`}
               </p>
               <div className="mt-2 flex items-center gap-2">

@@ -18,7 +18,8 @@ import {
   type AssignReadersPayload,
 } from '../api/service.api-quality-reading';
 import { Pagination } from '../components/Pagination';
-import { moduleVisuals } from '../components/brand/moduleVisuals';
+import { QualityPageHeader, QualityPrimaryButton } from '../components/quality/ui/QualityPageHeader';
+import { qCard, qGhostButton } from '../components/quality/ui/qualityStyles';
 import { ExtendReadingDeadlineModal } from '../components/quality/reading-room/ExtendReadingDeadlineModal';
 import { PublishReadingModal } from '../components/quality/reading-room/PublishReadingModal';
 import { ReadingPublicationDrawer } from '../components/quality/reading-room/ReadingPublicationDrawer';
@@ -28,7 +29,8 @@ import { ReadingCollaboratorsPanel, type SituationFilter } from '../components/q
 import { ReadingDocumentsPanel } from '../components/quality/reading-room/board/ReadingDocumentsPanel';
 import { ReadingOverviewPanel } from '../components/quality/reading-room/board/ReadingOverviewPanel';
 import { ORIGIN_OPTIONS, sumCounts } from '../components/quality/reading-room/board/readingBoard.helpers';
-import { ExpedientTabs } from '../components/rh/ExpedientTabs';
+import { QualitySegmented } from '../components/quality/ui/QualitySegmented';
+import { QualityTabs } from '../components/quality/ui/QualityTabs';
 import type {
   AssignableArea,
   AssignableUser,
@@ -42,7 +44,6 @@ import type {
 import { formatStamp, type ExtendTarget } from './QualityReadingRoomPage.helpers';
 
 const PAGE_SIZE_OPTIONS = [30, 50, 70];
-const QUALITY = moduleVisuals.QUALITY;
 
 type RoomTab = 'overview' | 'collaborators' | 'documents' | 'candidates';
 
@@ -273,69 +274,60 @@ export const QualityReadingRoomPage = () => {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <span
-            className="rounded-2xl p-2.5 text-white shadow-md"
-            style={{ background: `linear-gradient(135deg, ${QUALITY.from}, ${QUALITY.to})`, boxShadow: `0 10px 22px -12px ${QUALITY.glow}` }}
-            aria-hidden
-          >
-            <BookOpen size={22} />
-          </span>
-          <div>
-            <h1 className="text-2xl font-bold text-[var(--color-brand-700)]">Sala de lectura</h1>
-            <p className="mt-0.5 text-sm text-[var(--unilabor-neutral)]">
-              Tablero de lecturas del SGC: avance general, por área, por colaborador y por documento.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-full border border-[rgba(0,65,106,0.15)] bg-white p-0.5" role="group" aria-label="Origen de las lecturas">
-            {ORIGIN_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setOrigin(option.value)}
-                title={option.hint}
-                aria-pressed={origin === option.value}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                  origin === option.value ? 'text-white' : 'text-[var(--color-brand-700)] hover:bg-[rgba(0,65,106,0.05)]'
-                }`}
-                style={origin === option.value ? { background: QUALITY.to } : undefined}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => void load()}
-            title={board ? `Actualizado ${formatStamp(board.generated_at)}` : 'Actualizar'}
-            className="flex items-center gap-1.5 rounded-full border border-[rgba(0,65,106,0.15)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(0,65,106,0.05)]"
-          >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Actualizar
-          </button>
-          <button
-            type="button"
-            onClick={() => setPublishOpen(true)}
-            className="flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white hover:opacity-90"
-            style={{ background: `linear-gradient(135deg, ${QUALITY.from}, ${QUALITY.to})` }}
-          >
-            <BookOpen size={14} /> Publicar a lectura
-          </button>
-        </div>
-      </header>
+      <QualityPageHeader
+        icon={BookOpen}
+        title="Sala de lectura"
+        subtitle="Avance de lecturas del SGC: general, por área, por colaborador y por documento."
+        actions={
+          <>
+            <QualitySegmented
+              ariaLabel="Origen de las lecturas"
+              value={origin}
+              options={ORIGIN_OPTIONS.map((option) => ({ value: option.value, label: option.label, title: option.hint }))}
+              onChange={setOrigin}
+            />
+            <button
+              type="button"
+              onClick={() => void load()}
+              title={board ? `Actualizado ${formatStamp(board.generated_at)}` : 'Actualizar'}
+              className={qGhostButton}
+            >
+              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+              <span className="hidden sm:inline">Actualizar</span>
+            </button>
+            <QualityPrimaryButton onClick={() => setPublishOpen(true)}>
+              <BookOpen size={16} /> Publicar a lectura
+            </QualityPrimaryButton>
+          </>
+        }
+      />
 
-      <ExpedientTabs tabs={tabs} active={tab} onChange={(key) => setTab(key as RoomTab)} ariaLabel="Secciones de la sala de lectura" />
+      <QualityTabs tabs={tabs} active={tab} onChange={(key) => setTab(key as RoomTab)} ariaLabel="Secciones de la sala de lectura" />
 
       {!loading && loadError && !board ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/80 px-5 py-6 text-center">
-          <AlertTriangle className="mx-auto text-rose-500" size={28} />
-          <p className="mt-2 text-sm font-medium text-rose-800">{loadError}</p>
+        <div className={`${qCard} myv-rise flex flex-col items-center px-6 py-10 text-center`} role="alert">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-600/15">
+            <AlertTriangle size={26} />
+          </span>
+          <p className="mt-3 text-sm font-semibold text-slate-800">No se pudo cargar</p>
+          <p className="mt-1 max-w-md text-sm text-slate-500">{loadError}</p>
         </div>
       ) : null}
 
-      {!board && loading ? <p className="text-sm text-[var(--unilabor-neutral)]">Cargando…</p> : null}
+      {!board && loading ? (
+        <div className="space-y-4" aria-busy="true" aria-label="Cargando…">
+          <div className="grid gap-4 lg:grid-cols-[minmax(280px,1.1fr)_2fr]">
+            <div className="h-52 animate-pulse rounded-3xl bg-slate-200/70" />
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {[0, 1, 2, 3].map((index) => (
+                <div key={index} className="h-[74px] animate-pulse rounded-2xl bg-slate-200/60" />
+              ))}
+              <div className="col-span-2 h-20 animate-pulse rounded-2xl bg-slate-200/50 md:col-span-4" />
+            </div>
+          </div>
+          <div className="h-64 animate-pulse rounded-2xl bg-slate-200/50" />
+        </div>
+      ) : null}
 
       {board && tab === 'overview' ? (
         <ReadingOverviewPanel
@@ -369,7 +361,7 @@ export const QualityReadingRoomPage = () => {
       ) : null}
 
       {tab === 'candidates' ? (
-        <>
+        <div className="myv-rise space-y-3">
           <RepublishCandidatesPanel
             candidates={candidates.slice((candidatesCurrent - 1) * candidatesPageSize, candidatesCurrent * candidatesPageSize)}
             total={candidates.length}
@@ -378,6 +370,7 @@ export const QualityReadingRoomPage = () => {
           />
           {candidates.length > PAGE_SIZE_OPTIONS[0]! ? (
             <Pagination
+              tone="quality"
               page={candidatesCurrent}
               totalPages={candidatesTotalPages}
               total={candidates.length}
@@ -390,7 +383,7 @@ export const QualityReadingRoomPage = () => {
               }}
             />
           ) : null}
-        </>
+        </div>
       ) : null}
 
       {publishOpen ? (

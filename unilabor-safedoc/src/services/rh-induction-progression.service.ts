@@ -197,7 +197,7 @@ const advanceFromPassedEnrollment = async (
     throwCoded('RH_INDUCTION_SYSTEM_ACTOR_NOT_FOUND', 'No hay una cuenta activa con la que registrar el avance.');
   }
   // Descanso entre fases (regla de la fase destino): la inscripcion nace ya,
-  // las lecturas/plazo/SMS se activan al terminar el descanso.
+  // las lecturas/plazo se activan al terminar el descanso.
   const enrollment = await enrollEmployeeInPhase(passed.employee_id, next.id, actor as string, passed.supervisor_employee_id, {
     origin,
     advancedFromEnrollmentId: passed.enrollment_id,

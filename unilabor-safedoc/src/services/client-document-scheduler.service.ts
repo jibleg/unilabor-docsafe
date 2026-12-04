@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import pool from '../config/db';
-import { sendGenericNotification } from './notification.service';
+import { sendEmailNotification } from './notification.service';
 
 /**
  * Scheduler in-process (node-cron) de alertas de vencimiento de documentos de
@@ -89,7 +89,7 @@ export const processClientDocumentReminders = async (): Promise<number> => {
         `Hola ${recipient.name},\n` +
         `El documento "${row.title}"${categoryLabel} del cliente ${row.client_name} vence el ${date}.\n` +
         `Revisa su renovacion o reemplazo en el modulo Acuerdos con los Clientes de SafeDoc.`;
-      await sendGenericNotification({ email: recipient.email, phone: null }, subject, emailBody, '', 'client_document_reminder');
+      await sendEmailNotification(recipient.email, subject, emailBody, 'client_document_reminder');
     }
 
     await pool.query('UPDATE public.client_documents SET reminder_sent_at = NOW() WHERE id = $1;', [row.id]);

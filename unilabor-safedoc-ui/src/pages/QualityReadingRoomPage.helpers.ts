@@ -10,12 +10,12 @@ export const READER_STATUS_LABEL: Record<AcknowledgementStatus, string> = {
 };
 
 export const READER_STATUS_STYLE: Record<AcknowledgementStatus, string> = {
-  pending: 'bg-slate-100 text-slate-700',
-  in_progress: 'bg-amber-100 text-amber-800',
-  read: 'bg-sky-100 text-sky-800',
-  signed: 'bg-emerald-100 text-emerald-800',
-  expired: 'bg-rose-100 text-rose-800',
-  cancelled: 'bg-slate-100 text-slate-500',
+  pending: 'bg-slate-50 text-slate-600 ring-1 ring-slate-500/15',
+  in_progress: 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/15',
+  read: 'bg-sky-50 text-sky-700 ring-1 ring-sky-600/15',
+  signed: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15',
+  expired: 'bg-rose-50 text-rose-700 ring-1 ring-rose-600/15',
+  cancelled: 'bg-slate-50 text-slate-400 ring-1 ring-slate-400/15',
 };
 
 export const formatStamp = (value: string | null): string =>

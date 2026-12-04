@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Loader2, Lock, Search, UserPlus } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { BookOpenCheck, Loader2, Lock, Search, UserPlus, Users } from 'lucide-react';
 import type { AssignReadersPayload } from '../../../api/service.api-quality-reading';
 import {
   canExtendReader,
@@ -15,10 +16,12 @@ import type {
   ReadingAssignment,
   ReadingPublication,
 } from '../../../types/models';
-import { DrawerShell } from '../../attendance/schedule/DrawerShell';
 import { Pagination } from '../../Pagination';
 import { SearchableSelect, type SearchableOption } from '../../SearchableSelect';
 import { matchesSearch } from '../../../utils/search';
+import { QualityDrawer } from '../ui/QualityDrawer';
+import { QualityPrimaryButton } from '../ui/QualityPageHeader';
+import { qChip, qGhostButton, qInput, qLabel, qualityGradient } from '../ui/qualityStyles';
 import { ReadingBulkExtendBar } from './ReadingBulkExtendBar';
 import { ReadingReaderRow } from './ReadingReaderRow';
 import { ReadingStatusChips, type ChipTone, type StatusChipOption } from './ReadingStatusChips';
@@ -167,8 +170,10 @@ export const ReadingPublicationDrawer = ({
   }));
 
   return (
-    <DrawerShell
+    <QualityDrawer
       open={open}
+      icon={BookOpenCheck}
+      eyebrow="Calidad · Sala de lectura"
       onClose={onClose}
       widthClass="max-w-3xl"
       title={publication?.title_snapshot ?? 'Lectura'}
@@ -181,27 +186,33 @@ export const ReadingPublicationDrawer = ({
       }
     >
       {!publication ? (
-        <div className="flex justify-center py-16">
-          <Loader2 size={22} className="animate-spin text-[var(--unilabor-neutral)]" />
+        <div className="space-y-3 py-2" aria-busy="true">
+          <div className="h-5 w-2/3 animate-pulse rounded-full bg-slate-200/70" />
+          <div className="h-20 animate-pulse rounded-2xl bg-slate-200/70" />
+          <div className="h-14 animate-pulse rounded-2xl bg-slate-200/70" />
+          <div className="h-14 animate-pulse rounded-2xl bg-slate-200/70" />
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${publication.status === 'open' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
+          <div className="myv-rise flex flex-wrap items-center gap-3">
+            <span
+              className={`${qChip} ring-1 ${publication.status === 'open' ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/15' : 'bg-slate-50 text-slate-600 ring-slate-600/15'}`}
+            >
+              <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${publication.status === 'open' ? 'bg-emerald-500' : 'bg-slate-400'}`} />
               {publication.status === 'open' ? 'Abierta' : `Cerrada ${formatStamp(publication.closed_at)}`}
             </span>
             <div className="min-w-[140px] flex-1">
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
-                <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${signedPercent(publication)}%` }} />
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="myv-bar h-full rounded-full transition-all duration-500" style={{ width: `${signedPercent(publication)}%`, background: qualityGradient(90) }} />
               </div>
             </div>
-            <span className="text-xs font-bold text-[var(--color-brand-700)]">{signedPercent(publication)}% firmado</span>
+            <span className="text-xs font-semibold tabular-nums text-teal-700">{signedPercent(publication)}% firmado</span>
             {publication.status === 'open' ? (
               <button
                 type="button"
                 onClick={() => onClosePublication(publication)}
                 title="Cerrar la publicación: no admite lectores nuevos"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(0,65,106,0.15)] px-3 py-1.5 text-xs font-semibold text-[var(--unilabor-neutral)] hover:bg-[rgba(0,65,106,0.05)]"
+                className={`${qGhostButton} !py-1.5 text-xs hover:!border-rose-300 hover:!bg-rose-50 hover:!text-rose-700`}
               >
                 <Lock size={13} /> Cerrar
               </button>
@@ -209,16 +220,16 @@ export const ReadingPublicationDrawer = ({
           </div>
 
           {publication.status === 'open' ? (
-            <div className="flex flex-wrap items-end gap-2 rounded-xl bg-[rgba(0,65,106,0.04)] p-3">
-              <label className="text-xs font-semibold text-[var(--unilabor-neutral)]">
-                Asignar a
+            <div className="myv-rise flex flex-wrap items-end gap-2 rounded-2xl border border-white/80 bg-teal-50/40 p-3 ring-1 ring-teal-600/10 backdrop-blur" style={{ animationDelay: '60ms' }}>
+              <label>
+                <span className={qLabel}>Asignar a</span>
                 <select
                   value={assignMode}
                   onChange={(event) => {
                     setAssignMode(event.target.value as AssignMode);
                     setAssignTarget('');
                   }}
-                  className="mt-1 block h-[42px] rounded-xl border border-[rgba(0,65,106,0.15)] bg-white px-3 text-sm text-[var(--color-brand-700)]"
+                  className={`${qInput} h-[42px] !w-auto !py-0`}
                 >
                   <option value="all">Todos los colaboradores</option>
                   <option value="area">Un área</option>
@@ -226,9 +237,9 @@ export const ReadingPublicationDrawer = ({
                 </select>
               </label>
               {/* Siempre montado (solo se deshabilita) para que el bloque no salte al cambiar el modo. */}
-              <div className={`w-72 max-w-full text-xs font-semibold text-[var(--unilabor-neutral)] ${assignMode === 'all' ? 'opacity-40' : ''}`}>
-                <span className="mb-1 block">{TARGET_LABEL[assignMode]}</span>
-                <SearchableSelect
+              <div className={`w-72 max-w-full transition-opacity ${assignMode === 'all' ? 'opacity-40' : ''}`}>
+                <span className={qLabel}>{TARGET_LABEL[assignMode]}</span>
+                <SearchableSelect tone="quality"
                   value={assignTarget}
                   options={targetOptions}
                   onChange={setAssignTarget}
@@ -238,20 +249,19 @@ export const ReadingPublicationDrawer = ({
                   searchPlaceholder={assignMode === 'user' ? 'Buscar colaborador…' : 'Buscar área…'}
                 />
               </div>
-              <button
-                type="button"
+              <QualityPrimaryButton
                 disabled={assigning || (assignMode !== 'all' && !assignTarget)}
                 onClick={() => onAssign(assignPayload())}
-                className="inline-flex h-[42px] items-center gap-1.5 rounded-full bg-[var(--color-brand-700)] px-5 text-xs font-semibold text-white disabled:opacity-60"
+                className="h-[42px]"
               >
-                {assigning ? <Loader2 size={13} className="animate-spin" /> : <UserPlus size={13} />} Asignar
-              </button>
+                {assigning ? <Loader2 size={15} className="animate-spin" /> : <UserPlus size={15} />} Asignar
+              </QualityPrimaryButton>
             </div>
           ) : null}
 
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative min-w-[200px] flex-1">
-              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" />
+              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 value={search}
                 onChange={(event) => {
@@ -260,10 +270,10 @@ export const ReadingPublicationDrawer = ({
                 }}
                 placeholder="Buscar colaborador o área"
                 aria-label="Buscar colaborador o área"
-                className="w-full rounded-xl border border-[rgba(0,65,106,0.15)] bg-white py-1.5 pl-8 pr-3 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
+                className={`${qInput} !py-2 !pl-9`}
               />
             </label>
-            <span className="text-xs tabular-nums text-[var(--unilabor-neutral)]">
+            <span className="text-xs tabular-nums text-slate-500">
               {readers.length} de {total}
             </span>
           </div>
@@ -290,9 +300,9 @@ export const ReadingPublicationDrawer = ({
           ) : null}
 
           {total === 0 ? (
-            <p className="py-8 text-center text-sm text-[var(--unilabor-neutral)]">Aún no hay lectores asignados.</p>
+            <EmptyReaders icon={Users} text="Aún no hay lectores asignados." />
           ) : readers.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[var(--unilabor-neutral)]">Ningún lector coincide con el filtro.</p>
+            <EmptyReaders icon={Search} text="Ningún lector coincide con el filtro." />
           ) : (
             <ul className="space-y-2">
               {pageReaders.map((reader) => (
@@ -313,6 +323,7 @@ export const ReadingPublicationDrawer = ({
           {readers.length > PAGE_SIZE_OPTIONS[0]! ? (
             <Pagination
               compact
+              tone="quality"
               page={currentPage}
               totalPages={totalPages}
               total={readers.length}
@@ -327,6 +338,16 @@ export const ReadingPublicationDrawer = ({
           ) : null}
         </div>
       )}
-    </DrawerShell>
+    </QualityDrawer>
   );
 };
+
+/** Estado vacío de la lista de lectores. */
+const EmptyReaders = ({ icon: Icon, text }: { icon: LucideIcon; text: string }) => (
+  <div className="myv-rise flex flex-col items-center gap-3 py-10 text-center">
+    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 ring-1 ring-teal-600/10">
+      <Icon size={22} />
+    </span>
+    <p className="text-sm font-semibold text-slate-800">{text}</p>
+  </div>
+);

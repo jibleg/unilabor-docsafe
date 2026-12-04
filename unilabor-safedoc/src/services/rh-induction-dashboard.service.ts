@@ -332,7 +332,8 @@ const deriveActions = (row: Omit<InductionRosterRow, 'alerts' | 'actions' | 'ela
   if (row.phase_published && readingIncomplete && (evaluationUntouched || evaluationKeptForStudy)) {
     actions.push(row.stage === 'LECTURA_VENCIDA' || row.stage === 'EVALUACION_VENCIDA' || row.evaluation_status !== null ? 'REOPEN_READING' : 'EXTEND_READING');
   }
-  if (row.phase_published && readingIncomplete && row.evaluation_status === null) {
+  // Solo la Fase 1 avisa por SMS (decision RH 2026-12-04).
+  if (row.phase_number === 1 && row.phase_published && readingIncomplete && row.evaluation_status === null) {
     actions.push('RESEND_NOTICE');
   }
   if (hasPendingSignatures(row)) {

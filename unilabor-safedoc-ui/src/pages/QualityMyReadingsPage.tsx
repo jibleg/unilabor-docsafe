@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AlarmClock, AlertTriangle, BookOpen, CalendarClock, CheckCircle2, PenLine, RefreshCw, Search, Sparkles, X } from 'lucide-react';
+import { AlarmClock, AlertTriangle, BookOpen, CalendarClock, CheckCircle2, Inbox, PenLine, RefreshCw, Search, Sparkles, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { getApiErrorMessage } from '../api/service.parsers';
 import {
@@ -25,6 +25,8 @@ import {
   type MyReadingGroup,
 } from '../components/quality/my-readings/myReadings.helpers';
 import { ReadingStatusChips, type ChipTone, type StatusChipOption } from '../components/quality/reading-room/ReadingStatusChips';
+import { QualityStatTile } from '../components/quality/ui/QualityStatTile';
+import { qCard, qGhostButton, qIconButton, qInput, rise } from '../components/quality/ui/qualityStyles';
 import { useAuthStore } from '../store/useAuthStore';
 import type { MyReading } from '../types/models';
 import { matchesSearch } from '../utils/search';
@@ -41,38 +43,10 @@ const FILTERS: Array<{ value: Filter; label: string; tone: ChipTone; test: (read
 
 const SectionTitle = ({ icon, title, hint }: { icon: ReactNode; title: string; hint?: string }) => (
   <div className="flex items-center gap-2">
-    {icon}
-    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[var(--color-brand-700)]">{title}</h3>
-    {hint ? <span className="text-xs text-[var(--unilabor-neutral)]">· {hint}</span> : null}
+    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/70 ring-1 ring-slate-900/[0.05]">{icon}</span>
+    <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-600">{title}</h3>
+    {hint ? <span className="text-xs text-slate-400">· {hint}</span> : null}
   </div>
-);
-
-interface StatTileProps {
-  label: string;
-  value: number;
-  hint: string;
-  icon: ReactNode;
-  tone: string;
-  active: boolean;
-  onClick: () => void;
-}
-
-const StatTile = ({ label, value, hint, icon, tone, active, onClick }: StatTileProps) => (
-  <button
-    type="button"
-    onClick={onClick}
-    title={hint}
-    aria-pressed={active}
-    className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3.5 text-left shadow-[0_1px_2px_rgba(11,34,53,0.04)] transition hover:-translate-y-0.5 hover:shadow-md ${
-      active ? 'border-[#0ea5a4] ring-2 ring-[rgba(14,165,164,0.2)]' : 'border-[rgba(0,65,106,0.08)]'
-    }`}
-  >
-    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>{icon}</span>
-    <span className="min-w-0">
-      <span className="block text-2xl font-bold leading-none tabular-nums text-[var(--unilabor-ink)]">{value}</span>
-      <span className="mt-1 block truncate text-xs font-medium text-[var(--unilabor-neutral)]">{label}</span>
-    </span>
-  </button>
 );
 
 /**
@@ -220,18 +194,28 @@ export const QualityMyReadingsPage = () => {
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       {loading && items.length === 0 && !loadError ? (
-        <div className="h-56 animate-pulse rounded-[28px] bg-gradient-to-br from-teal-100 to-teal-50" aria-label="Cargando" />
+        <div className="space-y-4" aria-label="Cargando">
+          <div className="h-56 animate-pulse rounded-3xl bg-gradient-to-br from-teal-100 to-teal-50" />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((key) => (
+              <div key={key} className="h-[72px] animate-pulse rounded-2xl bg-slate-200/70" />
+            ))}
+          </div>
+        </div>
       ) : null}
 
       {!loading && loadError ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/80 px-5 py-8 text-center">
-          <AlertTriangle className="mx-auto text-rose-500" size={28} />
-          <p className="mt-2 text-sm font-medium text-rose-800">{loadError}</p>
+        <div className={`myv-rise ${qCard} px-5 py-10 text-center`}>
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-500 ring-1 ring-rose-600/10">
+            <AlertTriangle size={26} />
+          </span>
+          <p className="mt-3 text-sm font-semibold text-slate-800">{loadError}</p>
           <button
             type="button"
             onClick={() => void load()}
-            className="mt-3 rounded-full border border-rose-300 px-4 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+            className={`${qGhostButton} mt-4 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700`}
           >
+            <RefreshCw size={14} />
             Reintentar
           </button>
         </div>
@@ -242,39 +226,43 @@ export const QualityMyReadingsPage = () => {
           <MyReadingsHero name={userName} summary={summary} next={next} now={now} onContinue={(reading) => (reading.status === 'read' ? openSign(reading) : openReader(reading))} />
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile
+            <QualityStatTile
+              index={0}
               label="Por leer"
               value={summary.todo}
               hint={`${summary.inProgress} en curso`}
-              icon={<BookOpen size={19} />}
-              tone="bg-amber-50 text-amber-600"
+              icon={BookOpen}
+              tone="amber"
               active={filter === 'todo'}
               onClick={() => setFilter('todo')}
             />
-            <StatTile
+            <QualityStatTile
+              index={1}
               label="Por firmar"
               value={summary.sign}
               hint="Ya las leíste completas: solo falta tu firma"
-              icon={<PenLine size={19} />}
-              tone="bg-sky-50 text-sky-600"
+              icon={PenLine}
+              tone="sky"
               active={filter === 'sign'}
               onClick={() => setFilter('sign')}
             />
-            <StatTile
+            <QualityStatTile
+              index={2}
               label="Vencidas"
               value={summary.expired}
               hint="El plazo terminó: pide a Calidad que lo amplíe"
-              icon={<AlarmClock size={19} />}
-              tone="bg-rose-50 text-rose-600"
+              icon={AlarmClock}
+              tone="rose"
               active={filter === 'expired'}
               onClick={() => setFilter('expired')}
             />
-            <StatTile
+            <QualityStatTile
+              index={3}
               label="Firmadas"
               value={summary.signed}
               hint="Con constancia disponible"
-              icon={<CheckCircle2 size={19} />}
-              tone="bg-emerald-50 text-emerald-600"
+              icon={CheckCircle2}
+              tone="emerald"
               active={filter === 'signed'}
               onClick={() => {
                 setFilter('signed');
@@ -283,24 +271,24 @@ export const QualityMyReadingsPage = () => {
             />
           </div>
 
-          <section className="space-y-4">
+          <section className="myv-rise space-y-4" style={rise(0, 260)}>
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Mis documentos</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900">Mis documentos</h2>
               <label className="relative ml-auto min-w-[220px] max-w-sm flex-1">
-                <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" />
+                <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Buscar documento"
                   aria-label="Buscar documento"
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white py-2 pl-9 pr-9 text-sm text-[var(--unilabor-ink)] shadow-sm outline-none focus:border-[#0ea5a4] focus:ring-2 focus:ring-[rgba(14,165,164,0.15)]"
+                  className={`${qInput} !py-2 !pl-9 !pr-9 backdrop-blur`}
                 />
                 <button
                   type="button"
                   onClick={() => setSearch('')}
                   title="Limpiar búsqueda"
                   aria-label="Limpiar búsqueda"
-                  className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--unilabor-neutral)] hover:bg-[rgba(0,65,106,0.05)] ${search ? '' : 'invisible'}`}
+                  className={`absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 ${search ? '' : 'invisible'}`}
                 >
                   <X size={14} />
                 </button>
@@ -310,7 +298,7 @@ export const QualityMyReadingsPage = () => {
                 onClick={() => void load()}
                 title="Actualizar"
                 aria-label="Actualizar"
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-white p-2 text-[var(--color-brand-700)] shadow-sm hover:bg-[rgba(0,65,106,0.04)]"
+                className={`${qIconButton} !h-10 !w-10 !rounded-xl border border-slate-200/80 bg-white/70 backdrop-blur`}
               >
                 <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
               </button>
@@ -319,12 +307,14 @@ export const QualityMyReadingsPage = () => {
             <ReadingStatusChips options={chipOptions} value={filter} onChange={setFilter} ariaLabel="Filtrar mis lecturas" />
 
             {visible.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.15)] bg-white/70 px-5 py-12 text-center">
-                <CheckCircle2 className="mx-auto text-emerald-500" size={32} />
-                <p className="mt-3 text-sm font-semibold text-[var(--color-brand-700)]">
+              <div className={`myv-rise ${qCard} px-5 py-12 text-center`}>
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 ring-1 ring-teal-600/10">
+                  {items.length === 0 ? <Inbox size={26} /> : <CheckCircle2 size={26} />}
+                </span>
+                <p className="mt-3 text-sm font-semibold text-slate-800">
                   {items.length === 0 ? 'No tienes documentos asignados' : 'Nada por aquí'}
                 </p>
-                <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">
+                <p className="mt-1 text-xs text-slate-500">
                   {items.length === 0 ? 'Cuando Calidad te asigne un documento aparecerá aquí.' : 'Ninguna lectura coincide con el filtro o la búsqueda.'}
                 </p>
               </div>
@@ -333,14 +323,15 @@ export const QualityMyReadingsPage = () => {
                 {attentionCards.length > 0 ? (
                   <div className="space-y-3">
                     <SectionTitle
-                      icon={<Sparkles size={16} className="text-amber-500" />}
+                      icon={<Sparkles size={15} className="text-amber-500" />}
                       title="Requiere tu atención"
                       hint={attentionTotal > attentionCards.length ? `${attentionCards.length} de ${attentionTotal}; el resto está abajo` : 'por firmar, por vencer o vencidas'}
                     />
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                      {attentionCards.map((reading) => (
+                      {attentionCards.map((reading, index) => (
                         <MyReadingCard
                           key={reading.id}
+                          index={index}
                           reading={reading}
                           now={now}
                           onRead={openReader}
@@ -354,17 +345,17 @@ export const QualityMyReadingsPage = () => {
 
                 {agenda.length > 0 ? (
                   <div className="space-y-3">
-                    <SectionTitle icon={<CalendarClock size={16} className="text-[#0ea5a4]" />} title={attentionCards.length > 0 ? 'Lo demás pendiente' : 'Pendientes'} hint="por plazo" />
-                    <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white shadow-[0_1px_2px_rgba(11,34,53,0.04)]">
+                    <SectionTitle icon={<CalendarClock size={15} className="text-teal-600" />} title={attentionCards.length > 0 ? 'Lo demás pendiente' : 'Pendientes'} hint="por plazo" />
+                    <div className={`overflow-hidden ${qCard}`}>
                       {agenda.map((bucket) => (
                         <div key={bucket.key}>
-                          <p className="flex items-center justify-between border-b border-[rgba(0,65,106,0.06)] bg-[rgba(239,245,250,0.6)] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--unilabor-neutral)]">
+                          <p className="flex items-center justify-between border-b border-slate-100 bg-slate-50/60 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
                             <span>{bucket.label}</span>
-                            <span className="tabular-nums">{bucket.items.length}</span>
+                            <span className="rounded-full bg-white/80 px-2 py-0.5 tabular-nums text-slate-600 ring-1 ring-slate-900/[0.05]">{bucket.items.length}</span>
                           </p>
-                          <ul className="divide-y divide-[rgba(0,65,106,0.05)]">
-                            {bucket.items.map((reading) => (
-                              <MyReadingRow key={reading.id} reading={reading} now={now} onRead={openReader} onSign={openSign} />
+                          <ul className="divide-y divide-slate-100">
+                            {bucket.items.map((reading, index) => (
+                              <MyReadingRow key={reading.id} index={index} reading={reading} now={now} onRead={openReader} onSign={openSign} />
                             ))}
                           </ul>
                         </div>

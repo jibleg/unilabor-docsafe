@@ -172,7 +172,7 @@ export const RhMyInductionPage = () => {
                   <CheckCircle2 size={14} className="mt-0.5 shrink-0" />
                   <span>
                     <strong>Concluiste la ruta institucional.</strong> Sigue tu Fase 5: la inducción técnica de tu puesto. Recursos Humanos te
-                    inscribirá en cuanto tu puesto la tenga lista; recibirás un SMS con tus lecturas.
+                    inscribirá en cuanto tu puesto la tenga lista y verás tus lecturas en Mis lecturas.
                   </span>
                 </p>
               ) : null}

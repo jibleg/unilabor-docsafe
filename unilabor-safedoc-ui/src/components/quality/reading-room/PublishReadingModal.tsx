@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { BookOpenCheck, Fingerprint, Loader2, Send } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { listDocuments } from '../../../api/service.api-helpdesk';
 import { publishReading } from '../../../api/service.api-quality-reading';
 import { getApiErrorMessage } from '../../../api/service.parsers';
 import type { Document, ReadingPublication } from '../../../types/models';
 import { SearchableSelect } from '../../SearchableSelect';
+import { QualityModal } from '../ui/QualityModal';
+import { QualityPrimaryButton } from '../ui/QualityPageHeader';
+import { qGhostButton, qInput, qLabel, rise } from '../ui/qualityStyles';
 
 interface PublishReadingModalProps {
   onClose: () => void;
@@ -59,18 +62,29 @@ export const PublishReadingModal = ({ onClose, onPublished }: PublishReadingModa
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true" aria-label="Publicar documento a lectura">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-start justify-between gap-4">
-          <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Publicar documento a lectura</h2>
-          <button type="button" onClick={onClose} disabled={publishing} aria-label="Cerrar">
-            <X size={18} className="text-[var(--unilabor-neutral)]" />
+    <QualityModal
+      icon={BookOpenCheck}
+      eyebrow="Calidad · Sala de lectura"
+      title="Publicar documento a lectura"
+      subtitle="Elige un documento vigente del SGC y el plazo para leerlo y firmarlo."
+      onClose={onClose}
+      busy={publishing}
+      footer={
+        <>
+          <button type="button" onClick={onClose} disabled={publishing} className={qGhostButton}>
+            Cancelar
           </button>
-        </div>
-
-        <div className="mt-4">
-          <span className="mb-1 block text-xs font-semibold text-[var(--unilabor-neutral)]">Documento vigente del SGC</span>
-          <SearchableSelect
+          <QualityPrimaryButton disabled={publishing} onClick={() => void handlePublish()}>
+            {publishing ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+            {publishing ? 'Publicando…' : 'Publicar'}
+          </QualityPrimaryButton>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <div className="myv-rise" style={rise(0, 60)}>
+          <span className={qLabel}>Documento vigente del SGC</span>
+          <SearchableSelect tone="quality"
             value={documentId}
             options={options}
             onChange={setDocumentId}
@@ -81,36 +95,26 @@ export const PublishReadingModal = ({ onClose, onPublished }: PublishReadingModa
           />
         </div>
 
-        <label className="mt-3 block text-xs font-semibold text-[var(--unilabor-neutral)]">
-          Plazo para leer y firmar (horas)
+        <div className="myv-rise" style={rise(1, 60)}>
+          <label className={qLabel} htmlFor="publish-deadline-hours">
+            Plazo para leer y firmar (horas)
+          </label>
           <input
+            id="publish-deadline-hours"
             type="number"
             min={1}
             max={8760}
             value={deadlineHours}
             onChange={(event) => setDeadlineHours(Number(event.target.value))}
-            className="mt-1 w-full rounded-xl border border-[rgba(0,65,106,0.15)] px-3 py-2 text-sm text-[var(--color-brand-700)]"
+            className={qInput}
           />
-        </label>
+        </div>
 
-        <p className="mt-3 text-xs text-[var(--unilabor-neutral)]">
+        <p className="myv-rise flex items-start gap-2.5 rounded-2xl bg-teal-50/70 px-4 py-3 text-xs leading-relaxed text-slate-600 ring-1 ring-teal-600/10" style={rise(2, 60)}>
+          <Fingerprint size={16} className="mt-0.5 shrink-0 text-teal-600" />
           Al publicar se sella la huella del archivo y su número de páginas: la evidencia queda anclada a esta versión exacta del documento.
         </p>
-
-        <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={publishing} className="rounded-full border border-[rgba(0,65,106,0.15)] px-4 py-1.5 text-xs font-semibold text-[var(--unilabor-neutral)]">
-            Cancelar
-          </button>
-          <button
-            type="button"
-            disabled={publishing}
-            onClick={() => void handlePublish()}
-            className="rounded-full bg-[var(--color-brand-700)] px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
-          >
-            {publishing ? 'Publicando…' : 'Publicar'}
-          </button>
-        </div>
       </div>
-    </div>
+    </QualityModal>
   );
 };

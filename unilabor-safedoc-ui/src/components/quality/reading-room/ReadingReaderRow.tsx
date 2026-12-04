@@ -7,6 +7,7 @@ import {
   formatStamp,
 } from '../../../pages/QualityReadingRoomPage.helpers';
 import type { AcknowledgementStatus, ReadingAssignment } from '../../../types/models';
+import { qChip, qDangerIconButton, qIconButton } from '../ui/qualityStyles';
 import { SelectToggle } from './SelectToggle';
 
 interface ReadingReaderRowProps {
@@ -42,6 +43,11 @@ const BAR_TONE: Record<AcknowledgementStatus, string> = {
   cancelled: 'bg-slate-300',
 };
 
+// Botones de ícono con color de estado (mismo tamaño que qIconButton).
+const ICON_BUTTON_BASE = 'inline-flex h-8 w-8 items-center justify-center rounded-lg transition';
+const EXPIRED_EXTEND_BUTTON = `${ICON_BUTTON_BASE} text-rose-600 hover:bg-rose-50 hover:text-rose-700`;
+const SIGNED_COPY_BUTTON = `${ICON_BUTTON_BASE} text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700`;
+
 /** Un lector del panel de la publicación: avance, plazos y acciones. */
 export const ReadingReaderRow = ({
   reader,
@@ -58,7 +64,11 @@ export const ReadingReaderRow = ({
   const blockReason = extendBlockReason(reader);
 
   return (
-    <li className={`rounded-xl border bg-white px-3 py-2.5 ${selected ? 'border-[var(--color-brand-300)] ring-1 ring-[var(--color-brand-300)]' : 'border-[rgba(0,65,106,0.1)]'}`}>
+    <li
+      className={`myv-rise group rounded-2xl border bg-white/80 px-3.5 py-3 backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-18px_rgba(15,23,42,0.25)] ${
+        selected ? 'border-teal-300 bg-teal-50/40 ring-2 ring-teal-500/15' : 'border-slate-200/70 hover:border-teal-200'
+      }`}
+    >
       <div className="flex flex-wrap items-center gap-2">
         {publicationOpen && selectable ? (
           // Interruptor siempre en su lugar (deshabilitado si no aplica) para que la fila no salte.
@@ -75,15 +85,15 @@ export const ReadingReaderRow = ({
           </span>
         ) : null}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-[var(--color-brand-700)]" title={heading?.title}>
+          <p className="truncate text-sm font-semibold tracking-tight text-slate-900" title={heading?.title}>
             {heading?.title ?? reader.user_name}
           </p>
-          <p className="truncate text-xs text-[var(--unilabor-neutral)]">{heading?.subtitle ?? reader.employee_area ?? 'Sin área'}</p>
+          <p className="truncate text-xs text-slate-500">{heading?.subtitle ?? reader.employee_area ?? 'Sin área'}</p>
         </div>
         {reader.induction_linked ? (
           <span
             title="Lectura de Inducción: solo consulta. RH la gestiona (plazo, cancelación) desde RH › Inducción"
-            className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800"
+            className={`${qChip} bg-violet-50 text-violet-700 ring-1 ring-violet-600/15`}
           >
             <GraduationCap size={12} /> Inducción
           </span>
@@ -91,25 +101,21 @@ export const ReadingReaderRow = ({
         {reader.has_other_active && reader.status === 'expired' ? (
           <span
             title="Se le reasignó la lectura: tiene otra activa en esta publicación. Amplía esa."
-            className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600"
+            className={`${qChip} bg-slate-50 text-slate-600 ring-1 ring-slate-600/15`}
           >
             <CopyCheck size={12} /> Reasignada
           </span>
         ) : null}
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${READER_STATUS_STYLE[reader.status]}`}>{READER_STATUS_LABEL[reader.status]}</span>
+        <span className={`${qChip} ${READER_STATUS_STYLE[reader.status]}`}>{READER_STATUS_LABEL[reader.status]}</span>
         {extendable ? (
           <button
             type="button"
             onClick={() => onExtend(reader)}
             title="Ampliar plazo (conserva lo que ya leyó)"
             aria-label={`Ampliar el plazo de ${reader.user_name}`}
-            className={`rounded-full border p-1.5 ${
-              reader.status === 'expired'
-                ? 'border-rose-200 text-rose-700 hover:bg-rose-50'
-                : 'border-[rgba(0,65,106,0.15)] text-[var(--color-brand-700)] hover:bg-[rgba(0,65,106,0.05)]'
-            }`}
+            className={reader.status === 'expired' ? EXPIRED_EXTEND_BUTTON : qIconButton}
           >
-            <CalendarClock size={14} />
+            <CalendarClock size={16} />
           </button>
         ) : null}
         {reader.status === 'signed' ? (
@@ -118,9 +124,9 @@ export const ReadingReaderRow = ({
             onClick={() => onOpenSignedCopy(reader)}
             title="Abrir la hoja de acuse firmada (no incluye el documento)"
             aria-label={`Ver hoja de acuse de ${reader.user_name}`}
-            className="rounded-full border border-emerald-200 p-1.5 text-emerald-700 hover:bg-emerald-50"
+            className={SIGNED_COPY_BUTTON}
           >
-            <FileCheck2 size={14} />
+            <FileCheck2 size={16} />
           </button>
         ) : reader.status !== 'cancelled' && !reader.induction_linked ? (
           // Las de Inducción solo se consultan aquí: las gestiona RH.
@@ -129,21 +135,21 @@ export const ReadingReaderRow = ({
             onClick={() => onCancel(reader)}
             title="Cancelar la lectura asignada"
             aria-label={`Cancelar la lectura de ${reader.user_name}`}
-            className="rounded-full border border-rose-200 p-1.5 text-rose-700 hover:bg-rose-50"
+            className={qDangerIconButton}
           >
-            <X size={14} />
+            <X size={16} />
           </button>
         ) : null}
       </div>
       <div className="mt-2 flex items-center gap-2">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
-          <div className={`h-full rounded-full transition-all ${BAR_TONE[reader.status]}`} style={{ width: `${pagesPercent(reader)}%` }} />
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+          <div className={`myv-bar h-full rounded-full transition-all duration-500 ${BAR_TONE[reader.status]}`} style={{ width: `${pagesPercent(reader)}%` }} />
         </div>
-        <span className="w-28 text-right text-xs font-semibold tabular-nums text-[var(--color-brand-700)]">
+        <span className="w-28 text-right text-xs font-medium tabular-nums text-slate-700">
           {reader.pages_seen_count}/{reader.pages_total} pág. · {pagesPercent(reader)}%
         </span>
       </div>
-      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-[var(--unilabor-neutral)]">
+      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
         <span>Asignada {formatStamp(reader.assigned_at)}</span>
         <span>Vence {formatStamp(reader.deadline_at)}</span>
         {reader.started_at ? <span>Inició {formatStamp(reader.started_at)}</span> : <span>Sin iniciar</span>}

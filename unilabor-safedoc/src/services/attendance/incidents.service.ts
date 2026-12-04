@@ -1,6 +1,6 @@
 import pool from '../../config/db';
 import { withTransaction, type Queryable } from '../../utils/transaction';
-import { sendGenericNotification } from '../notification.service';
+import { sendEmailNotification } from '../notification.service';
 import { conflict, invalid, notFound } from './attendance-errors';
 import { recalculateRange } from './day-recalculation.service';
 import { evaluateVacationRequest } from './vacation-balance.service';
@@ -315,14 +315,8 @@ export const notifyIncidentAuthorized = async (incidentId: number): Promise<void
       `Hola ${info.full_name},\n\nTu incidencia "${info.type_name}" (${range}) fue autorizada.` +
       (info.authorization_notes ? `\n\nNotas: ${info.authorization_notes}` : '') +
       '\n\nRecursos Humanos.';
-    const result = await sendGenericNotification(
-      { email: info.email, phone: null },
-      `Incidencia autorizada: ${info.type_name}`,
-      body,
-      '',
-      'attendance_incident_authorized',
-    );
-    if (result.emailSent) {
+    const emailSent = await sendEmailNotification(info.email, `Incidencia autorizada: ${info.type_name}`, body, 'attendance_incident_authorized');
+    if (emailSent) {
       await pool.query('UPDATE attendance.incidents SET notified_at = NOW() WHERE id = $1', [incidentId]);
     }
   } catch (error) {

@@ -1,3 +1,4 @@
+import { FileUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   fetchDocumentCategories,
@@ -124,6 +125,7 @@ export const UploadDocumentModal = ({
   return (
     <DocumentEditorModal
       isOpen={isOpen}
+      icon={FileUp}
       title="Publicar nuevo documento controlado"
       subtitle="Registra el documento, sus propiedades y el PDF correspondiente para dejarlo disponible en el sistema."
       error={error}

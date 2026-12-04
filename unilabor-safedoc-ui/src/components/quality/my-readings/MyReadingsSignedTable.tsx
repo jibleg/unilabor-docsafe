@@ -3,6 +3,7 @@ import { CheckCircle2, ChevronDown, Download } from 'lucide-react';
 import type { MyReading } from '../../../types/models';
 import { formatStamp } from '../../../pages/QualityReadingRoomPage.helpers';
 import { Pagination } from '../../Pagination';
+import { qCard, rise } from '../ui/qualityStyles';
 
 interface MyReadingsSignedTableProps {
   readings: MyReading[];
@@ -28,32 +29,32 @@ export const MyReadingsSignedTable = ({ readings, open, onToggle, onOpenSignedCo
   const rows = readings.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white shadow-[0_1px_2px_rgba(11,34,53,0.04)]">
+    <section className={`myv-rise overflow-hidden ${qCard}`}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-[rgba(16,185,129,0.04)]"
+        className="group flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-emerald-50/40"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-600/10 transition duration-300 group-hover:scale-110">
           <CheckCircle2 size={18} />
         </span>
         <span className="flex-1">
-          <span className="block text-sm font-bold text-[var(--color-brand-700)]">Firmadas</span>
-          <span className="block text-[11px] text-[var(--unilabor-neutral)]">Tu historial de lecturas con su constancia</span>
+          <span className="block text-sm font-semibold tracking-tight text-slate-900">Firmadas</span>
+          <span className="block text-[11px] text-slate-500">Tu historial de lecturas con su constancia</span>
         </span>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold tabular-nums text-emerald-700">{readings.length}</span>
-        <ChevronDown size={18} className={`text-[var(--unilabor-neutral)] transition-transform ${open ? 'rotate-180' : ''}`} />
+        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-emerald-700 ring-1 ring-emerald-600/15">{readings.length}</span>
+        <ChevronDown size={18} className={`text-slate-400 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open ? (
         readings.length === 0 ? (
-          <p className="border-t border-[rgba(0,65,106,0.06)] px-5 py-6 text-center text-xs text-[var(--unilabor-neutral)]">Ninguna lectura firmada coincide.</p>
+          <p className="border-t border-slate-100 px-5 py-6 text-center text-xs text-slate-500">Ninguna lectura firmada coincide.</p>
         ) : (
-          <div className="border-t border-[rgba(0,65,106,0.06)]">
+          <div className="border-t border-slate-100">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] table-fixed text-sm">
-                <thead className="bg-[rgba(0,65,106,0.03)] text-left text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
+                <thead className="bg-slate-50/60 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
                   <tr>
                     <th className="px-5 py-2.5">Documento</th>
                     <th className="w-40 px-3 py-2.5">Firmó</th>
@@ -62,17 +63,17 @@ export const MyReadingsSignedTable = ({ readings, open, onToggle, onOpenSignedCo
                     <th className="w-32 px-5 py-2.5 text-right">Constancia</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(0,65,106,0.05)]">
-                  {rows.map((reading) => (
-                    <tr key={reading.id} className="hover:bg-[rgba(0,65,106,0.02)]">
+                <tbody className="divide-y divide-slate-100">
+                  {rows.map((reading, index) => (
+                    <tr key={reading.id} className="myv-rise transition-colors hover:bg-teal-50/40" style={rise(Math.min(index, 12), 0, 30)}>
                       <td className="px-5 py-2.5">
-                        <p className="truncate font-medium text-[var(--color-brand-700)]" title={reading.document_title}>
+                        <p className="truncate font-medium text-slate-800" title={reading.document_title}>
                           {reading.document_title}
                         </p>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-xs text-[var(--unilabor-neutral)]">{formatStamp(reading.signed_at)}</td>
-                      <td className="px-3 py-2.5 text-right text-xs tabular-nums">{reading.pages_total}</td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs tabular-nums text-[var(--unilabor-neutral)]">{formatDuration(reading.active_seconds)}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-500">{formatStamp(reading.signed_at)}</td>
+                      <td className="px-3 py-2.5 text-right text-xs tabular-nums text-slate-700">{reading.pages_total}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs tabular-nums text-slate-500">{formatDuration(reading.active_seconds)}</td>
                       <td className="px-5 py-2.5 text-right">
                         {reading.has_signed_copy ? (
                           <button
@@ -80,12 +81,12 @@ export const MyReadingsSignedTable = ({ readings, open, onToggle, onOpenSignedCo
                             onClick={() => onOpenSignedCopy(reading)}
                             title="Ver constancia de lectura"
                             aria-label={`Ver constancia de ${reading.document_title}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200/80 bg-white/80 px-2.5 py-1 text-xs font-medium text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-50"
                           >
                             <Download size={13} /> Ver
                           </button>
                         ) : (
-                          <span className="text-[11px] text-[var(--unilabor-neutral)]">En proceso</span>
+                          <span className="text-[11px] text-slate-400">En proceso</span>
                         )}
                       </td>
                     </tr>
@@ -94,8 +95,9 @@ export const MyReadingsSignedTable = ({ readings, open, onToggle, onOpenSignedCo
               </table>
             </div>
             {readings.length > PAGE_SIZE_OPTIONS[0]! ? (
-              <div className="border-t border-[rgba(0,65,106,0.06)] px-4 py-3">
+              <div className="border-t border-slate-100 px-4 py-3">
                 <Pagination
+                  tone="quality"
                   page={currentPage}
                   totalPages={totalPages}
                   total={readings.length}

@@ -1,3 +1,4 @@
+import { FilePen } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   fetchDocumentCategories,
@@ -150,6 +151,7 @@ export const EditDocumentModal = ({
   return (
     <DocumentEditorModal
       isOpen={isOpen}
+      icon={FilePen}
       title={canReplaceDocument ? 'Editar documento vigente' : 'Editar documento'}
       subtitle={
         canReplaceDocument

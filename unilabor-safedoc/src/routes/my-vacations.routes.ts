@@ -12,7 +12,6 @@ router.get('/', self.overview);
 router.get('/notices', self.notices);
 router.post('/notices/read', self.readNotices);
 router.get('/calendar', self.calendar);
-router.get('/colleagues', self.colleagues);
 router.get('/certificate', self.certificate);
 router.post('/preview', validate(draftSchema), self.preview);
 router.post('/requests', validate(submitSchema), self.submit);

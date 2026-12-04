@@ -82,11 +82,11 @@ export const sumCounts = (collaborators: BoardCollaborator[]): ReadingStatusCoun
 export type CollaboratorSituation = 'expired' | 'due_soon' | 'open' | 'complete' | 'none';
 
 export const SITUATION_META: Record<CollaboratorSituation, { label: string; tone: string }> = {
-  expired: { label: 'Con vencidas', tone: 'bg-rose-100 text-rose-800' },
-  due_soon: { label: 'Vence pronto', tone: 'bg-amber-100 text-amber-800' },
-  open: { label: 'En curso', tone: 'bg-sky-100 text-sky-800' },
-  complete: { label: 'Al día', tone: 'bg-emerald-100 text-emerald-800' },
-  none: { label: 'Sin lecturas', tone: 'bg-slate-100 text-slate-600' },
+  expired: { label: 'Con vencidas', tone: 'bg-rose-50 text-rose-700 ring-1 ring-rose-600/15' },
+  due_soon: { label: 'Vence pronto', tone: 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/15' },
+  open: { label: 'En curso', tone: 'bg-sky-50 text-sky-700 ring-1 ring-sky-600/15' },
+  complete: { label: 'Al día', tone: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15' },
+  none: { label: 'Sin lecturas', tone: 'bg-slate-50 text-slate-600 ring-1 ring-slate-500/15' },
 };
 
 export const situationOf = (counts: ReadingStatusCounts): CollaboratorSituation => {
