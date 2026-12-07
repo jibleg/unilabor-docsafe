@@ -174,3 +174,36 @@ export const accountingSchema = z.object({ period_from: dateString, period_to: d
 export const accountingSentSchema = z.object({ sent_to: z.string().trim().min(3).max(200) });
 
 export const certificateQuerySchema = z.object({ year: z.coerce.number().int().min(2020).max(2100) });
+
+// --- Importacion del Excel de vacaciones (asistente de RH) ----------------------
+
+const importDays = z
+  .number()
+  .min(0)
+  .max(60)
+  .refine((value) => Math.abs(value * 2 - Math.round(value * 2)) < 1e-9, 'En pasos de 0.5 dias');
+
+export const vacationImportApplySchema = z.object({
+  year: z.number().int().min(2025).max(2100),
+  file_name: z.string().trim().min(1).max(200),
+  rows: z
+    .array(
+      z.object({
+        employee_id: z.number().int().positive(),
+        row_number: z.number().int().positive(),
+        free_h1: importDays,
+        free_h2: importDays,
+        special_reason: z.string().trim().min(5, 'Escribe el motivo del criterio especial (minimo 5 caracteres)').max(300).nullish(),
+      }),
+    )
+    .min(1, 'No hay filas para importar')
+    .max(1000),
+  excluded: z
+    .array(z.object({ row_number: z.number().int().positive(), name: z.string().max(200), email: z.string().max(200), reason: z.string().max(300) }))
+    .max(1000)
+    .default([]),
+});
+
+export const vacationImportYearQuerySchema = z.object({
+  year: z.coerce.number().int().min(2025).max(2100).optional(),
+});

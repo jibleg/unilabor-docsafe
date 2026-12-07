@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarDays, ClipboardList, GanttChart, LayoutDashboard, Loader2, RefreshCw, Settings2, Tags, Users } from 'lucide-react';
+import { CalendarDays, ClipboardList, FileUp, GanttChart, LayoutDashboard, Loader2, RefreshCw, Settings2, Tags, Users } from 'lucide-react';
 import { createSemester, getSummary, listSemesters } from '../../api/service.api-vacations';
 import { listAttendanceBranches, type AttendanceBranch } from '../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../api/service.parsers';
@@ -10,6 +10,8 @@ import { CatalogTab } from '../../components/attendance/vacations/board/CatalogT
 import { EmployeeDrawer } from '../../components/attendance/vacations/board/EmployeeDrawer';
 import { DayCardTab } from '../../components/attendance/vacations/board/DayCardTab';
 import { EmployeesTab } from '../../components/attendance/vacations/board/EmployeesTab';
+import { ImportWizard } from '../../components/attendance/vacations/import/ImportWizard';
+import { attendanceGradient, gradientButtonClass } from '../../components/attendance/vacations/import/importUi';
 import { RequestsTab } from '../../components/attendance/vacations/board/RequestsTab';
 import { ResolveDrawer } from '../../components/attendance/vacations/board/ResolveDrawer';
 import { SemesterButtonGroup } from '../../components/attendance/vacations/board/SemesterButtonGroup';
@@ -19,7 +21,7 @@ import type { DashboardSummary, Semester } from '../../types/vacations';
 import { notifyError } from '../../utils/notify';
 import { useHasPermission } from '../../utils/permissions';
 
-type Tab = 'summary' | 'requests' | 'calendar' | 'employees' | 'days' | 'semesters' | 'catalog';
+type Tab = 'summary' | 'requests' | 'calendar' | 'employees' | 'days' | 'semesters' | 'catalog' | 'import';
 
 const TABS: Array<[Tab, string, typeof LayoutDashboard]> = [
   ['summary', 'Resumen', LayoutDashboard],
@@ -30,6 +32,7 @@ const TABS: Array<[Tab, string, typeof LayoutDashboard]> = [
   ['semesters', 'Semestre', Settings2],
   ['catalog', 'Catálogo', Tags],
 ];
+/** «Importar» no va en la barra: se abre con el botón junto al selector de sucursales (solo RH con control total). */
 
 /** Elige el semestre con ventana abierta; si no, el vigente o el proximo. */
 const pickDefault = (semesters: Semester[], today: string): Semester | undefined =>
@@ -140,6 +143,17 @@ export const AttendanceVacationsPage = () => {
             <option value="">Todas las sucursales</option>
             {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
           </select>
+          {canManage ? (
+            <button
+              type="button"
+              className={`${gradientButtonClass} py-1.5 ${tab === 'import' ? 'ring-2 ring-pink-300 ring-offset-2' : ''}`}
+              style={{ background: attendanceGradient }}
+              title="Importar los días de vacaciones desde el Excel de RH"
+              onClick={() => setTab('import')}
+            >
+              <FileUp size={15} aria-hidden="true" /> Importar
+            </button>
+          ) : null}
           <button type="button" className={iconButtonClass} title="Actualizar" onClick={changed}>
             <RefreshCw size={15} aria-hidden="true" />
           </button>
@@ -164,7 +178,9 @@ export const AttendanceVacationsPage = () => {
         ))}
       </div>
 
-      {!semester ? (
+      {tab === 'import' && canManage ? (
+        <ImportWizard defaultYear={semester?.year ?? currentYear + 1} currentYear={currentYear} onImported={changed} onSeeEmployees={() => setTab('employees')} />
+      ) : !semester ? (
         <div className={cardClass}><Loader2 size={18} className="animate-spin" aria-hidden="true" /></div>
       ) : (
         <>

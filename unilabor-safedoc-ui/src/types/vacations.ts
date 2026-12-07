@@ -35,7 +35,11 @@ export interface Allotment {
   eligible: boolean;
   seniority_years: number;
   annual_entitlement: number;
+  /** Cupo efectivo: el de ley o, si RH fijó el libre, ese libre + los colectivos que le descuentan. */
   quota_days: number;
+  /** Libre del semestre fijado por RH (ya sin días colectivos); null = cálculo normal. */
+  fixed_free_days: number | null;
+  fixed_reason: string | null;
   carried_in_days: number;
   adjustment_days: number;
   adjustment_reason: string | null;

@@ -4,6 +4,9 @@ import { moduleVisuals } from '../../../brand/moduleVisuals';
 /** Colores de Mis vacaciones: el modulo (Asistencias) y el reparto de los dias, igual que la dona anual. */
 export const ATTENDANCE_COLORS: [string, string] = [moduleVisuals.ATTENDANCE.from, moduleVisuals.ATTENDANCE.to];
 
+/** Color base del asistente de solicitud (modulo RH, violeta). */
+export const RH_COLORS: [string, string] = [moduleVisuals.RH.from, moduleVisuals.RH.to];
+
 export const DAY_COLORS = {
   used: '#059669',
   collective: '#7c3aed',

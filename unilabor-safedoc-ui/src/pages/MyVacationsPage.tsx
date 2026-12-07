@@ -1,45 +1,34 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ClipboardList, Layers, Loader2, PieChart, Send } from 'lucide-react';
+import { ClipboardList, Layers, Loader2, PieChart } from 'lucide-react';
 import { cancelMine, getMyCalendar, getMyNotices, getMyVacations, readMyNotices, VACATION_PATHS } from '../api/service.api-vacations';
 import { downloadAttendanceFile, openAttendanceFile } from '../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../api/service.parsers';
 import { DrawerShell } from '../components/attendance/schedule/DrawerShell';
 import { AnnualSummaryCard } from '../components/attendance/vacations/my/AnnualSummaryCard';
-import { MyRequestPanel, type MyKind } from '../components/attendance/vacations/my/MyRequestPanel';
 import { MySection } from '../components/attendance/vacations/my/MySection';
 import { MyVacationsHero } from '../components/attendance/vacations/my/MyVacationsHero';
-import { SemesterTile } from '../components/attendance/vacations/my/SemesterTile';
-import { ATTENDANCE_COLORS, HALF_COLORS } from '../components/attendance/vacations/my/vacationPalette';
+import { RequestLauncher } from '../components/attendance/vacations/my/RequestLauncher';
+import { RequestWizard } from '../components/attendance/vacations/my/wizard/RequestWizard';
 import { YearSemestersTable } from '../components/attendance/vacations/my/YearSemestersTable';
 import { RequestsTable } from '../components/attendance/vacations/RequestsTable';
-import { SemesterCalendar } from '../components/attendance/vacations/SemesterCalendar';
-import { isDgBlocked, toggleInSet } from '../components/attendance/vacations/vacationFormat';
-import type { GridDay, MyCalendar, MyVacationsOverview, VacationNotice } from '../types/vacations';
+import type { MyCalendar, MyVacationsOverview, VacationNotice } from '../types/vacations';
 import { confirmAction } from '../utils/confirm';
 import { notifyError, notifySuccess } from '../utils/notify';
 
 /**
- * Mis vacaciones: saldo, cupo de cada semestre, calendario con los dias
- * bloqueados que me aplican y la solicitud REH-REG-016 con firma grafica.
- * Al abrir la pagina, los avisos quedan entregados (en una asignacion directa
- * de RH esa entrega es la aceptacion).
+ * Mis vacaciones: saldo, la solicitud REH-REG-016 paso a paso en un modal
+ * (semestre, dias en el calendario, revision, firma y envio), resumen anual y mis
+ * solicitudes. Al abrir la pagina, los avisos quedan entregados (en una
+ * asignacion directa de RH esa entrega es la aceptacion).
  */
-const withoutDate = (set: Set<string>, date: string): Set<string> => {
-  if (!set.has(date)) return set;
-  const next = new Set(set);
-  next.delete(date);
-  return next;
-};
 
 export const MyVacationsPage = () => {
   const [overview, setOverview] = useState<MyVacationsOverview | null>(null);
   const [notices, setNotices] = useState<VacationNotice[]>([]);
   const [noticesOpen, setNoticesOpen] = useState(false);
+  const [requesting, setRequesting] = useState(false);
   const [semesterId, setSemesterId] = useState<number | null>(null);
   const [calendar, setCalendar] = useState<MyCalendar | null>(null);
-  const [kind, setKind] = useState<MyKind>('request');
-  const [addDays, setAddDays] = useState<Set<string>>(new Set());
-  const [removeDays, setRemoveDays] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -76,33 +65,7 @@ export const MyVacationsPage = () => {
       .catch((err) => notifyError(getApiErrorMessage(err, 'No se pudo cargar el calendario.')));
   }, [semesterId, overview]);
 
-  const kinds = useMemo<Array<[MyKind, string]>>(() => {
-    const list: Array<[MyKind, string]> = [['request', 'Solicitud']];
-    if (overview?.privileged) list.push(['privileged_change', 'Cambio con privilegio']);
-    else list.push(['force_majeure', 'Cambio por fuerza mayor']);
-    return list;
-  }, [overview?.privileged]);
-
   const approved = useMemo(() => new Set(calendar?.approved ?? []), [calendar]);
-  const collective = useMemo(() => new Set(calendar?.collective ?? []), [calendar]);
-  const pending = useMemo(() => new Set(calendar?.pending ?? []), [calendar]);
-  const clear = () => {
-    setAddDays(new Set());
-    setRemoveDays(new Set());
-  };
-
-  const onDayClick = (date: string, day: GridDay) => {
-    if (collective.has(date) || pending.has(date)) return;
-    if (isDgBlocked(day) && !approved.has(date) && !overview?.privileged) {
-      return notifyError('Día bloqueado por Dirección General: solo un colaborador con privilegio puede solicitarlo.');
-    }
-    if (approved.has(date)) {
-      if (kind === 'request') return notifyError('Ese día ya es vacaciones aprobadas: para quitarlo elige un cambio.');
-      setRemoveDays((set) => toggleInSet(set, date));
-      return;
-    }
-    setAddDays((set) => toggleInSet(set, date));
-  };
 
   const openNotices = async () => {
     setNoticesOpen(true);
@@ -137,7 +100,6 @@ export const MyVacationsPage = () => {
   const year = overview.year_summaries.current_year;
   const currentYear = overview.year_summaries.years.find((item) => item.year === overview.year_summaries.current_year);
   const nextVacation = [...approved].filter((date) => date > overview.today).sort()[0] ?? null;
-  const half = current?.semester.half ?? 1;
 
   return (
     <div className="space-y-5">
@@ -159,73 +121,17 @@ export const MyVacationsPage = () => {
         onRefresh={() => void load()}
       />
 
-      <div className={`grid gap-4 md:grid-cols-2 ${overview.semesters.length >= 3 ? 'xl:grid-cols-3' : ''}`}>
-        {overview.semesters.map(({ semester, allotment }, index) => (
-          <SemesterTile
-            key={semester.id}
-            semester={semester}
-            allotment={allotment}
-            selected={semester.id === current?.semester.id}
-            delay={120 + index * 90}
-            onSelect={() => {
-              setSemesterId(semester.id);
-              clear();
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
-        <MySection
-          icon={CalendarDays}
-          colors={HALF_COLORS[half]}
-          title={`Calendario ${current?.semester.label ?? ''}`}
-          subtitle="Toca los días que quieres y envíalos a RH desde el panel."
-          delay={260}
-        >
-          {calendar ? (
-            <SemesterCalendar
-              days={calendar.days}
-              approved={approved}
-              collective={collective}
-              pending={pending}
-              addSelected={addDays}
-              removeSelected={removeDays}
-              onDayClick={onDayClick}
-              minDate={overview.today}
-            />
-          ) : (
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-          )}
-        </MySection>
-        <MySection icon={Send} colors={ATTENDANCE_COLORS} title="Tu solicitud" subtitle="Formato REH-REG-016 con tu firma." delay={320} className="xl:sticky xl:top-4 xl:self-start">
-          {current && !current.semester.window_open_today && !overview.privileged ? (
-            <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
-              La ventana de solicitud de este semestre no está abierta. Fuera de ella solo un colaborador con privilegio puede solicitar vacaciones; tú
-              puedes hacer cambios por fuerza mayor.
-            </p>
-          ) : null}
-          <MyRequestPanel
-            kind={kind}
-            kinds={kinds}
-            onKindChange={(value) => {
-              setKind(value);
-              clear();
-            }}
-            addDays={addDays}
-            removeDays={removeDays}
-            onUnselect={(date) => {
-              setAddDays((set) => withoutDate(set, date));
-              setRemoveDays((set) => withoutDate(set, date));
-            }}
-            onClear={clear}
-            onSubmitted={() => {
-              clear();
-              void load();
-            }}
-          />
-        </MySection>
-      </div>
+      <RequestLauncher overview={overview} onStart={() => setRequesting(true)} />
+      {requesting ? (
+        <RequestWizard
+          overview={overview}
+          semesterId={current?.semester.id ?? null}
+          onSemester={setSemesterId}
+          calendar={calendar?.semester.id === current?.semester.id ? calendar : null}
+          onSubmitted={() => void load()}
+          onClose={() => setRequesting(false)}
+        />
+      ) : null}
 
       <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
         <MySection icon={PieChart} colors={['#34d399', '#059669']} delay={380}>

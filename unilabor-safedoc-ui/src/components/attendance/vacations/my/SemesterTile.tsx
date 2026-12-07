@@ -15,7 +15,7 @@ interface SemesterTileProps {
 
 const WINDOW_ICON = { open: CheckCircle2, closed: Lock, draft: Clock3 } as const;
 
-/** Tarjeta de un semestre: dias libres que cuentan, reparto del cupo y estado de la ventana; al elegirla muestra su calendario. */
+/** Tarjeta de un semestre: dias libres que cuentan, reparto del cupo y estado de la ventana; se elige en el paso 1 de la solicitud. */
 export const SemesterTile = ({ semester, allotment, selected, delay, onSelect }: SemesterTileProps) => {
   const [from, to] = HALF_COLORS[semester.half];
   const counted = useCountUp(allotment?.eligible ? allotment.available_days : 0);
@@ -85,7 +85,7 @@ export const SemesterTile = ({ semester, allotment, selected, delay, onSelect }:
             className={`rounded-full px-2 py-0.5 font-bold transition ${selected ? 'text-white' : 'text-[var(--unilabor-neutral)] group-hover:text-[var(--unilabor-ink)]'}`}
             style={{ background: selected ? to : 'rgba(191,212,230,0.35)' }}
           >
-            {selected ? 'En el calendario' : 'Ver calendario'}
+            {selected ? 'Elegido' : 'Elegir'}
           </span>
         </div>
       </div>

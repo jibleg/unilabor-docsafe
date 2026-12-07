@@ -3,6 +3,8 @@ import { requirePermission } from '../../middlewares/auth.middleware';
 import { validate } from '../../middlewares/validate.middleware';
 import * as board from '../../controllers/attendance/vacation-board.controller';
 import * as setup from '../../controllers/attendance/vacation-setup.controller';
+import * as importer from '../../controllers/attendance/vacation-import.controller';
+import { uploadImportWorkbook } from '../../middlewares/attendance-upload.middleware';
 import {
   accountingSchema,
   accountingSentSchema,
@@ -21,6 +23,7 @@ import {
   reasonSchema,
   resolveSchema,
   submitOnBehalfSchema,
+  vacationImportApplySchema,
   windowSchema,
   yearCalculateSchema,
 } from '../../schemas/attendance/vacation-mgmt.schema';
@@ -62,6 +65,12 @@ router.post(`${base}/semesters/:id/documents`, manage, validate(documentSchema),
 router.post(`${base}/allotments/:id/adjust`, manage, validate(allotmentAdjustSchema), setup.adjustAllotmentHandler);
 router.post(`${base}/allotment-transfers`, manage, validate(allotmentTransferSchema), setup.createTransferHandler);
 router.post(`${base}/allotment-transfers/:id/cancel`, manage, validate(reasonSchema), setup.cancelTransferHandler);
+
+// Importacion del Excel de vacaciones (asistente): plantilla, vista previa, importar e historial.
+router.get(`${base}/imports`, manage, importer.imports);
+router.get(`${base}/imports/template`, manage, importer.template);
+router.post(`${base}/imports/preview`, manage, uploadImportWorkbook, importer.preview);
+router.post(`${base}/imports`, manage, validate(vacationImportApplySchema), importer.apply);
 
 router.get(`${base}/documents/:id/pdf`, read, setup.documentPdf);
 router.post(`${base}/documents/:id/cancel`, manage, validate(reasonSchema), setup.cancelDocumentHandler);

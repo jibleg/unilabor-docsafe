@@ -7,6 +7,7 @@ import {
   normalizePositionKey,
   rankBySeniority,
   semesterQuota,
+  selfVisibleSemesters,
   semesterRange,
   vacationBlocks,
   type CalendarMark,
@@ -217,5 +218,26 @@ describe('contiguousRanges', () => {
       ['2027-04-12', '2027-04-14'],
       ['2027-04-20', '2027-04-20'],
     ]);
+  });
+});
+
+describe('selfVisibleSemesters', () => {
+  const s = (year: number, half: 1 | 2, window_status = 'draft') => ({
+    year,
+    window_status,
+    start_date: `${year}-${half === 1 ? '01-01' : '07-01'}`,
+    end_date: `${year}-${half === 1 ? '06-30' : '12-31'}`,
+  });
+  const all = [s(2026, 2, 'closed'), s(2027, 1, 'open'), s(2027, 2), s(2028, 1), s(2028, 2), s(2033, 1)];
+
+  it('en dic-2026: solo los semestres vigentes de 2027 (Ene–Jun 2028 en borrador no aparece)', () => {
+    expect(selfVisibleSemesters(all, '2027-01-01').map((x) => `${x.year}-${x.start_date.slice(5, 7)}`)).toEqual(['2027-01', '2027-07']);
+  });
+
+  it('el semestre en curso del año actual y, de años siguientes, solo los publicados', () => {
+    const published = [s(2027, 2, 'open'), s(2028, 1, 'open'), s(2028, 2)];
+    expect(selfVisibleSemesters(published, '2027-12-07').map((x) => x.year)).toEqual([2027, 2028]);
+    // 2026-2 sigue vigente; de 2027 solo Ene–Jun, que ya tiene la ventana abierta.
+    expect(selfVisibleSemesters(all, '2026-12-07').map((x) => `${x.year}-${x.start_date.slice(5, 7)}`)).toEqual(['2026-07', '2027-01']);
   });
 });

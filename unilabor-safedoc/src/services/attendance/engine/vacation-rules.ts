@@ -431,3 +431,18 @@ export const contiguousRanges = (dates: readonly DateString[]): Array<[DateStrin
   }
   return ranges;
 };
+
+/**
+ * Semestres que ve el colaborador en «Mis vacaciones»: los que no han terminado
+ * del primer año vigente, mas los de años posteriores solo cuando RH ya publico
+ * o abrio su ventana (asi no aparecen semestres creados por adelantado, p. ej.
+ * Ene–Jun del año siguiente mientras sigue el año en curso).
+ */
+export const selfVisibleSemesters = <T extends { year: number; start_date: string; end_date: string; window_status: string }>(
+  semesters: readonly T[],
+  today: string,
+): T[] => {
+  const live = semesters.filter((semester) => semester.end_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const firstYear = live[0]?.year;
+  return live.filter((semester) => semester.year === firstYear || semester.window_status !== 'draft');
+};

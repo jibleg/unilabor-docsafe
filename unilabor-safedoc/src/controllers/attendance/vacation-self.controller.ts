@@ -2,7 +2,7 @@ import type { Request } from 'express';
 import pool from '../../config/db';
 import { decodeSignaturePng } from '../../utils/signature-image';
 import { AttendanceError, invalid } from '../../services/attendance/attendance-errors';
-import { markApplies } from '../../services/attendance/engine/vacation-rules';
+import { markApplies, selfVisibleSemesters } from '../../services/attendance/engine/vacation-rules';
 import { resolveEmployeeIdForUser } from '../../services/rh-supervision-signers.service';
 import { attendanceToday } from '../../services/attendance/vacation-periods.service';
 import { buildCalendarGrid } from '../../services/attendance/vacation-mgmt/calendar.service';
@@ -31,11 +31,9 @@ const myEmployeeId = async (req: Request): Promise<number> => {
 export const overview = handle('No se pudieron cargar tus vacaciones', async (req, res) => {
   const employeeId = await myEmployeeId(req);
   const today = await attendanceToday();
-  // Solo semestres que RH ya creo y que no han terminado; el cupo existe desde que RH abre la ventana.
-  const relevant = (await listSemesters())
-    .filter((semester) => semester.end_date >= today)
-    .sort((a, b) => a.start_date.localeCompare(b.start_date))
-    .slice(0, 3);
+  // Semestres vigentes del año en curso (y los de años siguientes solo si RH ya publico su ventana).
+  const relevant = selfVisibleSemesters(await listSemesters(), today);
+  const lastYear = Math.max(...relevant.map((semester) => semester.year), Number(today.slice(0, 4)));
   const file = await getEmployeeVacationFile(employeeId);
   const allotments = [];
   for (const semester of relevant) {
@@ -45,7 +43,7 @@ export const overview = handle('No se pudieron cargar tus vacaciones', async (re
   res.json({
     today,
     profile: file.profile,
-    year_summaries: { current_year: file.current_year, years: file.years },
+    year_summaries: { current_year: file.current_year, years: file.years.filter((summary) => summary.year <= lastYear) },
     hire_date: file.legal.hire_date,
     privileged: file.privileged,
     semesters: allotments,

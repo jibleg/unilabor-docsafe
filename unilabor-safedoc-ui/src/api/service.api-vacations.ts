@@ -1,4 +1,5 @@
 import api from './axios';
+import type { VacationImportItem, VacationImportPayload, VacationImportPreview, VacationImportResult } from '../types/vacationImport';
 import type {
   AllotmentTransfer,
   DayCardRow,
@@ -131,10 +132,24 @@ export const generateAccounting = async (periodFrom: string, periodTo: string) =
   (await api.post(`${BASE}/accounting`, { period_from: periodFrom, period_to: periodTo })).data as { id: number };
 export const markAccountingSent = async (id: number, sentTo: string) => (await api.post(`${BASE}/accounting/${id}/sent`, { sent_to: sentTo })).data;
 
+// --- Importacion del Excel de vacaciones -------------------------------------------
+
+export const listVacationImports = async (year?: number): Promise<VacationImportItem[]> =>
+  (await api.get(`${BASE}/imports`, { params: year ? { year } : {} })).data;
+export const previewVacationImport = async (file: File, year: number): Promise<VacationImportPreview> => {
+  const form = new FormData();
+  form.append('year', String(year));
+  form.append('file', file);
+  return (await api.post(`${BASE}/imports/preview`, form)).data;
+};
+export const applyVacationImport = async (payload: VacationImportPayload): Promise<VacationImportResult> =>
+  (await api.post(`${BASE}/imports`, payload)).data;
+
 export const VACATION_PATHS = {
   requestPdf: (id: number) => `${BASE}/requests/${id}/pdf`,
   documentPdf: (id: number) => `${BASE}/documents/${id}/pdf`,
   accountingExcel: (id: number) => `${BASE}/accounting/${id}/excel`,
+  importTemplate: `${BASE}/imports/template`,
   certificate: (employeeId: number) => `${BASE}/employees/${employeeId}/certificate`,
   myRequestPdf: (id: number) => `/my/vacations/requests/${id}/pdf`,
   myCertificate: '/my/vacations/certificate',

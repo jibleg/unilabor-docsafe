@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDownUp, SlidersHorizontal, Undo2 } from 'lucide-react';
+import { ArrowDownUp, Pin, SlidersHorizontal, Undo2 } from 'lucide-react';
 import { adjustAllotment, cancelAllotmentTransfer, createAllotmentTransfer } from '../../../../api/service.api-vacations';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import type { AllotmentTransfer, EmployeeVacationFile } from '../../../../types/vacations';
@@ -42,8 +42,8 @@ const movablePairs = (allotments: AllotmentRow[], today: string): Array<{ year: 
 };
 
 /**
- * «Cupo por semestre» de la ficha: cupo, arrastre, ajuste, dias movidos entre
- * semestres y libre; RH ajusta el cupo o mueve dias de un semestre al otro
+ * «Cupo por semestre» de la ficha: cupo (con chincheta si RH fijo el libre),
+ * arrastre, ajuste, dias movidos entre semestres y libre; RH ajusta el cupo o mueve dias de un semestre al otro
  * (mismo año, semestres vigentes, sin tope) y puede cancelar un movimiento.
  */
 export const AllotmentsSection = ({ employeeId, allotments, transfers, today, canManage, onChanged }: AllotmentsSectionProps) => {
@@ -96,7 +96,17 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, today, ca
             <tr key={row.semester_id} className="border-t border-[rgba(0,65,106,0.05)]">
               <td className="py-1">{row.label}{!row.eligible ? ' · sin derecho aún' : ''}</td>
               <td>{row.annual_entitlement}</td>
-              <td>{row.quota_days}</td>
+              <td>
+                {row.fixed_free_days !== null ? (
+                  <span
+                    className="inline-flex items-center gap-0.5 font-semibold text-[var(--color-brand-700)]"
+                    title={`Libre fijado por RH: ${row.fixed_free_days} día(s). El cupo suma además los días colectivos que le descuentan.${row.fixed_reason ? ` ${row.fixed_reason}` : ''}`}
+                  >
+                    <Pin size={11} aria-hidden="true" />
+                    {row.quota_days}
+                  </span>
+                ) : row.quota_days}
+              </td>
               <td className={row.carried_in_days < 0 ? 'text-rose-700' : ''} title={row.carried_in_days < 0 ? 'Adelanto del semestre anterior: se descuenta de este cupo.' : undefined}>{row.carried_in_days}</td>
               <td title={row.adjustment_reason ?? undefined}>{row.adjustment_days}</td>
               <td>{row.transfer_days ? signed(row.transfer_days) : 0}</td>

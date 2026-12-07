@@ -115,19 +115,26 @@ const groupByDate = (marks: CalendarDayRow[]): Map<string, { label: string; gran
   return byDate;
 };
 
-/** Dias colectivos que descuentan y RH aun no aplica, por colaborador, en el rango del semestre. */
-export const loadPendingCollective = async (
+export interface CollectiveCount {
+  /** Dias colectivos que le descuentan en el rango, aplicados o no. */
+  deducted: number;
+  /** De esos, los que RH aun no aplica. */
+  pending: number;
+}
+
+/** Dias colectivos que descuentan (todos y los aun no aplicados), por colaborador, en el rango del semestre. */
+export const loadCollectiveCounts = async (
   range: { start: string; end: string },
   employeeIds: number[] | null,
   db: Queryable = pool,
-): Promise<Map<number, number>> => {
+): Promise<Map<number, CollectiveCount>> => {
   const evaluated = await evaluateCollective(range.start, range.end, employeeIds, db);
-  const pending = new Map<number, number>();
+  const counts = new Map<number, CollectiveCount>();
   for (const [id, days] of evaluated) {
-    const count = days.filter((day) => day.outcome === 'deducts' && !day.applied).length;
-    if (count > 0) pending.set(id, count);
+    const deducts = days.filter((day) => day.outcome === 'deducts');
+    if (deducts.length > 0) counts.set(id, { deducted: deducts.length, pending: deducts.filter((day) => !day.applied).length });
   }
-  return pending;
+  return counts;
 };
 
 /** Dias colectivos del año de un colaborador, para su ficha. */
