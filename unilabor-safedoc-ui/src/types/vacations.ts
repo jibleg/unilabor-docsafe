@@ -36,7 +36,7 @@ export interface Allotment {
   eligible: boolean;
   seniority_years: number;
   annual_entitlement: number;
-  /** Cupo efectivo: el de ley o, si RH fijó el libre, ese libre + los colectivos que le descuentan. */
+  /** Cupo para elegir: el de ley o el libre fijado por RH, sin los días colectivos (van aparte). */
   quota_days: number;
   /** Libre del semestre fijado por RH (ya sin días colectivos); null = cálculo normal. */
   fixed_free_days: number | null;
@@ -48,7 +48,7 @@ export interface Allotment {
   transfer_days: number;
   used_days: number;
   pending_days: number;
-  /** Días colectivos (Semana Santa…) que descuentan y RH aún no aplica: ya restados del libre. */
+  /** Días colectivos (Semana Santa…) que le descuentan (aplicados o no), aparte del cupo. */
   collective_days: number;
   available_days: number;
 }
@@ -284,6 +284,8 @@ export interface DayCardSemester {
   eligible: boolean;
   annual_entitlement: number;
   quota_days: number;
+  /** Días colectivos que le descuentan, aparte del cupo. */
+  collective_days: number;
   carried_in_days: number;
   adjustment_days: number;
   transfer_days: number;

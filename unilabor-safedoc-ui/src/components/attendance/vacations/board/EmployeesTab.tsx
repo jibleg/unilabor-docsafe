@@ -104,7 +104,7 @@ export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, defa
               <th className={thClass}>Cupo</th>
               <th className={thClass}>Usado</th>
               <th className={thClass}>Análisis</th>
-              <th className={thClass} title="Días colectivos (Semana Santa…) que le descuentan y RH aún no aplica">Colect.</th>
+              <th className={thClass} title="Días colectivos (Semana Santa…) que le descuentan, aparte del cupo (aplicados o no)">Colect.</th>
               <th className={thClass}>Libre</th>
               <th className={thClass} title={`Días de ${year} que le quedan (cupos de los dos semestres menos usado y en análisis)`}>Saldo {year}</th>
               <th className={thClass}>Solic.</th>

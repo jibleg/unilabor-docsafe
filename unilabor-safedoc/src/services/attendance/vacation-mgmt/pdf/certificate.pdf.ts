@@ -58,7 +58,7 @@ export const renderCertificatePdf = async (employeeId: number, year: number): Pr
       ]),
       200,
     );
-    kit.pairs([[`Total ${year}`, `${summary.total_days} día(s) · ocupados ${summary.used_days} · en espera ${summary.pending_days} · disponibles ${summary.available_days}`]], 200);
+    kit.pairs([[`Total ${year}`, `${summary.total_days} día(s) · colectivos ${summary.collective_days} · ocupados ${summary.used_days} · en espera ${summary.pending_days} · disponibles ${summary.available_days}`]], 200);
   }
   kit.move(12);
   kit.text(`Fechas de vacaciones en ${year}`, { font: kit.bold, size: 10.5 });

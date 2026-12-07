@@ -33,7 +33,7 @@ export interface YearSemesterSummary {
   transfer_days: number;
   used_days: number;
   pending_days: number;
-  /** Dias colectivos que descuentan y RH aun no aplica (ya restados del libre). */
+  /** Dias colectivos que le descuentan en el semestre (aplicados o no), aparte del cupo. */
   collective_days: number;
   available_days: number;
 }
@@ -103,7 +103,8 @@ export const loadYearSummaries = async (
     for (const employee of employees.rows) {
       const id = Number(employee.id);
       const status = real?.get(id);
-      const used = usage.get(id)?.used ?? 0;
+      // Con cupo calculado, lo usado ya viene sin colectivos (van aparte); en proyeccion no hay colectivos.
+      const used = status?.used_days ?? usage.get(id)?.used ?? 0;
       const pending = usage.get(id)?.pending ?? 0;
       const seniority = status?.seniority_years ?? (employee.hire_date ? aniosCumplidos(employee.hire_date, range.start) : 0);
       const annual = status?.annual_entitlement ?? diasPorAntiguedad(seniority, policy);
@@ -129,7 +130,7 @@ export const loadYearSummaries = async (
         used_days: used,
         pending_days: pending,
         collective_days: collective,
-        available_days: roundTo(quota + carried + adjustment + transfer - used - pending - collective, 1),
+        available_days: roundTo(quota + carried + adjustment + transfer - used - pending, 1),
       });
     }
     perHalf.push(map);
@@ -138,7 +139,8 @@ export const loadYearSummaries = async (
   for (const employee of employees.rows) {
     const id = Number(employee.id);
     const rows = perHalf.map((map) => map.get(id)!);
-    const total = roundTo(rows.reduce((sum, row) => sum + row.quota_days + row.adjustment_days + row.transfer_days, 0), 1);
+    // Total del año = cupos + colectivos (el derecho completo); los colectivos se restan aparte.
+    const total = roundTo(rows.reduce((sum, row) => sum + row.quota_days + row.collective_days + row.adjustment_days + row.transfer_days, 0), 1);
     const used = roundTo(rows.reduce((sum, row) => sum + row.used_days, 0), 1);
     const pending = roundTo(rows.reduce((sum, row) => sum + row.pending_days, 0), 1);
     const collective = rows.reduce((sum, row) => sum + row.collective_days, 0);

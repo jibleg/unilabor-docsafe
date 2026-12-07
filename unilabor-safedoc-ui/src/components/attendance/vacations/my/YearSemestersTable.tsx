@@ -41,10 +41,10 @@ export const YearSemestersTable = ({ years, currentYear }: { years: YearSummary[
               <th className={thClass}>Semestre</th>
               <th className={`${thClass} text-right`} title="Años cumplidos al inicio del semestre">Antig.</th>
               <th className={`${thClass} text-right`} title="Días al año que da la ley con esa antigüedad">Por ley</th>
-              <th className={`${thClass} text-right`} title="Parte del derecho para el semestre (con ajustes de RH)">Cupo</th>
+              <th className={`${thClass} text-right`} title="Días para elegir en el semestre (con ajustes de RH), sin los colectivos">Cupo</th>
               <th className={`${thClass} text-right`} title="Lo que no usaste del 1.er semestre del mismo año">Pasa</th>
               <th className={`${thClass} text-right`} title="Días ya autorizados y descontados">Ocupados</th>
-              <th className={`${thClass} text-right`} title="Días colectivos (Semana Santa…) que se te descontarán">Colectivos</th>
+              <th className={`${thClass} text-right`} title="Días colectivos (Semana Santa…) que se te descuentan, aparte del cupo">Colectivos</th>
               <th className={`${thClass} text-right`} title="Días solicitados que RH aún analiza">En espera</th>
               <th className={`${thClass} text-right`}>Disponibles</th>
             </tr>
@@ -78,7 +78,7 @@ export const YearSemestersTable = ({ years, currentYear }: { years: YearSummary[
           <tfoot>
             <tr className="font-semibold">
               <td className="px-4 py-2 text-xs" colSpan={3}>Total {selected.year}</td>
-              <td className="px-4 py-2 text-right text-xs">{num(selected.total_days)}</td>
+              <td className="px-4 py-2 text-right text-xs">{num(selected.total_days - selected.collective_days)}</td>
               <td />
               <td className="px-4 py-2 text-right text-xs text-emerald-700">{num(selected.used_days)}</td>
               <td className="px-4 py-2 text-right text-xs text-violet-700">{num(selected.collective_days)}</td>

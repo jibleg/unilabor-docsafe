@@ -62,6 +62,7 @@ export const SemesterTile = ({ semester, allotment, selected, delay, onSelect }:
           <>
             <p className="text-xs text-[var(--unilabor-neutral)]">
               Cupo del semestre <b className="text-[var(--unilabor-ink)]">{fmtDays(quota)}</b> días
+              {allotment.collective_days > 0 ? ` · ${fmtDays(allotment.collective_days)} colectivo(s) aparte` : ''}
             </p>
             <DayBar
               segments={[

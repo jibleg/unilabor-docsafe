@@ -30,7 +30,7 @@ export interface DayCardDay {
 
 export interface DayCardSemester extends Pick<
   YearSemesterSummary,
-  'half' | 'label' | 'projected' | 'eligible' | 'annual_entitlement' | 'quota_days' | 'carried_in_days' | 'adjustment_days' | 'transfer_days' | 'used_days' | 'pending_days' | 'available_days'
+  'half' | 'label' | 'projected' | 'eligible' | 'annual_entitlement' | 'quota_days' | 'collective_days' | 'carried_in_days' | 'adjustment_days' | 'transfer_days' | 'used_days' | 'pending_days' | 'available_days'
 > {
   days: DayCardDay[];
 }
@@ -154,6 +154,7 @@ export const listDayCards = async (filter: Omit<EmployeesFilter, 'onlyWithoutReq
       eligible: item.eligible,
       annual_entitlement: item.annual_entitlement,
       quota_days: item.quota_days,
+      collective_days: item.collective_days,
       carried_in_days: item.carried_in_days,
       adjustment_days: item.adjustment_days,
       transfer_days: item.transfer_days,

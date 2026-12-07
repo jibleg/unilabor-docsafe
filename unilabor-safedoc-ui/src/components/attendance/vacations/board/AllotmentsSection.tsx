@@ -59,7 +59,7 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, today, ca
   const to = pair ? (direction === '1to2' ? pair.second : pair.first) : null;
   const days = Number(moveDays);
   const validDays = Number.isFinite(days) && days > 0 && Math.abs(days * 2 - Math.round(days * 2)) < 1e-9;
-  // El libre ya descuenta los dias colectivos por aplicar (Semana Santa...).
+  // El libre ya descuenta los dias colectivos (Semana Santa...).
   const fromAfter = from ? round1(from.available_days - days) : 0;
   const movable = (transfer: AllotmentTransfer): boolean =>
     pairs.some((item) => [item.first.semester_id, item.second.semester_id].includes(transfer.from_semester_id) && [item.first.semester_id, item.second.semester_id].includes(transfer.to_semester_id));
@@ -89,7 +89,7 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, today, ca
       </div>
       <table className="w-full text-xs">
         <thead className="text-left text-[10px] uppercase text-[var(--unilabor-neutral)]">
-          <tr><th className="py-1">Semestre</th><th>Derecho</th><th>Cupo</th><th>Arrastre</th><th>Ajuste</th><th>Movido</th><th>Usado</th><th>En análisis</th><th title="Días colectivos (Semana Santa…) que descuentan y RH aún no aplica">Colect.</th><th>Libre</th><th /></tr>
+          <tr><th className="py-1">Semestre</th><th>Derecho</th><th>Cupo</th><th>Arrastre</th><th>Ajuste</th><th>Movido</th><th>Usado</th><th>En análisis</th><th title="Días colectivos (Semana Santa…) que le descuentan, aparte del cupo (aplicados o no)">Colect.</th><th>Libre</th><th /></tr>
         </thead>
         <tbody>
           {rows.map((row) => (
@@ -100,7 +100,7 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, today, ca
                 {row.fixed_free_days !== null ? (
                   <span
                     className="inline-flex items-center gap-0.5 font-semibold text-[var(--color-brand-700)]"
-                    title={`Libre fijado por RH: ${row.fixed_free_days} día(s). El cupo suma además los días colectivos que le descuentan.${row.fixed_reason ? ` ${row.fixed_reason}` : ''}`}
+                    title={`Libre fijado por RH: ${row.fixed_free_days} día(s). Los días colectivos que le descuentan van aparte.${row.fixed_reason ? ` ${row.fixed_reason}` : ''}`}
                   >
                     <Pin size={11} aria-hidden="true" />
                     {row.quota_days}
@@ -213,7 +213,7 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, today, ca
           {validDays ? (
             <div className="rounded-lg bg-[rgba(248,251,253,0.95)] px-3 py-2 text-xs">
               <p>Libre {shortLabel(from)}: {from.available_days} → <b className={fromAfter < 0 ? 'text-rose-700' : ''}>{fromAfter}</b>
-                {from.collective_days > 0 ? <span className="text-[var(--unilabor-neutral)]"> (ya descuenta {from.collective_days} día(s) colectivo(s) por aplicar)</span> : null}
+                {from.collective_days > 0 ? <span className="text-[var(--unilabor-neutral)]"> (ya sin los {from.collective_days} día(s) colectivo(s))</span> : null}
               </p>
               <p>Libre {shortLabel(to)}: {to.available_days} → <b>{round1(to.available_days + days)}</b></p>
               {fromAfter < 0 ? (

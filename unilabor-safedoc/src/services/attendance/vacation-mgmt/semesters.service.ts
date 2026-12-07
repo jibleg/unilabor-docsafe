@@ -287,7 +287,7 @@ export interface AllotmentStatus {
   eligible: boolean;
   seniority_years: number;
   annual_entitlement: number;
-  /** Cupo efectivo: el de ley o, si RH fijo el libre, ese libre + los colectivos que le descuentan. */
+  /** Cupo para elegir, SIN los dias colectivos (Semana Santa…): el libre que fijo RH o el de ley menos los colectivos. */
   quota_days: number;
   /** Libre del semestre fijado por RH (ya sin dias colectivos); null = calculo normal. */
   fixed_free_days: number | null;
@@ -297,9 +297,10 @@ export interface AllotmentStatus {
   adjustment_reason: string | null;
   /** Dias movidos por RH entre los semestres del año: + lo que entra, - lo que sale. */
   transfer_days: number;
+  /** Dias usados SIN los colectivos (esos van en collective_days). */
   used_days: number;
   pending_days: number;
-  /** Dias colectivos (Semana Santa...) que descuentan y RH aun no aplica: ya restados del libre. */
+  /** Dias colectivos (Semana Santa...) que le descuentan en el semestre, aplicados o no: aparte del cupo. */
   collective_days: number;
   available_days: number;
 }
@@ -367,7 +368,11 @@ export const loadAllotmentStatus = async (
       const id = Number(row.employee_id);
       const current = counts.current.get(id);
       const previous = counts.previous.get(id);
+      // Colectivos que descuentan: todos (deducted) y los aun no aplicados (pending). Se muestran
+      // aparte del cupo y de lo usado; el libre es el mismo de siempre.
+      const deducted = current?.deducted ?? 0;
       const collective = current?.pending ?? 0;
+      const appliedCollective = deducted - collective;
       const quota = effectiveQuota(row.quota_days, row.fixed_free_days, current);
       const prevFree = row.prev_free === null ? null : row.prev_free + (row.prev_fixed ? previous?.deducted ?? 0 : 0);
       const carried = carriedFrom(prevFree, row.prev_ended, previous?.pending ?? 0);
@@ -379,16 +384,16 @@ export const loadAllotmentStatus = async (
           eligible: row.eligible,
           seniority_years: row.seniority_years,
           annual_entitlement: row.annual_entitlement,
-          quota_days: quota,
+          quota_days: roundTo(quota - deducted, 1),
           fixed_free_days: row.fixed_free_days,
           fixed_reason: row.fixed_reason,
           carried_in_days: roundTo(carried, 1),
           adjustment_days: row.adjustment_days,
           adjustment_reason: row.adjustment_reason,
           transfer_days: row.transfer_days,
-          used_days: row.used,
+          used_days: roundTo(row.used - appliedCollective, 1),
           pending_days: row.pending,
-          collective_days: collective,
+          collective_days: deducted,
           available_days: roundTo(quota + carried + row.adjustment_days + row.transfer_days - row.used - row.pending - collective, 1),
         },
       ];
