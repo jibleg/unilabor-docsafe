@@ -39,6 +39,7 @@ const longDate = (date: string): string =>
 
 const cellTitle = (cell: DayCell): string => {
   if (cell.kind === 'available') return 'Disponible';
+  if (cell.kind === 'collective') return 'Día colectivo (Semana Santa…) que se le descuenta; RH aún no lo aplica';
   if (cell.kind === 'outside') return 'Fuera de su cupo';
   const { day } = cell;
   return [
@@ -53,6 +54,13 @@ const Cell = ({ cell, half, first }: { cell: DayCell; half: 1 | 2; first: boolea
   const separator = first ? { borderLeft: `3px solid ${HALF[half].color}` } : undefined;
   const base = 'h-9 min-w-[3.25rem] px-0.5 text-center text-[10px] font-semibold leading-tight';
   if (cell.kind === 'outside') return <td className={`${base} bg-slate-50`} style={separator} title={cellTitle(cell)} />;
+  if (cell.kind === 'collective') {
+    return (
+      <td className={base} style={separator} title={cellTitle(cell)}>
+        <span className="inline-flex h-7 w-11 items-center justify-center rounded bg-violet-100 text-[11px] text-violet-800">Col.</span>
+      </td>
+    );
+  }
   if (cell.kind === 'available') {
     return (
       <td className={base} style={{ ...separator, backgroundColor: HALF[half].tint }} title={cellTitle(cell)}>
@@ -139,6 +147,7 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
           <span className="inline-flex items-center gap-1">
             <span className="flex h-3 w-5 items-center justify-center rounded border border-dashed border-slate-500 text-[8px]">D</span> Disponible
           </span>
+          <span className="inline-flex items-center gap-1"><span className="h-3 w-5 rounded bg-violet-100" /> Colectivo por aplicar</span>
           <span className="inline-flex items-center gap-1"><span className="h-3 w-5 rounded bg-slate-100" /> Fuera de su cupo</span>
         </div>
       </div>

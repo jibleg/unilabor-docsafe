@@ -23,6 +23,20 @@ describe('tarjeta de días', () => {
     expect(cells.map((cell) => (cell.kind === 'day' ? cell.day.status : cell.kind))).toEqual(['used', 'scheduled', 'pending', 'available', 'outside', 'outside']);
   });
 
+  it('los colectivos por aplicar no salen como disponibles', () => {
+    const cells = cellsFor(semester({ quota_days: 11, collective_days: 2, available_days: 11 }), 14);
+    const kinds = cells.map((cell) => cell.kind);
+    expect(kinds.filter((kind) => kind === 'collective')).toHaveLength(2);
+    expect(kinds.filter((kind) => kind === 'available')).toHaveLength(11);
+    expect(kinds.at(-1)).toBe('outside');
+  });
+
+  it('ya aplicados, los colectivos son días ocupados y no se reservan', () => {
+    const cells = cellsFor(semester({ quota_days: 11, collective_days: 2, available_days: 11, days: [day('2027-03-25', 'used'), day('2027-03-26', 'used')] }), 13);
+    expect(cells.filter((cell) => cell.kind === 'collective')).toHaveLength(0);
+    expect(cells.filter((cell) => cell.kind === 'available')).toHaveLength(11);
+  });
+
   it('marca como excedente lo que pasa del cupo', () => {
     const cells = cellsFor(semester({ quota_days: 1, days: [day('2027-01-04', 'used'), day('2027-01-05', 'used')] }), 2);
     expect(cells.map((cell) => cell.kind === 'day' && cell.excess)).toEqual([false, true]);
