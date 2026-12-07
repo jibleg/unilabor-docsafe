@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
-import { Gift, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { listDayCards } from '../../../../api/service.api-vacations';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import { Pagination } from '../../../Pagination';
@@ -74,14 +74,6 @@ const Cell = ({ cell, half, first }: { cell: DayCell; half: 1 | 2; first: boolea
 
 const semesterOf = (row: DayCardRow, half: 1 | 2): DayCardSemester | undefined => row.semesters.find((item) => item.half === half);
 
-/** Cupo del semestre para la cabecera de la fila: «10», «11 + 3» o «8 − 3» con arrastre, ajuste y movimientos. */
-const quotaText = (semester: DayCardSemester | undefined): string => {
-  if (!semester || !semester.eligible) return '—';
-  const extra = semester.carried_in_days + semester.adjustment_days + semester.transfer_days;
-  if (!extra) return String(semester.quota_days);
-  return extra > 0 ? `${semester.quota_days} + ${extra}` : `${semester.quota_days} − ${-extra}`;
-};
-
 /**
  * Tarjeta de días: una fila por colaborador y una casilla por día de su cupo,
  * con el 1.er semestre en azul y el 2.º en violeta (como el tablero del sistema
@@ -145,7 +137,6 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
             <span className="flex h-3 w-5 items-center justify-center rounded border border-dashed border-slate-500 text-[8px]">D</span> Disponible
           </span>
           <span className="inline-flex items-center gap-1"><span className="h-3 w-5 rounded bg-slate-100" /> Fuera de su cupo</span>
-          <span className="inline-flex items-center gap-1"><Gift size={12} className="text-emerald-700" aria-hidden="true" /> Descanso concedido (no descuenta)</span>
         </div>
       </div>
       {projectedHalves.length ? (
@@ -198,23 +189,6 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
                   </button>
                   <p className="text-[10px] text-[var(--unilabor-neutral)]">
                     {row.hire_date ? `Ingreso ${fmtDate(row.hire_date)}` : <span className="text-amber-700">Sin fecha de ingreso</span>}
-                    {row.semesters.some((item) => item.eligible)
-                      ? HALVES.map((half) => (
-                          <span key={half} className="ml-1.5" style={{ color: HALF[half].color }} title={`Cupo ${HALF[half].name} (más arrastre o ajuste)`}>
-                            {HALF[half].name}: {quotaText(semesterOf(row, half))}
-                          </span>
-                        ))
-                      : row.hire_date
-                        ? <span className="ml-1.5">· sin derecho aún</span>
-                        : null}
-                    {row.rest_days.length ? (
-                      <span
-                        className="ml-1.5 inline-flex items-center gap-0.5 text-emerald-700"
-                        title={`Descanso concedido, no descuenta: ${row.rest_days.map((item) => shortDate(item.date)).join(', ')}`}
-                      >
-                        <Gift size={11} aria-hidden="true" /> {row.rest_days.length}
-                      </span>
-                    ) : null}
                   </p>
                 </td>
                 <td className="sticky left-[15rem] z-10 w-14 min-w-14 max-w-14 border-b border-[rgba(0,65,106,0.06)] bg-white px-2 text-center group-hover:bg-[#eff4f8]">

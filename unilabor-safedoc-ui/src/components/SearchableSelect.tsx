@@ -40,6 +40,8 @@ interface SearchableSelectProps {
   clearable?: boolean;
   /** Paleta: institucional (por defecto) o Calidad (teal). */
   tone?: 'brand' | 'quality';
+  /** compact: 36 px de alto, para alinearlo con otros controles en una misma fila. */
+  size?: 'default' | 'compact';
 }
 
 const COMBINING_MARKS = /[̀-ͯ]/g;
@@ -57,6 +59,7 @@ export const SearchableSelect = ({
   disabled = false,
   clearable = true,
   tone = 'brand',
+  size = 'default',
 }: SearchableSelectProps) => {
   const toneClasses = TONE_CLASSES[tone];
   const [open, setOpen] = useState(false);
@@ -144,7 +147,7 @@ export const SearchableSelect = ({
         type="button"
         onClick={openMenu}
         disabled={disabled}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-sm outline-none transition disabled:opacity-60 ${toneClasses.trigger}`}
+        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 ${size === 'compact' ? 'h-9' : 'py-2.5'} text-left text-sm outline-none transition disabled:opacity-60 ${toneClasses.trigger}`}
       >
         {/* Una sola linea con puntos suspensivos: una etiqueta larga no debe hacer crecer el control
             (el texto completo queda en el tooltip). */}

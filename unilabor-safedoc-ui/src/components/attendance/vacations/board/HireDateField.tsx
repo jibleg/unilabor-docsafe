@@ -34,9 +34,9 @@ export const HireDateField = ({ employeeId, employeeName, hireDate, editable, on
   };
   return (
     <div className="flex items-center gap-1">
-      <input type="date" className={`${inputClass} max-w-[9rem] py-1 ${hireDate ? '' : 'border-amber-400'}`} value={value} onChange={(event) => setValue(event.target.value)} aria-label="Fecha de ingreso" />
+      <input type="date" className={`${inputClass} h-9 max-w-[9rem] ${hireDate ? '' : 'border-amber-400'}`} value={value} onChange={(event) => setValue(event.target.value)} aria-label="Fecha de ingreso" />
       {value !== (hireDate ?? '') ? (
-        <button type="button" className={iconButtonClass} title="Guardar fecha de ingreso" disabled={saving} onClick={() => void save()}>
+        <button type="button" className={iconButtonClass.replace('h-8 w-8', 'h-9 w-9')} title="Guardar fecha de ingreso" disabled={saving} onClick={() => void save()}>
           {saving ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
         </button>
       ) : null}

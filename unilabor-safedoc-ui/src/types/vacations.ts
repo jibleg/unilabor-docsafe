@@ -301,7 +301,6 @@ export interface DayCardRow {
   branch_name: string | null;
   position: string | null;
   semesters: DayCardSemester[];
-  rest_days: Array<{ date: string; reason: string | null }>;
   year_used: number;
   year_available: number;
 }

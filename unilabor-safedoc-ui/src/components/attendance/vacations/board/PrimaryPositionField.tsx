@@ -47,6 +47,7 @@ export const PrimaryPositionField = ({ employeeId, employeeName, positionId, pos
         emptyLabel="Sin puesto principal"
         searchPlaceholder="Buscar puesto…"
         disabled={saving}
+        size="compact"
       />
     </div>
   );

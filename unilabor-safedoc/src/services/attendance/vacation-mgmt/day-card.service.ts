@@ -44,7 +44,6 @@ export interface DayCardRow {
   position: string | null;
   semesters: DayCardSemester[];
   /** Descanso concedido (no descuenta): fechas y motivo. */
-  rest_days: Array<{ date: string; reason: string | null }>;
   year_used: number;
   year_available: number;
 }
@@ -54,8 +53,6 @@ interface IncidentRow {
   start_date: string;
   end_date: string;
   days: number | null;
-  code: string;
-  reason: string | null;
   folio: string | null;
   request_id: string | null;
 }
@@ -83,17 +80,16 @@ const loadDays = async (employeeIds: number[], year: number) => {
   const to = semesterRange(year, 2).end;
   const today = await attendanceToday();
   const days = new Map<number, DayCardDay[]>();
-  const rest = new Map<number, DayCardRow['rest_days']>();
-  if (employeeIds.length === 0) return { days, rest };
+  if (employeeIds.length === 0) return { days };
 
   const incidents = await pool.query<IncidentRow>(
-    `SELECT i.employee_id::text, i.start_date::text, i.end_date::text, i.days::float8, t.code, i.reason,
+    `SELECT i.employee_id::text, i.start_date::text, i.end_date::text, i.days::float8,
             r.folio, r.id::text AS request_id
        FROM attendance.incidents i
        JOIN attendance.incident_types t ON t.id = i.incident_type_id
        LEFT JOIN attendance.vacation_requests r ON r.id = i.vacation_request_id
       WHERE i.employee_id = ANY($1::bigint[]) AND i.incident_status = 'authorized'
-        AND (t.deducts_vacation OR t.code = 'company_rest') AND NOT t.is_hourly
+        AND t.deducts_vacation AND NOT t.is_hourly
         AND i.start_date <= $3::date AND i.end_date >= $2::date
       ORDER BY i.start_date`,
     [employeeIds, from, to],
@@ -106,12 +102,6 @@ const loadDays = async (employeeIds: number[], year: number) => {
   for (const row of incidents.rows) {
     const employeeId = Number(row.employee_id);
     const dates = await incidentDates(row, from, to, workingOf(employeeId));
-    if (row.code === 'company_rest') {
-      const list = rest.get(employeeId) ?? [];
-      dates.forEach((date) => list.push({ date, reason: row.reason }));
-      rest.set(employeeId, list);
-      continue;
-    }
     const single = dates.length === 1 && row.start_date === row.end_date;
     const list = days.get(employeeId) ?? [];
     dates.forEach((date) =>
@@ -144,8 +134,7 @@ const loadDays = async (employeeIds: number[], year: number) => {
     days.set(employeeId, list);
   }
   for (const list of days.values()) list.sort((a, b) => a.date.localeCompare(b.date));
-  for (const list of rest.values()) list.sort((a, b) => a.date.localeCompare(b.date));
-  return { days, rest };
+  return { days };
 };
 
 const halfOf = (date: string): 1 | 2 => (Number(date.slice(5, 7)) <= 6 ? 1 : 2);
@@ -181,7 +170,6 @@ export const listDayCards = async (filter: Omit<EmployeesFilter, 'onlyWithoutReq
       branch_name: row.branch_name,
       position: row.position,
       semesters,
-      rest_days: loaded.rest.get(row.employee_id) ?? [],
       year_used: year?.used_days ?? 0,
       year_available: year?.available_days ?? 0,
     };
