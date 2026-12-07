@@ -26,3 +26,15 @@ export const withTransaction = async <T>(fn: (client: PoolClient) => Promise<T>)
     client.release();
   }
 };
+
+/**
+ * Corre las tareas en paralelo si van por el pool (la BD esta en otro servidor:
+ * cada consulta en serie suma su viaje de red) y en orden si van por el cliente
+ * de una transaccion, que no admite consultas simultaneas.
+ */
+export const runAll = async <T>(db: Queryable, tasks: Array<() => Promise<T>>): Promise<T[]> => {
+  if (db === pool) return Promise.all(tasks.map((task) => task()));
+  const results: T[] = [];
+  for (const task of tasks) results.push(await task());
+  return results;
+};

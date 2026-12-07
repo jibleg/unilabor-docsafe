@@ -34,12 +34,17 @@ export const overview = handle('No se pudieron cargar tus vacaciones', async (re
   // Semestres vigentes del año en curso (y los de años siguientes solo si RH ya publico su ventana).
   const relevant = selfVisibleSemesters(await listSemesters(), today);
   const lastYear = Math.max(...relevant.map((semester) => semester.year), Number(today.slice(0, 4)));
-  const file = await getEmployeeVacationFile(employeeId);
-  const allotments = [];
-  for (const semester of relevant) {
-    const allotment = semester.window_status === 'draft' ? null : (await loadAllotmentStatus(semester.id, employeeId)).get(employeeId) ?? null;
-    allotments.push({ semester, allotment });
-  }
+  // En paralelo: la BD esta en otro servidor y cada consulta en serie suma su viaje de red.
+  const [file, unreadNotices, allotments] = await Promise.all([
+    getEmployeeVacationFile(employeeId),
+    countMyUnreadNotices(employeeId),
+    Promise.all(
+      relevant.map(async (semester) => ({
+        semester,
+        allotment: semester.window_status === 'draft' ? null : (await loadAllotmentStatus(semester.id, employeeId)).get(employeeId) ?? null,
+      })),
+    ),
+  ]);
   res.json({
     today,
     profile: file.profile,
@@ -49,7 +54,7 @@ export const overview = handle('No se pudieron cargar tus vacaciones', async (re
     semesters: allotments,
     requests: file.requests,
     incidents: file.incidents.filter((incident) => incident.status === 'authorized'),
-    unread_notices: await countMyUnreadNotices(employeeId),
+    unread_notices: unreadNotices,
   });
 });
 

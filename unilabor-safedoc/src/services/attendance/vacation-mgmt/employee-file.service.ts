@@ -59,66 +59,77 @@ export interface EmployeeVacationFile {
 }
 
 export const getEmployeeVacationFile = async (employeeId: number): Promise<EmployeeVacationFile> => {
-  const profile = await loadEmployeeProfile(employeeId);
-  const today = await attendanceToday();
-  const semesters = await pool.query<{ id: string; year: number; half: number; start_date: string; end_date: string }>(
-    `SELECT s.id::text, s.year, s.half, s.start_date::text, s.end_date::text
-       FROM attendance.vacation_semesters s
-      WHERE EXISTS (SELECT 1 FROM attendance.vacation_allotments a WHERE a.semester_id = s.id AND a.employee_id = $1)
-      ORDER BY s.year DESC, s.half DESC`,
-    [employeeId],
-  );
-  const allotments: SemesterAllotment[] = [];
-  for (const semester of semesters.rows) {
-    const status = (await loadAllotmentStatus(Number(semester.id), employeeId)).get(employeeId);
-    if (status) {
-      allotments.push({
-        ...status,
-        semester_id: Number(semester.id),
-        label: semesterLabel(semester.year, semester.half),
-        start_date: semester.start_date,
-        end_date: semester.end_date,
-      });
-    }
-  }
-  const [legal, privileged, privilege, requests, incidents, notices, transfers] = await Promise.all([
-    getEmployeeVacations(employeeId),
-    hasActivePrivilege(employeeId, today),
-    pool.query<{ id: string; reason: string; valid_until: string | null; granted_at: Date }>(
-      `SELECT id::text, reason, valid_until::text, granted_at FROM attendance.vacation_privileges
-        WHERE employee_id = $1 AND revoked_at IS NULL LIMIT 1`,
+  // En paralelo: la BD esta en otro servidor y cada consulta en serie suma su viaje de red.
+  const [profile, today, semesters] = await Promise.all([
+    loadEmployeeProfile(employeeId),
+    attendanceToday(),
+    pool.query<{ id: string; year: number; half: number; start_date: string; end_date: string }>(
+      `SELECT s.id::text, s.year, s.half, s.start_date::text, s.end_date::text
+         FROM attendance.vacation_semesters s
+        WHERE EXISTS (SELECT 1 FROM attendance.vacation_allotments a WHERE a.semester_id = s.id AND a.employee_id = $1)
+        ORDER BY s.year DESC, s.half DESC`,
       [employeeId],
     ),
-    listRequests({ employee_id: employeeId, page: 1, limit: 100 }),
-    pool.query<{
-      id: string; start_date: string; end_date: string; days: number | null; code: string; folio: string | null; kind: string | null;
-      incident_status: string; authorization_notes: string | null;
-    }>(
-      `SELECT i.id::text, i.start_date::text, i.end_date::text, i.days::float8, t.code, r.folio, r.kind, i.incident_status, i.authorization_notes
-         FROM attendance.incidents i
-         JOIN attendance.incident_types t ON t.id = i.incident_type_id
-         LEFT JOIN attendance.vacation_requests r ON r.id = i.vacation_request_id
-        WHERE i.employee_id = $1 AND (t.deducts_vacation OR t.code = 'company_rest') AND NOT t.is_hourly
-          AND i.incident_status IN ('authorized', 'cancelled')
-        ORDER BY i.start_date DESC, i.id DESC LIMIT 200`,
-      [employeeId],
-    ),
-    pool.query<{ id: string; kind: string; title: string; created_at: Date; delivered_at: Date | null; read_at: Date | null; email_sent_at: Date | null }>(
-      `SELECT id::text, kind, title, created_at, delivered_at, read_at, email_sent_at
-         FROM attendance.vacation_notices WHERE employee_id = $1 ORDER BY created_at DESC LIMIT 50`,
-      [employeeId],
-    ),
-    listEmployeeTransfers(employeeId),
+  ]);
+  // Cupos de cada semestre y, con ellos, los colectivos de los años vigentes.
+  const loadAllotments = async (): Promise<{ allotments: SemesterAllotment[]; collective: EmployeeCollectiveYear[] }> => {
+    const statuses = await Promise.all(semesters.rows.map((semester) => loadAllotmentStatus(Number(semester.id), employeeId)));
+    const allotments: SemesterAllotment[] = [];
+    semesters.rows.forEach((semester, index) => {
+      const status = statuses[index]!.get(employeeId);
+      if (status) {
+        allotments.push({
+          ...status,
+          semester_id: Number(semester.id),
+          label: semesterLabel(semester.year, semester.half),
+          start_date: semester.start_date,
+          end_date: semester.end_date,
+        });
+      }
+    });
+    const liveYears = [...new Set(allotments.filter((item) => item.end_date >= today).map((item) => Number(item.start_date.slice(0, 4))))].sort();
+    const collective = await Promise.all(liveYears.map((year) => loadEmployeeCollectiveDays(employeeId, year)));
+    return { allotments, collective };
+  };
+  const loadYears = async (): Promise<{ current: number; years: YearSummary[] }> => {
+    const { current, years: yearList } = await vacationYears();
+    const summaries = await Promise.all(yearList.map((year) => loadYearSummaries(year, employeeId)));
+    return { current, years: summaries.map((map) => map.get(employeeId)).filter((summary): summary is YearSummary => Boolean(summary)) };
+  };
+  const [{ allotments, collective }, { current, years }, [legal, privileged, privilege, requests, incidents, notices, transfers]] = await Promise.all([
+    loadAllotments(),
+    loadYears(),
+    Promise.all([
+      getEmployeeVacations(employeeId),
+      hasActivePrivilege(employeeId, today),
+      pool.query<{ id: string; reason: string; valid_until: string | null; granted_at: Date }>(
+        `SELECT id::text, reason, valid_until::text, granted_at FROM attendance.vacation_privileges
+          WHERE employee_id = $1 AND revoked_at IS NULL LIMIT 1`,
+        [employeeId],
+      ),
+      listRequests({ employee_id: employeeId, page: 1, limit: 100 }),
+      pool.query<{
+        id: string; start_date: string; end_date: string; days: number | null; code: string; folio: string | null; kind: string | null;
+        incident_status: string; authorization_notes: string | null;
+      }>(
+        `SELECT i.id::text, i.start_date::text, i.end_date::text, i.days::float8, t.code, r.folio, r.kind, i.incident_status, i.authorization_notes
+           FROM attendance.incidents i
+           JOIN attendance.incident_types t ON t.id = i.incident_type_id
+           LEFT JOIN attendance.vacation_requests r ON r.id = i.vacation_request_id
+          WHERE i.employee_id = $1 AND (t.deducts_vacation OR t.code = 'company_rest') AND NOT t.is_hourly
+            AND i.incident_status IN ('authorized', 'cancelled')
+          ORDER BY i.start_date DESC, i.id DESC LIMIT 200`,
+        [employeeId],
+      ),
+      pool.query<{ id: string; kind: string; title: string; created_at: Date; delivered_at: Date | null; read_at: Date | null; email_sent_at: Date | null }>(
+        `SELECT id::text, kind, title, created_at, delivered_at, read_at, email_sent_at
+           FROM attendance.vacation_notices WHERE employee_id = $1 ORDER BY created_at DESC LIMIT 50`,
+        [employeeId],
+      ),
+      listEmployeeTransfers(employeeId),
+    ]),
   ]);
   const iso = (value: Date | null) => (value ? value.toISOString() : null);
-  const liveYears = [...new Set(allotments.filter((item) => item.end_date >= today).map((item) => Number(item.start_date.slice(0, 4))))].sort();
-  const collective = await Promise.all(liveYears.map((year) => loadEmployeeCollectiveDays(employeeId, year)));
-  const { current, years: yearList } = await vacationYears();
-  const years: YearSummary[] = [];
-  for (const year of yearList) {
-    const summary = (await loadYearSummaries(year, employeeId)).get(employeeId);
-    if (summary) years.push(summary);
-  }
   return {
     profile,
     legal,

@@ -1,5 +1,5 @@
 import pool from '../../../config/db';
-import type { Queryable } from '../../../utils/transaction';
+import { runAll, type Queryable } from '../../../utils/transaction';
 import { getAttendanceSettings } from '../attendance-settings.service';
 import { aniosCumplidos, diasPorAntiguedad } from '../engine/vacations';
 import { semesterQuota, semesterRange } from '../engine/vacation-rules';
@@ -81,17 +81,17 @@ export const loadYearSummaries = async (
   db: Queryable = pool,
 ): Promise<Map<number, YearSummary>> => {
   const [settings, policy] = await Promise.all([getAttendanceSettings(), loadVacationPolicy(db)]);
-  const employees = await db.query<{ id: string; hire_date: string | null }>(
-    'SELECT id::text, hire_date::text AS hire_date FROM public.employees WHERE is_active AND ($1::bigint IS NULL OR id = $1)',
-    [employeeId],
-  );
-  const semesters = await db.query<SemesterBasis>(
-    'SELECT id::text, half, share_percent::float8, window_status FROM attendance.vacation_semesters WHERE year = $1',
-    [year],
-  );
+  const loadEmployees = () =>
+    db.query<{ id: string; hire_date: string | null }>(
+      'SELECT id::text, hire_date::text AS hire_date FROM public.employees WHERE is_active AND ($1::bigint IS NULL OR id = $1)',
+      [employeeId],
+    );
+  const loadSemesters = () =>
+    db.query<SemesterBasis>('SELECT id::text, half, share_percent::float8, window_status FROM attendance.vacation_semesters WHERE year = $1', [year]);
+  // En paralelo con el pool (la BD esta en otro servidor); en orden dentro de una transaccion.
+  const [employees, semesters] = db === pool ? await Promise.all([loadEmployees(), loadSemesters()]) : [await loadEmployees(), await loadSemesters()];
   const beforeStart = year < settings.vacations_start_year;
-  const perHalf: Array<Map<number, YearSemesterSummary>> = [];
-  for (const half of [1, 2] as const) {
+  const perHalf = await runAll(db, ([1, 2] as const).map((half) => async () => {
     const range = semesterRange(year, half);
     const semester = semesters.rows.find((row) => row.half === half) ?? null;
     const semesterId = semester ? Number(semester.id) : null;
@@ -133,8 +133,8 @@ export const loadYearSummaries = async (
         available_days: roundTo(quota + carried + adjustment + transfer - used - pending, 1),
       });
     }
-    perHalf.push(map);
-  }
+    return map;
+  }));
   const result = new Map<number, YearSummary>();
   for (const employee of employees.rows) {
     const id = Number(employee.id);
@@ -157,11 +157,18 @@ export const loadYearSummaries = async (
   return result;
 };
 
-/** Años que se muestran: del arranque al año en curso (o al del ultimo semestre creado). */
+/**
+ * Años que se muestran: del arranque al año en curso o al ultimo que RH ya
+ * calculo o abrio. Los semestres vacios (creados al navegar fechas futuras) no
+ * cuentan: cada año extra son varias consultas a la BD, que esta en otro servidor.
+ */
 export const vacationYears = async (db: Queryable = pool): Promise<{ current: number; years: number[] }> => {
   const settings = await getAttendanceSettings();
   const today = await attendanceToday();
-  const { rows } = await db.query<{ max: number | null }>('SELECT MAX(year) AS max FROM attendance.vacation_semesters');
+  const { rows } = await db.query<{ max: number | null }>(
+    `SELECT MAX(s.year) AS max FROM attendance.vacation_semesters s
+      WHERE s.window_status <> 'draft' OR EXISTS (SELECT 1 FROM attendance.vacation_allotments a WHERE a.semester_id = s.id)`,
+  );
   const current = Math.max(settings.vacations_start_year, Number(today.slice(0, 4)));
   const last = Math.max(current, rows[0]?.max ?? current);
   const years: number[] = [];
