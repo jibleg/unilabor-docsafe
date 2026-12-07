@@ -2,7 +2,8 @@ import ExcelJS from 'exceljs';
 import pool from '../../../config/db';
 import { withTransaction } from '../../../utils/transaction';
 import { conflict, invalid } from '../attendance-errors';
-import { analyzeVacationSheet, findHeader, type ImportAnalysis, type ImportEmployeeRef, type RawCell } from '../engine/vacation-import';
+import { analyzeVacationSheet, findHeader, flagHolyWeekDifferences, type ImportAnalysis, type ImportEmployeeRef, type RawCell } from '../engine/vacation-import';
+import { fixedHalfKey, loadCollectiveCounts } from './collective-days.service';
 import { assertYearAllowed, calculateYearVacationsTx } from './semesters.service';
 import { renderVacationTemplate, type VacationTemplateEmployee } from './vacation-template';
 
@@ -114,6 +115,18 @@ export const previewVacationImport = async (buffer: Buffer, fileName: string, ye
   const { sheet, matrix } = await readWorkbook(buffer);
   const analysis = analyzeVacationSheet(matrix, await loadEmployees());
   if (analysis.rows.length > MAX_ROWS) invalid(`El archivo trae ${analysis.rows.length} filas; el máximo es ${MAX_ROWS}.`);
+  const ids = analysis.rows.map((row) => row.employee?.id).filter((id): id is number => id !== undefined);
+  if (ids.length > 0) {
+    // Como quedara tras importar: el semestre con libre > 0 en el Excel queda fijado por RH.
+    const assumeFixed = new Set<string>();
+    for (const row of analysis.rows) {
+      if (!row.employee) continue;
+      if ((row.values.h1 ?? 0) > 0) assumeFixed.add(fixedHalfKey(row.employee.id, year, 1));
+      if ((row.values.h2 ?? 0) > 0) assumeFixed.add(fixedHalfKey(row.employee.id, year, 2));
+    }
+    const counts = await loadCollectiveCounts({ start: `${year}-01-01`, end: `${year}-12-31` }, ids, pool, assumeFixed);
+    flagHolyWeekDifferences(analysis.rows, new Map([...counts].map(([id, count]) => [id, count.deducted])));
+  }
   return { ...analysis, year, file_name: fileName, sheet_name: sheet, context: await loadYearContext(year) };
 };
 

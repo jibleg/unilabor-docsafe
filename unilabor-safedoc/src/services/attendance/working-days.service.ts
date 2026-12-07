@@ -71,7 +71,12 @@ const loadCalendarBasis = async (from: string, to: string, db: Queryable) => {
       },
     ]),
   );
-  return { shiftsById, holidays: new Set(holidays.rows.map((row) => row.holiday_date)), weekStart: settings.week_start };
+  return {
+    shiftsById,
+    holidays: new Set(holidays.rows.map((row) => row.holiday_date)),
+    weekStart: settings.week_start,
+    defaultWorkdays: settings.default_workdays,
+  };
 };
 
 // Margen de una semana a cada lado: la semana del primer/ultimo dia puede empezar antes o terminar despues.
@@ -146,7 +151,7 @@ export const getWorkingDaySet = async (
   return new Set(listWorkingDays(await loadWorkingDaysInput(employeeId, from, to, db)));
 };
 
-/** El colaborador tiene alguna asignacion de turno vigente en el rango (si no, se asume lunes a viernes). */
+/** El colaborador tiene alguna asignacion de turno vigente en el rango (si no, se usa el supuesto del parametro default_workdays). */
 export const hasScheduleInRange = async (employeeId: number, from: string, to: string, db: Queryable = pool): Promise<boolean> => {
   const { rows } = await db.query(
     `SELECT 1 FROM attendance.shift_assignments

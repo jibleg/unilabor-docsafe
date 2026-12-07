@@ -7,7 +7,7 @@ import { applyEffects, createVacationIncidents, loadTypeIds, type AffectedRange 
 import { listCalendarMarks } from './calendar.service';
 import { loadEmployeeVacationDays } from './context.service';
 import { notifyMany, type NoticeInput } from './notices.service';
-import { classifyCollectiveDay } from './collective-days.service';
+import { classifyCollectiveDay, isFixedByRh, loadFixedHalves } from './collective-days.service';
 import { getSemester } from './semesters.service';
 
 /**
@@ -17,7 +17,8 @@ import { getSemester } from './semesters.service';
  *   - dia que NO descuenta (otorgado por el DG, p. ej. 24 y 31 de diciembre):
  *     Descanso concedido para todos;
  *   - dia que descuenta: Vacaciones si ya cumplio un anio de servicio en esa
- *     fecha, o Descanso concedido si aun no.
+ *     fecha, o Descanso concedido si aun no. Si RH fijo el libre del semestre
+ *     (Excel importado), manda el Excel: Vacaciones aunque no cumpla el año.
  * Idempotente: los dias ya aplicados no se repiten.
  */
 
@@ -46,6 +47,7 @@ export const applyCollectiveDays = async (semesterId: number, userId: string): P
   const notices: NoticeInput[] = [];
   const first = marks[0]!.date;
   const last = marks[marks.length - 1]!.date;
+  const fixed = await loadFixedHalves(employees.rows.map((row) => Number(row.id)), first, last);
 
   for (const employee of employees.rows) {
     const employeeId = Number(employee.id);
@@ -66,7 +68,13 @@ export const applyCollectiveDays = async (semesterId: number, userId: string): P
         summary.skipped_existing += 1;
         continue;
       }
-      const outcome = classifyCollectiveDay({ date, working: true, granted: grantedByDg.has(date), hireDate: employee.hire_date });
+      const outcome = classifyCollectiveDay({
+        date,
+        working: true,
+        granted: grantedByDg.has(date),
+        hireDate: employee.hire_date,
+        fixedByRh: isFixedByRh(fixed, employeeId, date),
+      });
       (outcome === 'granted' ? grantedDates : outcome === 'deducts' ? vacationDates : restDates).push(date);
     }
     if (vacationDates.length === 0 && restDates.length === 0 && grantedDates.length === 0) continue;

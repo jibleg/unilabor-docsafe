@@ -1,4 +1,5 @@
 import { resolveDay, type EngineAssignment, type EngineShift } from './schedule';
+import type { DefaultWorkdays } from './settings';
 import {
   addDays,
   dateToLocalMs,
@@ -221,12 +222,15 @@ export interface WorkingDaysInput {
   shiftsById: ReadonlyMap<number, EngineShift>;
   holidays: ReadonlySet<DateString>;
   weekStart: WeekStart;
+  /** Supuesto para las semanas sin programacion (parametro default_workdays). */
+  defaultWorkdays: DefaultWorkdays;
 }
 
 /**
  * Dias laborables de un rango: el dia cuenta solo si tiene turno segun la
  * programacion; los festivos no cuentan. Si la semana del dia no tiene ninguna
- * programacion (ni turno ni descanso) se asume lunes a viernes.
+ * programacion (ni turno ni descanso) se usa el supuesto del parametro:
+ * lunes a sabado (por omision) o lunes a viernes.
  */
 export const listWorkingDays = (input: WorkingDaysInput): DateString[] => {
   const weekProgrammed = new Map<DateString, boolean>();
@@ -244,12 +248,13 @@ export const listWorkingDays = (input: WorkingDaysInput): DateString[] => {
     return cached;
   };
 
+  const lastDefaultDay = input.defaultWorkdays === 'mon_fri' ? 5 : 6;
   const days: DateString[] = [];
   for (let date = input.from; dateToLocalMs(date) <= dateToLocalMs(input.to); date = addDays(date, 1)) {
     if (input.holidays.has(date)) continue;
     if (isWeekProgrammed(date)) {
       if (resolveDay(input.assignments, input.shiftsById, date, input.weekStart).segments.length > 0) days.push(date);
-    } else if (isoWeekday(date) <= 5) {
+    } else if (isoWeekday(date) <= lastDefaultDay) {
       days.push(date);
     }
   }

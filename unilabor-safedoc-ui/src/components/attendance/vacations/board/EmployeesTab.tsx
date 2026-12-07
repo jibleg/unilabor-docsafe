@@ -3,10 +3,10 @@ import { Loader2, ShieldCheck } from 'lucide-react';
 import { listEmployees } from '../../../../api/service.api-vacations';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import { Pagination } from '../../../Pagination';
-import type { EmployeeSemesterRow, Paged } from '../../../../types/vacations';
+import type { DefaultWorkdays, EmployeeSemesterRow, Paged } from '../../../../types/vacations';
 import { notifyError } from '../../../../utils/notify';
 import { cardClass, inputClass, thClass } from '../../employees/ui';
-import { fmtDate } from '../vacationFormat';
+import { defaultWorkdaysText, fmtDate } from '../vacationFormat';
 import { ScheduleAssignDrawer } from './ScheduleAssignDrawer';
 
 interface EmployeesTabProps {
@@ -16,6 +16,8 @@ interface EmployeesTabProps {
   branchId: string;
   /** Puede programar turnos (Horarios): el aviso «Sin turno» abre el drawer para configurarlo. */
   canEditSchedule: boolean;
+  /** Supuesto para quien no tiene turno (del resumen del semestre). */
+  defaultWorkdays: DefaultWorkdays | null;
   today: string;
   reloadKey: number;
   onOpenEmployee: (employeeId: number) => void;
@@ -38,7 +40,8 @@ export const Toggle = ({ checked, onChange, label }: { checked: boolean; onChang
 );
 
 /** Colaboradores del semestre: derecho, cupo, usado, libre, saldo del año y datos que faltan (puesto principal y fecha de ingreso se editan en la ficha). */
-export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, today, reloadKey, onOpenEmployee, onChanged }: EmployeesTabProps) => {
+export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, defaultWorkdays, today, reloadKey, onOpenEmployee, onChanged }: EmployeesTabProps) => {
+  const assumed = defaultWorkdaysText(defaultWorkdays);
   const [search, setSearch] = useState('');
   const [missing, setMissing] = useState(false);
   const [withoutRequest, setWithoutRequest] = useState(false);
@@ -122,7 +125,7 @@ export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, toda
                         <button
                           type="button"
                           className="ml-1 rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-semibold text-amber-800 hover:bg-amber-200"
-                          title="Sin turno: se supone lunes a viernes. Clic para configurar su turno."
+                          title={`Sin turno: se supone ${assumed}. Clic para configurar su turno.`}
                           onClick={(event) => {
                             event.stopPropagation();
                             setScheduleFor({ id: row.employee_id, name: row.full_name });
@@ -131,7 +134,7 @@ export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, toda
                           Sin turno
                         </button>
                       ) : (
-                        <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-semibold text-amber-800" title="Sin turno: se supone lunes a viernes">Sin turno</span>
+                        <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-semibold text-amber-800" title={`Sin turno: se supone ${assumed}`}>Sin turno</span>
                       )
                     ) : null}
                   </p>

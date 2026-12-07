@@ -21,7 +21,7 @@ interface ScheduleBasis {
 /**
  * Configurar el turno de un colaborador «sin turno» desde Vacaciones: el mismo
  * formulario de Horarios (Programar turno) en un drawer, repitiendo cada semana
- * desde hoy. Sin turno se le supone lunes a viernes al contar sus vacaciones.
+ * desde hoy. Sin turno se usa el supuesto de Parámetros (lunes a sábado por omisión).
  */
 export const ScheduleAssignDrawer = ({ employee, today, onClose, onSaved }: ScheduleAssignDrawerProps) => {
   const [basis, setBasis] = useState<ScheduleBasis | null>(null);

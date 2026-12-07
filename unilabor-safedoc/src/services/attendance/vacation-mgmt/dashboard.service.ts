@@ -1,4 +1,5 @@
 import pool from '../../../config/db';
+import type { DefaultWorkdays } from '../engine/settings';
 import { addDays } from '../engine/time';
 import { normalizePositionKey } from '../engine/vacation-rules';
 import { getAttendanceSettings } from '../attendance-settings.service';
@@ -38,6 +39,8 @@ export interface DashboardSummary {
     without_hire_date: number;
     without_primary_position: number;
     without_schedule: number;
+    /** Supuesto para quien no tiene turno (parametro default_workdays). */
+    default_workdays: DefaultWorkdays;
     holidays_in_semester: number;
     collective_days: number;
     collective_applied: boolean;
@@ -166,11 +169,13 @@ const loadReadiness = async (from: string, to: string, semesterId: number) => {
     [from, to, semesterId],
   );
   const row = rows[0]!;
+  const settings = await getAttendanceSettings();
   return {
     active_employees: Number(row.active),
     without_hire_date: Number(row.without_hire),
     without_primary_position: Number(row.without_position),
     without_schedule: Number(row.without_schedule),
+    default_workdays: settings.default_workdays,
     holidays_in_semester: Number(row.holidays),
     collective_days: Number(row.collective),
     collective_applied: row.applied,

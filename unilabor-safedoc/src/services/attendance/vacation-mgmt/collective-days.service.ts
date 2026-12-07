@@ -15,9 +15,21 @@ import { listCalendarMarks, type CalendarDayRow } from './calendar.service';
 /** Que pasa con un dia colectivo para un colaborador. */
 export type CollectiveOutcome = 'deducts' | 'granted' | 'no_seniority' | 'not_working';
 
-export const classifyCollectiveDay = (input: { date: string; working: boolean; granted: boolean; hireDate: string | null }): CollectiveOutcome => {
+/**
+ * fixedByRh: RH fijo un libre mayor a 0 en ese semestre (Excel importado). Ahi manda
+ * el Excel: el dia colectivo que descuenta se registra como vacaciones aunque
+ * aun no cumpla un año de servicio (decision de RH, 07-dic-2026).
+ */
+export const classifyCollectiveDay = (input: {
+  date: string;
+  working: boolean;
+  granted: boolean;
+  hireDate: string | null;
+  fixedByRh?: boolean;
+}): CollectiveOutcome => {
   if (!input.working) return 'not_working';
   if (input.granted) return 'granted';
+  if (input.fixedByRh) return 'deducts';
   const seniority = input.hireDate ? aniosCumplidos(input.hireDate, input.date) : 0;
   return seniority >= 1 ? 'deducts' : 'no_seniority';
 };
@@ -63,12 +75,40 @@ const loadRegisteredDays = async (employeeIds: number[], from: string, to: strin
   return map;
 };
 
+const halfOf = (date: string): 1 | 2 => (Number(date.slice(5, 7)) <= 6 ? 1 : 2);
+const fixedKey = (employeeId: number, date: string): string => fixedHalfKey(employeeId, Number(date.slice(0, 4)), halfOf(date));
+
+/**
+ * Semestres (colaborador|año|mitad) con libre fijado por RH mayor a 0. Con libre
+ * fijado en 0 (sin vacaciones ese año, p. ej. ingreso reciente) sigue la regla
+ * normal: descanso concedido si aun no cumple el año.
+ */
+export const loadFixedHalves = async (employeeIds: number[], from: string, to: string, db: Queryable = pool): Promise<Set<string>> => {
+  const { rows } = await db.query<{ employee_id: string; year: number; half: number }>(
+    `SELECT a.employee_id::text, s.year, s.half
+       FROM attendance.vacation_allotments a
+       JOIN attendance.vacation_semesters s ON s.id = a.semester_id
+      WHERE a.employee_id = ANY($1::bigint[]) AND a.fixed_free_days > 0
+        AND s.end_date >= $2::date AND s.start_date <= $3::date`,
+    [employeeIds, from, to],
+  );
+  return new Set(rows.map((row) => `${row.employee_id}|${row.year}|${row.half}`));
+};
+
+/** El dia cae en un semestre con libre fijado por RH para el colaborador. */
+/** Clave del semestre de un colaborador para isFixedByRh / assumeFixed. */
+export const fixedHalfKey = (employeeId: number, year: number, half: 1 | 2): string => `${employeeId}|${year}|${half}`;
+
+export const isFixedByRh = (fixed: ReadonlySet<string>, employeeId: number, date: string): boolean => fixed.has(fixedKey(employeeId, date));
+
 /** Dias colectivos del rango de cada colaborador activo (o de los indicados), en pocas consultas. */
 const evaluateCollective = async (
   from: string,
   to: string,
   employeeIds: number[] | null,
   db: Queryable,
+  /** Semestres que se trataran como fijados por RH aunque aun no lo esten (vista previa de la importacion). */
+  assumeFixed: ReadonlySet<string> = new Set(),
 ): Promise<Map<number, EmployeeCollectiveDay[]>> => {
   const result = new Map<number, EmployeeCollectiveDay[]>();
   const marks = (await listCalendarMarks(from, to, db)).filter((mark) => mark.kind === 'collective');
@@ -83,7 +123,12 @@ const evaluateCollective = async (
   if (ids.length === 0) return result;
   const first = marks[0]!.date;
   const last = marks[marks.length - 1]!.date;
-  const [working, registered] = await Promise.all([getWorkingDaySets(ids, first, last, db), loadRegisteredDays(ids, first, last, db)]);
+  const [working, registered, fixed] = await Promise.all([
+    getWorkingDaySets(ids, first, last, db),
+    loadRegisteredDays(ids, first, last, db),
+    loadFixedHalves(ids, first, last, db),
+  ]);
+  for (const key of assumeFixed) fixed.add(key);
   for (const employee of employees.rows) {
     const id = Number(employee.id);
     const positionKey = normalizePositionKey(employee.position_code);
@@ -96,8 +141,14 @@ const evaluateCollective = async (
         .map(([date, mark]) => ({
           date,
           label: mark.label,
-          half: Number(date.slice(5, 7)) <= 6 ? 1 : 2,
-          outcome: classifyCollectiveDay({ date, working: working.get(id)?.has(date) ?? false, granted: mark.granted, hireDate: employee.hire_date }),
+          half: halfOf(date),
+          outcome: classifyCollectiveDay({
+            date,
+            working: working.get(id)?.has(date) ?? false,
+            granted: mark.granted,
+            hireDate: employee.hire_date,
+            fixedByRh: isFixedByRh(fixed, id, date),
+          }),
           applied: registered.get(id)?.has(date) ?? false,
         })),
     );
@@ -127,8 +178,9 @@ export const loadCollectiveCounts = async (
   range: { start: string; end: string },
   employeeIds: number[] | null,
   db: Queryable = pool,
+  assumeFixed?: ReadonlySet<string>,
 ): Promise<Map<number, CollectiveCount>> => {
-  const evaluated = await evaluateCollective(range.start, range.end, employeeIds, db);
+  const evaluated = await evaluateCollective(range.start, range.end, employeeIds, db, assumeFixed);
   const counts = new Map<number, CollectiveCount>();
   for (const [id, days] of evaluated) {
     const deducts = days.filter((day) => day.outcome === 'deducts');

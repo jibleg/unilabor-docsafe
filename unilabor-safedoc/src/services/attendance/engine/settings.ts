@@ -20,6 +20,9 @@ export interface SettingDefinition {
   options?: readonly string[];
 }
 
+/** Dias que se suponen laborables para quien no tiene turno programado esa semana. */
+export type DefaultWorkdays = 'mon_sat' | 'mon_fri';
+
 export interface AttendanceSettings {
   tolerance_min: number;
   late_until_min: number;
@@ -33,6 +36,7 @@ export interface AttendanceSettings {
   punch_debounce_seconds: number;
   max_shifts_per_day: number;
   week_start: 'sunday' | 'monday';
+  default_workdays: DefaultWorkdays;
   timezone: string;
   clock_drift_max_min: number;
   agent_offline_min: number;
@@ -113,6 +117,12 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     key: 'week_start', type: 'enum', default: 'sunday', options: ['sunday', 'monday'], group: 'calendar',
     label: 'Inicio de semana',
     description: 'Dia en que inicia la semana para recurrencias, calendario y reportes.',
+  },
+  {
+    key: 'default_workdays', type: 'enum', default: 'mon_sat', options: ['mon_sat', 'mon_fri'], group: 'calendar',
+    label: 'Dias laborables sin turno',
+    description:
+      'Para quien no tiene turno programado esa semana: que dias se cuentan como laborables al calcular vacaciones, dias colectivos e incidencias.',
   },
   {
     key: 'timezone', type: 'text', default: 'America/Mexico_City', group: 'calendar',

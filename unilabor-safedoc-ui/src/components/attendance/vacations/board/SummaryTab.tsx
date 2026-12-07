@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, CircleDashed } from 'lucide-react';
 import type { DashboardSummary } from '../../../../types/vacations';
 import { cardClass } from '../../employees/ui';
-import { KIND_LABELS, WINDOW_LABELS, fmtDate } from '../vacationFormat';
+import { KIND_LABELS, WINDOW_LABELS, defaultWorkdaysText, fmtDate } from '../vacationFormat';
 
 interface SummaryTabProps {
   summary: DashboardSummary;
@@ -76,7 +76,7 @@ export const SummaryTab = ({ summary, onOpenEmployee, onGo }: SummaryTabProps) =
           <Check
             ok={readiness.without_schedule === 0}
             label="Turnos asignados"
-            hint={readiness.without_schedule ? `${readiness.without_schedule} sin turno en el semestre: se supone lunes a viernes.` : 'Todos tienen turno.'}
+            hint={readiness.without_schedule ? `${readiness.without_schedule} sin turno en el semestre: se supone ${defaultWorkdaysText(readiness.default_workdays)}.` : 'Todos tienen turno.'}
             onClick={() => onGo('employees')}
           />
           <Check ok={readiness.holidays_in_semester > 0} label="Festivos de ley" hint={`${readiness.holidays_in_semester} festivo(s) cargados en el semestre.`} />

@@ -87,6 +87,12 @@ const quotaText = (semester: DayCardSemester | undefined): string => {
  * con el 1.er semestre en azul y el 2.º en violeta (como el tablero del sistema
  * anterior). Solo lectura: clic en el nombre abre la ficha.
  */
+/** Columnas del año fijas junto a «Colaborador» (15rem): Usado y Libre, 3.5rem cada una. */
+const YEAR_COLUMNS: ReadonlyArray<[string, string]> = [
+  ['Usado', 'left-[15rem]'],
+  ['Libre', 'left-[18.5rem]'],
+];
+
 export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmployee }: DayCardTabProps) => {
   const [search, setSearch] = useState('');
   const [missing, setMissing] = useState(false);
@@ -151,17 +157,25 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
         <table className="border-separate border-spacing-0 text-left text-xs">
           <thead className="sticky top-0 z-20 bg-white">
             <tr>
-              <th rowSpan={2} className="sticky left-0 z-30 min-w-[15rem] border-b border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 font-semibold text-[var(--color-brand-700)]">
+              <th rowSpan={2} className="sticky left-0 z-30 w-[15rem] min-w-[15rem] max-w-[15rem] border-b border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 font-semibold text-[var(--color-brand-700)]">
                 Colaborador
               </th>
+              <th colSpan={2} className="sticky left-[15rem] z-30 border-r border-[rgba(0,65,106,0.12)] bg-white px-2 py-1 text-center font-semibold text-[var(--color-brand-700)]">Año {year}</th>
               {HALVES.map((half) => (
                 <th key={half} colSpan={columns[half]} className="px-2 py-1 text-center font-semibold text-white" style={{ backgroundColor: HALF[half].color }}>
                   {HALF[half].name} {year}
                 </th>
               ))}
-              <th colSpan={3} className="border-l border-[rgba(0,65,106,0.12)] px-2 py-1 text-center font-semibold text-[var(--color-brand-700)]">Año {year}</th>
             </tr>
             <tr>
+              {YEAR_COLUMNS.map(([label, offset], index) => (
+                <th
+                  key={label}
+                  className={`sticky z-30 w-14 min-w-14 max-w-14 border-b border-[rgba(0,65,106,0.12)] bg-white px-2 py-1 text-center text-[10px] font-semibold text-[var(--color-brand-700)] ${offset} ${index === 1 ? 'border-r' : ''}`}
+                >
+                  {label}
+                </th>
+              ))}
               {HALVES.map((half) =>
                 Array.from({ length: columns[half] }, (_, index) => (
                   <th
@@ -173,17 +187,12 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
                   </th>
                 )),
               )}
-              {['Usado', 'Análisis', 'Libre'].map((label, index) => (
-                <th key={label} className={`border-b border-[rgba(0,65,106,0.12)] px-2 py-1 text-center text-[10px] font-semibold text-[var(--color-brand-700)] ${index === 0 ? 'border-l' : ''}`}>
-                  {label}
-                </th>
-              ))}
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.employee_id} className="group">
-                <td className="sticky left-0 z-10 border-b border-[rgba(0,65,106,0.06)] bg-white px-3 py-1 group-hover:bg-[rgba(191,212,230,0.25)]">
+                <td className="sticky left-0 z-10 w-[15rem] min-w-[15rem] max-w-[15rem] border-b border-[rgba(0,65,106,0.06)] bg-white px-3 py-1 group-hover:bg-[#eff4f8]">
                   <button type="button" className="text-left font-semibold text-[var(--color-brand-700)] hover:underline" onClick={() => onOpenEmployee(row.employee_id)}>
                     {row.full_name}
                   </button>
@@ -208,6 +217,12 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
                     ) : null}
                   </p>
                 </td>
+                <td className="sticky left-[15rem] z-10 w-14 min-w-14 max-w-14 border-b border-[rgba(0,65,106,0.06)] bg-white px-2 text-center group-hover:bg-[#eff4f8]">
+                  {row.year_used}
+                </td>
+                <td className="sticky left-[18.5rem] z-10 w-14 min-w-14 max-w-14 border-b border-r border-[rgba(0,65,106,0.12)] bg-white px-2 text-center font-bold text-[var(--color-brand-700)] group-hover:bg-[#eff4f8]">
+                  {row.year_available}
+                </td>
                 {HALVES.map((half) => (
                   <Fragment key={half}>
                     {cellsFor(semesterOf(row, half), columns[half]).map((cell, index) => (
@@ -215,14 +230,11 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
                     ))}
                   </Fragment>
                 ))}
-                <td className="border-b border-l border-[rgba(0,65,106,0.06)] px-2 text-center">{row.year_used}</td>
-                <td className="border-b border-[rgba(0,65,106,0.06)] px-2 text-center">{row.year_pending}</td>
-                <td className="border-b border-[rgba(0,65,106,0.06)] px-2 text-center font-bold text-[var(--color-brand-700)]">{row.year_available}</td>
               </tr>
             ))}
             {result && rows.length === 0 ? (
               <tr>
-                <td colSpan={columns[1] + columns[2] + 4} className="px-3 py-6 text-center text-[var(--unilabor-neutral)]">Ningún colaborador coincide con el filtro.</td>
+                <td colSpan={columns[1] + columns[2] + 3} className="px-3 py-6 text-center text-[var(--unilabor-neutral)]">Ningún colaborador coincide con el filtro.</td>
               </tr>
             ) : null}
           </tbody>

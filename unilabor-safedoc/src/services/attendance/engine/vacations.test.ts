@@ -120,21 +120,23 @@ describe('countWorkingDays', () => {
     id: 1, shiftId, startDate: '2026-01-01', endDate: null, repeatsWeekly: true, weekInterval: 1, weekdays,
   });
   // 2026-10-12 es lunes.
-  const run = (assignments: EngineAssignment[], holidays: string[] = []) =>
+  const run = (assignments: EngineAssignment[], holidays: string[] = [], defaultWorkdays: 'mon_sat' | 'mon_fri' = 'mon_sat') =>
     countWorkingDays({
       from: '2026-10-12', to: '2026-10-18', assignments, shiftsById: shifts,
-      holidays: new Set(holidays), weekStart: 'monday',
+      holidays: new Set(holidays), weekStart: 'monday', defaultWorkdays,
     });
 
-  it('sin programacion asume lunes a viernes', () => {
-    expect(run([])).toBe(5);
+  it('sin programacion usa el supuesto del parametro (lunes a sabado por omision)', () => {
+    expect(run([])).toBe(6);
+    expect(run([], [], 'mon_fri')).toBe(5);
   });
   it('con programacion cuenta solo dias con turno', () => {
     expect(run([assignment([1, 2, 3, 4, 5, 6])])).toBe(6);
     expect(run([assignment([2, 4])])).toBe(2);
   });
   it('excluye festivos', () => {
-    expect(run([], ['2026-10-14'])).toBe(4);
+    expect(run([], ['2026-10-14'])).toBe(5);
+    expect(run([], ['2026-10-14'], 'mon_fri')).toBe(4);
   });
   it('una semana solo con descanso esta programada y no cuenta', () => {
     expect(run([assignment([1, 2, 3, 4, 5, 6, 7], null)])).toBe(0);

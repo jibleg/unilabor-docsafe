@@ -23,6 +23,8 @@ const OPTION_LABELS: Record<string, string> = {
   present: 'Asistencia',
   sunday: 'Domingo',
   monday: 'Lunes',
+  mon_sat: 'Lunes a sábado',
+  mon_fri: 'Lunes a viernes',
   warn: 'Advertir',
   block: 'Bloquear',
   allow: 'Permitir',

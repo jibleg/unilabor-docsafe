@@ -5,6 +5,7 @@ export type VacationStatus = 'submitted' | 'approved' | 'partially_approved' | '
 /** dg_blocked: bloqueo por instruccion del Director General (sin privilegio no se piden; con privilegio, RH o el DG deciden). */
 export type MarkKind = 'collective' | 'blocked' | 'position_blocked' | 'evaluation' | 'dg_blocked';
 export type WindowStatus = 'draft' | 'open' | 'closed';
+export type DefaultWorkdays = 'mon_sat' | 'mon_fri';
 
 export interface Semester {
   id: number;
@@ -187,6 +188,8 @@ export interface DashboardSummary {
     without_hire_date: number;
     without_primary_position: number;
     without_schedule: number;
+    /** Supuesto para quien no tiene turno (Parámetros › Días laborables sin turno). */
+    default_workdays: DefaultWorkdays;
     holidays_in_semester: number;
     collective_days: number;
     collective_applied: boolean;
@@ -300,7 +303,6 @@ export interface DayCardRow {
   semesters: DayCardSemester[];
   rest_days: Array<{ date: string; reason: string | null }>;
   year_used: number;
-  year_pending: number;
   year_available: number;
 }
 

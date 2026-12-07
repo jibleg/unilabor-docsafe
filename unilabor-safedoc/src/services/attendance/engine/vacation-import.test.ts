@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeVacationSheet, findHeader, type ImportEmployeeRef, type RawCell } from './vacation-import';
+import { analyzeVacationSheet, findHeader, flagHolyWeekDifferences, type ImportEmployeeRef, type RawCell } from './vacation-import';
 
 const t = (value: string): RawCell => ({ kind: 'text', value });
 const n = (value: number): RawCell => ({ kind: 'number', value });
@@ -101,5 +101,15 @@ describe('analyzeVacationSheet', () => {
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]!.issues.map((issue) => issue.code)).toEqual(['no_vacation']);
     expect(result.not_in_file.map((item) => item.id)).toEqual([2, 3]);
+  });
+
+  it('Semana Santa del Excel distinta a lo que descontaria el sistema: advertencia sin cambiar el estado', () => {
+    const { rows } = analyze([t('Ada Karen Hernández Arias'), t('calidad.externo@unilabor.mx'), empty, n(22), n(-3), n(9), n(10)]);
+    const id = rows[0]!.employee!.id;
+    flagHolyWeekDifferences(rows, new Map([[id, 3]]));
+    expect(rows[0]!.issues).toHaveLength(0);
+    flagHolyWeekDifferences(rows, new Map([[id, 2]]));
+    expect(rows[0]!.issues.map((issue) => `${issue.level}:${issue.code}`)).toEqual(['warning:holy_week_diff']);
+    expect(rows[0]!.status).toBe('ok');
   });
 });

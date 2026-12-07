@@ -1,4 +1,4 @@
-import type { GridDay, MarkKind, VacationKind, VacationStatus } from '../../../types/vacations';
+import type { DefaultWorkdays, GridDay, MarkKind, VacationKind, VacationStatus } from '../../../types/vacations';
 
 // Etiquetas, colores y utilidades puras de la gestion de vacaciones.
 
@@ -132,3 +132,7 @@ export const toggleInSet = (set: Set<string>, value: string): Set<string> => {
   else next.add(value);
   return next;
 };
+
+/** Supuesto de dias laborables para quien no tiene turno, en texto: «lunes a sábado». */
+export const defaultWorkdaysText = (value: DefaultWorkdays | null | undefined): string =>
+  value === 'mon_fri' ? 'lunes a viernes' : 'lunes a sábado';

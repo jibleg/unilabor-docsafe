@@ -46,7 +46,6 @@ export interface DayCardRow {
   /** Descanso concedido (no descuenta): fechas y motivo. */
   rest_days: Array<{ date: string; reason: string | null }>;
   year_used: number;
-  year_pending: number;
   year_available: number;
 }
 
@@ -184,7 +183,6 @@ export const listDayCards = async (filter: Omit<EmployeesFilter, 'onlyWithoutReq
       semesters,
       rest_days: loaded.rest.get(row.employee_id) ?? [],
       year_used: year?.used_days ?? 0,
-      year_pending: year?.pending_days ?? 0,
       year_available: year?.available_days ?? 0,
     };
   });

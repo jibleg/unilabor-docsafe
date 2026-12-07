@@ -295,3 +295,25 @@ export const analyzeVacationSheet = (matrix: RawCell[][], employees: ImportEmplo
 
   return { sheet_header_row: header.row + 1, missing_columns: [], rows, not_in_file: notInFile };
 };
+
+/**
+ * Semana Santa del Excel contra lo que el sistema descontará según el turno de
+ * cada quien (o el supuesto de Parámetros si no tiene turno). El «Libre» que se
+ * importa no cambia; si no coinciden, RH lo ve como advertencia para cargar o
+ * corregir el turno antes de «Aplicar días colectivos».
+ */
+export const flagHolyWeekDifferences = (rows: ImportRow[], deductedById: ReadonlyMap<number, number>): void => {
+  for (const row of rows) {
+    if (!row.employee || row.holy_week_days === null) continue;
+    const system = deductedById.get(row.employee.id) ?? 0;
+    if (Math.abs(system - row.holy_week_days) < 1e-9) continue;
+    row.issues.push({
+      level: 'warning',
+      field: 'holy_week',
+      code: 'holy_week_diff',
+      message:
+        `El Excel descuenta ${row.holy_week_days} día(s) colectivo(s); según su turno el sistema descontaría ${system}. ` +
+        'El «Libre» queda como en el Excel; revisa su turno antes de aplicar los días colectivos.',
+    });
+  }
+};
