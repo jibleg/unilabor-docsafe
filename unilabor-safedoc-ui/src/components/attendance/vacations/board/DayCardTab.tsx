@@ -120,6 +120,9 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
   const rows = result?.data ?? [];
   const columns = { 1: columnsFor(rows, 1), 2: columnsFor(rows, 2) };
   const projectedHalves = HALVES.filter((half) => rows.some((row) => semesterOf(row, half)?.projected));
+  // Si solo algunos no tienen cupo calculado (p. ej. alta reciente o sin fecha de ingreso), se nombran.
+  const projectedRows = rows.filter((row) => row.semesters.some((item) => item.projected));
+  const allProjected = rows.length > 0 && projectedRows.length === rows.length;
 
   return (
     <div className={cardClass}>
@@ -141,7 +144,9 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
       </div>
       {projectedHalves.length ? (
         <p className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          Los cupos de {projectedHalves.map((half) => `${HALF[half].name} ${year}`).join(' y ')} son una proyección: RH aún no los calcula. Se fijan con «Calcular vacaciones» (pestaña Semestre).
+          {allProjected
+            ? `Los cupos de ${projectedHalves.map((half) => `${HALF[half].name} ${year}`).join(' y ')} son una proyección: RH aún no los calcula. Se fijan con «Calcular vacaciones» (pestaña Semestre).`
+            : `Sin cupo calculado en ${year}: ${projectedRows.map((row) => row.full_name + (row.hire_date ? '' : ' (sin fecha de ingreso)')).join(', ')}. Se muestra una proyección; se fija con «Calcular vacaciones» (pestaña Semestre).`}
         </p>
       ) : null}
       <div className="max-h-[calc(100vh-16rem)] min-h-[16rem] overflow-auto">
