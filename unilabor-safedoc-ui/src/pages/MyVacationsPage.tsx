@@ -9,6 +9,7 @@ import { MySection } from '../components/attendance/vacations/my/MySection';
 import { MyVacationsHero } from '../components/attendance/vacations/my/MyVacationsHero';
 import { RequestLauncher } from '../components/attendance/vacations/my/RequestLauncher';
 import { RequestWizard } from '../components/attendance/vacations/my/wizard/RequestWizard';
+import { requestPeriod } from '../components/attendance/vacations/my/wizard/wizardLogic';
 import { YearSemestersTable } from '../components/attendance/vacations/my/YearSemestersTable';
 import { RequestsTable } from '../components/attendance/vacations/RequestsTable';
 import type { MyCalendar, MyVacationsOverview, VacationNotice } from '../types/vacations';
@@ -27,7 +28,6 @@ export const MyVacationsPage = () => {
   const [notices, setNotices] = useState<VacationNotice[]>([]);
   const [noticesOpen, setNoticesOpen] = useState(false);
   const [requesting, setRequesting] = useState(false);
-  const [semesterId, setSemesterId] = useState<number | null>(null);
   const [calendar, setCalendar] = useState<MyCalendar | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -38,14 +38,6 @@ export const MyVacationsPage = () => {
       const [data, list] = await Promise.all([getMyVacations(), getMyNotices()]);
       setOverview(data);
       setNotices(list);
-      setSemesterId(
-        (current) =>
-          current ??
-          (data.semesters.find((item) => item.semester.window_status === 'open') ??
-            data.semesters.find((item) => item.semester.window_status !== 'draft') ??
-            data.semesters[0])?.semester.id ??
-          null,
-      );
       setError('');
     } catch (err) {
       setError(getApiErrorMessage(err, 'No se pudieron cargar tus vacaciones.'));
@@ -57,6 +49,10 @@ export const MyVacationsPage = () => {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // El periodo lo habilita RH: el colaborador no elige semestre.
+  const period = useMemo(() => (overview ? requestPeriod(overview.semesters, overview.today) : null), [overview]);
+  const semesterId = period?.item.semester.id ?? null;
 
   useEffect(() => {
     if (!semesterId) return;
@@ -95,7 +91,6 @@ export const MyVacationsPage = () => {
   }
   if (error && !overview) return <p className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}</p>;
   if (!overview) return null;
-  const current = overview.semesters.find((item) => item.semester.id === semesterId) ?? overview.semesters[0];
   // Constancia del año de vacaciones vigente (desde el arranque; hoy 2027).
   const year = overview.year_summaries.current_year;
   const currentYear = overview.year_summaries.years.find((item) => item.year === overview.year_summaries.current_year);
@@ -125,9 +120,9 @@ export const MyVacationsPage = () => {
       {requesting ? (
         <RequestWizard
           overview={overview}
-          semesterId={current?.semester.id ?? null}
-          onSemester={setSemesterId}
-          calendar={calendar?.semester.id === current?.semester.id ? calendar : null}
+          semesterId={semesterId}
+          requestOpen={period?.open ?? false}
+          calendar={calendar?.semester.id === semesterId ? calendar : null}
           onSubmitted={() => void load()}
           onClose={() => setRequesting(false)}
         />

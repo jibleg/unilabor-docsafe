@@ -22,9 +22,11 @@ import { WIZARD_STEPS, dayClickAction, furthestReachable, stepIssue, type MyKind
 
 interface RequestWizardProps {
   overview: MyVacationsOverview;
+  /** Periodo que habilitó RH (null si no hay ninguno). */
   semesterId: number | null;
-  onSemester: (id: number) => void;
-  /** Calendario del semestre elegido (null mientras carga). */
+  /** RH tiene abierta hoy la ventana de solicitud del periodo. */
+  requestOpen: boolean;
+  /** Calendario del periodo (null mientras carga). */
   calendar: MyCalendar | null;
   onSubmitted: () => void;
   /** Salir del asistente y volver a Mis vacaciones. */
@@ -46,10 +48,10 @@ const slide = {
 const fade = { enter: { opacity: 0 }, center: { opacity: 1 }, exit: { opacity: 0 } };
 
 /**
- * Solicitud REH-REG-016 paso a paso: semestre y trámite → días → revisión → motivo y firma → enviar.
+ * Solicitud REH-REG-016 paso a paso: periodo (lo habilita RH) y trámite → días → revisión → motivo y firma → enviar.
  * Ocupa todo el contenedor de la página mientras está abierta.
  */
-export const RequestWizard = ({ overview, semesterId, onSemester, calendar, onSubmitted, onClose }: RequestWizardProps) => {
+export const RequestWizard = ({ overview, semesterId, requestOpen, calendar, onSubmitted, onClose }: RequestWizardProps) => {
   const reduce = useReducedMotion() ?? false;
   const bodyRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
@@ -78,6 +80,8 @@ export const RequestWizard = ({ overview, semesterId, onSemester, calendar, onSu
 
   const state: WizardState = {
     semesterId,
+    requestOpen,
+    privileged: overview.privileged,
     kind,
     chosen,
     previewLoading: preview.loading,
@@ -175,10 +179,7 @@ export const RequestWizard = ({ overview, semesterId, onSemester, calendar, onSu
           <StepSemester
             overview={overview}
             semesterId={semesterId}
-            onSemester={(id) => {
-              if (id !== semesterId) clearDays();
-              onSemester(id);
-            }}
+            requestOpen={requestOpen}
             kind={kind}
             kinds={kinds}
             onKind={(value) => {

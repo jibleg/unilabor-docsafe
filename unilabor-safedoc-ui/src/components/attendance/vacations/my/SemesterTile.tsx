@@ -8,28 +8,21 @@ import { HALF_COLORS } from './vacationPalette';
 interface SemesterTileProps {
   semester: Semester;
   allotment: Allotment | null;
-  selected: boolean;
   delay: number;
-  onSelect: () => void;
 }
 
 const WINDOW_ICON = { open: CheckCircle2, closed: Lock, draft: Clock3 } as const;
 
-/** Tarjeta de un semestre: dias libres que cuentan, reparto del cupo y estado de la ventana; se elige en el paso 1 de la solicitud. */
-export const SemesterTile = ({ semester, allotment, selected, delay, onSelect }: SemesterTileProps) => {
+/** Tarjeta del periodo que habilitó RH: dias libres que cuentan, reparto del cupo y estado de la ventana (paso 1 de la solicitud). */
+export const SemesterTile = ({ semester, allotment, delay }: SemesterTileProps) => {
   const [from, to] = HALF_COLORS[semester.half];
   const counted = useCountUp(allotment?.eligible ? allotment.available_days : 0);
   const quota = allotment ? allotment.quota_days + allotment.carried_in_days + allotment.adjustment_days + allotment.transfer_days : 0;
   const WindowIcon = WINDOW_ICON[semester.window_status];
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={selected}
-      className={`myv-rise group relative overflow-hidden rounded-3xl bg-white text-left shadow-xl transition duration-300 hover:-translate-y-1 hover:shadow-2xl ${
-        selected ? '-translate-y-1 ring-4' : 'ring-1 ring-[rgba(0,65,106,0.06)]'
-      }`}
-      style={{ animationDelay: `${delay}ms`, ['--tw-ring-color' as string]: selected ? `${from}88` : undefined, boxShadow: selected ? `0 22px 40px -22px ${to}` : undefined }}
+    <div
+      className="myv-rise relative overflow-hidden rounded-3xl bg-white text-left shadow-xl ring-1 ring-[rgba(0,65,106,0.06)]"
+      style={{ animationDelay: `${delay}ms` }}
     >
       <div className="relative overflow-hidden px-5 pb-4 pt-5 text-white" style={{ background: `linear-gradient(130deg, ${from}, ${to})` }}>
         <span className="myv-float pointer-events-none absolute -right-6 -top-8 h-24 w-24 rounded-full bg-white/15" aria-hidden="true" />
@@ -82,14 +75,8 @@ export const SemesterTile = ({ semester, allotment, selected, delay, onSelect }:
           <span className="font-semibold" style={{ color: to }}>
             {semester.window_opens_on ? `Ventana ${windowRangeText(semester)}` : ''}
           </span>
-          <span
-            className={`rounded-full px-2 py-0.5 font-bold transition ${selected ? 'text-white' : 'text-[var(--unilabor-neutral)] group-hover:text-[var(--unilabor-ink)]'}`}
-            style={{ background: selected ? to : 'rgba(191,212,230,0.35)' }}
-          >
-            {selected ? 'Elegido' : 'Elegir'}
-          </span>
         </div>
       </div>
-    </button>
+    </div>
   );
 };

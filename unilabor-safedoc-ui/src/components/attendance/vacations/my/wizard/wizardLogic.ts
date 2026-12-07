@@ -1,5 +1,5 @@
 import { CalendarDays, CalendarRange, ClipboardCheck, PenLine, Send, type LucideIcon } from 'lucide-react';
-import type { DraftEvaluation, GridDay } from '../../../../../types/vacations';
+import type { DraftEvaluation, GridDay, Semester } from '../../../../../types/vacations';
 import { isDgBlocked } from '../../vacationFormat';
 
 export type MyKind = 'request' | 'privileged_change' | 'force_majeure';
@@ -16,7 +16,7 @@ export interface WizardStep {
 
 /** Pasos de la solicitud, en orden. */
 export const WIZARD_STEPS: WizardStep[] = [
-  { id: 'semester', label: 'Semestre', icon: CalendarRange, color: '#8b5cf6' },
+  { id: 'semester', label: 'Periodo', icon: CalendarRange, color: '#8b5cf6' },
   { id: 'days', label: 'Días', icon: CalendarDays, color: '#0ea5e9' },
   { id: 'review', label: 'Revisión', icon: ClipboardCheck, color: '#f59e0b' },
   { id: 'sign', label: 'Firma', icon: PenLine, color: '#ec4899' },
@@ -25,6 +25,9 @@ export const WIZARD_STEPS: WizardStep[] = [
 
 export interface WizardState {
   semesterId: number | null;
+  /** RH tiene abierta hoy la ventana de solicitud del periodo. */
+  requestOpen: boolean;
+  privileged: boolean;
   kind: MyKind;
   chosen: number;
   previewLoading: boolean;
@@ -34,6 +37,19 @@ export interface WizardState {
   signature: string | null;
 }
 
+/**
+ * Periodo de la solicitud: lo decide RH, no el colaborador. Es el semestre con
+ * la ventana abierta hoy o, si no, el que RH dejó abierto; sin ventana abierta,
+ * el semestre en curso (solo para cambios o para quien tiene privilegio).
+ */
+export const requestPeriod = <T extends { semester: Semester }>(items: T[], today: string): { item: T; open: boolean } | null => {
+  const sorted = [...items].sort((a, b) => a.semester.start_date.localeCompare(b.semester.start_date));
+  const open = sorted.find((item) => item.semester.window_open_today) ?? sorted.find((item) => item.semester.window_status === 'open');
+  if (open) return { item: open, open: open.semester.window_open_today };
+  const current = sorted.find((item) => item.semester.start_date <= today && today <= item.semester.end_date);
+  return current ? { item: current, open: false } : null;
+};
+
 /** El motivo es obligatorio (mín. 5 caracteres) solo en el cambio por fuerza mayor. */
 export const reasonRequired = (kind: MyKind): boolean => kind === 'force_majeure';
 export const reasonIsValid = (kind: MyKind, reason: string): boolean => !reasonRequired(kind) || reason.trim().length >= 5;
@@ -42,7 +58,8 @@ export const reasonIsValid = (kind: MyKind, reason: string): boolean => !reasonR
 export const stepIssue = (step: WizardStepId, state: WizardState): string | null => {
   switch (step) {
     case 'semester':
-      return state.semesterId ? null : 'Elige un semestre.';
+      if (!state.semesterId) return 'Recursos Humanos aún no habilita un periodo.';
+      return state.kind === 'request' && !state.requestOpen && !state.privileged ? 'Recursos Humanos aún no abre el periodo para solicitar vacaciones.' : null;
     case 'days':
       return state.chosen > 0 ? null : 'Elige al menos un día.';
     case 'review':

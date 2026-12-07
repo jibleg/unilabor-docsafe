@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { DraftEvaluation, GridDay } from '../../../../../types/vacations';
-import { dayClickAction, furthestReachable, reasonIsValid, stepIssue, type WizardState } from './wizardLogic';
+import type { Semester } from '../../../../../types/vacations';
+import { dayClickAction, furthestReachable, reasonIsValid, requestPeriod, stepIssue, type WizardState } from './wizardLogic';
 
 const evaluation = (errors: string[] = []): DraftEvaluation => ({ errors, warnings: [] }) as unknown as DraftEvaluation;
 
 const ready: WizardState = {
   semesterId: 1,
+  requestOpen: true,
+  privileged: false,
   kind: 'request',
   chosen: 2,
   previewLoading: false,
@@ -32,8 +35,8 @@ const context = (over: Partial<Parameters<typeof dayClickAction>[2]> = {}) => ({
 });
 
 describe('stepIssue', () => {
-  it('pide semestre, días, revisión sin errores y firma', () => {
-    expect(stepIssue('semester', { ...ready, semesterId: null })).toBe('Elige un semestre.');
+  it('pide periodo, días, revisión sin errores y firma', () => {
+    expect(stepIssue('semester', { ...ready, semesterId: null })).toBe('Recursos Humanos aún no habilita un periodo.');
     expect(stepIssue('days', { ...ready, chosen: 0 })).toBe('Elige al menos un día.');
     expect(stepIssue('review', { ...ready, previewLoading: true })).toBe('Revisando fechas…');
     expect(stepIssue('review', { ...ready, evaluation: evaluation(['Sin cupo']) })).toMatch(/Corrige/);
@@ -73,5 +76,32 @@ describe('dayClickAction', () => {
     const approved = new Set(['2027-01-04']);
     expect(dayClickAction('2027-01-04', day('2027-01-04'), context({ approved })).type).toBe('error');
     expect(dayClickAction('2027-01-04', day('2027-01-04'), context({ approved, kind: 'force_majeure' }))).toEqual({ type: 'toggleRemove' });
+  });
+
+  describe('periodo que habilita RH', () => {
+    const item = (id: number, start: string, end: string, status: Semester['window_status'], today = false) => ({
+      semester: { id, start_date: start, end_date: end, window_status: status, window_open_today: today } as Semester,
+    });
+    const s1 = item(1, '2027-01-01', '2027-06-30', 'draft');
+    const s2 = item(2, '2027-07-01', '2027-12-31', 'draft');
+
+    it('toma el semestre con la ventana abierta hoy', () => {
+      const period = requestPeriod([s1, item(2, '2027-07-01', '2027-12-31', 'open', true)], '2027-05-10');
+      expect(period?.item.semester.id).toBe(2);
+      expect(period?.open).toBe(true);
+    });
+
+    it('sin ventana abierta usa el semestre en curso, sin permitir solicitar', () => {
+      const period = requestPeriod([s1, s2], '2027-03-01');
+      expect(period).toMatchObject({ item: { semester: { id: 1 } }, open: false });
+      expect(requestPeriod([s1, s2], '2028-03-01')).toBeNull();
+    });
+
+    it('sin periodo abierto la solicitud no avanza; con privilegio o por fuerza mayor sí', () => {
+      expect(stepIssue('semester', { ...ready, requestOpen: false })).toMatch(/aún no abre/);
+      expect(stepIssue('semester', { ...ready, requestOpen: false, privileged: true })).toBeNull();
+      expect(stepIssue('semester', { ...ready, requestOpen: false, kind: 'force_majeure' })).toBeNull();
+      expect(stepIssue('semester', { ...ready, semesterId: null })).toMatch(/habilita/);
+    });
   });
 });

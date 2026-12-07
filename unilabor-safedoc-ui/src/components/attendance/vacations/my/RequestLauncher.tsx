@@ -13,7 +13,7 @@ export const RequestLauncher = ({ overview, onStart }: RequestLauncherProps) => 
   const hint =
     open.length > 0
       ? open.map((item) => `${item.semester.label}: ${item.allotment?.available_days ?? 0} libres`).join(' · ')
-      : 'Sin ventana abierta: puedes revisar el calendario y preparar tu solicitud.';
+      : 'Recursos Humanos aún no abre el periodo para solicitar vacaciones.';
 
   return (
     <button

@@ -1,4 +1,4 @@
-import { CalendarPlus, LifeBuoy, Lock, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { CalendarPlus, CheckCircle2, LifeBuoy, Lock, ShieldCheck, type LucideIcon } from 'lucide-react';
 import type { MyVacationsOverview } from '../../../../../types/vacations';
 import { SemesterTile } from '../SemesterTile';
 import type { MyKind } from './wizardLogic';
@@ -6,7 +6,8 @@ import type { MyKind } from './wizardLogic';
 interface StepSemesterProps {
   overview: MyVacationsOverview;
   semesterId: number | null;
-  onSemester: (id: number) => void;
+  /** RH tiene abierta hoy la ventana de solicitud del periodo. */
+  requestOpen: boolean;
   kind: MyKind;
   kinds: Array<[MyKind, string]>;
   onKind: (kind: MyKind) => void;
@@ -18,31 +19,31 @@ const KIND_INFO: Record<MyKind, { icon: LucideIcon; hint: string; color: string 
   force_majeure: { icon: LifeBuoy, hint: 'Imprevisto justificado', color: '#f97316' },
 };
 
-/** Paso 1: semestre (saldo, colectivos y ventana en cada tarjeta) y tipo de trámite. */
-export const StepSemester = ({ overview, semesterId, onSemester, kind, kinds, onKind }: StepSemesterProps) => {
+/** Paso 1: el periodo que habilitó RH (no se elige) y el tipo de trámite. */
+export const StepSemester = ({ overview, semesterId, requestOpen, kind, kinds, onKind }: StepSemesterProps) => {
   const current = overview.semesters.find((item) => item.semester.id === semesterId);
-  const windowClosed = current && !current.semester.window_open_today && !overview.privileged;
   return (
     <div className="space-y-5">
-      {overview.semesters.length === 0 ? <p className="rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">Sin semestres disponibles.</p> : null}
-      <div className={`grid gap-4 md:grid-cols-2 ${overview.semesters.length >= 3 ? 'xl:grid-cols-3' : ''}`}>
-        {overview.semesters.map(({ semester, allotment }, index) => (
-          <SemesterTile
-            key={semester.id}
-            semester={semester}
-            allotment={allotment}
-            selected={semester.id === semesterId}
-            delay={index * 90}
-            onSelect={() => onSemester(semester.id)}
-          />
-        ))}
-      </div>
+      {current ? (
+        <div className="mx-auto max-w-md">
+          <SemesterTile semester={current.semester} allotment={current.allotment} delay={0} />
+        </div>
+      ) : (
+        <p className="rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">Recursos Humanos aún no habilita un periodo de vacaciones.</p>
+      )}
 
-      {windowClosed ? (
+      {current && requestOpen ? (
+        <p className="flex items-start gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
+          <CheckCircle2 size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          Periodo habilitado por Recursos Humanos.
+        </p>
+      ) : null}
+      {current && !requestOpen ? (
         <p className="flex items-start gap-2 rounded-2xl bg-amber-100 px-4 py-3 text-xs font-medium text-amber-900">
           <Lock size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-          La ventana de solicitud de este semestre no está abierta. Fuera de ella solo un colaborador con privilegio puede solicitar vacaciones; tú puedes hacer
-          cambios por fuerza mayor.
+          {overview.privileged
+            ? 'Recursos Humanos aún no abre el periodo para solicitar vacaciones. Con tu privilegio puedes solicitar fuera de él o hacer cambios.'
+            : 'Recursos Humanos aún no abre el periodo para solicitar vacaciones. Mientras tanto solo puedes hacer cambios por fuerza mayor de tus días aprobados.'}
         </p>
       ) : null}
 
