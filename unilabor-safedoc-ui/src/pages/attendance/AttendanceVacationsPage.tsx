@@ -118,6 +118,9 @@ export const AttendanceVacationsPage = () => {
     }
   };
 
+  // Encabezado: todos los controles a 36 px de alto (h-9).
+  const headerIconClass = `${iconButtonClass.replace('h-8 w-8', 'h-9 w-9')} shrink-0`;
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -127,7 +130,7 @@ export const AttendanceVacationsPage = () => {
           {canManage ? (
             <button
               type="button"
-              className={iconButtonClass}
+              className={headerIconClass}
               disabled={!canCreateNext}
               title={
                 canCreateNext
@@ -139,14 +142,14 @@ export const AttendanceVacationsPage = () => {
               <CalendarDays size={15} aria-hidden="true" />
             </button>
           ) : null}
-          <select className={`${inputClass} max-w-[13rem]`} value={branchId} onChange={(event) => setBranchId(event.target.value)} aria-label="Sucursal">
+          <select className={`${inputClass} h-9 max-w-[13rem]`} value={branchId} onChange={(event) => setBranchId(event.target.value)} aria-label="Sucursal">
             <option value="">Todas las sucursales</option>
             {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
           </select>
           {canManage ? (
             <button
               type="button"
-              className={`${gradientButtonClass} py-1.5 ${tab === 'import' ? 'ring-2 ring-pink-300 ring-offset-2' : ''}`}
+              className={`${gradientButtonClass} h-9 ${tab === 'import' ? 'ring-2 ring-pink-300 ring-offset-2' : ''}`}
               style={{ background: attendanceGradient }}
               title="Importar los días de vacaciones desde el Excel de RH"
               onClick={() => setTab('import')}
@@ -154,7 +157,7 @@ export const AttendanceVacationsPage = () => {
               <FileUp size={15} aria-hidden="true" /> Importar
             </button>
           ) : null}
-          <button type="button" className={iconButtonClass} title="Actualizar" onClick={changed}>
+          <button type="button" className={headerIconClass} title="Actualizar" onClick={changed}>
             <RefreshCw size={15} aria-hidden="true" />
           </button>
         </div>

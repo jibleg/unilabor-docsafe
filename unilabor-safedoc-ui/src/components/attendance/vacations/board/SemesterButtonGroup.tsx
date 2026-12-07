@@ -43,7 +43,7 @@ export const SemesterButtonGroup = ({ semesters, value, onChange }: SemesterButt
             aria-checked={selected}
             title={`${item.label} · ${windowText}`}
             onClick={() => onChange(item.id)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition hover:brightness-95 ${
+            className={`inline-flex h-[34px] items-center gap-1.5 px-3 text-xs font-semibold transition hover:brightness-95 ${
               index > 0 ? 'border-l border-[rgba(0,65,106,0.12)]' : ''
             }`}
             style={selected ? { backgroundColor: color, color: '#fff' } : { backgroundColor: `${color}0d`, color }}
