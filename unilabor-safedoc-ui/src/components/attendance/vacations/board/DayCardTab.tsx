@@ -120,9 +120,9 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
   const rows = result?.data ?? [];
   const columns = { 1: columnsFor(rows, 1), 2: columnsFor(rows, 2) };
   const projectedHalves = HALVES.filter((half) => rows.some((row) => semesterOf(row, half)?.projected));
-  // Si solo algunos no tienen cupo calculado (p. ej. alta reciente o sin fecha de ingreso), se nombran.
+  // Pocos sin cupo calculado (alta reciente o sin fecha de ingreso): se nombran. Muchos: RH aun no calcula el año.
   const projectedRows = rows.filter((row) => row.semesters.some((item) => item.projected));
-  const allProjected = rows.length > 0 && projectedRows.length === rows.length;
+  const allProjected = projectedRows.length > 10;
 
   return (
     <div className={cardClass}>
