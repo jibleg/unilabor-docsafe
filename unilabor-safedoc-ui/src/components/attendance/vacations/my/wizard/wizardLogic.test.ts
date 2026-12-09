@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DraftEvaluation, GridDay } from '../../../../../types/vacations';
 import type { Semester } from '../../../../../types/vacations';
-import { dayClickAction, furthestReachable, reasonIsValid, requestPeriod, stepIssue, type WizardState } from './wizardLogic';
+import { closedNotice, dayClickAction, furthestReachable, reasonIsValid, requestPeriod, stepIssue, type WizardState } from './wizardLogic';
 
 const evaluation = (errors: string[] = []): DraftEvaluation => ({ errors, warnings: [] }) as unknown as DraftEvaluation;
 
@@ -9,6 +9,7 @@ const ready: WizardState = {
   semesterId: 1,
   requestOpen: true,
   privileged: false,
+  closedNotice: 'Recursos Humanos aún no abre el periodo para solicitar vacaciones.',
   kind: 'request',
   chosen: 2,
   previewLoading: false,
@@ -102,6 +103,22 @@ describe('dayClickAction', () => {
       expect(stepIssue('semester', { ...ready, requestOpen: false, privileged: true })).toBeNull();
       expect(stepIssue('semester', { ...ready, requestOpen: false, kind: 'force_majeure' })).toBeNull();
       expect(stepIssue('semester', { ...ready, semesterId: null })).toMatch(/habilita/);
+    });
+
+    it('el aviso dice cuándo abre o cerró la ventana publicada', () => {
+      const sem = (status: Semester['window_status']) =>
+        ({
+          window_status: status,
+          window_opens_on: '2026-12-09',
+          window_closes_on: '2026-12-19',
+          window2_opens_on: '2026-12-21',
+          window2_closes_on: '2027-01-17',
+        }) as Semester;
+      expect(closedNotice(sem('open'), '2026-12-08')).toBe('La ventana para solicitar vacaciones abre el 09/12/2026.');
+      expect(closedNotice(sem('open'), '2026-12-20')).toBe('La 2.ª subventana para solicitar vacaciones abre el 21/12/2026.');
+      expect(closedNotice(sem('open'), '2027-01-18')).toBe('La ventana para solicitar vacaciones cerró el 17/01/2027.');
+      expect(closedNotice(sem('draft'), '2026-12-08')).toMatch(/aún no abre/);
+      expect(closedNotice(sem('closed'), '2026-12-08')).toMatch(/ya cerró/);
     });
   });
 });

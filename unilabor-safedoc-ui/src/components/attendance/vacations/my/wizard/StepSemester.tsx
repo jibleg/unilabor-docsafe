@@ -1,7 +1,7 @@
 import { CalendarPlus, CheckCircle2, LifeBuoy, Lock, ShieldCheck, type LucideIcon } from 'lucide-react';
 import type { MyVacationsOverview } from '../../../../../types/vacations';
 import { SemesterTile } from '../SemesterTile';
-import type { MyKind } from './wizardLogic';
+import { closedNotice, type MyKind } from './wizardLogic';
 
 interface StepSemesterProps {
   overview: MyVacationsOverview;
@@ -42,8 +42,8 @@ export const StepSemester = ({ overview, semesterId, requestOpen, kind, kinds, o
         <p className="flex items-start gap-2 rounded-2xl bg-amber-100 px-4 py-3 text-xs font-medium text-amber-900">
           <Lock size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           {overview.privileged
-            ? 'Recursos Humanos aún no abre el periodo para solicitar vacaciones. Con tu privilegio puedes solicitar fuera de él o hacer cambios.'
-            : 'Recursos Humanos aún no abre el periodo para solicitar vacaciones. Mientras tanto solo puedes hacer cambios por fuerza mayor de tus días aprobados.'}
+            ? `${closedNotice(current.semester, overview.today)} Con tu privilegio puedes solicitar fuera de ella o hacer cambios.`
+            : `${closedNotice(current.semester, overview.today)} Mientras tanto solo puedes hacer cambios por fuerza mayor de tus días aprobados.`}
         </p>
       ) : null}
 

@@ -1,6 +1,7 @@
 import { ArrowRight, Palmtree } from 'lucide-react';
 import type { MyVacationsOverview } from '../../../../types/vacations';
 import { RH_COLORS } from './vacationPalette';
+import { closedNotice } from './wizard/wizardLogic';
 
 interface RequestLauncherProps {
   overview: MyVacationsOverview;
@@ -12,7 +13,13 @@ export const RequestLauncher = ({ overview, onStart }: RequestLauncherProps) => 
   const open = overview.semesters.filter((item) => item.semester.window_status === 'open');
   const hint =
     open.length > 0
-      ? open.map((item) => `${item.semester.label}: ${item.allotment?.available_days ?? 0} libres`).join(' · ')
+      ? open
+          .map((item) =>
+            item.semester.window_open_today
+              ? `${item.semester.label}: ${item.allotment?.available_days ?? 0} libres`
+              : `${item.semester.label}: ${closedNotice(item.semester, overview.today)}`,
+          )
+          .join(' · ')
       : 'Recursos Humanos aún no abre el periodo para solicitar vacaciones.';
 
   return (

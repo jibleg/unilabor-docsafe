@@ -1,6 +1,6 @@
 import { CalendarDays, CalendarRange, ClipboardCheck, PenLine, Send, type LucideIcon } from 'lucide-react';
 import type { DraftEvaluation, GridDay, Semester } from '../../../../../types/vacations';
-import { isDgBlocked } from '../../vacationFormat';
+import { fmtDate, isDgBlocked } from '../../vacationFormat';
 
 export type MyKind = 'request' | 'privileged_change' | 'force_majeure';
 
@@ -28,6 +28,8 @@ export interface WizardState {
   /** RH tiene abierta hoy la ventana de solicitud del periodo. */
   requestOpen: boolean;
   privileged: boolean;
+  /** Por qué hoy no se reciben solicitudes (ver `closedNotice`). */
+  closedNotice: string;
   kind: MyKind;
   chosen: number;
   previewLoading: boolean;
@@ -50,6 +52,22 @@ export const requestPeriod = <T extends { semester: Semester }>(items: T[], toda
   return current ? { item: current, open: false } : null;
 };
 
+/**
+ * Por qué hoy no se reciben solicitudes en el periodo: aún sin abrir, la
+ * subventana empieza otro día o la ventana ya cerró (con la fecha).
+ */
+export const closedNotice = (semester: Semester, today: string): string => {
+  const draft = 'Recursos Humanos aún no abre el periodo para solicitar vacaciones.';
+  if (semester.window_status === 'closed') return 'La ventana para solicitar vacaciones de este periodo ya cerró.';
+  if (semester.window_status !== 'open') return draft;
+  const { window_opens_on: opens, window_closes_on: closes, window2_opens_on: opens2, window2_closes_on: closes2 } = semester;
+  if (opens && today < opens) return `La ventana para solicitar vacaciones abre el ${fmtDate(opens)}.`;
+  if (opens2 && today < opens2) return `La 2.ª subventana para solicitar vacaciones abre el ${fmtDate(opens2)}.`;
+  const last = closes2 ?? closes;
+  if (last && today > last) return `La ventana para solicitar vacaciones cerró el ${fmtDate(last)}.`;
+  return draft;
+};
+
 /** El motivo es obligatorio (mín. 5 caracteres) solo en el cambio por fuerza mayor. */
 export const reasonRequired = (kind: MyKind): boolean => kind === 'force_majeure';
 export const reasonIsValid = (kind: MyKind, reason: string): boolean => !reasonRequired(kind) || reason.trim().length >= 5;
@@ -59,7 +77,7 @@ export const stepIssue = (step: WizardStepId, state: WizardState): string | null
   switch (step) {
     case 'semester':
       if (!state.semesterId) return 'Recursos Humanos aún no habilita un periodo.';
-      return state.kind === 'request' && !state.requestOpen && !state.privileged ? 'Recursos Humanos aún no abre el periodo para solicitar vacaciones.' : null;
+      return state.kind === 'request' && !state.requestOpen && !state.privileged ? state.closedNotice : null;
     case 'days':
       return state.chosen > 0 ? null : 'Elige al menos un día.';
     case 'review':

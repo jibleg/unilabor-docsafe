@@ -18,7 +18,7 @@ import { StepSign } from './StepSign';
 import { useDraftPreview } from './useDraftPreview';
 import { WizardStepper } from './WizardStepper';
 import { WizardSuccess } from './WizardSuccess';
-import { WIZARD_STEPS, dayClickAction, furthestReachable, stepIssue, type MyKind, type WizardState } from './wizardLogic';
+import { WIZARD_STEPS, closedNotice, dayClickAction, furthestReachable, stepIssue, type MyKind, type WizardState } from './wizardLogic';
 
 interface RequestWizardProps {
   overview: MyVacationsOverview;
@@ -82,6 +82,7 @@ export const RequestWizard = ({ overview, semesterId, requestOpen, calendar, onS
     semesterId,
     requestOpen,
     privileged: overview.privileged,
+    closedNotice: current ? closedNotice(current.semester, overview.today) : '',
     kind,
     chosen,
     previewLoading: preview.loading,
