@@ -1,4 +1,4 @@
-import { BadgeCheck, Boxes, Fingerprint, Handshake, ShieldCheck, UsersRound, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Boxes, Fingerprint, FlaskConical, Handshake, ShieldCheck, UsersRound, type LucideIcon } from 'lucide-react';
 import type { ModuleCode } from '../../types/models';
 
 /**
@@ -70,10 +70,19 @@ export const moduleVisuals: Record<ModuleCode, ModuleVisual> = {
     to: '#be185d',
     glow: 'rgba(236,72,153,0.35)',
   },
+  ANALYTICAL: {
+    icon: FlaskConical,
+    eyebrow: 'Desempeño analítico',
+    name: 'Desempeño Analítico',
+    description: 'Indicadores de desempeño analítico (ANA-REG-053): CV, sesgo, sigma y reglas de control por sucursal.',
+    from: '#65a30d',
+    to: '#3f6212',
+    glow: 'rgba(101,163,13,0.35)',
+  },
 };
 
 /** Orden de presentacion de los modulos en el login. */
-export const MODULE_ORDER: ModuleCode[] = ['QUALITY', 'RH', 'HELPDESK', 'ATTENDANCE', 'PROVIDERS', 'ADMIN'];
+export const MODULE_ORDER: ModuleCode[] = ['QUALITY', 'RH', 'HELPDESK', 'ATTENDANCE', 'ANALYTICAL', 'PROVIDERS', 'ADMIN'];
 
 /** Degradado del modulo, de su color claro a su color fuerte. */
 export const moduleGradient = (visual: Pick<ModuleVisual, 'from' | 'to'>, angle = 135): string =>

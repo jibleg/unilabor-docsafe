@@ -123,7 +123,8 @@ export const normalizeModuleAccess = (input: unknown): ModuleAccess | null => {
       code !== 'HELPDESK' &&
       code !== 'ADMIN' &&
       code !== 'PROVIDERS' &&
-      code !== 'ATTENDANCE') ||
+      code !== 'ATTENDANCE' &&
+      code !== 'ANALYTICAL') ||
     !name ||
     !role
   ) {

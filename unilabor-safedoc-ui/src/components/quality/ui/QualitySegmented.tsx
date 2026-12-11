@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { SLIDING_INDICATOR_CLASS, useSlidingIndicator } from '../../../hooks/useSlidingIndicator';
-import { QUALITY, qualityGradient } from './qualityStyles';
+import { QUALITY, qualityGradient, type QualityAccent } from './qualityStyles';
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -14,10 +14,12 @@ interface QualitySegmentedProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   ariaLabel: string;
+  /** Color de otro módulo (por defecto, Calidad). */
+  accent?: QualityAccent;
 }
 
 /** Selector segmentado de Calidad: la pastilla teal se desliza hasta la opción elegida. */
-export const QualitySegmented = <T extends string>({ options, value, onChange, ariaLabel }: QualitySegmentedProps<T>) => {
+export const QualitySegmented = <T extends string>({ options, value, onChange, ariaLabel, accent = QUALITY }: QualitySegmentedProps<T>) => {
   const { containerRef, indicatorRef, itemRef } = useSlidingIndicator(value);
   return (
     <div
@@ -29,7 +31,7 @@ export const QualitySegmented = <T extends string>({ options, value, onChange, a
       <span
         ref={indicatorRef}
         className={`${SLIDING_INDICATOR_CLASS} rounded-[10px]`}
-        style={{ background: qualityGradient(), boxShadow: `0 8px 18px -10px ${QUALITY.glow}` }}
+        style={{ background: qualityGradient(135, accent), boxShadow: `0 8px 18px -10px ${accent.glow}` }}
         aria-hidden
       />
       {options.map((option) => {
@@ -44,7 +46,7 @@ export const QualitySegmented = <T extends string>({ options, value, onChange, a
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
             className={`relative z-10 inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors duration-300 ${
-              selected ? 'text-white' : 'text-slate-600 hover:text-teal-700'
+              selected ? 'text-white' : `text-slate-600 ${accent === QUALITY ? 'hover:text-teal-700' : 'hover:text-slate-900'}`
             }`}
           >
             {Icon && <Icon size={14} />} {option.label}

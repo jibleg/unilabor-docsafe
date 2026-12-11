@@ -5,7 +5,16 @@ import { moduleVisuals } from '../../brand/moduleVisuals';
 
 export const QUALITY = moduleVisuals.QUALITY;
 
-export const qualityGradient = (angle = 135): string => `linear-gradient(${angle}deg, ${QUALITY.from}, ${QUALITY.to})`;
+export const qualityGradient = (angle = 135, accent: QualityAccent = QUALITY): string =>
+  `linear-gradient(${angle}deg, ${accent.from}, ${accent.to})`;
+
+/** Color de otro módulo para reutilizar la pieza (por defecto, el teal de Calidad). */
+export interface QualityAccent {
+  from: string;
+  to: string;
+  glow: string;
+}
+
 
 /** Superficie base: vidrio esmerilado, borde fino y sombra suave en dos capas. */
 export const qCard =

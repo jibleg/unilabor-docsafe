@@ -14,8 +14,14 @@ import { HelpdeskLayout } from './layouts/HelpdeskLayout';
 import { AdminLayout } from './layouts/AdminLayout';
 import { ProvidersLayout } from './layouts/ProvidersLayout';
 import { AttendanceLayout } from './layouts/AttendanceLayout';
+import { AnalyticalLayout } from './layouts/AnalyticalLayout';
 import 'react-toastify/dist/ReactToastify.css';
 
+const AnalyticalBranchesPage = lazy(() => import('./pages/analytical/AnalyticalBranchesPage'));
+const AnalyticalAnalytesPage = lazy(() => import('./pages/analytical/AnalyticalAnalytesPage'));
+const AnalyticalAnalystsPage = lazy(() => import('./pages/analytical/AnalyticalAnalystsPage'));
+const AnalyticalCapturePage = lazy(() => import('./pages/analytical/AnalyticalCapturePage'));
+const AnalyticalResultsPage = lazy(() => import('./pages/analytical/AnalyticalResultsPage'));
 const AttendanceDashboardPage = lazy(() =>
   import('./pages/attendance/AttendanceDashboardPage').then((module) => ({ default: module.AttendanceDashboardPage })),
 );
@@ -829,6 +835,23 @@ function App() {
         <Route path="employees/:id" element={<PermissionGate permission="ATTENDANCE.RECORDS.READ" redirectTo="/attendance/profile"><AttendanceEmployeeDetailPage /></PermissionGate>} />
         <Route path="devices" element={<PermissionGate permission="ATTENDANCE.DEVICES.MANAGE" redirectTo="/attendance/dashboard"><AttendanceDevicesPage /></PermissionGate>} />
         <Route path="settings" element={<PermissionGate permission="ATTENDANCE.SETTINGS.MANAGE" redirectTo="/attendance/dashboard"><AttendanceSettingsPage /></PermissionGate>} />
+        <Route path="profile" element={<ProfilePage />} />
+      </Route>
+
+      <Route
+        path="/analytical"
+        element={
+          <ModuleGuard moduleCode="ANALYTICAL">
+            <AnalyticalLayout />
+          </ModuleGuard>
+        }
+      >
+        <Route index element={<Navigate to="/analytical/results" replace />} />
+        <Route path="results" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalResultsPage /></PermissionGate>} />
+        <Route path="capture" element={<PermissionGate permission="ANALYTICAL.RESULTS.CAPTURE" redirectTo="/analytical/results"><AnalyticalCapturePage /></PermissionGate>} />
+        <Route path="branches" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalBranchesPage /></PermissionGate>} />
+        <Route path="analytes" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalAnalytesPage /></PermissionGate>} />
+        <Route path="analysts" element={<PermissionGate permission="ANALYTICAL.CATALOG.MANAGE" redirectTo="/analytical/branches"><AnalyticalAnalystsPage /></PermissionGate>} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
 

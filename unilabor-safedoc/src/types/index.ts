@@ -2,7 +2,7 @@
 import { Request } from 'express';
 
 export type UserRole = 'ADMIN' | 'EDITOR' | 'VIEWER';
-export type ModuleCode = 'QUALITY' | 'RH' | 'HELPDESK' | 'PROVIDERS' | 'ATTENDANCE';
+export type ModuleCode = 'QUALITY' | 'RH' | 'HELPDESK' | 'PROVIDERS' | 'ATTENDANCE' | 'ANALYTICAL';
 
 export interface ModuleAccess {
   code: ModuleCode;

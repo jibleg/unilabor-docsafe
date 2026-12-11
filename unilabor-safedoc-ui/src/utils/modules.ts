@@ -9,7 +9,8 @@ export const normalizeModuleCode = (value?: string | null): ModuleCode | null =>
     normalizedValue === 'HELPDESK' ||
     normalizedValue === 'ADMIN' ||
     normalizedValue === 'PROVIDERS' ||
-    normalizedValue === 'ATTENDANCE'
+    normalizedValue === 'ATTENDANCE' ||
+    normalizedValue === 'ANALYTICAL'
   ) {
     return normalizedValue;
   }
@@ -32,6 +33,10 @@ export const getModuleHomePath = (moduleCode: ModuleCode): string => {
 
   if (moduleCode === 'PROVIDERS') {
     return '/providers';
+  }
+
+  if (moduleCode === 'ANALYTICAL') {
+    return '/analytical/results';
   }
 
   if (moduleCode === 'ATTENDANCE') {

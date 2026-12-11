@@ -1,0 +1,103 @@
+import { Router } from 'express';
+import {
+  createAnalyteController,
+  createAreaController,
+  createBranchAnalytesController,
+  createLimitController,
+  createSourceController,
+  listAnalystAssignmentsController,
+  listAnalystCandidatesController,
+  listAnalytesController,
+  listAssetsController,
+  listBranchAnalytesController,
+  listCatalogsController,
+  listLimitsController,
+  setAnalystAssignmentsController,
+  setBranchAnalyteAnalystsController,
+  updateAnalyteController,
+  updateAreaController,
+  updateBranchAnalyteController,
+  updateLimitController,
+  updateSourceController,
+} from '../controllers/analytical/catalog.controller';
+import {
+  getCaptureSheetController,
+  getMonthResultsController,
+  listCaptureBranchesController,
+  saveCaptureController,
+} from '../controllers/analytical/capture.controller';
+import {
+  createWestgardPolicyController,
+  listWestgardPoliciesController,
+  updateWestgardPolicyController,
+} from '../controllers/analytical/westgard.controller';
+import { requirePermission, verifyToken } from '../middlewares/auth.middleware';
+import { validate } from '../middlewares/validate.middleware';
+import {
+  createAnalyteSchema,
+  createBranchAnalytesSchema,
+  createLimitSchema,
+  createSimpleCatalogSchema,
+  setAnalystAssignmentsSchema,
+  setBranchAnalyteAnalystsSchema,
+  updateAnalyteSchema,
+  updateBranchAnalyteSchema,
+  updateLimitSchema,
+  updateSimpleCatalogSchema,
+} from '../schemas/analytical/catalog.schema';
+import { saveCaptureSchema } from '../schemas/analytical/capture.schema';
+import { createWestgardPolicySchema, updateWestgardPolicySchema } from '../schemas/analytical/westgard.schema';
+
+/** Desempeno analitico (ANA-REG-053), montado bajo /api/analytical. */
+const router = Router();
+router.use(verifyToken);
+
+const READ = requirePermission('ANALYTICAL.RECORDS.READ');
+const MANAGE = requirePermission('ANALYTICAL.CATALOG.MANAGE');
+const CAPTURE = requirePermission('ANALYTICAL.RESULTS.CAPTURE');
+
+router.get('/catalogs', READ, listCatalogsController);
+router.post('/areas', MANAGE, validate(createSimpleCatalogSchema), createAreaController);
+router.patch('/areas/:id', MANAGE, validate(updateSimpleCatalogSchema), updateAreaController);
+router.post('/sources', MANAGE, validate(createSimpleCatalogSchema), createSourceController);
+router.patch('/sources/:id', MANAGE, validate(updateSimpleCatalogSchema), updateSourceController);
+router.get('/assets', MANAGE, listAssetsController);
+
+router.get('/analytes', READ, listAnalytesController);
+router.post('/analytes', MANAGE, validate(createAnalyteSchema), createAnalyteController);
+router.patch('/analytes/:id', MANAGE, validate(updateAnalyteSchema), updateAnalyteController);
+
+router.get('/branch-analytes', READ, listBranchAnalytesController);
+router.post('/branch-analytes', MANAGE, validate(createBranchAnalytesSchema), createBranchAnalytesController);
+router.patch('/branch-analytes/:id', MANAGE, validate(updateBranchAnalyteSchema), updateBranchAnalyteController);
+router.get('/branch-analytes/:id/limits', READ, listLimitsController);
+router.post('/branch-analytes/:id/limits', MANAGE, validate(createLimitSchema), createLimitController);
+router.patch('/limits/:id', MANAGE, validate(updateLimitSchema), updateLimitController);
+router.put(
+  '/branch-analytes/:id/analysts',
+  MANAGE,
+  validate(setBranchAnalyteAnalystsSchema),
+  setBranchAnalyteAnalystsController,
+);
+
+router.get('/analysts', MANAGE, listAnalystCandidatesController);
+router.get('/analysts/:userId/assignments', MANAGE, listAnalystAssignmentsController);
+router.put(
+  '/analysts/:userId/assignments',
+  MANAGE,
+  validate(setAnalystAssignmentsSchema),
+  setAnalystAssignmentsController,
+);
+
+// Reglas de control (tabla sigma -> Westgard del ANA-PRC-003, versionada) ----
+router.get('/westgard-policies', READ, listWestgardPoliciesController);
+router.post('/westgard-policies', MANAGE, validate(createWestgardPolicySchema), createWestgardPolicyController);
+router.patch('/westgard-policies/:id', MANAGE, validate(updateWestgardPolicySchema), updateWestgardPolicyController);
+
+// Captura mensual y resultados -----------------------------------------------
+router.get('/capture/branches', CAPTURE, listCaptureBranchesController);
+router.get('/capture', CAPTURE, getCaptureSheetController);
+router.put('/capture/:id/:month', CAPTURE, validate(saveCaptureSchema), saveCaptureController);
+router.get('/results', READ, getMonthResultsController);
+
+export default router;

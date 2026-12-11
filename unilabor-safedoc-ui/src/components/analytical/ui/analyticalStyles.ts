@@ -1,0 +1,67 @@
+import type { SheetItem, WestgardRule } from '../../../api/service.api-analytical';
+import { moduleVisuals } from '../../brand/moduleVisuals';
+import { qualityGradient } from '../../quality/ui/qualityStyles';
+
+/**
+ * Lenguaje visual de Desempeño analítico: las mismas piezas de vidrio que
+ * Calidad, con el verde lima de su tarjeta (moduleVisuals.ANALYTICAL).
+ */
+export const ANALYTICAL = moduleVisuals.ANALYTICAL;
+export const EYEBROW = 'Desempeño analítico';
+export const analyticalGradient = (angle = 135) => qualityGradient(angle, ANALYTICAL);
+
+export const aInput =
+  'w-full rounded-xl border border-slate-200/80 bg-white/80 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-lime-600 focus:ring-4 focus:ring-lime-600/10 disabled:bg-slate-50 disabled:text-slate-500';
+
+export const aGhostButton =
+  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 px-3.5 py-2 text-sm font-medium text-slate-700 backdrop-blur transition hover:border-lime-300 hover:bg-lime-50/60 hover:text-lime-800 disabled:cursor-not-allowed disabled:opacity-50';
+
+export const aIconButton =
+  'inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-lime-50 hover:text-lime-700 disabled:cursor-not-allowed disabled:opacity-40';
+
+/** Porcentaje con 1–2 decimales o «—». */
+export const pct = (value: number | null | undefined) =>
+  value === null || value === undefined ? '—' : `${Number(value).toLocaleString('es-MX', { maximumFractionDigits: 2 })} %`;
+
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+/** 'AAAA-MM' -> 'jun 2026'. */
+export const monthLabel = (month: string) => {
+  const [year, m] = month.split('-');
+  return `${MONTHS[Number(m) - 1] ?? m} ${year}`;
+};
+
+/** Número con hasta `digits` decimales o «—». */
+export const num = (value: number | null | undefined, digits = 2) =>
+  value === null || value === undefined || !Number.isFinite(value)
+    ? '—'
+    : Number(value).toLocaleString('es-MX', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+/** Mes anterior al actual en 'AAAA-MM' (lo habitual es evaluar el mes que cerró). */
+export const previousMonth = () => {
+  const now = new Date();
+  const date = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+};
+
+/** Mes actual en 'AAAA-MM'. */
+export const thisMonth = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+};
+
+/** Estado de captura de un analito en el mes. */
+export const STATUS_LABEL: Record<SheetItem['status'], { label: string; className: string }> = {
+  missing: { label: 'Sin capturar', className: 'bg-slate-100 text-slate-600' },
+  partial: { label: 'Incompleto', className: 'bg-amber-50 text-amber-800' },
+  complete: { label: 'Capturado', className: 'bg-lime-100 text-lime-800' },
+};
+
+/** «UNILABOR CENTRO» -> «Centro». */
+export const shortBranch = (name: string) =>
+  name
+    .replace(/^unilabor\s+/i, '')
+    .toLowerCase()
+    .replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+
+/** «13s / 22s / R4s · N2 R1». */
+export const ruleText = (rule: WestgardRule) => `${rule.rules} · N${rule.n} R${rule.r}`;

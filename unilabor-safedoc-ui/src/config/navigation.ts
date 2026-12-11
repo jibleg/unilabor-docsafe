@@ -5,6 +5,9 @@ import {
   CalendarRange,
   Cpu,
   Fingerprint,
+  FlaskConical,
+  MapPinned,
+  UserCog,
   IdCard,
   SlidersHorizontal,
   Gauge,
@@ -260,6 +263,24 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
         { icon: Cpu, label: 'Relojes', path: '/attendance/devices', permission: 'ATTENDANCE.DEVICES.MANAGE' },
         { icon: SlidersHorizontal, label: 'Parámetros', path: '/attendance/settings', permission: 'ATTENDANCE.SETTINGS.MANAGE' },
         { icon: UserCircle2, label: 'Mi perfil', path: '/attendance/profile' },
+      ],
+    },
+  ],
+  ANALYTICAL: [
+    {
+      title: 'Indicadores',
+      items: [
+        { icon: BarChart3, label: 'Resultados', path: '/analytical/results', permission: 'ANALYTICAL.RECORDS.READ' },
+        { icon: ClipboardPen, label: 'Captura', path: '/analytical/capture', permission: 'ANALYTICAL.RESULTS.CAPTURE' },
+      ],
+    },
+    {
+      title: 'Configuración',
+      items: [
+        { icon: MapPinned, label: 'Por sucursal', path: '/analytical/branches', permission: 'ANALYTICAL.RECORDS.READ' },
+        { icon: FlaskConical, label: 'Analitos', path: '/analytical/analytes', permission: 'ANALYTICAL.RECORDS.READ' },
+        { icon: UserCog, label: 'Químicos', path: '/analytical/analysts', permission: 'ANALYTICAL.CATALOG.MANAGE' },
+        { icon: UserCircle2, label: 'Mi perfil', path: '/analytical/profile' },
       ],
     },
   ],

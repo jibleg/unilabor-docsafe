@@ -10,6 +10,7 @@ const HOME_CHUNK: Record<ModuleCode, () => Promise<unknown>> = {
   RH: () => import('../pages/RhDashboardPage'),
   HELPDESK: () => import('../pages/HelpdeskDashboardPage'),
   ATTENDANCE: () => import('../pages/attendance/AttendanceDashboardPage'),
+  ANALYTICAL: () => import('../pages/analytical/AnalyticalResultsPage'),
   PROVIDERS: () => import('../pages/ProvidersListPage'),
   ADMIN: () => import('../pages/UsersPage'),
 };

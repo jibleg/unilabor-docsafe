@@ -1,16 +1,18 @@
 import { SLIDING_INDICATOR_CLASS, useSlidingIndicator } from '../../../hooks/useSlidingIndicator';
 import type { ExpedientTab } from '../../../utils/expedientTabs';
-import { QUALITY, qualityGradient } from './qualityStyles';
+import { QUALITY, qualityGradient, type QualityAccent } from './qualityStyles';
 
 interface QualityTabsProps {
   tabs: ExpedientTab[];
   active: string;
   onChange: (key: string) => void;
   ariaLabel: string;
+  /** Color de otro módulo (por defecto, Calidad). */
+  accent?: QualityAccent;
 }
 
 /** Pestañas del módulo de Calidad: barra de vidrio fija con la pestaña activa en degradado teal. */
-export const QualityTabs = ({ tabs, active, onChange, ariaLabel }: QualityTabsProps) => {
+export const QualityTabs = ({ tabs, active, onChange, ariaLabel, accent = QUALITY }: QualityTabsProps) => {
   const { containerRef, indicatorRef, itemRef } = useSlidingIndicator(active);
   return (
   <div className="sticky top-0 z-20 -mx-1 px-1 py-1.5" role="tablist" aria-label={ariaLabel}>
@@ -21,7 +23,7 @@ export const QualityTabs = ({ tabs, active, onChange, ariaLabel }: QualityTabsPr
       <span
         ref={indicatorRef}
         className={`${SLIDING_INDICATOR_CLASS} rounded-xl`}
-        style={{ background: qualityGradient(), boxShadow: `0 10px 20px -12px ${QUALITY.glow}` }}
+        style={{ background: qualityGradient(135, accent), boxShadow: `0 10px 20px -12px ${accent.glow}` }}
         aria-hidden
       />
       {tabs.map((tab) => {
@@ -35,7 +37,7 @@ export const QualityTabs = ({ tabs, active, onChange, ariaLabel }: QualityTabsPr
             aria-selected={selected}
             onClick={() => onChange(tab.key)}
             className={`relative z-10 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-300 ${
-              selected ? 'text-white' : 'text-slate-600 hover:text-teal-800'
+              selected ? 'text-white' : `text-slate-600 ${accent === QUALITY ? 'hover:text-teal-800' : 'hover:text-slate-900'}`
             }`}
           >
             {tab.icon}

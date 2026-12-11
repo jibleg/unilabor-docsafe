@@ -6,6 +6,7 @@ export const MODULE_SUBTITLE: Record<ModuleCode, string> = {
   RH: 'Unilabor RH',
   HELPDESK: 'Unilabor Activos',
   ATTENDANCE: 'Unilabor Asistencias',
+  ANALYTICAL: 'Unilabor Desempeño Analítico',
   PROVIDERS: 'Unilabor Acuerdos',
   ADMIN: 'Unilabor Administración',
 };

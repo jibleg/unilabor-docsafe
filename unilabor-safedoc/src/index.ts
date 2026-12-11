@@ -32,6 +32,7 @@ import providerRoutes from './routes/provider.routes';
 import classificationRoutes from './routes/classification.routes';
 import clientRoutes from './routes/client.routes';
 import attendanceRoutes, { attendanceAgentRoutes } from './routes/attendance';
+import analyticalRoutes from './routes/analytical.routes';
 import { assertRequiredEnv, isOutboundNotifyEnabled } from './config/env';
 import { startEvaluationScheduler } from './services/evaluation-scheduler.service';
 import { startServiceReminderScheduler } from './services/helpdesk-service-scheduler.service';
@@ -101,6 +102,7 @@ app.use('/api/providers/clients', clientRoutes);
 // Agente HikVision (auth propia por clave; antes del router con JWT de usuario).
 app.use('/api/attendance/agent', attendanceAgentRoutes);
 app.use('/api/attendance', attendanceRoutes);
+app.use('/api/analytical', analyticalRoutes);
 
 // Global error handler
 app.use((err: any, req: express.Request, res: express.Response, _next: express.NextFunction) => {

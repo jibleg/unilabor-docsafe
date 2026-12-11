@@ -18,7 +18,9 @@ const profilePath = (moduleCode: ModuleCode): string =>
           ? '/providers/profile'
           : moduleCode === 'ATTENDANCE'
             ? '/attendance/profile'
-            : '/quality/profile';
+            : moduleCode === 'ANALYTICAL'
+              ? '/analytical/profile'
+              : '/quality/profile';
 
 /**
  * Menu de usuario del header: avatar + nombre + dropdown con Perfil, Cambiar de

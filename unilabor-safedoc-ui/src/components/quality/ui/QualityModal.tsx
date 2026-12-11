@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useEscapeStack } from '../../attendance/schedule/ModalShell';
-import { QUALITY, qualityGradient } from './qualityStyles';
+import { QUALITY, qualityGradient, type QualityAccent } from './qualityStyles';
 
 interface QualityModalProps {
   icon: LucideIcon;
@@ -22,6 +22,8 @@ interface QualityModalProps {
   tone?: 'quality' | 'danger';
   /** Cerrar con clic fuera. Apagado por defecto: en un formulario o firma, un clic fuera perdería lo capturado. */
   closeOnBackdrop?: boolean;
+  /** Color de otro módulo (cuando tone es «quality»). */
+  accent?: QualityAccent;
 }
 
 const DANGER_GRADIENT = 'linear-gradient(125deg, #f43f5e, #be123c)';
@@ -44,10 +46,11 @@ export const QualityModal = ({
   busy = false,
   tone = 'quality',
   closeOnBackdrop = false,
+  accent = QUALITY,
 }: QualityModalProps) => {
   useEscapeStack(onClose, busy);
-  const background = tone === 'danger' ? DANGER_GRADIENT : qualityGradient(125);
-  const glow = tone === 'danger' ? 'rgba(244,63,94,0.35)' : QUALITY.glow;
+  const background = tone === 'danger' ? DANGER_GRADIENT : qualityGradient(125, accent);
+  const glow = tone === 'danger' ? 'rgba(244,63,94,0.35)' : accent.glow;
 
   return createPortal(
     <div
