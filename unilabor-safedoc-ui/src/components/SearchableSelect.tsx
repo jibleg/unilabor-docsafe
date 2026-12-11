@@ -26,6 +26,14 @@ const TONE_CLASSES = {
     option: 'hover:bg-teal-50/70',
     check: 'text-teal-600',
   },
+  rh: {
+    trigger:
+      'border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] text-[var(--unilabor-ink)] focus:border-violet-500 focus:ring-4 focus:ring-violet-500/15',
+    panel: 'border-slate-200 shadow-slate-900/15',
+    divider: 'border-slate-100',
+    option: 'hover:bg-violet-50',
+    check: 'text-violet-600',
+  },
 } as const;
 
 interface SearchableSelectProps {
@@ -38,8 +46,10 @@ interface SearchableSelectProps {
   disabled?: boolean;
   // false oculta la opcion vacia: para campos obligatorios que siempre tienen valor.
   clearable?: boolean;
-  /** Paleta: institucional (por defecto) o Calidad (teal). */
-  tone?: 'brand' | 'quality';
+  /** Paleta: institucional (por defecto), Calidad (teal) o RH (violeta). */
+  tone?: 'brand' | 'quality' | 'rh';
+  /** Muestra la etiqueta completa de cada opción (hasta 2 líneas) en vez de cortarla. */
+  wrapOptions?: boolean;
   /** compact: 36 px de alto, para alinearlo con otros controles en una misma fila. */
   size?: 'default' | 'compact';
 }
@@ -60,6 +70,7 @@ export const SearchableSelect = ({
   clearable = true,
   tone = 'brand',
   size = 'default',
+  wrapOptions = false,
 }: SearchableSelectProps) => {
   const toneClasses = TONE_CLASSES[tone];
   const [open, setOpen] = useState(false);
@@ -72,11 +83,16 @@ export const SearchableSelect = ({
   const selected = useMemo(() => options.find((option) => option.value === value) ?? null, [options, value]);
 
   const filtered = useMemo(() => {
-    const normalizedQuery = normalize(query.trim());
-    if (!normalizedQuery) {
+    // Cada palabra escrita debe aparecer, en cualquier orden («fase 6 quimico»
+    // encuentra «Fase 6 - Capacitación … — Químico»).
+    const words = normalize(query).split(/\s+/).filter(Boolean);
+    if (!words.length) {
       return options;
     }
-    return options.filter((option) => normalize(`${option.label} ${option.hint ?? ''}`).includes(normalizedQuery));
+    return options.filter((option) => {
+      const haystack = normalize(`${option.label} ${option.hint ?? ''}`);
+      return words.every((word) => haystack.includes(word));
+    });
   }, [options, query]);
 
   useEffect(() => {
@@ -196,7 +212,12 @@ export const SearchableSelect = ({
                       className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-[var(--unilabor-ink)] transition ${toneClasses.option}`}
                     >
                       <span className="min-w-0">
-                        <span className="block truncate font-medium">{option.label}</span>
+                        <span
+                          className={`block font-medium ${wrapOptions ? 'line-clamp-2' : 'truncate'}`}
+                          title={option.label}
+                        >
+                          {option.label}
+                        </span>
                         {option.hint ? <span className="block truncate text-xs text-[var(--unilabor-neutral)]">{option.hint}</span> : null}
                       </span>
                       {option.value === value ? <Check size={14} className={`shrink-0 ${toneClasses.check}`} /> : null}

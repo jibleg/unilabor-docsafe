@@ -19,13 +19,16 @@ interface PriorCapture {
   passed: boolean;
 }
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
+import { todayIsoDate } from '../utils/dateInput';
+import { DateField } from '../components/DateField';
+import { SearchableSelect } from '../components/SearchableSelect';
+import { moduleVisuals } from '../components/brand/moduleVisuals';
 import { matchesSearch } from '../utils/search';
 
 const inputClass =
   'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 
-const todayIso = (): string => new Date().toISOString().slice(0, 10);
 
 /** Nota valida: numero entre 0 y 10 (admite un decimal). */
 const parseScore = (raw: string): number | null => {
@@ -50,7 +53,7 @@ export const RhPracticalCapturePage = () => {
   const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null);
   const [practicalTemplates, setPracticalTemplates] = useState<EvaluationTemplate[]>([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
-  const [capturedAt, setCapturedAt] = useState<string>(todayIso());
+  const [capturedAt, setCapturedAt] = useState<string>(todayIsoDate());
 
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -157,6 +160,15 @@ export const RhPracticalCapturePage = () => {
     }
   }, [selectedTemplateId, loadPriorCaptures]);
 
+  const courseOptions = useMemo(
+    () => courses.map((course) => ({ value: String(course.id), label: course.title })),
+    [courses],
+  );
+  const templateOptions = useMemo(
+    () => practicalTemplates.map((template) => ({ value: String(template.id), label: template.title })),
+    [practicalTemplates],
+  );
+
   const filteredEmployees = useMemo(() => {
     if (!search.trim()) {
       return employees;
@@ -248,53 +260,46 @@ export const RhPracticalCapturePage = () => {
           <section className="grid grid-cols-1 gap-4 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-5 md:grid-cols-3">
             <div>
               <label className={labelClass}>Capacitación</label>
-              <select
-                value={selectedCourseId ?? ''}
-                onChange={(event) =>
-                  setSelectedCourseId(event.target.value ? Number(event.target.value) : null)
-                }
-                className={inputClass}
-              >
-                <option value="">Selecciona…</option>
-                {courses.map((course) => (
-                  <option key={course.id} value={course.id}>
-                    {course.title}
-                  </option>
-                ))}
-              </select>
+              <SearchableSelect
+                tone="rh"
+                wrapOptions
+                value={selectedCourseId === null ? '' : String(selectedCourseId)}
+                options={courseOptions}
+                onChange={(next) => setSelectedCourseId(next ? Number(next) : null)}
+                placeholder="Selecciona…"
+                searchPlaceholder="Buscar capacitación…"
+                clearable={false}
+              />
             </div>
             <div>
               <label className={labelClass}>Evaluación práctica</label>
-              <select
-                value={selectedTemplateId ?? ''}
-                onChange={(event) =>
-                  setSelectedTemplateId(event.target.value ? Number(event.target.value) : null)
-                }
-                disabled={selectedCourseId === null}
-                className={inputClass}
-              >
-                <option value="">
-                  {selectedCourseId === null
+              <SearchableSelect
+                tone="rh"
+                wrapOptions
+                value={selectedTemplateId === null ? '' : String(selectedTemplateId)}
+                options={templateOptions}
+                onChange={(next) => setSelectedTemplateId(next ? Number(next) : null)}
+                disabled={selectedCourseId === null || practicalTemplates.length === 0}
+                placeholder={
+                  selectedCourseId === null
                     ? 'Elige una capacitación'
                     : practicalTemplates.length === 0
                       ? 'Sin evaluaciones prácticas'
-                      : 'Selecciona…'}
-                </option>
-                {practicalTemplates.map((template) => (
-                  <option key={template.id} value={template.id}>
-                    {template.title}
-                  </option>
-                ))}
-              </select>
+                      : 'Selecciona…'
+                }
+                searchPlaceholder="Buscar evaluación…"
+                clearable={false}
+              />
             </div>
             <div>
-              <label className={labelClass}>Fecha de la capacitación</label>
-              <input
-                type="date"
+              <label className={labelClass} htmlFor="practical-captured-at">Fecha de la capacitación</label>
+              <DateField
+                id="practical-captured-at"
                 value={capturedAt}
-                max={todayIso()}
-                onChange={(event) => setCapturedAt(event.target.value)}
-                className={inputClass}
+                max={todayIsoDate()}
+                onChange={setCapturedAt}
+                accent={moduleVisuals.RH}
+                inputClassName={inputClass}
               />
             </div>
           </section>
