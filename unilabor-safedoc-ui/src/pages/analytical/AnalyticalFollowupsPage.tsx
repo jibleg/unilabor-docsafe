@@ -132,7 +132,7 @@ const AnalyticalFollowupsPage = () => {
                   setPage(1);
                 }}
                 options={[
-                  { value: 'all', label: 'Todas' },
+                  { value: 'all', label: 'TODAS', title: 'Todas las sucursales' },
                   ...branches.map((b) => ({ value: String(b.id), label: branchButtonLabel(b.name), title: b.name })),
                 ]}
               />
