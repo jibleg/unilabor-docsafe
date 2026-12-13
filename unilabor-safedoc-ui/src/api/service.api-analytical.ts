@@ -653,3 +653,94 @@ export const getClosurePdfUrl = (id: number) => pdfUrl(`${BASE}/closures/${id}/p
 /** Vista previa sin validez, con las firmas que ya tenga. */
 export const getClosurePreviewUrl = (branchId: number, areaId: number, month: string) =>
   pdfUrl(`${BASE}/closures/preview`, { branch_id: branchId, area_id: areaId, month });
+
+// ── Tablero anual (etapa 6) ──────────────────────────────────────────────────
+
+export type SigmaLabelText = 'Excelente' | 'Muy bueno' | 'Bueno' | 'Pobre' | 'Inaceptable';
+
+export interface DashboardLevel {
+  level: number;
+  sigma: number;
+  bias: number;
+  cv: number;
+  te_index: number;
+  conclusion: 'A' | 'R';
+}
+
+export interface DashboardCell {
+  verdict: 'A' | 'R';
+  sigma: number;
+  sigma_label: SigmaLabelText;
+  bias: number;
+  cv: number;
+  te: number;
+  cv_index: number | null;
+  bias_index: number | null;
+  te_index: number;
+  allowable_te: number;
+  allowable_bias: number | null;
+  allowable_cv: number | null;
+  westgard: string;
+  levels: DashboardLevel[];
+  alerts: string[];
+  followups: { open: number; closed: number; nonconformities: number };
+}
+
+export interface DashboardAnalyte {
+  branch_analyte_id: number;
+  analyte_name: string;
+  area_name: string;
+  measurement_unit: string | null;
+  level_count: number;
+  is_active: boolean;
+  months: Record<string, DashboardCell>;
+  partial_months: string[];
+}
+
+export interface DashboardMonth {
+  month: string;
+  analytes: number;
+  captured: boolean;
+  evaluated: number;
+  acceptable: number;
+  rejected: number;
+  sigma_below_4: number;
+  closures: { area_name: string; status: 'NONE' | 'SIGNING' | 'CLOSED' }[];
+}
+
+export interface AnnualDashboard {
+  branch: { id: number; name: string };
+  year: number;
+  months: string[];
+  analytes: DashboardAnalyte[];
+  by_month: DashboardMonth[];
+  totals: {
+    evaluated: number;
+    acceptable: number;
+    rejected: number;
+    sigma_below_4: number;
+    followups_open: number;
+    followups_closed: number;
+    nonconformities: number;
+    closed_records: number;
+    expected_records: number;
+  };
+}
+
+export const getAnnualDashboard = async (branchId: number, year: number): Promise<AnnualDashboard> =>
+  (await api.get(`${BASE}/dashboard`, { params: { branch_id: branchId, year } })).data?.dashboard;
+
+/** Descarga el Excel del tablero (resumen, sigma, sesgo e IET por mes). */
+export const downloadDashboardExcel = async (branchId: number, year: number): Promise<void> => {
+  const response = await api.get(`${BASE}/dashboard/export`, { params: { branch_id: branchId, year }, responseType: 'blob' });
+  const disposition = String(response.headers['content-disposition'] ?? '');
+  const match = /filename="?([^";]+)"?/i.exec(disposition);
+  const url = URL.createObjectURL(response.data as Blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = match?.[1] ? decodeURIComponent(match[1]) : `ANA-REG-053 ${year}.xlsx`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+};

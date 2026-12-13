@@ -270,6 +270,7 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
     {
       title: 'Indicadores',
       items: [
+        { icon: Activity, label: 'Tablero anual', path: '/analytical/dashboard', permission: 'ANALYTICAL.RECORDS.READ' },
         { icon: BarChart3, label: 'Resultados', path: '/analytical/results', permission: 'ANALYTICAL.RECORDS.READ' },
         { icon: ClipboardPen, label: 'Captura', path: '/analytical/capture', permission: 'ANALYTICAL.RESULTS.CAPTURE' },
         { icon: ListChecks, label: 'Seguimiento', path: '/analytical/followups', permission: 'ANALYTICAL.RECORDS.READ' },

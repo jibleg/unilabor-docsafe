@@ -26,6 +26,7 @@ import {
   listCaptureBranchesController,
   saveCaptureController,
 } from '../controllers/analytical/capture.controller';
+import { exportDashboardController, getDashboardController } from '../controllers/analytical/dashboard.controller';
 import {
   getClosurePdfController,
   listClosuresController,
@@ -145,5 +146,9 @@ router.get('/closures/preview', READ, previewClosurePdfController);
 router.post('/closures/sign', READ, signClosureController);
 router.post('/closures/:id/reopen', READ, reopenClosureController);
 router.get('/closures/:id/pdf', READ, getClosurePdfController);
+
+// Tablero anual por sede (etapa 6).
+router.get('/dashboard', READ, getDashboardController);
+router.get('/dashboard/export', READ, exportDashboardController);
 
 export default router;
