@@ -4,7 +4,9 @@ import type { LevelCaptureInput, MeanSource, SaveCaptureInput } from '../../sche
 import { getUserAccessSnapshot } from '../permission.service';
 import { invalid, notFound } from './analytical-errors';
 import { auditAnalytical, monthNameEs, monthToDate, shiftMonth } from './analytical-shared';
-import { computeAnalyte, formatRule, type AnalytePerformance, type LimitValues, type WestgardRule } from './performance-calc';
+import { computeAnalyte, computeLevel, formatRule, type AnalytePerformance, type LimitValues, type WestgardRule } from './performance-calc';
+import { trendAlerts, type MonthLevels, type TrendSettings } from './performance-trend';
+import { getTrendSettings } from './trend-settings.service';
 import { findPolicyForMonth, loadPoliciesById, policyLabel, tiersFor, type WestgardPolicy } from './westgard.service';
 
 /**
@@ -49,6 +51,15 @@ export interface ControlRuleContext {
   changed: boolean;
 }
 
+/** Seguimiento abierto o cerrado de una alerta del mes (los anulados no se listan). */
+export interface FollowupBrief {
+  id: number;
+  alert_code: string;
+  level: number | null;
+  kind: 'NONCONFORMITY' | 'REVIEW';
+  status: 'OPEN' | 'SUBMITTED' | 'CLOSED';
+}
+
 export interface SheetItem {
   branch_analyte_id: number;
   analyte_name: string;
@@ -65,6 +76,7 @@ export interface SheetItem {
   performance: AnalytePerformance | null;
   control: ControlRuleContext | null;
   warnings: string[];
+  followups: FollowupBrief[];
 }
 
 export interface CaptureBranch {
@@ -223,12 +235,25 @@ interface SheetContext {
   /** AAAA-MM del mes de la hoja */
   month: string;
   results: ResultRow[];
-  previous: ResultRow[];
+  /** Meses anteriores del mismo analito (para la regla del mes previo y la tendencia). */
+  earlier: ResultRow[];
   policies: Map<number, WestgardPolicy>;
+  trend: TrendSettings;
+  followups: FollowupBrief[];
 }
 
+/** Niveles evaluados de cada mes anterior con el limite que se guardo ese mes. */
+const earlierMonths = (rows: ResultRow[]): MonthLevels[] => {
+  const byMonth = new Map<string, ResultRow[]>();
+  for (const row of rows) byMonth.set(row.period_month, [...(byMonth.get(row.period_month) ?? []), row]);
+  return [...byMonth.entries()].map(([month, levels]) => ({
+    month,
+    levels: levels.map((row) => computeLevel(toSavedLevel(row), limitOf(row))),
+  }));
+};
+
 /** Arma la hoja: niveles guardados, limite usado, evaluacion, regla de control y avisos. */
-export const buildSheetItem = (base: BaseRow, ctx: SheetContext): SheetItem => {
+const buildSheetItem = (base: BaseRow, ctx: SheetContext): SheetItem => {
   const levels = ctx.results.map(toSavedLevel);
   const limit: SheetLimit | null = ctx.results[0] ? limitOf(ctx.results[0]) : base.current_limit;
   const warnings: string[] = [];
@@ -248,7 +273,12 @@ export const buildSheetItem = (base: BaseRow, ctx: SheetContext): SheetItem => {
   let control: ControlRuleContext | null = null;
   if (current) {
     const appliesFrom = shiftMonth(ctx.month, 1);
-    const prior = evaluateSaved(ctx.previous, base.level_count, ctx.policies);
+    const previousMonth = shiftMonth(ctx.month, -1);
+    const prior = evaluateSaved(
+      ctx.earlier.filter((row) => row.period_month === previousMonth),
+      base.level_count,
+      ctx.policies,
+    );
     const previous = prior ? { ...prior.performance.westgard, month: shiftMonth(ctx.month, -1) } : null;
     const rule = current.performance.westgard;
     const changed = Boolean(previous && (previous.rules !== rule.rules || previous.n !== rule.n || previous.r !== rule.r));
@@ -260,6 +290,8 @@ export const buildSheetItem = (base: BaseRow, ctx: SheetContext): SheetItem => {
         message: `La regla cambia respecto a ${monthNameEs(previous.month)} (${formatRule(previous)}): configure ${formatRule(rule)} en el control diario a partir de ${monthNameEs(appliesFrom)}.`,
       });
     }
+    const history = [...earlierMonths(ctx.earlier), { month: ctx.month, levels: current.performance.levels }];
+    current.performance.alerts.push(...trendAlerts(history, ctx.trend));
   }
 
   return {
@@ -277,25 +309,59 @@ export const buildSheetItem = (base: BaseRow, ctx: SheetContext): SheetItem => {
     performance: current?.performance ?? null,
     control,
     warnings,
+    followups: ctx.followups,
   };
 };
 
-const buildSheet = async (bases: BaseRow[], month: string): Promise<SheetItem[]> => {
-  const previousMonth = shiftMonth(month, -1);
-  const results = await loadResults(
-    bases.map((b) => b.branch_analyte_id),
-    [monthToDate(month), monthToDate(previousMonth)],
+const loadFollowupBriefs = async (ids: number[], monthDate: string) => {
+  if (!ids.length) return [];
+  const { rows } = await pool.query<FollowupBrief & { branch_analyte_id: number }>(
+    `SELECT id::int AS id, branch_analyte_id::int AS branch_analyte_id, alert_code, level::int AS level, kind, status
+       FROM analytical.followups
+      WHERE branch_analyte_id = ANY($1::bigint[]) AND period_month = $2::date AND status <> 'VOIDED'
+      ORDER BY level NULLS FIRST, alert_code`,
+    [ids, monthDate],
   );
+  return rows;
+};
+
+/** Evalua el mes de cada analito con los meses previos que piden la regla anterior y la tendencia. */
+export const buildSheet = async (bases: BaseRow[], month: string): Promise<SheetItem[]> => {
+  const ids = bases.map((b) => b.branch_analyte_id);
+  const [trend, followups] = await Promise.all([getTrendSettings(), loadFollowupBriefs(ids, monthToDate(month))]);
+  const lookback = Math.max(trend.consecutive_months - 1, 1);
+  const months = Array.from({ length: lookback + 1 }, (_, i) => monthToDate(shiftMonth(month, -i)));
+  const results = await loadResults(ids, months);
   const policies = await loadPoliciesById([...new Set(results.map((r) => r.westgard_policy_id))]);
   return bases.map((base) => {
     const own = results.filter((r) => r.branch_analyte_id === base.branch_analyte_id);
     return buildSheetItem(base, {
       month,
       results: own.filter((r) => r.period_month === month),
-      previous: own.filter((r) => r.period_month === previousMonth),
+      earlier: own.filter((r) => r.period_month < month),
       policies,
+      trend,
+      followups: followups
+        .filter((f) => f.branch_analyte_id === base.branch_analyte_id)
+        .map(({ branch_analyte_id: _b, ...brief }) => brief),
     });
   });
+};
+
+/** Hoja de un analito-sucursal en varios meses (para sincronizar seguimientos). */
+export const evaluateBranchAnalyte = async (branchAnalyteId: number, months: string[]): Promise<Map<string, SheetItem>> => {
+  const { rows } = await pool.query<{ branch_id: number }>(
+    'SELECT branch_id::int AS branch_id FROM analytical.branch_analytes WHERE id = $1',
+    [branchAnalyteId],
+  );
+  const out = new Map<string, SheetItem>();
+  if (!rows.length) return out;
+  for (const month of months) {
+    const bases = await loadBaseRows(rows[0]!.branch_id, monthToDate(month), { branchAnalyteId });
+    const [item] = bases.length ? await buildSheet(bases, month) : [];
+    if (item) out.set(month, item);
+  }
+  return out;
 };
 
 /** Hoja de captura del usuario (sus analitos asignados, o todos si administra). */

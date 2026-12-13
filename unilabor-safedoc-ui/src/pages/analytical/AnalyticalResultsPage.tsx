@@ -17,6 +17,8 @@ import {
   SigmaValue,
   VerdictBadge,
 } from '../../components/analytical/PerformanceParts';
+import { FollowupDrawer } from '../../components/analytical/followup/FollowupDrawer';
+import { FollowupChips } from '../../components/analytical/followup/FollowupParts';
 import { AnalyticalPageHeader, EmptyState } from '../../components/analytical/ui/analyticalUi';
 import {
   ANALYTICAL,
@@ -43,6 +45,7 @@ const AnalyticalResultsPage = () => {
   const [items, setItems] = useState<SheetItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<number | null>(null);
+  const [followupId, setFollowupId] = useState<number | null>(null);
 
   useEffect(() => {
     getAnalyticalCatalogs()
@@ -142,6 +145,7 @@ const AnalyticalResultsPage = () => {
                   const p = item.performance;
                   const alerts = (p?.alerts.length ?? 0) + item.warnings.length;
                   const open = openId === item.branch_analyte_id;
+                  const pending = item.followups.filter((f) => f.status !== 'CLOSED').length;
                   return (
                     <Fragment key={item.branch_analyte_id}>
                       <tr
@@ -152,6 +156,11 @@ const AnalyticalResultsPage = () => {
                           <p className="font-medium text-slate-800">
                             {item.analyte_name}
                             {alerts > 0 && <AlertTriangle size={13} className="ml-1.5 inline text-amber-500" aria-label="Con avisos" />}
+                            {pending > 0 && (
+                              <span className="ml-1.5 rounded-full bg-amber-50 px-1.5 py-px text-[10px] font-semibold text-amber-800" title="Seguimientos sin cerrar">
+                                {pending} seg.
+                              </span>
+                            )}
                           </p>
                           <p className="text-xs text-slate-500">{item.area_name}</p>
                         </td>
@@ -214,6 +223,7 @@ const AnalyticalResultsPage = () => {
                               </ul>
                             )}
                             <AlertList item={item} />
+                            <FollowupChips followups={item.followups} onOpen={setFollowupId} />
                           </td>
                         </tr>
                       )}
@@ -225,6 +235,7 @@ const AnalyticalResultsPage = () => {
           </div>
         )}
       </div>
+      <FollowupDrawer followupId={followupId} onClose={() => setFollowupId(null)} onChanged={() => void load()} />
     </div>
   );
 };

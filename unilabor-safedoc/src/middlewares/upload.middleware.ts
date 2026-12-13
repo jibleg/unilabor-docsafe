@@ -26,6 +26,7 @@ export const UPLOAD_LIMITS_MB = {
   clientDocument: 50,
   avatar: 5,
   ticketDocument: 10,
+  analyticalEvidence: 10,
   certificateImage: 3,
 } as const;
 
@@ -37,6 +38,7 @@ export const resolveUploadLimitMb = (url: string): number => {
   if (url.includes('/me/avatar')) return UPLOAD_LIMITS_MB.avatar;
   if (url.includes('/certificate/image')) return UPLOAD_LIMITS_MB.certificateImage;
   if (/\/tickets\/\d+\/documents/.test(url)) return UPLOAD_LIMITS_MB.ticketDocument;
+  if (/\/analytical\/followups\/\d+\/attachments/.test(url)) return UPLOAD_LIMITS_MB.analyticalEvidence;
   return UPLOAD_LIMITS_MB.document;
 };
 
@@ -188,5 +190,31 @@ export const uploadCertificateImage = multer({
     }
 
     cb(new Error('Solo se permiten imagenes JPG, PNG o WEBP'));
+  },
+});
+// Evidencia del seguimiento de desempeno analitico (ANA-REG-062, SGC-REG-006,
+// otros): PDF o imagen, como la evidencia de tickets.
+const analyticalEvidenceStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    const uploadDir = process.env.DIRECTORY_UPLOAD_ANALYTICAL_EVIDENCE || 'uploads/analytical-evidence';
+    fs.mkdirSync(uploadDir, { recursive: true });
+    cb(null, uploadDir);
+  },
+  filename: (_req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    cb(null, `ANALYTICAL-EVID-${uniqueSuffix}${path.extname(file.originalname).toLowerCase()}`);
+  },
+});
+
+export const uploadAnalyticalEvidence = multer({
+  storage: analyticalEvidenceStorage,
+  limits: { fileSize: UPLOAD_LIMITS_MB.analyticalEvidence * MB },
+  fileFilter: (_req, file, cb) => {
+    if (allowedTicketDocumentMimeTypes.has(file.mimetype)) {
+      cb(null, true);
+      return;
+    }
+
+    cb(new Error('Solo se permiten archivos PDF o imagenes JPG, PNG o WEBP'));
   },
 });

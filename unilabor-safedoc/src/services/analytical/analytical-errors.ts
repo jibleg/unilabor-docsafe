@@ -2,7 +2,7 @@
  * Errores de dominio del modulo de desempeno analitico. Los controladores los
  * traducen a HTTP con `handleAnalyticalError` (controllers/analytical/analytical-http.ts).
  */
-export type AnalyticalErrorCode = 'ANALYTICAL_INVALID' | 'ANALYTICAL_NOT_FOUND' | 'ANALYTICAL_CONFLICT';
+export type AnalyticalErrorCode = 'ANALYTICAL_INVALID' | 'ANALYTICAL_NOT_FOUND' | 'ANALYTICAL_CONFLICT' | 'ANALYTICAL_FORBIDDEN';
 
 export class AnalyticalError extends Error {
   readonly code: AnalyticalErrorCode;
@@ -27,11 +27,15 @@ export const notFound = (message: string): never => {
 export const conflict = (message: string): never => {
   throw new AnalyticalError('ANALYTICAL_CONFLICT', message);
 };
+export const forbidden = (message: string): never => {
+  throw new AnalyticalError('ANALYTICAL_FORBIDDEN', message);
+};
 
 export const ERROR_HTTP_STATUS: Record<AnalyticalErrorCode, number> = {
   ANALYTICAL_INVALID: 400,
   ANALYTICAL_NOT_FOUND: 404,
   ANALYTICAL_CONFLICT: 409,
+  ANALYTICAL_FORBIDDEN: 403,
 };
 
 export const isUniqueViolation = (error: unknown): boolean => (error as { code?: string })?.code === '23505';

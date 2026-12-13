@@ -11,6 +11,7 @@
  *   --file <ruta.json> usa otro archivo con el mismo formato (por omision, el de assets).
  *   (en produccion: node dist/scripts/analytical/import-ana-reg-053-history.js ...)
  *
+ * Al aplicar, tambien crea los seguimientos (etapa 4) de las alertas de esos meses.
  * Reglas:
  *  - Solo se cargan los datos por nivel (CV, media, media del grupo); el sistema recalcula lo demas.
  *  - Origen de la media = PEER_UNRECORDED (no consta si fue el mes o el acumulado de 6 meses).
@@ -22,6 +23,7 @@
 import type { PoolClient } from 'pg';
 import pool from '../../config/db';
 import { auditAnalytical, monthToDate } from '../../services/analytical/analytical-shared';
+import { syncFollowups } from '../../services/analytical/followup-sync.service';
 import { findPolicyForMonth, tiersFor } from '../../services/analytical/westgard.service';
 import {
   evaluateMonth,
@@ -298,9 +300,11 @@ const main = async () => {
       `Área ${history.area_name}`,
     );
 
+    const imported: number[] = [];
     for (const analyte of history.analytes) {
       const analyteId = await ensureAnalyte(client, analyte, { areaId: area.id, userId: user.id }, history, counters);
       const branchAnalyteId = await ensureAssignment(client, analyteId, branch.id, user.id, counters);
+      imported.push(branchAnalyteId);
       const limit = await ensureLimit(client, branchAnalyteId, analyte, history, user.id, counters);
       for (const month of history.months) {
         const policy =
@@ -327,6 +331,9 @@ const main = async () => {
         ...counters,
       });
       console.log('\n✔ Importación aplicada.');
+      // Alertas de los meses importados -> seguimiento (etapa 4). Idempotente.
+      const months = history.months.map((m) => m.month);
+      for (const id of imported) console.log(`Seguimiento ${id}:`, JSON.stringify(await syncFollowups(id, months, user.id)));
     } else {
       await client.query('ROLLBACK');
       console.log('\nPrueba sin escribir (ROLLBACK). Agregue --apply para guardar.');

@@ -10,6 +10,7 @@ import {
 import { getApiErrorMessage } from '../../api/service.parsers';
 import { AnalyteFormDrawer } from '../../components/analytical/AnalyteFormDrawer';
 import { SimpleCatalogPanel } from '../../components/analytical/SimpleCatalogPanel';
+import { TrendSettingsCard } from '../../components/analytical/TrendSettingsCard';
 import { WestgardPoliciesPanel } from '../../components/analytical/WestgardPoliciesPanel';
 import { AnalyticalPageHeader, AnalyticalPrimaryButton, AnalyticalToggle, EmptyState } from '../../components/analytical/ui/analyticalUi';
 import { ANALYTICAL, aIconButton, aInput } from '../../components/analytical/ui/analyticalStyles';
@@ -222,7 +223,12 @@ const AnalyticalAnalytesPage = () => {
 
       {tab === 'areas' && <SimpleCatalogPanel kind="areas" items={catalogs.areas} canManage={canManage} onChanged={load} />}
       {tab === 'sources' && <SimpleCatalogPanel kind="sources" items={catalogs.sources} canManage={canManage} onChanged={load} />}
-      {tab === 'rules' && <WestgardPoliciesPanel canManage={canManage} />}
+      {tab === 'rules' && (
+        <div className="space-y-5">
+          <WestgardPoliciesPanel canManage={canManage} />
+          <TrendSettingsCard canManage={canManage} />
+        </div>
+      )}
 
       <AnalyteFormDrawer
         open={drawer.open}

@@ -65,7 +65,17 @@ export interface WestgardTier extends WestgardRule {
 
 export type SigmaLabel = 'Excelente' | 'Muy bueno' | 'Bueno' | 'Pobre' | 'Inaceptable';
 
-export type AlertCode = 'LEVEL_OUT' | 'SIGMA_BELOW_4' | 'LEVEL_SIGMA_BELOW_4' | 'RULE_CHANGED';
+export type AlertCode = 'LEVEL_OUT' | 'SIGMA_BELOW_4' | 'LEVEL_SIGMA_BELOW_4' | 'RULE_CHANGED' | 'TREND';
+
+export type IndexCode = 'ICV' | 'IS' | 'IET';
+
+/** Detalle de una tendencia: indices que la forman y meses (AAAA-MM) con su valor. */
+export interface TrendDetail {
+  indices: IndexCode[];
+  months: string[];
+  values: Partial<Record<IndexCode, number[]>>;
+  threshold: number;
+}
 
 export interface PerformanceAlert {
   code: AlertCode;
@@ -73,6 +83,8 @@ export interface PerformanceAlert {
   message: string;
   /** Regla que le corresponderia al nivel por si solo (LEVEL_SIGMA_BELOW_4). */
   westgard?: WestgardRule;
+  /** Indices y meses que forman la tendencia (TREND). */
+  trend?: TrendDetail;
 }
 
 export interface AnalytePerformance {

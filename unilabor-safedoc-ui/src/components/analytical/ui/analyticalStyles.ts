@@ -1,4 +1,4 @@
-import type { SheetItem, WestgardRule } from '../../../api/service.api-analytical';
+import { ALERT_CODE_LABELS, type AlertCode, type SheetItem, type WestgardRule } from '../../../api/service.api-analytical';
 import { moduleVisuals } from '../../brand/moduleVisuals';
 import { qualityGradient } from '../../quality/ui/qualityStyles';
 
@@ -65,3 +65,7 @@ export const shortBranch = (name: string) =>
 
 /** «13s / 22s / R4s · N2 R1». */
 export const ruleText = (rule: WestgardRule) => `${rule.rules} · N${rule.n} R${rule.r}`;
+
+/** «N2 · Tendencia» o «Sigma < 4». */
+export const alertLabel = (code: AlertCode, level: number | null) =>
+  level ? `N${level} · ${ALERT_CODE_LABELS[code]}` : ALERT_CODE_LABELS[code];

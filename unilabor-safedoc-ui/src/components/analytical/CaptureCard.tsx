@@ -1,5 +1,6 @@
 import { ClipboardPaste, Save } from 'lucide-react';
 import { useState, type ClipboardEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   CAPTURE_MEAN_SOURCES,
   MEAN_SOURCE_LABELS,
@@ -11,6 +12,7 @@ import {
 import { getApiErrorMessage } from '../../api/service.parsers';
 import { notifyError, notifySuccess } from '../../utils/notify';
 import { qCard } from '../quality/ui/qualityStyles';
+import { FollowupChips } from './followup/FollowupParts';
 import { AlertList, ControlRuleLine, IndicatorsTable, VerdictBadge } from './PerformanceParts';
 import { AnalyticalPrimaryButton } from './ui/analyticalUi';
 import { STATUS_LABEL, aInput, monthLabel, pct } from './ui/analyticalStyles';
@@ -64,6 +66,7 @@ const cell = `${aInput} px-2.5 py-1.5 text-right tabular-nums`;
  * numérica: las columnas se reparten hacia la derecha y las filas hacia abajo.
  */
 export const CaptureCard = ({ item, month, onSaved }: Props) => {
+  const navigate = useNavigate();
   const [form, setForm] = useState<LevelForm[]>(() => toForm(item));
   const [baseline, setBaseline] = useState<LevelForm[]>(() => toForm(item));
   const [reason, setReason] = useState('');
@@ -269,6 +272,7 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
         </div>
       )}
       {!dirty && <AlertList item={item} />}
+      {!dirty && <FollowupChips followups={item.followups} onOpen={(id) => navigate(`/analytical/followups?id=${id}`)} />}
     </article>
   );
 };

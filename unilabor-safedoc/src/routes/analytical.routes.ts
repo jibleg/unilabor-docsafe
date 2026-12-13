@@ -27,11 +27,27 @@ import {
   saveCaptureController,
 } from '../controllers/analytical/capture.controller';
 import {
+  addActionController,
+  addAttachmentController,
+  closeFollowupController,
+  getFollowupController,
+  getTrendSettingsController,
+  listFollowupsController,
+  returnFollowupController,
+  submitFollowupController,
+  updateActionController,
+  updateFollowupController,
+  updateTrendSettingsController,
+  viewAttachmentController,
+  voidAttachmentController,
+} from '../controllers/analytical/followup.controller';
+import {
   createWestgardPolicyController,
   listWestgardPoliciesController,
   updateWestgardPolicyController,
 } from '../controllers/analytical/westgard.controller';
 import { requirePermission, verifyToken } from '../middlewares/auth.middleware';
+import { uploadAnalyticalEvidence } from '../middlewares/upload.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
   createAnalyteSchema,
@@ -99,5 +115,21 @@ router.get('/capture/branches', CAPTURE, listCaptureBranchesController);
 router.get('/capture', CAPTURE, getCaptureSheetController);
 router.put('/capture/:id/:month', CAPTURE, validate(saveCaptureSchema), saveCaptureController);
 router.get('/results', READ, getMonthResultsController);
+
+// Seguimiento de alertas (etapa 4). El permiso fino (quimico asignado / revisor)
+// lo valida el servicio sobre cada seguimiento.
+router.get('/trend-settings', READ, getTrendSettingsController);
+router.put('/trend-settings', MANAGE, updateTrendSettingsController);
+router.get('/followups', READ, listFollowupsController);
+router.get('/followups/:id', READ, getFollowupController);
+router.patch('/followups/:id', READ, updateFollowupController);
+router.post('/followups/:id/submit', READ, submitFollowupController);
+router.post('/followups/:id/return', READ, returnFollowupController);
+router.post('/followups/:id/close', READ, closeFollowupController);
+router.post('/followups/:id/actions', READ, addActionController);
+router.patch('/followups/:id/actions/:childId', READ, updateActionController);
+router.post('/followups/:id/attachments', READ, uploadAnalyticalEvidence.single('file'), addAttachmentController);
+router.get('/followups/:id/attachments/:childId', READ, viewAttachmentController);
+router.post('/followups/:id/attachments/:childId/void', READ, voidAttachmentController);
 
 export default router;

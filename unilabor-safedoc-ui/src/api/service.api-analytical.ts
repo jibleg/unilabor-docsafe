@@ -210,12 +210,24 @@ export interface WestgardRule {
   r: number;
 }
 
+export type AlertCode = 'LEVEL_OUT' | 'SIGMA_BELOW_4' | 'LEVEL_SIGMA_BELOW_4' | 'RULE_CHANGED' | 'TREND';
+export type IndexCode = 'ICV' | 'IS' | 'IET';
+
+export interface TrendDetail {
+  indices: IndexCode[];
+  months: string[];
+  values: Partial<Record<IndexCode, number[]>>;
+  threshold: number;
+}
+
 export interface PerformanceAlert {
-  code: 'LEVEL_OUT' | 'SIGMA_BELOW_4' | 'LEVEL_SIGMA_BELOW_4' | 'RULE_CHANGED';
+  code: AlertCode;
   level: number | null;
   message: string;
   /** Regla que le tocaría al nivel por sí solo (sigma < 4). */
   westgard?: WestgardRule;
+  /** Índices y meses que forman la tendencia. */
+  trend?: TrendDetail;
 }
 
 /** Regla del mes: se configura en el control diario desde `applies_from`. */
@@ -272,6 +284,7 @@ export interface SheetItem {
   performance: AnalytePerformance | null;
   control: ControlRuleContext | null;
   warnings: string[];
+  followups: FollowupBrief[];
 }
 
 export interface LevelCapturePayload {
@@ -346,3 +359,218 @@ export const updateWestgardPolicy = async (
   id: number,
   payload: Partial<Pick<WestgardPolicyPayload, 'document_code' | 'document_version' | 'notes'>>,
 ): Promise<WestgardPolicy> => (await api.patch(`${BASE}/westgard-policies/${id}`, payload)).data?.policy;
+
+// Seguimiento de alertas (etapa 4) -------------------------------------------
+
+export type FollowupKind = 'NONCONFORMITY' | 'REVIEW';
+export type FollowupStatus = 'OPEN' | 'SUBMITTED' | 'CLOSED' | 'VOIDED';
+export type PatientImpact = 'NONE' | 'NOT_SIGNIFICANT' | 'SIGNIFICANT';
+export type ActionType = 'CORRECTION' | 'CORRECTIVE' | 'PREVENTIVE';
+export type AttachmentCategory = 'ANA_REG_062' | 'SGC_REG_006' | 'OTHER';
+
+export interface FollowupBrief {
+  id: number;
+  alert_code: AlertCode;
+  level: number | null;
+  kind: FollowupKind;
+  status: Exclude<FollowupStatus, 'VOIDED'>;
+}
+
+export interface FollowupListItem {
+  id: number;
+  branch_analyte_id: number;
+  branch_id: number;
+  branch_name: string;
+  analyte_name: string;
+  area_name: string;
+  period_month: string;
+  alert_code: AlertCode;
+  level: number | null;
+  kind: FollowupKind;
+  status: FollowupStatus;
+  alert_message: string;
+  open_actions: number;
+  updated_at: string;
+}
+
+export interface FollowupAction {
+  id: number;
+  action_type: ActionType;
+  description: string;
+  responsible: string;
+  due_date: string;
+  done_on: string | null;
+  cancelled_at: string | null;
+  cancel_reason: string | null;
+  created_by_name: string | null;
+}
+
+export interface FollowupAttachment {
+  id: number;
+  category: AttachmentCategory;
+  title: string;
+  original_name: string;
+  mime_type: string;
+  size_bytes: number;
+  uploaded_by_name: string | null;
+  uploaded_at: string;
+  voided_at: string | null;
+  void_reason: string | null;
+}
+
+export interface FollowupEvent {
+  id: number;
+  event: string;
+  note: string | null;
+  user_name: string | null;
+  created_at: string;
+}
+
+export interface FollowupDetail extends FollowupListItem {
+  alert_detail: { westgard?: WestgardRule; trend?: TrendDetail } | null;
+  analyst_comment: string | null;
+  patient_impact: PatientImpact | null;
+  impact_assessment: string | null;
+  cause: string | null;
+  reg062_folio: string | null;
+  reg006_folio: string | null;
+  submitted_by_name: string | null;
+  submitted_at: string | null;
+  review_note: string | null;
+  effective: boolean | null;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  void_reason: string | null;
+  analysts: string[];
+  actions: FollowupAction[];
+  attachments: FollowupAttachment[];
+  events: FollowupEvent[];
+  can_edit: boolean;
+  can_review: boolean;
+}
+
+export interface FollowupFilters {
+  branch_id?: number;
+  status?: FollowupStatus;
+  kind?: FollowupKind;
+  month_from?: string;
+  month_to?: string;
+}
+
+export interface FollowupPayload {
+  analyst_comment?: string | null;
+  patient_impact?: PatientImpact | null;
+  impact_assessment?: string | null;
+  cause?: string | null;
+  reg062_folio?: string | null;
+  reg006_folio?: string | null;
+}
+
+export interface ActionPayload {
+  action_type: ActionType;
+  description: string;
+  responsible: string;
+  due_date: string;
+}
+
+export interface TrendSettings {
+  index_threshold: number;
+  consecutive_months: number;
+  updated_at?: string;
+  updated_by_name?: string | null;
+}
+
+export const FOLLOWUP_STATUS_LABELS: Record<FollowupStatus, string> = {
+  OPEN: 'Pendiente',
+  SUBMITTED: 'En revisión',
+  CLOSED: 'Cerrado',
+  VOIDED: 'Anulado',
+};
+
+export const FOLLOWUP_KIND_LABELS: Record<FollowupKind, string> = {
+  NONCONFORMITY: 'Incumplimiento',
+  REVIEW: 'Revisión',
+};
+
+export const ALERT_CODE_LABELS: Record<AlertCode, string> = {
+  LEVEL_OUT: 'Nivel fuera de criterio',
+  LEVEL_SIGMA_BELOW_4: 'Nivel con sigma < 4',
+  SIGMA_BELOW_4: 'Sigma < 4',
+  RULE_CHANGED: 'Cambio de regla',
+  TREND: 'Tendencia',
+};
+
+export const PATIENT_IMPACT_LABELS: Record<PatientImpact, string> = {
+  NONE: 'Sin impacto',
+  NOT_SIGNIFICANT: 'Impacto no significativo',
+  SIGNIFICANT: 'Impacto clínicamente significativo',
+};
+
+export const ACTION_TYPE_LABELS: Record<ActionType, string> = {
+  CORRECTION: 'Corrección',
+  CORRECTIVE: 'Acción correctiva',
+  PREVENTIVE: 'Acción preventiva',
+};
+
+export const ATTACHMENT_CATEGORY_LABELS: Record<AttachmentCategory, string> = {
+  ANA_REG_062: 'ANA-REG-062 · Impacto clínico',
+  SGC_REG_006: 'SGC-REG-006 · No conformidad',
+  OTHER: 'Otra evidencia',
+};
+
+const followupOf = (data: unknown) => (data as { followup: FollowupDetail }).followup;
+
+export const listFollowups = async (filters: FollowupFilters): Promise<FollowupListItem[]> =>
+  (await api.get(`${BASE}/followups`, { params: filters })).data?.followups ?? [];
+
+export const getFollowup = async (id: number): Promise<FollowupDetail> =>
+  followupOf((await api.get(`${BASE}/followups/${id}`)).data);
+
+export const updateFollowup = async (id: number, payload: FollowupPayload): Promise<FollowupDetail> =>
+  followupOf((await api.patch(`${BASE}/followups/${id}`, payload)).data);
+
+export const submitFollowup = async (id: number): Promise<FollowupDetail> =>
+  followupOf((await api.post(`${BASE}/followups/${id}/submit`)).data);
+
+export const returnFollowup = async (id: number, note: string): Promise<FollowupDetail> =>
+  followupOf((await api.post(`${BASE}/followups/${id}/return`, { note })).data);
+
+export const closeFollowup = async (id: number, note: string, effective: boolean | null): Promise<FollowupDetail> =>
+  followupOf((await api.post(`${BASE}/followups/${id}/close`, { note, effective })).data);
+
+export const addFollowupAction = async (id: number, payload: ActionPayload): Promise<FollowupDetail> =>
+  followupOf((await api.post(`${BASE}/followups/${id}/actions`, payload)).data);
+
+export const updateFollowupAction = async (
+  id: number,
+  actionId: number,
+  payload: Partial<ActionPayload> & { done_on?: string | null; cancel_reason?: string | null },
+): Promise<FollowupDetail> => followupOf((await api.patch(`${BASE}/followups/${id}/actions/${actionId}`, payload)).data);
+
+export const uploadFollowupAttachment = async (
+  id: number,
+  file: File,
+  category: AttachmentCategory,
+  title: string,
+): Promise<FollowupDetail> => {
+  const form = new FormData();
+  form.append('category', category);
+  form.append('title', title);
+  form.append('file', file);
+  return followupOf((await api.post(`${BASE}/followups/${id}/attachments`, form)).data);
+};
+
+export const voidFollowupAttachment = async (id: number, attachmentId: number, reason: string): Promise<FollowupDetail> =>
+  followupOf((await api.post(`${BASE}/followups/${id}/attachments/${attachmentId}/void`, { reason })).data);
+
+/** URL local (blob) del adjunto para verlo en otra pestaña. */
+export const getFollowupAttachmentUrl = async (id: number, attachmentId: number): Promise<string> => {
+  const response = await api.get(`${BASE}/followups/${id}/attachments/${attachmentId}`, { responseType: 'blob' });
+  return URL.createObjectURL(response.data as Blob);
+};
+
+export const getTrendSettings = async (): Promise<TrendSettings> =>
+  (await api.get(`${BASE}/trend-settings`)).data?.settings;
+
+export const updateTrendSettings = async (payload: TrendSettings): Promise<TrendSettings> =>
+  (await api.put(`${BASE}/trend-settings`, payload)).data?.settings;
