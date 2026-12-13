@@ -1,6 +1,7 @@
 import { ClipboardPaste, Save } from 'lucide-react';
 import { useState, type ClipboardEvent } from 'react';
 import {
+  CAPTURE_MEAN_SOURCES,
   MEAN_SOURCE_LABELS,
   saveCapture,
   type LevelCapturePayload,
@@ -106,6 +107,9 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
         return notifyError(`Nivel ${index + 1}: capture CV, media y media del grupo con números válidos.`);
       }
       const groupN = parse(row.group_n);
+      if (row.mean_source === 'PEER_MONTH' && groupN === null) {
+        return notifyError(`Nivel ${index + 1}: con grupo par mensual indique el número de datos del grupo (n).`);
+      }
       levels.push({
         level: index + 1,
         cv,
@@ -202,8 +206,8 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
                     aria-label={`Origen de la media nivel ${index + 1}`}
                     onChange={(e) => set(index, 'mean_source', e.target.value)}
                   >
-                    {Object.entries(MEAN_SOURCE_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
+                    {CAPTURE_MEAN_SOURCES.concat(row.mean_source === 'PEER_UNRECORDED' ? ['PEER_UNRECORDED'] : []).map((value) => (
+                      <option key={value} value={value}>{MEAN_SOURCE_LABELS[value]}</option>
                     ))}
                   </select>
                 </td>
@@ -213,6 +217,8 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
                     inputMode="numeric"
                     value={row.group_n}
                     disabled={!item.limit}
+                    placeholder={row.mean_source === 'PEER_MONTH' ? 'Oblig.' : undefined}
+                    aria-required={row.mean_source === 'PEER_MONTH'}
                     aria-label={`n del grupo nivel ${index + 1}`}
                     onChange={(e) => set(index, 'group_n', e.target.value)}
                     onPaste={(e) => onPaste(e, index, 'group_n')}

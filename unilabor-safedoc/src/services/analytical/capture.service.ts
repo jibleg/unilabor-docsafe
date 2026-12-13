@@ -239,7 +239,7 @@ export const buildSheetItem = (base: BaseRow, ctx: SheetContext): SheetItem => {
   for (const level of levels) {
     if (level.mean_source === 'PEER_MONTH' && level.group_n !== null && level.group_n < MIN_PEER_GROUP_N) {
       warnings.push(
-        `Nivel ${level.level}: el grupo par mensual tiene ${level.group_n} datos (menos de ${MIN_PEER_GROUP_N}); el ANA-PRC-003 indica usar la media par acumulada.`,
+        `Nivel ${level.level}: el grupo par mensual tiene ${level.group_n} datos (menos de ${MIN_PEER_GROUP_N}); corresponde la media par acumulada de 6 meses (ANA-PRC-003).`,
       );
     }
   }
@@ -346,6 +346,10 @@ const upsertLevel = async (
     [branchAnalyteId, monthDate, level.level],
   );
   const next = levelValues(level);
+  // El origen «no registrado» solo existe en el historico importado: se conserva, no se asigna.
+  if (next.mean_source === 'PEER_UNRECORDED' && existing[0]?.mean_source !== 'PEER_UNRECORDED') {
+    invalid(`Nivel ${level.level}: elija de donde salio la media del grupo.`);
+  }
   const snapshot = [limit.limit_id, limit.source_name, limit.allowable_cv, limit.allowable_bias, limit.allowable_te, policyId];
 
   if (!existing.length) {

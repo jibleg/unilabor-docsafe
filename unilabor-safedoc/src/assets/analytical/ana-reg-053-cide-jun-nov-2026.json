@@ -1,0 +1,879 @@
+{
+ "description": "ANA-REG-053 Registro de indicadores de desempeño analítico CIDE Corregido (Química Clínica, jun-nov 2026). Datos por nivel tal como están en el Excel; lo demás lo recalcula el sistema.",
+ "source_file": "ANA-REG-053 Registro de indicadores de desempeño analítico CIDE Corregido.xlsx",
+ "branch_name": "UNILABOR CIDE",
+ "area_name": "Química Clínica",
+ "level_count": 2,
+ "limits_valid_from": "2026-06",
+ "analytes": [
+  {
+   "excel_name": "GLUCOSA",
+   "name": "Glucosa",
+   "excel_source": "EFML VB Mínima",
+   "source": "EFLM VB Mínima",
+   "allowable_cv": 3.5,
+   "allowable_bias": 3.5,
+   "allowable_te": 9.3
+  },
+  {
+   "excel_name": "UREA",
+   "name": "Urea",
+   "excel_source": "EFML VB Mínima",
+   "source": "EFLM VB Mínima",
+   "allowable_cv": 9.8,
+   "allowable_bias": 9.1,
+   "allowable_te": 25.3
+  },
+  {
+   "excel_name": "CREATININA",
+   "name": "Creatinina",
+   "excel_source": "CLIA",
+   "source": "CLIA 2024",
+   "allowable_cv": 3.75,
+   "allowable_bias": 7.5,
+   "allowable_te": 15
+  },
+  {
+   "excel_name": "ÁCIDO ÚRICO",
+   "name": "Ácido úrico",
+   "excel_source": "EFML VB Deseable",
+   "source": "EFLM VB Deseable",
+   "allowable_cv": 4.2,
+   "allowable_bias": 5.6,
+   "allowable_te": 12.5
+  },
+  {
+   "excel_name": "COLESTEROL",
+   "name": "Colesterol",
+   "excel_source": "EFML VB Deseable",
+   "source": "EFLM VB Deseable",
+   "allowable_cv": 2.7,
+   "allowable_bias": 4.2,
+   "allowable_te": 8.6
+  },
+  {
+   "excel_name": "COLESTEROL HDL",
+   "name": "Colesterol HDL",
+   "excel_source": "EFML VB Mínima",
+   "source": "EFLM VB Mínima",
+   "allowable_cv": 4.3,
+   "allowable_bias": 8.8,
+   "allowable_te": 15.9
+  },
+  {
+   "excel_name": "TRIGLICERIDOS",
+   "name": "Triglicéridos",
+   "excel_source": "EFML VB Deseable",
+   "source": "EFLM VB Deseable",
+   "allowable_cv": 9.9,
+   "allowable_bias": 10.1,
+   "allowable_te": 26.5
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-06",
+   "excel_sheet": "JUNIO 2026 CIDE",
+   "levels": [
+    {
+     "analyte": "GLUCOSA",
+     "level": 1,
+     "cv": 1.36,
+     "mean": 80.12,
+     "group_mean": 78.66
+    },
+    {
+     "analyte": "GLUCOSA",
+     "level": 2,
+     "cv": 1.09,
+     "mean": 285.04,
+     "group_mean": 285
+    },
+    {
+     "analyte": "UREA",
+     "level": 1,
+     "cv": 2.47,
+     "mean": 15.41,
+     "group_mean": 15.38
+    },
+    {
+     "analyte": "UREA",
+     "level": 2,
+     "cv": 1.43,
+     "mean": 46.88,
+     "group_mean": 47.22
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 1,
+     "cv": 2.73,
+     "mean": 2.06,
+     "group_mean": 2.09
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 2,
+     "cv": 2.46,
+     "mean": 5.75,
+     "group_mean": 5.87
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 1,
+     "cv": 1.23,
+     "mean": 4.49,
+     "group_mean": 4.53
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 2,
+     "cv": 1.04,
+     "mean": 9.75,
+     "group_mean": 9.85
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 1,
+     "cv": 1.67,
+     "mean": 243.23,
+     "group_mean": 241.54
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 2,
+     "cv": 1.78,
+     "mean": 97.63,
+     "group_mean": 97.49
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 1,
+     "cv": 2.53,
+     "mean": 94.43,
+     "group_mean": 93.29
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 2,
+     "cv": 2.89,
+     "mean": 28.2,
+     "group_mean": 28.35
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 1,
+     "cv": 2.21,
+     "mean": 155,
+     "group_mean": 156.21
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 2,
+     "cv": 1.81,
+     "mean": 76.01,
+     "group_mean": 77.57
+    }
+   ],
+   "recorded": {
+    "GLUCOSA": {
+     "sigma": 6.4812,
+     "rules": "13S"
+    },
+    "UREA": {
+     "sigma": 12.2749,
+     "rules": "13S"
+    },
+    "CREATININA": {
+     "sigma": 5.0928,
+     "rules": "13S / 22S / R4S"
+    },
+    "ÁCIDO ÚRICO": {
+     "sigma": 10.1395,
+     "rules": "13S"
+    },
+    "COLESTEROL": {
+     "sigma": 4.6903,
+     "rules": "13S / 22S / R4S / 41S"
+    },
+    "COLESTEROL HDL": {
+     "sigma": 5.5076,
+     "rules": "13S / 22S / R4S"
+    },
+    "TRIGLICERIDOS": {
+     "sigma": 12.3649,
+     "rules": "13S"
+    }
+   }
+  },
+  {
+   "month": "2026-07",
+   "excel_sheet": "JULIO 2026 CIDE",
+   "levels": [
+    {
+     "analyte": "GLUCOSA",
+     "level": 1,
+     "cv": 1.94,
+     "mean": 80.39,
+     "group_mean": 81.39
+    },
+    {
+     "analyte": "GLUCOSA",
+     "level": 2,
+     "cv": 1.28,
+     "mean": 285.39,
+     "group_mean": 287.82
+    },
+    {
+     "analyte": "UREA",
+     "level": 1,
+     "cv": 2.58,
+     "mean": 15.41,
+     "group_mean": 15.43
+    },
+    {
+     "analyte": "UREA",
+     "level": 2,
+     "cv": 1.76,
+     "mean": 46.62,
+     "group_mean": 47.1
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 1,
+     "cv": 2.75,
+     "mean": 2.05,
+     "group_mean": 2.1
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 2,
+     "cv": 2.58,
+     "mean": 5.75,
+     "group_mean": 5.88
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 1,
+     "cv": 0.96,
+     "mean": 4.51,
+     "group_mean": 4.52
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 2,
+     "cv": 0.66,
+     "mean": 9.77,
+     "group_mean": 9.85
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 1,
+     "cv": 1.16,
+     "mean": 242.74,
+     "group_mean": 241.54
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 2,
+     "cv": 2.06,
+     "mean": 98.47,
+     "group_mean": 97.44
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 1,
+     "cv": 1.63,
+     "mean": 94.62,
+     "group_mean": 93.71
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 2,
+     "cv": 2.28,
+     "mean": 28.43,
+     "group_mean": 28.34
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 1,
+     "cv": 1.34,
+     "mean": 153.81,
+     "group_mean": 155.15
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 2,
+     "cv": 2.53,
+     "mean": 76.31,
+     "group_mean": 77.12
+    }
+   ],
+   "recorded": {
+    "GLUCOSA": {
+     "sigma": 5.0173,
+     "rules": "13S / 22S / R4S"
+    },
+    "UREA": {
+     "sigma": 11.1274,
+     "rules": "13S"
+    },
+    "CREATININA": {
+     "sigma": 4.764,
+     "rules": "13S / 22S / R4S"
+    },
+    "ÁCIDO ÚRICO": {
+     "sigma": 14.4515,
+     "rules": "13S"
+    },
+    "COLESTEROL": {
+     "sigma": 4.6504,
+     "rules": "13S / 22S / R4S"
+    },
+    "COLESTEROL HDL": {
+     "sigma": 7.6584,
+     "rules": "13S"
+    },
+    "TRIGLICERIDOS": {
+     "sigma": 12.6152,
+     "rules": "13S"
+    }
+   }
+  },
+  {
+   "month": "2026-08",
+   "excel_sheet": "AGOSTO 2026 CIDE",
+   "levels": [
+    {
+     "analyte": "GLUCOSA",
+     "level": 1,
+     "cv": 1.43,
+     "mean": 80.53,
+     "group_mean": 80.95
+    },
+    {
+     "analyte": "GLUCOSA",
+     "level": 2,
+     "cv": 1.25,
+     "mean": 282.29,
+     "group_mean": 290.77
+    },
+    {
+     "analyte": "UREA",
+     "level": 1,
+     "cv": 2.46,
+     "mean": 15.54,
+     "group_mean": 15.38
+    },
+    {
+     "analyte": "UREA",
+     "level": 2,
+     "cv": 2.02,
+     "mean": 46.9,
+     "group_mean": 47.3
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 1,
+     "cv": 2.83,
+     "mean": 2.06,
+     "group_mean": 2.11
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 2,
+     "cv": 2.11,
+     "mean": 5.77,
+     "group_mean": 5.91
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 1,
+     "cv": 0.7,
+     "mean": 4.54,
+     "group_mean": 4.53
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 2,
+     "cv": 0.6,
+     "mean": 9.73,
+     "group_mean": 9.87
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 1,
+     "cv": 1.29,
+     "mean": 243.57,
+     "group_mean": 242.58
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 2,
+     "cv": 2.04,
+     "mean": 97.75,
+     "group_mean": 97.97
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 1,
+     "cv": 1.37,
+     "mean": 92.29,
+     "group_mean": 94.02
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 2,
+     "cv": 2.17,
+     "mean": 28.62,
+     "group_mean": 28.42
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 1,
+     "cv": 1.03,
+     "mean": 155.28,
+     "group_mean": 155.64
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 2,
+     "cv": 1.36,
+     "mean": 77.13,
+     "group_mean": 77.51
+    }
+   ],
+   "recorded": {
+    "GLUCOSA": {
+     "sigma": 5.3651,
+     "rules": "13S / 22S / R4S"
+    },
+    "UREA": {
+     "sigma": 10.8194,
+     "rules": "13S"
+    },
+    "CREATININA": {
+     "sigma": 5.0602,
+     "rules": "13S / 22S / R4S"
+    },
+    "ÁCIDO ÚRICO": {
+     "sigma": 17.6171,
+     "rules": "13S"
+    },
+    "COLESTEROL": {
+     "sigma": 4.846,
+     "rules": "13S / 22S / R4S"
+    },
+    "COLESTEROL HDL": {
+     "sigma": 7.9944,
+     "rules": "13S"
+    },
+    "TRIGLICERIDOS": {
+     "sigma": 21.6496,
+     "rules": "13S"
+    }
+   }
+  },
+  {
+   "month": "2026-09",
+   "excel_sheet": "SEPTIEMBRE 2026 CIDE",
+   "levels": [
+    {
+     "analyte": "GLUCOSA",
+     "level": 1,
+     "cv": 1.24,
+     "mean": 80.6,
+     "group_mean": 81.49
+    },
+    {
+     "analyte": "GLUCOSA",
+     "level": 2,
+     "cv": 1.22,
+     "mean": 281.52,
+     "group_mean": 290.46
+    },
+    {
+     "analyte": "UREA",
+     "level": 1,
+     "cv": 2.98,
+     "mean": 15.53,
+     "group_mean": 15.38
+    },
+    {
+     "analyte": "UREA",
+     "level": 2,
+     "cv": 2.36,
+     "mean": 47.26,
+     "group_mean": 47.3
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 1,
+     "cv": 2.66,
+     "mean": 2.08,
+     "group_mean": 2.11
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 2,
+     "cv": 1.89,
+     "mean": 5.89,
+     "group_mean": 5.91
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 1,
+     "cv": 1.6,
+     "mean": 4.55,
+     "group_mean": 4.53
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 2,
+     "cv": 0.63,
+     "mean": 9.78,
+     "group_mean": 9.87
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 1,
+     "cv": 0.93,
+     "mean": 245.86,
+     "group_mean": 242.58
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 2,
+     "cv": 1.14,
+     "mean": 99.19,
+     "group_mean": 97.97
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 1,
+     "cv": 1.18,
+     "mean": 97.88,
+     "group_mean": 94.02
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 2,
+     "cv": 2.74,
+     "mean": 28.89,
+     "group_mean": 28.42
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 1,
+     "cv": 0.97,
+     "mean": 156.69,
+     "group_mean": 155.64
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 2,
+     "cv": 0.84,
+     "mean": 77.09,
+     "group_mean": 77.51
+    }
+   ],
+   "recorded": {
+    "GLUCOSA": {
+     "sigma": 5.6833,
+     "rules": "13S"
+    },
+    "UREA": {
+     "sigma": 9.1549,
+     "rules": "13S"
+    },
+    "CREATININA": {
+     "sigma": 6.0531,
+     "rules": "13S"
+    },
+    "ÁCIDO ÚRICO": {
+     "sigma": 9.6912,
+     "rules": "13S"
+    },
+    "COLESTEROL": {
+     "sigma": 7.0173,
+     "rules": "13S"
+    },
+    "COLESTEROL HDL": {
+     "sigma": 6.0537,
+     "rules": "13S"
+    },
+    "TRIGLICERIDOS": {
+     "sigma": 28.5322,
+     "rules": "13S"
+    }
+   }
+  },
+  {
+   "month": "2026-10",
+   "excel_sheet": "OCTUBRE 2026 CIDE",
+   "levels": [
+    {
+     "analyte": "GLUCOSA",
+     "level": 1,
+     "cv": 1.37,
+     "mean": 80.38,
+     "group_mean": 81.49
+    },
+    {
+     "analyte": "GLUCOSA",
+     "level": 2,
+     "cv": 1.15,
+     "mean": 280.56,
+     "group_mean": 290.46
+    },
+    {
+     "analyte": "UREA",
+     "level": 1,
+     "cv": 3.44,
+     "mean": 15.43,
+     "group_mean": 15.38
+    },
+    {
+     "analyte": "UREA",
+     "level": 2,
+     "cv": 2.19,
+     "mean": 46.44,
+     "group_mean": 47.3
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 1,
+     "cv": 2.26,
+     "mean": 2.06,
+     "group_mean": 2.11
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 2,
+     "cv": 1.61,
+     "mean": 5.8,
+     "group_mean": 5.91
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 1,
+     "cv": 1.69,
+     "mean": 4.53,
+     "group_mean": 4.53
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 2,
+     "cv": 1.03,
+     "mean": 9.77,
+     "group_mean": 9.87
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 1,
+     "cv": 0.71,
+     "mean": 243.59,
+     "group_mean": 242.58
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 2,
+     "cv": 1.09,
+     "mean": 98.1,
+     "group_mean": 97.97
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 1,
+     "cv": 2.36,
+     "mean": 96.38,
+     "group_mean": 94.02
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 2,
+     "cv": 4.11,
+     "mean": 28.76,
+     "group_mean": 28.42
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 1,
+     "cv": 1.26,
+     "mean": 157.35,
+     "group_mean": 155.64
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 2,
+     "cv": 1.12,
+     "mean": 77.19,
+     "group_mean": 77.46
+    }
+   ],
+   "recorded": {
+    "GLUCOSA": {
+     "sigma": 5.3009,
+     "rules": "13S / 22S / R4S"
+    },
+    "UREA": {
+     "sigma": 8.321,
+     "rules": "13S"
+    },
+    "CREATININA": {
+     "sigma": 6.5589,
+     "rules": "13S"
+    },
+    "ÁCIDO ÚRICO": {
+     "sigma": 8.4201,
+     "rules": "13S"
+    },
+    "COLESTEROL": {
+     "sigma": 9.0136,
+     "rules": "13S"
+    },
+    "COLESTEROL HDL": {
+     "sigma": 4.1578,
+     "rules": "13S / 22S / R4S / 81s"
+    },
+    "TRIGLICERIDOS": {
+     "sigma": 21.5467,
+     "rules": "13S"
+    }
+   }
+  },
+  {
+   "month": "2026-11",
+   "excel_sheet": "NOVIEMBRE 2026 CIDE",
+   "levels": [
+    {
+     "analyte": "GLUCOSA",
+     "level": 1,
+     "cv": 1.45,
+     "mean": 80.3,
+     "group_mean": 81.59
+    },
+    {
+     "analyte": "GLUCOSA",
+     "level": 2,
+     "cv": 0.79,
+     "mean": 281.23,
+     "group_mean": 287.61
+    },
+    {
+     "analyte": "UREA",
+     "level": 1,
+     "cv": 3.48,
+     "mean": 15.39,
+     "group_mean": 15.39
+    },
+    {
+     "analyte": "UREA",
+     "level": 2,
+     "cv": 1.97,
+     "mean": 45.63,
+     "group_mean": 46.96
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 1,
+     "cv": 2.4,
+     "mean": 2.06,
+     "group_mean": 2.12
+    },
+    {
+     "analyte": "CREATININA",
+     "level": 2,
+     "cv": 1.83,
+     "mean": 5.81,
+     "group_mean": 5.9
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 1,
+     "cv": 1.66,
+     "mean": 4.54,
+     "group_mean": 4.54
+    },
+    {
+     "analyte": "ÁCIDO ÚRICO",
+     "level": 2,
+     "cv": 1.29,
+     "mean": 9.86,
+     "group_mean": 9.87
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 1,
+     "cv": 0.95,
+     "mean": 242.1,
+     "group_mean": 243.28
+    },
+    {
+     "analyte": "COLESTEROL",
+     "level": 2,
+     "cv": 1.42,
+     "mean": 97.67,
+     "group_mean": 98.43
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 1,
+     "cv": 2.6,
+     "mean": 94.77,
+     "group_mean": 95.02
+    },
+    {
+     "analyte": "COLESTEROL HDL",
+     "level": 2,
+     "cv": 2.8,
+     "mean": 28.77,
+     "group_mean": 28.53
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 1,
+     "cv": 1.13,
+     "mean": 156.4,
+     "group_mean": 155.23
+    },
+    {
+     "analyte": "TRIGLICERIDOS",
+     "level": 2,
+     "cv": 1.19,
+     "mean": 77.69,
+     "group_mean": 77.54
+    }
+   ],
+   "recorded": {
+    "GLUCOSA": {
+     "sigma": 6.3153,
+     "rules": "13S"
+    },
+    "UREA": {
+     "sigma": 8.2391,
+     "rules": "13S"
+    },
+    "CREATININA": {
+     "sigma": 5.9634,
+     "rules": "13S"
+    },
+    "ÁCIDO ÚRICO": {
+     "sigma": 8.3605,
+     "rules": "13S"
+    },
+    "COLESTEROL": {
+     "sigma": 6.585,
+     "rules": "13S"
+    },
+    "COLESTEROL HDL": {
+     "sigma": 5.6542,
+     "rules": "13S / 22S / R4S"
+    },
+    "TRIGLICERIDOS": {
+     "sigma": 22.363,
+     "rules": "13S"
+    }
+   }
+  }
+ ]
+}

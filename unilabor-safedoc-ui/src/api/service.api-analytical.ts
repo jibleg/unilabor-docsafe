@@ -172,15 +172,19 @@ export const setAnalystAssignments = async (userId: string, branchAnalyteIds: nu
 
 // Captura mensual y resultados (etapa 2) -------------------------------------
 
-export type MeanSource = 'PEER_MONTH' | 'PEER_CUMULATIVE' | 'METHOD_MONTH' | 'METHOD_CUMULATIVE';
+export type MeanSource = 'PEER_MONTH' | 'PEER_CUMULATIVE' | 'METHOD_MONTH' | 'METHOD_CUMULATIVE' | 'PEER_UNRECORDED';
 export type Conclusion = 'A' | 'R';
 
 export const MEAN_SOURCE_LABELS: Record<MeanSource, string> = {
   PEER_MONTH: 'Grupo par mensual',
-  PEER_CUMULATIVE: 'Grupo par acumulada',
+  PEER_CUMULATIVE: 'Grupo par acumulada (6 meses)',
   METHOD_MONTH: 'Método mensual',
   METHOD_CUMULATIVE: 'Método acumulada',
+  PEER_UNRECORDED: 'Grupo par (mes o acum. 6 m), no registrado',
 };
+
+/** Orígenes que se pueden elegir al capturar (el «no registrado» solo viene del histórico importado). */
+export const CAPTURE_MEAN_SOURCES: MeanSource[] = ['PEER_MONTH', 'PEER_CUMULATIVE', 'METHOD_MONTH', 'METHOD_CUMULATIVE'];
 
 export interface Indicators {
   cv: number;

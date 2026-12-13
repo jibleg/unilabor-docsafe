@@ -2,7 +2,12 @@ import { z } from 'zod';
 
 /** Validaciones de la captura mensual de indicadores (etapa 2). */
 
-export const MEAN_SOURCES = ['PEER_MONTH', 'PEER_CUMULATIVE', 'METHOD_MONTH', 'METHOD_CUMULATIVE'] as const;
+/**
+ * PEER_UNRECORDED = grupo par del mes o acumulado de 6 meses, sin registro de
+ * cual: solo lo trae el historico importado; la captura no puede asignarlo
+ * (se valida en el servicio contra lo ya guardado).
+ */
+export const MEAN_SOURCES = ['PEER_MONTH', 'PEER_CUMULATIVE', 'METHOD_MONTH', 'METHOD_CUMULATIVE', 'PEER_UNRECORDED'] as const;
 export type MeanSource = (typeof MEAN_SOURCES)[number];
 
 const monthSchema = z
@@ -20,7 +25,8 @@ export const captureParamsSchema = z.object({
   month: monthSchema,
 });
 
-const levelSchema = z.object({
+const levelSchema = z
+  .object({
   level: z.number().int().min(1).max(3),
   cv: z.number().positive('El CV debe ser mayor a 0.').max(1000, 'CV fuera de rango.'),
   mean: z.number().finite(),
@@ -44,7 +50,12 @@ const levelSchema = z.object({
     .nullable()
     .optional()
     .transform((value) => value || null),
-});
+  })
+  // ANA-PRC-003 p. 37: el grupo par mensual solo vale con 100 datos o mas; sin n no se puede verificar.
+  .refine((level) => level.mean_source !== 'PEER_MONTH' || level.group_n !== null, {
+    message: 'Con grupo par mensual indique el numero de datos del grupo (n).',
+    path: ['group_n'],
+  });
 
 export const saveCaptureSchema = z
   .object({
