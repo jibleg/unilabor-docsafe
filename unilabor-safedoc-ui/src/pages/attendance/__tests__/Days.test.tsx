@@ -130,10 +130,11 @@ describe('Dias', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Checada manual' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar' }));
     expect(within(dialog).getByRole('alert')).toHaveTextContent('Indica la hora');
-    fireEvent.change(within(dialog).getByLabelText('Fecha'), { target: { value: '2999-01-01' } });
+    // El campo de fecha no acepta días futuros: lo avisa en el mismo campo.
+    fireEvent.change(within(dialog).getByLabelText('Fecha'), { target: { value: '01/01/2999' } });
+    expect(within(dialog).getByLabelText('Fecha')).toHaveAttribute('aria-description', expect.stringMatching(/No puede ser posterior/));
     fireEvent.change(within(dialog).getByLabelText('Hora'), { target: { value: '08:00' } });
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('futura');
-    fireEvent.change(within(dialog).getByLabelText('Fecha'), { target: { value: '2026-10-10' } });
+    fireEvent.change(within(dialog).getByLabelText('Fecha'), { target: { value: '10/10/2026' } });
     expect(within(dialog).getByRole('alert')).toHaveTextContent('al menos 5');
     fireEvent.change(within(dialog).getByLabelText(/Motivo/), { target: { value: 'Olvido checar' } });
     expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();

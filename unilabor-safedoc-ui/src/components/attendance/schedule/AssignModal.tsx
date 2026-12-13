@@ -17,6 +17,7 @@ import { ShiftForm } from './ShiftForm';
 import { REST, ShiftMultiSelect, type ShiftSelection } from './ShiftMultiSelect';
 import { describeWeekdays, findOverlaps, formatHoursValue, isoWeekday, readableTextColor, totalNetHours } from './scheduleHelpers';
 import { inputClass, labelClass, primaryButton, secondaryButton } from './ui';
+import { DateField } from '../../DateField';
 
 export interface AssignTarget {
   id: number;
@@ -142,11 +143,11 @@ export const AssignModal = ({
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor="assign-start">Desde</label>
-          <input id="assign-start" type="date" min={ATTENDANCE_MIN_DATE} className={inputClass} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          <DateField id="assign-start" min={ATTENDANCE_MIN_DATE} inputClassName={inputClass} value={startDate} onChange={(value) => setStartDate(value)} />
         </div>
         <div>
           <label className={labelClass} htmlFor="assign-end">Hasta</label>
-          <input id="assign-end" type="date" className={inputClass} value={endDate} min={startDate || ATTENDANCE_MIN_DATE} onChange={(e) => setEndDate(e.target.value)} />
+          <DateField id="assign-end" inputClassName={inputClass} value={endDate} min={startDate || ATTENDANCE_MIN_DATE} onChange={(value) => setEndDate(value)} />
           <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{repeat.repeats ? 'Vacío = sin fin' : 'Vacío = solo ese día'}</p>
         </div>
       </div>

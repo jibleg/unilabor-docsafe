@@ -7,6 +7,7 @@ import type {
   HelpdeskLifecycleEvent,
 } from '../../types/models';
 import { SearchableSelect } from '../SearchableSelect';
+import { DateField } from '../DateField';
 
 interface AssetEvidenceEditModalProps {
   document: HelpdeskAssetDocument;
@@ -113,11 +114,11 @@ export const AssetEvidenceEditModal = ({
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
               <label htmlFor="hd-evidence-issued" className={labelClass}>Fecha de emision</label>
-              <input id="hd-evidence-issued" type="date" className={inputClass} value={issuedOn} onChange={(e) => setIssuedOn(e.target.value)} />
+              <DateField id="hd-evidence-issued" inputClassName={inputClass} value={issuedOn} onChange={(value) => setIssuedOn(value)} />
             </div>
             <div>
               <label htmlFor="hd-evidence-expires" className={labelClass}>Vigencia / vence</label>
-              <input id="hd-evidence-expires" type="date" className={inputClass} value={expiresOn} onChange={(e) => setExpiresOn(e.target.value)} />
+              <DateField id="hd-evidence-expires" inputClassName={inputClass} value={expiresOn} onChange={(value) => setExpiresOn(value)} />
             </div>
           </div>
           <p className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.88)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]">

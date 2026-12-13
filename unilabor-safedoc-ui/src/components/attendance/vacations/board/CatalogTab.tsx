@@ -12,6 +12,7 @@ import { SemesterCalendar } from '../SemesterCalendar';
 import { MARK_LABELS, fmtDate } from '../vacationFormat';
 import { PrivilegesQuotasPanel } from './PrivilegesQuotasPanel';
 import { groupCatalogRanges, type CatalogRange } from './catalogRanges';
+import { DateField } from '../../../DateField';
 
 interface CatalogTabProps {
   semester: Semester;
@@ -179,11 +180,11 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className={labelClass} htmlFor="cat-from">Del</label>
-                  <input id="cat-from" type="date" className={inputClass} min={semester.start_date} max={semester.end_date} value={form.day_date} onChange={(event) => setForm({ ...form, day_date: event.target.value })} />
+                  <DateField id="cat-from" inputClassName={inputClass} min={semester.start_date} max={semester.end_date} value={form.day_date} onChange={(value) => setForm({ ...form, day_date: value })} />
                 </div>
                 <div>
                   <label className={labelClass} htmlFor="cat-to">Al (opcional)</label>
-                  <input id="cat-to" type="date" className={inputClass} min={form.day_date || semester.start_date} max={semester.end_date} value={form.end_date} onChange={(event) => setForm({ ...form, end_date: event.target.value })} />
+                  <DateField id="cat-to" inputClassName={inputClass} min={form.day_date || semester.start_date} max={semester.end_date} value={form.end_date} onChange={(value) => setForm({ ...form, end_date: value })} />
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">

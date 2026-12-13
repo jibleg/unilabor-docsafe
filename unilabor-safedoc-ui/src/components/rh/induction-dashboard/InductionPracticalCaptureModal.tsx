@@ -6,6 +6,7 @@ import { getApiErrorMessage } from '../../../api/service.parsers';
 import type { InductionRosterRow } from '../../../types/models';
 import { todayIsoDate } from '../../../utils/inductionDashboard';
 import { notifyError, notifySuccess } from '../../../utils/notify';
+import { DateField } from '../../DateField';
 
 interface InductionPracticalCaptureModalProps {
   row: InductionRosterRow;
@@ -85,12 +86,12 @@ export const InductionPracticalCaptureModal = ({ row, onClose, onDone }: Inducti
             </label>
             <label className="block text-xs font-semibold">
               Fecha de la evaluación
-              <input
-                type="date"
+              <DateField
                 value={capturedAt}
                 max={todayIsoDate()}
-                onChange={(e) => setCapturedAt(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm font-normal focus:border-[var(--color-brand-300)] focus:outline-none"
+                onChange={(value) => setCapturedAt(value)}
+                className="mt-1"
+                inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm font-normal focus:border-[var(--color-brand-300)] focus:outline-none"
               />
             </label>
           </div>

@@ -8,6 +8,7 @@ import { SearchableSelect } from '../../SearchableSelect';
 import { pastDateBounds, todayIso } from '../shared/format';
 import { PERIOD_OPTIONS } from './boardHelpers';
 import { cardClass, ghostButtonClass, inputClass, labelClass } from './boardStyles';
+import { DateField } from '../../DateField';
 
 interface Props {
   query: CommitmentQuery;
@@ -74,11 +75,11 @@ export const CommitmentFilters = ({ query, board, onChange }: Props) => {
           <>
             <label className="block">
               <span className={labelClass}>Desde</span>
-              <input type="date" min={bounds.min} max={bounds.max} value={query.from ?? board?.from ?? ''} onChange={(e) => onChange({ from: e.target.value })} className={`${inputClass} mt-1 !w-auto`} />
+              <DateField min={bounds.min} max={bounds.max} value={query.from ?? board?.from ?? ''} onChange={(value) => onChange({ from: value })} inputClassName={`${inputClass} !w-auto`} className="mt-1" />
             </label>
             <label className="block">
               <span className={labelClass}>Hasta</span>
-              <input type="date" min={bounds.min} max={bounds.max} value={query.to ?? board?.to ?? ''} onChange={(e) => onChange({ to: e.target.value })} className={`${inputClass} mt-1 !w-auto`} />
+              <DateField min={bounds.min} max={bounds.max} value={query.to ?? board?.to ?? ''} onChange={(value) => onChange({ to: value })} inputClassName={`${inputClass} !w-auto`} className="mt-1" />
             </label>
           </>
         ) : null}

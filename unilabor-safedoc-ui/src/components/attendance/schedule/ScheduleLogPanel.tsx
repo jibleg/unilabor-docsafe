@@ -5,6 +5,7 @@ import { listScheduleLog, type ScheduleLogEntry, type SchedulePagination } from 
 import { Pagination } from '../../Pagination';
 import { formatDateTime, pastDateBounds } from '../shared/format';
 import { cardClass, inputClass, labelClass, secondaryButton } from './ui';
+import { DateField } from '../../DateField';
 
 const ACTION_LABEL: Record<string, string> = {
   schedule: 'Programó',
@@ -69,11 +70,11 @@ export const ScheduleLogPanel = ({ refreshKey }: { refreshKey: number }) => {
         </div>
         <div>
           <label className={labelClass} htmlFor="log-from">Desde</label>
-          <input id="log-from" type="date" min={bounds.min} max={bounds.max} className={inputClass} value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} />
+          <DateField id="log-from" min={bounds.min} max={bounds.max} inputClassName={inputClass} value={from} onChange={(value) => { setFrom(value); setPage(1); }} />
         </div>
         <div>
           <label className={labelClass} htmlFor="log-to">Hasta</label>
-          <input id="log-to" type="date" min={bounds.min} max={bounds.max} className={inputClass} value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} />
+          <DateField id="log-to" min={bounds.min} max={bounds.max} inputClassName={inputClass} value={to} onChange={(value) => { setTo(value); setPage(1); }} />
         </div>
         <button type="button" className={secondaryButton} aria-label="Actualizar bitácora" onClick={() => setReloadKey((k) => k + 1)}>
           <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />

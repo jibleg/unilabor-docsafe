@@ -26,6 +26,7 @@ import { IncidentFormModal } from '../../components/attendance/incidents/Inciden
 import { IncidentImportModal } from '../../components/attendance/incidents/IncidentImportModal';
 import { IncidentNotesModal } from '../../components/attendance/incidents/IncidentNotesModal';
 import { IncidentsTable } from '../../components/attendance/incidents/IncidentsTable';
+import { DateField } from '../../components/DateField';
 
 const PAGE_SIZE = 20;
 
@@ -153,11 +154,11 @@ export const AttendanceIncidentsPage = () => {
       <div className={`${cardClass} grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6`}>
         <div>
           <label className={labelClass} htmlFor="f-from">Desde</label>
-          <input id="f-from" type="date" min={ATTENDANCE_MIN_DATE} className={inputClass} value={from} onChange={(event) => setParam({ from: event.target.value })} />
+          <DateField id="f-from" min={ATTENDANCE_MIN_DATE} inputClassName={inputClass} value={from} onChange={(value) => setParam({ from: value })} />
         </div>
         <div>
           <label className={labelClass} htmlFor="f-to">Hasta</label>
-          <input id="f-to" type="date" className={inputClass} value={to} min={from || ATTENDANCE_MIN_DATE} onChange={(event) => setParam({ to: event.target.value })} />
+          <DateField id="f-to" inputClassName={inputClass} value={to} min={from || ATTENDANCE_MIN_DATE} onChange={(value) => setParam({ to: value })} />
         </div>
         <div>
           <label className={labelClass} htmlFor="f-branch">Sucursal</label>

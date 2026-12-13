@@ -16,6 +16,7 @@ import { AllotmentsSection } from './AllotmentsSection';
 import { CollectiveDaysSection } from './CollectiveDaysSection';
 import { HireDateField } from './HireDateField';
 import { PrimaryPositionField } from './PrimaryPositionField';
+import { DateField } from '../../../DateField';
 
 interface EmployeeDrawerProps {
   employeeId: number | null;
@@ -224,7 +225,7 @@ export const EmployeeDrawer = ({ employeeId, semesters, semesterId, today, canMa
         >
           <div>
             <label className={labelClass} htmlFor="privilege-until">Vigente hasta (opcional)</label>
-            <input id="privilege-until" type="date" className={inputClass} value={validUntil} onChange={(event) => setValidUntil(event.target.value)} />
+            <DateField id="privilege-until" inputClassName={inputClass} value={validUntil} onChange={(value) => setValidUntil(value)} />
           </div>
         </ReasonModal>
       ) : null}

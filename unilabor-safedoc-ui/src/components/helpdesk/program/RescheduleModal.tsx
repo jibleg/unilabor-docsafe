@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CalendarClock, Loader2, X } from 'lucide-react';
 import { notifyWarning } from '../../../utils/notify';
 import { formatDateShort } from '../../../utils/maintenanceProgram';
+import { DateField } from '../../DateField';
 
 interface RescheduleModalProps {
   open: boolean;
@@ -53,7 +54,7 @@ export const RescheduleModal = ({ open, code, currentDate, initialDate, saving, 
         </div>
         <label className="mt-4 block text-xs font-semibold text-[var(--unilabor-ink)]">
           Nueva fecha programada
-          <input type="date" value={date} onChange={(event) => setDate(event.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[rgba(0,65,106,0.14)] px-3 text-sm" />
+          <DateField value={date} onChange={(value) => setDate(value)} className="mt-1" inputClassName="h-10 w-full rounded-xl border border-[rgba(0,65,106,0.14)] px-3 text-sm" />
         </label>
         <label className="mt-3 block text-xs font-semibold text-[var(--unilabor-ink)]">
           Justificación (obligatoria)

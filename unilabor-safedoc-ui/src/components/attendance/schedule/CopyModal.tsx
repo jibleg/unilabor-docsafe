@@ -8,6 +8,7 @@ import { ATTENDANCE_MIN_DATE, formatDateShort } from '../shared/format';
 import { ModalShell } from './ModalShell';
 import { inputClass, labelClass, primaryButton, secondaryButton } from './ui';
 import { matchesSearch } from '../../../utils/search';
+import { DateField } from '../../DateField';
 
 interface CopyModalProps {
   weekDate: string;
@@ -125,7 +126,7 @@ export const CopyModal = ({ weekDate, defaultSourceId, onClose, onCopied }: Copy
           </div>
           <div>
             <label className={labelClass} htmlFor="copy-date">Semana (cualquier día)</label>
-            <input id="copy-date" type="date" min={ATTENDANCE_MIN_DATE} className={inputClass} value={sourceDate} onChange={(e) => setSourceDate(e.target.value)} />
+            <DateField id="copy-date" min={ATTENDANCE_MIN_DATE} inputClassName={inputClass} value={sourceDate} onChange={(value) => setSourceDate(value)} />
           </div>
         </div>
 

@@ -18,6 +18,7 @@ import { CompetencyEvaluatorField } from '../components/rh/CompetencyEvaluatorFi
 import { AUTHORIZATION_UI, DICTAMEN_UI, formatDateOnly } from '../utils/competency';
 import { useHasPermission } from '../utils/permissions';
 import type { Employee, RhCompetencyEvaluation, RhCompetencyEvaluationType, RhPosition } from '../types/models';
+import { DateField } from '../components/DateField';
 
 const cardClass = 'rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]';
 const inputClass =
@@ -561,7 +562,7 @@ export const RhCompetencyEvaluationsPage = () => {
               </div>
               <div>
                 <label className={labelClass}>Fecha de evaluación</label>
-                <input type="date" value={createDate} onChange={(event) => setCreateDate(event.target.value)} className={inputClass} />
+                <DateField value={createDate} onChange={(value) => setCreateDate(value)} inputClassName={inputClass} />
               </div>
             </div>
             <div>

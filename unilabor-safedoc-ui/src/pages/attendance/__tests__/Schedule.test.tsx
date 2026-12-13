@@ -121,7 +121,7 @@ describe('Calendario de horarios', () => {
     await ready();
     const dialog = await openAssign();
     fireEvent.click(shiftOption(dialog, /Matutino/));
-    fireEvent.change(within(dialog).getByLabelText('Desde'), { target: { value: '2026-10-14' } });
+    fireEvent.change(within(dialog).getByLabelText('Desde'), { target: { value: '14/10/2026' } });
     fireEvent.click(within(dialog).getByRole('button', { name: /^Programar$/ }));
     await waitFor(() => expect(callsTo('POST', '/attendance/assignments')).toHaveLength(1));
     expect(callsTo('POST', '/attendance/assignments')[0].data).toMatchObject({
@@ -149,7 +149,7 @@ describe('Calendario de horarios', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Editar programación' });
     expect(within(dialog).getByLabelText('Turno')).toHaveValue('116');
     fireEvent.click(within(dialog).getByLabelText('Cambiar vigencia y repetición'));
-    expect(within(dialog).getByLabelText('Desde')).toHaveValue('2026-10-05');
+    expect(within(dialog).getByLabelText('Desde')).toHaveValue('05/10/2026');
     expect(within(dialog).getByLabelText('Hasta')).toHaveValue('');
     expect(within(dialog).getByLabelText('Cada cuántas semanas')).toHaveValue(1);
     respond('PATCH', /assignments\/\d+/, () => { throw httpError(409, { message: 'x', details: [{ employee_id: 3, employee_name: 'Ana', conflicts: [{ date: '2026-10-13', message: 'Se encima' }] }] }); });

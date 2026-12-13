@@ -6,6 +6,7 @@ import { newRoutineDraft, type RoutineDraft } from '../../../utils/maintenancePr
 import type { Employee, HelpdeskCatalogItem, HelpdeskMaintenanceFrequency } from '../../../types/models';
 import { EXECUTOR_LABELS, SERVICE_KIND_OPTIONS } from '../../../utils/maintenanceProgram';
 import { notifyWarning } from '../../../utils/notify';
+import { DateField } from '../../DateField';
 
 /**
  * Editor de una rutina. `mode = 'program'` edita la rutina real del activo
@@ -199,15 +200,15 @@ const RoutineEditorForm = ({ mode, initial, frequencies, suppliers, employees, c
                   </label>
                   <label className={labelClass}>
                     Inicio del programa
-                    <input type="date" value={draft.starts_on} onChange={(e) => patch({ starts_on: e.target.value, next_due_on: draft.next_due_on < e.target.value ? e.target.value : draft.next_due_on })} className={inputClass} />
+                    <DateField value={draft.starts_on} onChange={(value) => patch({ starts_on: value, next_due_on: draft.next_due_on < value ? value : draft.next_due_on })} inputClassName={inputClass} />
                   </label>
                   <label className={labelClass}>
                     Primera / próxima ejecución
-                    <input type="date" value={draft.next_due_on} onChange={(e) => patch({ next_due_on: e.target.value })} className={inputClass} />
+                    <DateField value={draft.next_due_on} onChange={(value) => patch({ next_due_on: value })} inputClassName={inputClass} />
                   </label>
                   <label className={labelClass}>
                     Termina el (opcional)
-                    <input type="date" value={draft.recurrence_end_on ?? ''} onChange={(e) => patch({ recurrence_end_on: e.target.value || null })} className={inputClass} />
+                    <DateField value={draft.recurrence_end_on ?? ''} onChange={(value) => patch({ recurrence_end_on: value || null })} inputClassName={inputClass} />
                   </label>
                   <label className={labelClass}>
                     Máximo de ocurrencias (opcional)

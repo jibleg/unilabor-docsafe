@@ -17,6 +17,7 @@ import { ModalShell } from './ModalShell';
 import { RepeatFields, type RepeatState } from './RepeatFields';
 import { isoWeekday } from './scheduleHelpers';
 import { dangerButton, inputClass, labelClass, primaryButton, secondaryButton } from './ui';
+import { DateField } from '../../DateField';
 
 export interface EditTarget {
   employeeName: string;
@@ -159,11 +160,11 @@ export const EditAssignmentModal = ({ target, shifts, weekdayOrder, onClose, onC
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className={labelClass} htmlFor="edit-start">Desde</label>
-                  <input id="edit-start" type="date" min={ATTENDANCE_MIN_DATE} className={inputClass} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                  <DateField id="edit-start" min={ATTENDANCE_MIN_DATE} inputClassName={inputClass} value={startDate} onChange={(value) => setStartDate(value)} />
                 </div>
                 <div>
                   <label className={labelClass} htmlFor="edit-end">Hasta</label>
-                  <input id="edit-end" type="date" className={inputClass} value={endDate} min={startDate || ATTENDANCE_MIN_DATE} onChange={(e) => setEndDate(e.target.value)} />
+                  <DateField id="edit-end" inputClassName={inputClass} value={endDate} min={startDate || ATTENDANCE_MIN_DATE} onChange={(value) => setEndDate(value)} />
                   <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{repeat.repeats ? 'Vacío = sin fin' : 'Vacío = solo ese día'}</p>
                 </div>
               </div>

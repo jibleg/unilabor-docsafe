@@ -9,6 +9,7 @@ import { cardClass, inputClass, labelClass, primaryButtonClass, secondaryButtonC
 import { WINDOW_LABELS, fmtDate, windowRangeText } from '../vacationFormat';
 import { AccountingPanel } from './AccountingPanel';
 import { DocumentsPanel } from './DocumentsPanel';
+import { DateField } from '../../../DateField';
 
 interface SemestersTabProps {
   semester: Semester;
@@ -89,22 +90,22 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
                 <legend className="px-1 text-[11px] font-semibold text-[var(--color-brand-700)]" title="Las solicitudes que llegan en esta subventana se ordenan por antigüedad">1.ª subventana · antigüedad</legend>
                 <div>
                   <label className={labelClass} htmlFor="win-open">Abre</label>
-                  <input id="win-open" type="date" className={inputClass} value={opens} onChange={(event) => setOpens(event.target.value)} />
+                  <DateField id="win-open" inputClassName={inputClass} value={opens} onChange={(value) => setOpens(value)} />
                 </div>
                 <div>
                   <label className={labelClass} htmlFor="win-close">Cierra</label>
-                  <input id="win-close" type="date" className={inputClass} value={closes} onChange={(event) => setCloses(event.target.value)} />
+                  <DateField id="win-close" inputClassName={inputClass} value={closes} onChange={(value) => setCloses(value)} />
                 </div>
               </fieldset>
               <fieldset className="flex items-end gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] px-3 pb-2 pt-1">
                 <legend className="px-1 text-[11px] font-semibold text-[var(--color-brand-700)]" title="Las solicitudes que llegan en esta subventana se ordenan por fecha de solicitud">2.ª subventana · fecha de solicitud</legend>
                 <div>
                   <label className={labelClass} htmlFor="win2-open">Abre</label>
-                  <input id="win2-open" type="date" className={inputClass} value={opens2} onChange={(event) => setOpens2(event.target.value)} />
+                  <DateField id="win2-open" inputClassName={inputClass} value={opens2} onChange={(value) => setOpens2(value)} />
                 </div>
                 <div>
                   <label className={labelClass} htmlFor="win2-close">Cierra</label>
-                  <input id="win2-close" type="date" className={inputClass} value={closes2} onChange={(event) => setCloses2(event.target.value)} />
+                  <DateField id="win2-close" inputClassName={inputClass} value={closes2} onChange={(value) => setCloses2(value)} />
                 </div>
               </fieldset>
               <div>

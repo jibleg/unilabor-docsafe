@@ -7,6 +7,7 @@ import type { Employee, HelpdeskAssetDocument, HelpdeskCatalogItem, HelpdeskMain
 import { EXECUTOR_LABELS, KIND_LABELS, SOURCE_LABELS, describeDraftInterval, newRoutineDraft, stripDraftKey, todayIso, type RoutineDraft } from '../../../utils/maintenanceProgram';
 import { notifyError, notifyInfo, notifyWarning } from '../../../utils/notify';
 import { RoutineEditorModal } from './RoutineEditorModal';
+import { DateField } from '../../DateField';
 
 interface ProgramVersionModalProps {
   open: boolean;
@@ -205,7 +206,7 @@ export const ProgramVersionModal = ({ open, overview, assetPicker, frequencies, 
             </label>
             <label className={labelClass}>
               Vigente desde
-              <input type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} className={inputClass} />
+              <DateField value={effectiveFrom} onChange={(value) => setEffectiveFrom(value)} inputClassName={inputClass} />
             </label>
             <label className={`${labelClass} sm:col-span-2`}>
               Notas de la fuente

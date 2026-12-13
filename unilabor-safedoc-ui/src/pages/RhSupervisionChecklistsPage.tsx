@@ -31,6 +31,7 @@ import {
 } from '../components/rh/supervision/supervision-ui';
 import type { Employee, RhPosition, SupervisionChecklist, SupervisionChecklistListRow, SupervisionChecklistStatus, SupervisionPendingRow } from '../types/models';
 import { notifyError, notifyInfo, notifySuccess, notifyWarning } from '../utils/notify';
+import { DateField } from '../components/DateField';
 
 type Tab = 'pending' | 'records' | 'signatories';
 const PAGE_SIZE = 20;
@@ -284,7 +285,7 @@ export const RhSupervisionChecklistsPage = () => {
           </div>
           <div>
             <label className={labelClass}>Fecha</label>
-            <input type="date" value={createDate} max={todayIsoDate()} onChange={(e) => setCreateDate(e.target.value)} className={inputClass} />
+            <DateField value={createDate} max={todayIsoDate()} onChange={(value) => setCreateDate(value)} inputClassName={inputClass} />
           </div>
           <div className="flex items-end gap-2">
             <button type="button" onClick={handleCreate} disabled={creating} className={primaryButtonClass}>

@@ -54,6 +54,7 @@ import { hasAnyRole } from '../utils/roles';
 import { usePaginatedList } from '../hooks/usePaginatedList';
 import { Pagination } from '../components/Pagination';
 import { CatalogSelect } from '../components/CatalogSelect';
+import { DateField } from '../components/DateField';
 
 const EMPTY_ASSET_SUMMARY: HelpdeskAssetSummary = {
   assets: 0,
@@ -1341,11 +1342,10 @@ export const HelpdeskAssetsPage = () => {
                   <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                     Fecha de recepción
                   </span>
-                  <input
-                    type="date"
+                  <DateField
                     value={form.received_on}
-                    onChange={(event) => setField('received_on', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    onChange={(value) => setField('received_on', value)}
+                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
                   />
                 </label>
 
@@ -1353,11 +1353,10 @@ export const HelpdeskAssetsPage = () => {
                   <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                     Puesta en servicio
                   </span>
-                  <input
-                    type="date"
+                  <DateField
                     value={form.placed_in_service_on}
-                    onChange={(event) => setField('placed_in_service_on', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    onChange={(value) => setField('placed_in_service_on', value)}
+                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
                   />
                 </label>
 
@@ -1365,11 +1364,10 @@ export const HelpdeskAssetsPage = () => {
                   <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                     Fecha de adquisición
                   </span>
-                  <input
-                    type="date"
+                  <DateField
                     value={form.acquired_on}
-                    onChange={(event) => setField('acquired_on', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    onChange={(value) => setField('acquired_on', value)}
+                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
                   />
                 </label>
 
@@ -1377,11 +1375,10 @@ export const HelpdeskAssetsPage = () => {
                   <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                     Garantía hasta
                   </span>
-                  <input
-                    type="date"
+                  <DateField
                     value={form.warranty_expires_on}
-                    onChange={(event) => setField('warranty_expires_on', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    onChange={(value) => setField('warranty_expires_on', value)}
+                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
                   />
                 </label>
 

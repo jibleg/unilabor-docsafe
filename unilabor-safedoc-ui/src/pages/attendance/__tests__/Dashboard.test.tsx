@@ -48,7 +48,7 @@ describe('Dashboard (Hoy en vivo)', () => {
     await page();
     await screen.findByRole('heading', { name: /Hoy en vivo/ });
     await waitFor(() => expect(callsTo('GET', '/attendance/board/live').length).toBe(1));
-    fireEvent.change(screen.getByLabelText('Fecha'), { target: { value: '2026-09-15' } });
+    fireEvent.change(screen.getByLabelText('Fecha'), { target: { value: '15/09/2026' } });
     await waitFor(() => expect(callsTo('GET', '/attendance/board/live').at(-1)?.params).toEqual({ date: '2026-09-15' }));
     await waitFor(() => expect(screen.getAllByRole('option', { name: /UNILABOR CENTRO/ }).length).toBeGreaterThan(0));
     fireEvent.change(screen.getByLabelText('Sucursal'), { target: { value: '1' } });

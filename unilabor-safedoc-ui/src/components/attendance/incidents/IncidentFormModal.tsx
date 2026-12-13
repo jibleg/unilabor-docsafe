@@ -14,6 +14,7 @@ import { inputClass, labelClass, modalBackdropClass, modalPanelClass, primaryBut
 import { AttachmentPicker } from './AttachmentPicker';
 import { validateIncidentForm } from './incidentFormat';
 import { VacationPreviewBox } from './VacationPreviewBox';
+import { DateField } from '../../DateField';
 
 interface Props {
   types: IncidentType[];
@@ -105,7 +106,7 @@ export const IncidentFormModal = ({ types, onClose, onCreated }: Props) => {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className={labelClass} htmlFor="inc-start">{isHourly ? 'Fecha' : 'Desde'}</label>
-              <input id="inc-start" type="date" min={ATTENDANCE_MIN_DATE} className={inputClass} value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+              <DateField id="inc-start" min={ATTENDANCE_MIN_DATE} inputClassName={inputClass} value={startDate} onChange={(value) => setStartDate(value)} />
             </div>
             {isHourly ? (
               <div>
@@ -115,7 +116,7 @@ export const IncidentFormModal = ({ types, onClose, onCreated }: Props) => {
             ) : (
               <div>
                 <label className={labelClass} htmlFor="inc-end">Hasta</label>
-                <input id="inc-end" type="date" min={startDate || ATTENDANCE_MIN_DATE} className={inputClass} value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+                <DateField id="inc-end" min={startDate || ATTENDANCE_MIN_DATE} inputClassName={inputClass} value={endDate} onChange={(value) => setEndDate(value)} />
               </div>
             )}
           </div>

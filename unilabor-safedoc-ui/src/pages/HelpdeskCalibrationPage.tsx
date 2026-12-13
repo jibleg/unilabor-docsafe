@@ -64,6 +64,7 @@ import {
   type CalibrationRescheduleFormState,
 } from './HelpdeskCalibrationPage.helpers';
 import { matchesSearch } from '../utils/search';
+import { DateField } from '../components/DateField';
 
 const EMPTY_ORG_STRUCTURE: HelpdeskOrgStructure = { units: [], areas: [], users: [] };
 
@@ -869,21 +870,19 @@ export const HelpdeskCalibrationPage = () => {
 
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Inicio</span>
-                  <input
-                    type="date"
+                  <DateField
                     value={form.starts_on}
-                    onChange={(event) => setField('starts_on', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    onChange={(value) => setField('starts_on', value)}
+                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
                   />
                 </label>
 
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Próxima calibración</span>
-                  <input
-                    type="date"
+                  <DateField
                     value={form.next_due_on}
-                    onChange={(event) => setField('next_due_on', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    onChange={(value) => setField('next_due_on', value)}
+                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
                   />
                 </label>
 
@@ -1016,11 +1015,10 @@ export const HelpdeskCalibrationPage = () => {
 
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Próxima calibración / vencimiento del certificado</span>
-                  <input
-                    type="date"
+                  <DateField
                     value={executionForm.calibration_due_on}
-                    onChange={(event) => setExecutionForm((current) => ({ ...current, calibration_due_on: event.target.value }))}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    onChange={(value) => setExecutionForm((current) => ({ ...current, calibration_due_on: value }))}
+                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
                   />
                   <span className="mt-1 block text-[11px] text-[var(--unilabor-neutral)]">
                     Si se captura, define la próxima orden en modo por frecuencia.
@@ -1093,11 +1091,10 @@ export const HelpdeskCalibrationPage = () => {
             <div className="space-y-4 px-5 py-5">
               <label className="block">
                 <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Nueva fecha</span>
-                <input
-                  type="date"
+                <DateField
                   value={rescheduleForm.scheduled_for}
-                  onChange={(event) => setRescheduleForm((current) => ({ ...current, scheduled_for: event.target.value }))}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  onChange={(value) => setRescheduleForm((current) => ({ ...current, scheduled_for: value }))}
+                  inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
                 />
               </label>
               <label className="block">

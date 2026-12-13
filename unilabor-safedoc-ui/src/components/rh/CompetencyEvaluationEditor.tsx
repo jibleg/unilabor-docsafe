@@ -28,6 +28,7 @@ import type {
   RhCompetencyEvaluationItem,
   RhCompetencySection,
 } from '../../types/models';
+import { DateField } from '../DateField';
 
 interface CompetencyEvaluationEditorProps {
   /** Abrir de inmediato el cuadro de autorización (acceso directo desde el listado). */
@@ -413,7 +414,7 @@ const ActionsEditor = ({
             <input value={action.improvement_area} onChange={(event) => patch(index, { improvement_area: event.target.value })} disabled={readOnly} placeholder="Oportunidad de mejora" className={inputClass} />
             <input value={action.required_action} onChange={(event) => patch(index, { required_action: event.target.value })} disabled={readOnly} placeholder="Acción requerida" className={inputClass} />
             <input value={action.responsible ?? ''} onChange={(event) => patch(index, { responsible: event.target.value || null })} disabled={readOnly} placeholder="Responsable" className={inputClass} />
-            <input type="date" value={action.due_date ?? ''} onChange={(event) => patch(index, { due_date: event.target.value || null })} disabled={readOnly} className={inputClass} />
+            <DateField value={action.due_date ?? ''} onChange={(value) => patch(index, { due_date: value || null })} disabled={readOnly} inputClassName={inputClass} />
             <div className="flex items-center gap-2">
               <input value={action.follow_up ?? ''} onChange={(event) => patch(index, { follow_up: event.target.value || null })} disabled={readOnly} placeholder="Seguimiento" className={inputClass} />
               {!readOnly && (

@@ -59,9 +59,9 @@ describe('Compromiso', () => {
   it('rango personalizado: desde/hasta se envian', async () => {
     await page('?period=custom');
     await ready();
-    fireEvent.change(screen.getByLabelText('Desde'), { target: { value: '2026-08-01' } });
+    fireEvent.change(screen.getByLabelText('Desde'), { target: { value: '01/08/2026' } });
     await waitFor(() => expect(last()).toMatchObject({ period: 'custom', from: '2026-08-01' }));
-    fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-08-20' } });
+    fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '20/08/2026' } });
     await waitFor(() => expect(last()).toEqual({ period: 'custom', from: '2026-08-01', to: '2026-08-20' }));
   });
 

@@ -8,6 +8,7 @@ import { notifyError, notifySuccess } from '../../../../utils/notify';
 import { cardClass, iconButtonClass, inputClass, labelClass, secondaryButtonClass } from '../../employees/ui';
 import { ReasonModal } from '../ReasonModal';
 import { fmtDate } from '../vacationFormat';
+import { DateField } from '../../../DateField';
 
 /** Relacion quincenal para Contabilidad (prima vacacional) con registro de a quien y cuando se envio. */
 export const AccountingPanel = ({ canManage }: { canManage: boolean }) => {
@@ -45,11 +46,11 @@ export const AccountingPanel = ({ canManage }: { canManage: boolean }) => {
         <div className="mb-3 flex flex-wrap items-end gap-2">
           <div>
             <label className={labelClass} htmlFor="acc-from">Inician del</label>
-            <input id="acc-from" type="date" className={inputClass} value={from} onChange={(event) => setFrom(event.target.value)} />
+            <DateField id="acc-from" inputClassName={inputClass} value={from} onChange={(value) => setFrom(value)} />
           </div>
           <div>
             <label className={labelClass} htmlFor="acc-to">al</label>
-            <input id="acc-to" type="date" className={inputClass} value={to} onChange={(event) => setTo(event.target.value)} />
+            <DateField id="acc-to" inputClassName={inputClass} value={to} onChange={(value) => setTo(value)} />
           </div>
           <button type="button" className={secondaryButtonClass} onClick={() => void generate()} disabled={!from || !to}>
             <Plus size={15} aria-hidden="true" /> Generar

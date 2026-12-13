@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CalendarClock, Loader2, Plus, X } from 'lucide-react';
 
 import { notifyWarning } from '../../utils/notify';
+import { DateField } from '../DateField';
 
 interface ScheduleDatesModalProps {
   open: boolean;
@@ -73,11 +74,10 @@ export const ScheduleDatesModal = ({
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-5">
           {rows.map((row, index) => (
             <div key={index} className="flex items-center gap-2">
-              <input
-                type="date"
+              <DateField
                 value={row}
-                onChange={(event) => updateRow(index, event.target.value)}
-                className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                onChange={(value) => updateRow(index, value)}
+                inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
               />
               <button
                 type="button"

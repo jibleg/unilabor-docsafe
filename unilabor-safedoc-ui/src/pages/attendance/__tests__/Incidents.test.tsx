@@ -88,10 +88,10 @@ describe('Incidencias', () => {
       selectType(dialog, /Permiso sin goce/);
       expect(within(dialog).queryByLabelText('Horas')).not.toBeInTheDocument();
       expect(within(dialog).getByLabelText('Hasta')).toBeInTheDocument();
-      fireEvent.change(within(dialog).getByLabelText('Desde'), { target: { value: '2026-10-20' } });
-      fireEvent.change(within(dialog).getByLabelText('Hasta'), { target: { value: '2026-10-10' } });
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar' }));
-      expect(within(dialog).getByRole('alert')).toHaveTextContent('La fecha final no puede ser anterior');
+      fireEvent.change(within(dialog).getByLabelText('Desde'), { target: { value: '20/10/2026' } });
+      // «Hasta» no acepta una fecha anterior a «Desde»: lo avisa en el mismo campo.
+      fireEvent.change(within(dialog).getByLabelText('Hasta'), { target: { value: '10/10/2026' } });
+      expect(within(dialog).getByLabelText('Hasta')).toHaveAttribute('aria-description', 'No puede ser anterior al 20/10/2026.');
     });
 
     it('folio IMSS solo para incapacidad', async () => {
@@ -141,8 +141,8 @@ describe('Incidencias', () => {
       const dialog = await openForm();
       await pickEmployee(dialog);
       selectType(dialog, /Vacaciones/);
-      fireEvent.change(within(dialog).getByLabelText('Desde'), { target: { value: '2026-10-20' } });
-      fireEvent.change(within(dialog).getByLabelText('Hasta'), { target: { value: '2026-10-22' } });
+      fireEvent.change(within(dialog).getByLabelText('Desde'), { target: { value: '20/10/2026' } });
+      fireEvent.change(within(dialog).getByLabelText('Hasta'), { target: { value: '22/10/2026' } });
       expect(await within(dialog).findByText(/3 días laborables/)).toBeInTheDocument();
       expect(within(dialog).getByText(/Saldo 12/)).toBeInTheDocument();
       expect(callsTo('POST', '/attendance/vacations/preview').at(-1)?.data).toMatchObject({ employee_id: 3, incident_type_id: 1, start_date: '2026-10-20', end_date: '2026-10-22' });

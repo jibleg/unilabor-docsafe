@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Loader2, UploadCloud } from 'lucide-react';
 import type { DocumentType, Employee, EmployeeDocument } from '../../types/models';
+import { DateField } from '../DateField';
 
 interface EmployeeDocumentUploadModalProps {
   isOpen: boolean;
@@ -124,23 +125,21 @@ export const EmployeeDocumentUploadModal = ({
                   <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                     Fecha de emisión {documentType.has_expiry ? '*' : ''}
                   </label>
-              <input
-                type="date"
+              <DateField
                 value={issueDate}
-                onChange={(event) => setIssueDate(event.target.value)}
-                className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                onChange={(value) => setIssueDate(value)}
+                inputClassName="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
               />
             </div>
             <div>
                   <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                     Fecha de vencimiento {documentType.has_expiry ? '*' : ''}
                   </label>
-              <input
-                type="date"
+              <DateField
                 value={expiryDate}
-                onChange={(event) => setExpiryDate(event.target.value)}
+                onChange={(value) => setExpiryDate(value)}
                 disabled={!documentType.has_expiry}
-                className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)] disabled:cursor-not-allowed disabled:opacity-60"
+                inputClassName="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)] disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
           </div>

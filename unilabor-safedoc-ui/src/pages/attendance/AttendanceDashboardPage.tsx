@@ -11,6 +11,7 @@ import { LiveKpis } from '../../components/attendance/board/LiveKpis';
 import { LivePeopleTable } from '../../components/attendance/board/LivePeopleTable';
 import { DevicesPanel } from '../../components/attendance/board/LiveSidePanels';
 import { ghostButtonClass, inputClass, labelClass } from '../../components/attendance/board/boardStyles';
+import { DateField } from '../../components/DateField';
 
 const REFRESH_MS = 60_000;
 
@@ -107,7 +108,7 @@ export const AttendanceDashboardPage = () => {
               <button type="button" aria-label="Día anterior" className={`${ghostButtonClass} !px-2`} onClick={() => updateParam('date', addDaysIso(date, -1))}>
                 <ChevronLeft size={16} />
               </button>
-              <input type="date" aria-label="Fecha" min={ATTENDANCE_MIN_DATE} max={todayIso()} value={date} onChange={(e) => updateParam('date', e.target.value === todayIso() ? '' : e.target.value)} className={`${inputClass} !w-auto`} />
+              <DateField aria-label="Fecha" min={ATTENDANCE_MIN_DATE} max={todayIso()} value={date} onChange={(value) => updateParam('date', value === todayIso() ? '' : value)} inputClassName={`${inputClass} !w-auto`} />
               <button type="button" aria-label="Día siguiente" className={`${ghostButtonClass} !px-2`} onClick={() => updateParam('date', addDaysIso(date, 1))}>
                 <ChevronRight size={16} />
               </button>

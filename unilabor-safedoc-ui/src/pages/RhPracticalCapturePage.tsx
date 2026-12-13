@@ -22,7 +22,6 @@ import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
 import { todayIsoDate } from '../utils/dateInput';
 import { DateField } from '../components/DateField';
 import { SearchableSelect } from '../components/SearchableSelect';
-import { moduleVisuals } from '../components/brand/moduleVisuals';
 import { matchesSearch } from '../utils/search';
 
 const inputClass =
@@ -298,7 +297,7 @@ export const RhPracticalCapturePage = () => {
                 value={capturedAt}
                 max={todayIsoDate()}
                 onChange={setCapturedAt}
-                accent={moduleVisuals.RH}
+                required
                 inputClassName={inputClass}
               />
             </div>

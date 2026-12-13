@@ -3,6 +3,7 @@ import { Inbox, Loader2, Mail, MessageSquare, X } from 'lucide-react';
 import { getApiErrorMessage, listNotificationLog } from '../api/service';
 import type { NotificationLogEntry } from '../types/models';
 import { notifyError } from '../utils/notify';
+import { DateField } from '../components/DateField';
 
 const STATUS_META: Record<NotificationLogEntry['status'], { label: string; className: string }> = {
   sent: { label: 'Enviado', className: 'bg-emerald-100 text-emerald-700' },
@@ -24,7 +25,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
 type ChannelFilter = '' | 'email' | 'sms';
 type StatusFilter = '' | 'sent' | 'failed' | 'skipped';
 
-/** Fecha local de hoy en formato YYYY-MM-DD (compatible con <input type="date">). */
+/** Fecha local de hoy en formato YYYY-MM-DD (el formato que usa DateField). */
 const todayIso = (): string => new Date().toLocaleDateString('en-CA');
 
 export const RhNotificationsPage = () => {
@@ -80,22 +81,22 @@ export const RhNotificationsPage = () => {
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex flex-col text-[10px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
             Desde
-            <input
-              type="date"
+            <DateField
               value={from}
               max={to || undefined}
-              onChange={(e) => setFrom(e.target.value)}
-              className={`${selectClass} mt-1`}
+              onChange={(value) => setFrom(value)}
+              inputClassName={selectClass}
+              className="mt-1"
             />
           </label>
           <label className="flex flex-col text-[10px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
             Hasta
-            <input
-              type="date"
+            <DateField
               value={to}
               min={from || undefined}
-              onChange={(e) => setTo(e.target.value)}
-              className={`${selectClass} mt-1`}
+              onChange={(value) => setTo(value)}
+              inputClassName={selectClass}
+              className="mt-1"
             />
           </label>
           <button

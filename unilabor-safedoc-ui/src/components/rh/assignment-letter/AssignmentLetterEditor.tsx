@@ -17,6 +17,7 @@ import { DocumentInSignatureCard } from '../phase7-signature/DocumentInSignature
 import { buttonClass, formatDateOnly, inputClass, labelClass, primaryButtonClass } from '../supervision/supervision-ui';
 import { useEmployeeOptions } from '../supervision/useEmployeeOptions';
 import { AuthorizationGroups } from './AuthorizationGroups';
+import { DateField } from '../../DateField';
 
 interface AssignmentLetterEditorProps {
   letter: AssignmentLetter;
@@ -212,7 +213,7 @@ export const AssignmentLetterEditor = ({ letter, onBack, onChanged, onDeleted }:
       <section className="grid gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white p-4 md:grid-cols-3">
         <div>
           <label className={labelClass}>Fecha de la carta</label>
-          <input type="date" value={letterDate} disabled={readOnly} onChange={(e) => mark(setLetterDate)(e.target.value)} className={inputClass} />
+          <DateField value={letterDate} disabled={readOnly} onChange={(value) => mark(setLetterDate)(value)} inputClassName={inputClass} />
         </div>
         <div>
           <label className={labelClass}>Coordinación del área</label>

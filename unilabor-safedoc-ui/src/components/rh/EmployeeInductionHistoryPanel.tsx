@@ -13,6 +13,7 @@ import type {
   RhInductionPhaseRowStatus,
   RhInductionPositionClosure,
 } from '../../types/models';
+import { DateField } from '../DateField';
 
 interface EmployeeInductionHistoryPanelProps {
   readOnly?: boolean;
@@ -370,11 +371,10 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
           {showEffectivenessForm ? (
             <div className="mt-2 space-y-2 rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] p-3">
               <div className="grid gap-2 sm:grid-cols-2">
-                <input
-                  type="date"
+                <DateField
                   value={reviewDate}
-                  onChange={(event) => setReviewDate(event.target.value)}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-sm outline-none"
+                  onChange={(value) => setReviewDate(value)}
+                  inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-sm outline-none"
                 />
                 <input
                   value={method}

@@ -9,6 +9,7 @@ import { getApiErrorMessage } from '../../../api/service.parsers';
 import { notifySuccess } from '../../../utils/notify';
 import { DEVICE_NUMBER_HELP, isValidDeviceNumber, onlyDeviceDigits } from './readiness';
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from './ui';
+import { DateField } from '../../DateField';
 
 interface Props {
   employee: AttendanceEmployee;
@@ -69,7 +70,7 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
         </div>
         <div>
           <label className={labelClass} htmlFor={`ad-hire-${employee.id}`}>Fecha de ingreso</label>
-          <input id={`ad-hire-${employee.id}`} type="date" className={inputClass} value={hireDate} onChange={(event) => setHireDate(event.target.value)} />
+          <DateField id={`ad-hire-${employee.id}`} inputClassName={inputClass} value={hireDate} onChange={(value) => setHireDate(value)} />
         </div>
         <div className="sm:col-span-2">
           <label className={labelClass} htmlFor={`ad-num-${employee.id}`}>Número de empleado</label>

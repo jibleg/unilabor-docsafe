@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { CalendarDays, FileText, Loader2, Save, SlidersHorizontal, Upload } from 'lucide-react';
+import { FileText, Loader2, Save, SlidersHorizontal, Upload } from 'lucide-react';
 import { SLIDING_INDICATOR_CLASS, useSlidingIndicator } from '../../hooks/useSlidingIndicator';
 import { FormFieldError } from '../FormFieldError';
 import { SearchableSelect } from '../SearchableSelect';
@@ -8,6 +8,7 @@ import { QualityModal } from '../quality/ui/QualityModal';
 import { QualityPrimaryButton } from '../quality/ui/QualityPageHeader';
 import { qGhostButton, qInput, qLabel, QUALITY, qualityGradient } from '../quality/ui/qualityStyles';
 import type { Category } from '../../types/models';
+import { DateField } from '../DateField';
 
 export interface DocumentEditorFormData {
   title: string;
@@ -297,15 +298,13 @@ export const DocumentEditorModal = ({
             <div>
               <label className={qLabel}>Fecha de publicación</label>
               <div className="relative">
-                <CalendarDays size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="date"
+                <DateField
                   value={formData.publish_date}
-                  className={`${inputClass()} !pl-10`}
-                  onChange={(event) =>
+                  inputClassName={inputClass()}
+                  onChange={(value) =>
                     setFormData((currentForm) => ({
                       ...currentForm,
-                      publish_date: event.target.value,
+                      publish_date: value,
                     }))
                   }
                 />
@@ -315,15 +314,13 @@ export const DocumentEditorModal = ({
             <div>
               <label className={qLabel}>Fecha de vencimiento</label>
               <div className="relative">
-                <CalendarDays size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="date"
+                <DateField
                   value={formData.expiry_date}
-                  className={`${inputClass()} !pl-10`}
-                  onChange={(event) =>
+                  inputClassName={inputClass()}
+                  onChange={(value) =>
                     setFormData((currentForm) => ({
                       ...currentForm,
-                      expiry_date: event.target.value,
+                      expiry_date: value,
                     }))
                   }
                 />

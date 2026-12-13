@@ -7,6 +7,7 @@ import { TRANSITION_TARGET_META, todayIsoDate } from '../../../utils/inductionDa
 import { notifyError, notifySuccess } from '../../../utils/notify';
 import { SearchableSelect } from '../../SearchableSelect';
 import { useEmployeeOptions } from '../supervision/useEmployeeOptions';
+import { DateField } from '../../DateField';
 
 export interface TransitionCandidateRef {
   employee_id: number;
@@ -150,11 +151,11 @@ export const InductionTransitionModal = ({ target, candidates, onClose, onDone }
                   </div>
                   <label className="block text-xs font-semibold">
                     Fecha
-                    <input
-                      type="date"
+                    <DateField
                       value={evaluationDate}
-                      onChange={(e) => setEvaluationDate(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm font-normal focus:border-[var(--color-brand-300)] focus:outline-none"
+                      onChange={(value) => setEvaluationDate(value)}
+                      className="mt-1"
+                      inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm font-normal focus:border-[var(--color-brand-300)] focus:outline-none"
                     />
                   </label>
                 </div>

@@ -18,6 +18,7 @@ import type { Category, Document, DocumentStatus } from '../types/models';
 import type { ListDocumentsOptions } from '../api/service';
 import { fetchDocumentCategories, getApiErrorMessage, updateDocumentStatusById } from '../api/service';
 import { notifyError, notifySuccess } from '../utils/notify';
+import { DateField } from '../components/DateField';
 
 interface DocumentFilterFormState {
   category_id: string;
@@ -286,7 +287,7 @@ export const DocumentsPage = () => {
           </div>
           <div>
             <label className={qLabel} htmlFor="doc-filter-date">Publicación</label>
-            <input id="doc-filter-date" type="date" value={filterForm.publish_date} onChange={fieldUpdater('publish_date')} className={qInput} />
+            <DateField id="doc-filter-date" value={filterForm.publish_date} onChange={(value) => setFilterForm((current) => ({ ...current, publish_date: value }))} inputClassName={qInput} />
           </div>
           <div className="flex gap-2 md:col-span-2 xl:col-span-1">
             {hasAppliedFilters && (

@@ -22,6 +22,7 @@ import { confirmAction } from '../utils/confirm';
 import { CRITICALITY_STYLES, EXECUTOR_LABELS, KIND_LABELS, KIND_STYLES, SOURCE_LABELS, STATUS_LABELS, formatDateShort, formatDateTime, newRoutineDraft, stripDraftKey, todayIso, type RoutineDraft } from '../utils/maintenanceProgram';
 import { useHasPermission } from '../utils/permissions';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
+import { DateField } from '../components/DateField';
 
 const actionClass = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50';
 const primaryClass = 'inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-brand-700)] px-3 py-2 text-xs font-semibold text-white shadow transition hover:bg-[var(--color-brand-600)] disabled:opacity-60';
@@ -477,7 +478,7 @@ export const HelpdeskAssetProgramPage = () => {
             <h3 className="text-lg font-bold text-[var(--color-brand-700)]">Reanudar "{resuming.title}"</h3>
             <label className="mt-3 block text-xs font-semibold text-[var(--unilabor-ink)]">
               Próxima ejecución
-              <input type="date" value={resumeDate} onChange={(e) => setResumeDate(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-[rgba(0,65,106,0.14)] px-3 text-sm" />
+              <DateField value={resumeDate} onChange={(value) => setResumeDate(value)} className="mt-1" inputClassName="h-10 w-full rounded-xl border border-[rgba(0,65,106,0.14)] px-3 text-sm" />
             </label>
             <div className="mt-3 flex justify-end gap-2">
               <button type="button" onClick={() => setResuming(null)} className="rounded-xl px-4 py-2 text-sm font-semibold text-[var(--unilabor-neutral)]">

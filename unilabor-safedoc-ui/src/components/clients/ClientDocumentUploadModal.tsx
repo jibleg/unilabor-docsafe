@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FileCheck2, Loader2, PencilLine, UploadCloud } from 'lucide-react';
 import type { ClientDocument, ClientDocumentCategory, ClientSummary } from '../../types/models';
+import { DateField } from '../DateField';
 
 export interface ClientDocumentUploadSubmitPayload {
   category_id: number;
@@ -173,33 +174,30 @@ export const ClientDocumentUploadModal = ({
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                 Fecha del documento
               </label>
-              <input
-                type="date"
+              <DateField
                 value={documentDate}
-                onChange={(event) => setDocumentDate(event.target.value)}
-                className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                onChange={(value) => setDocumentDate(value)}
+                inputClassName="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
               />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                 Vigencia desde
               </label>
-              <input
-                type="date"
+              <DateField
                 value={effectiveFrom}
-                onChange={(event) => setEffectiveFrom(event.target.value)}
-                className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                onChange={(value) => setEffectiveFrom(value)}
+                inputClassName="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
               />
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                 Vence
               </label>
-              <input
-                type="date"
+              <DateField
                 value={expiryDate}
-                onChange={(event) => setExpiryDate(event.target.value)}
-                className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                onChange={(value) => setExpiryDate(value)}
+                inputClassName="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
               />
             </div>
           </div>

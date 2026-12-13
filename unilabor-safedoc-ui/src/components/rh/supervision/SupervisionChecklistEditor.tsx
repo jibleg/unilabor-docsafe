@@ -33,6 +33,7 @@ import {
   todayIsoDate,
 } from './supervision-ui';
 import { useEmployeeOptions } from './useEmployeeOptions';
+import { DateField } from '../../DateField';
 
 interface SupervisionChecklistEditorProps {
   checklist: SupervisionChecklist;
@@ -409,7 +410,7 @@ export const SupervisionChecklistEditor = ({ checklist, onChanged, onClosed, onD
       <section className="grid gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white p-4 md:grid-cols-6">
         <div>
           <label className={labelClass}>Fecha</label>
-          <input type="date" value={date} max={todayIsoDate()} disabled={readOnly} onChange={field(setDate)} className={inputClass} />
+          <DateField value={date} max={todayIsoDate()} disabled={readOnly} onChange={signer(setDate)} inputClassName={inputClass} required />
         </div>
         <div>
           <label className={labelClass}>Tipo</label>

@@ -8,6 +8,7 @@ import { EmployeePicker } from './EmployeePicker';
 import { ModalShell } from './ModalShell';
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from './formStyles';
 import { MAX_JUSTIFICATION, describeRecalculation, validateManualPunch } from './punchHelpers';
+import { DateField } from '../../DateField';
 
 interface ManualPunchModalProps {
   onClose: () => void;
@@ -75,7 +76,7 @@ export const ManualPunchModal = ({ onClose, onDone, preset }: ManualPunchModalPr
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label>
           <span className={labelClass}>Fecha</span>
-          <input type="date" className={inputClass} value={date} min={ATTENDANCE_MIN_DATE} max={todayIso()} onChange={(e) => setDate(e.target.value)} />
+          <DateField inputClassName={inputClass} value={date} min={ATTENDANCE_MIN_DATE} max={todayIso()} onChange={(value) => setDate(value)} />
         </label>
         <label>
           <span className={labelClass}>Hora</span>

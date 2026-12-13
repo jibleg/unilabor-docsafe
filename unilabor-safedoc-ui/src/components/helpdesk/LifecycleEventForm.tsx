@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Loader2, PencilLine, Plus } from 'lucide-react';
 import type { HelpdeskCatalogs, HelpdeskLifecycleEvent, HelpdeskLifecycleEventPayload } from '../../types/models';
+import { DateField } from '../DateField';
 
 interface LifecycleEventFormProps {
   catalogs: HelpdeskCatalogs;
@@ -88,7 +89,7 @@ export const LifecycleEventForm = ({ catalogs, saving, onSubmit, initialEvent = 
         </div>
         <div>
           <label className={labelClass}>Fecha del evento *</label>
-          <input type="date" className={inputClass} value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
+          <DateField inputClassName={inputClass} value={eventDate} onChange={(value) => setEventDate(value)} />
         </div>
       </div>
 
@@ -132,7 +133,7 @@ export const LifecycleEventForm = ({ catalogs, saving, onSubmit, initialEvent = 
           </div>
           <div>
             <label className={labelClass}>Vigencia / proxima calibracion</label>
-            <input type="date" className={inputClass} value={calibrationDue} onChange={(e) => setCalibrationDue(e.target.value)} />
+            <DateField inputClassName={inputClass} value={calibrationDue} onChange={(value) => setCalibrationDue(value)} />
           </div>
         </div>
       ) : null}
