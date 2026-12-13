@@ -1,4 +1,4 @@
-import { AlertTriangle, BarChart3, CheckCircle2, ChevronDown, ClipboardCheck, XCircle } from 'lucide-react';
+import { AlertTriangle, BarChart3, CheckCircle2, ChevronDown, ClipboardCheck, History, XCircle } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import {
   MEAN_SOURCE_LABELS,
@@ -17,6 +17,7 @@ import {
   SigmaValue,
   VerdictBadge,
 } from '../../components/analytical/PerformanceParts';
+import { CaptureHistoryModal } from '../../components/analytical/CaptureHistoryModal';
 import { FollowupDrawer } from '../../components/analytical/followup/FollowupDrawer';
 import { FollowupChips } from '../../components/analytical/followup/FollowupParts';
 import { AnalyticalPageHeader, EmptyState } from '../../components/analytical/ui/analyticalUi';
@@ -25,6 +26,8 @@ import {
   STATUS_LABEL,
   aInput,
   branchButtonLabel,
+  changeTotal,
+  historyButton,
   monthLabel,
   num,
   pct,
@@ -47,6 +50,7 @@ const AnalyticalResultsPage = () => {
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<number | null>(null);
   const [followupId, setFollowupId] = useState<number | null>(null);
+  const [historyOf, setHistoryOf] = useState<SheetItem | null>(null);
 
   useEffect(() => {
     getAnalyticalCatalogs()
@@ -218,10 +222,15 @@ const AnalyticalResultsPage = () => {
                                     {MEAN_SOURCE_LABELS[level.mean_source]}
                                     {level.group_n !== null ? ` (n=${level.group_n})` : ''}
                                     {level.lot ? ` · lote ${level.lot}` : ''} · capturó {level.captured_by_name ?? '—'}
-                                    {level.change_count > 0 ? ` · ${level.change_count} corrección(es)` : ''}
                                   </li>
                                 ))}
                               </ul>
+                            )}
+                            {item.levels.length > 0 && (
+                              <button type="button" className={historyButton} onClick={() => setHistoryOf(item)}>
+                                <History size={13} />
+                                {changeTotal(item) ? `${changeTotal(item)} corrección(es)` : 'Historial de captura'}
+                              </button>
                             )}
                             <AlertList item={item} />
                             <FollowupChips followups={item.followups} onOpen={setFollowupId} />
@@ -236,6 +245,14 @@ const AnalyticalResultsPage = () => {
           </div>
         )}
       </div>
+      {historyOf && (
+        <CaptureHistoryModal
+          branchAnalyteId={historyOf.branch_analyte_id}
+          analyteName={historyOf.analyte_name}
+          month={month}
+          onClose={() => setHistoryOf(null)}
+        />
+      )}
       <FollowupDrawer followupId={followupId} onClose={() => setFollowupId(null)} onChanged={() => void load()} />
     </div>
   );

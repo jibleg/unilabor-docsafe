@@ -21,12 +21,13 @@ import {
   updateSourceController,
 } from '../controllers/analytical/catalog.controller';
 import {
+  getCaptureHistoryController,
   getCaptureSheetController,
   getMonthResultsController,
   listCaptureBranchesController,
   saveCaptureController,
 } from '../controllers/analytical/capture.controller';
-import { exportDashboardController, getDashboardController } from '../controllers/analytical/dashboard.controller';
+import { exportDashboardController, getDashboardController, getOverviewController } from '../controllers/analytical/dashboard.controller';
 import {
   getClosurePdfController,
   listClosuresController,
@@ -122,6 +123,12 @@ router.patch('/westgard-policies/:id', MANAGE, validate(updateWestgardPolicySche
 router.get('/capture/branches', CAPTURE, listCaptureBranchesController);
 router.get('/capture', CAPTURE, getCaptureSheetController);
 router.put('/capture/:id/:month', CAPTURE, validate(saveCaptureSchema), saveCaptureController);
+// Historial de correcciones: quien consulta resultados, o el quimico asignado (lo valida el servicio).
+router.get(
+  '/capture/:id/:month/changes',
+  requirePermission(['ANALYTICAL.RECORDS.READ', 'ANALYTICAL.RESULTS.CAPTURE']),
+  getCaptureHistoryController,
+);
 router.get('/results', READ, getMonthResultsController);
 
 // Seguimiento de alertas (etapa 4). El permiso fino (quimico asignado / revisor)
@@ -149,6 +156,7 @@ router.get('/closures/:id/pdf', READ, getClosurePdfController);
 
 // Tablero anual por sede (etapa 6).
 router.get('/dashboard', READ, getDashboardController);
+router.get('/dashboard/overview', READ, getOverviewController);
 router.get('/dashboard/export', READ, exportDashboardController);
 
 export default router;

@@ -16,6 +16,13 @@ export const aInput =
 export const aGhostButton =
   'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 px-3.5 py-2 text-sm font-medium text-slate-700 backdrop-blur transition hover:border-lime-300 hover:bg-lime-50/60 hover:text-lime-800 disabled:cursor-not-allowed disabled:opacity-50';
 
+/** Correcciones registradas en todos los niveles del analito en el mes. */
+export const changeTotal = (item: SheetItem) => item.levels.reduce((sum, level) => sum + level.change_count, 0);
+
+/** Botón pequeño del historial de correcciones (Captura y Resultados). */
+export const historyButton =
+  'inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600 transition hover:border-lime-300 hover:bg-lime-50 hover:text-lime-800';
+
 export const aIconButton =
   'inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-lime-50 hover:text-lime-700 disabled:cursor-not-allowed disabled:opacity-40';
 

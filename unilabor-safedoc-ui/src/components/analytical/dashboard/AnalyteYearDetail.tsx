@@ -1,8 +1,9 @@
 import { ListChecks } from 'lucide-react';
 import type { DashboardAnalyte } from '../../../api/service.api-analytical';
 import { qCard } from '../../quality/ui/qualityStyles';
+import { LevelSdPanel } from './LevelSdPanel';
 import { TrendLineChart, type ChartSeries } from './TrendLineChart';
-import { SIGMA_CLASS, fixed, monthShort } from './dashboardStyles';
+import { LEVEL_COLORS, SIGMA_CLASS, fixed, monthShort } from './dashboardStyles';
 
 interface Props {
   analyte: DashboardAnalyte;
@@ -10,7 +11,6 @@ interface Props {
   onOpenFollowups: () => void;
 }
 
-const LEVEL_COLORS = ['#0ea5e9', '#a855f7', '#f97316'];
 const UNIFIED = '#4d7c0f';
 
 /** Evolucion del año de un analito: sigma y sesgo por mes con sus niveles. */
@@ -113,6 +113,10 @@ export const AnalyteYearDetail = ({ analyte, months: yearMonths, onOpenFollowups
                 })}
               </tbody>
             </table>
+          </div>
+
+          <div className="border-t border-slate-100 pt-5">
+            <LevelSdPanel analyte={analyte} months={months} />
           </div>
         </>
       )}

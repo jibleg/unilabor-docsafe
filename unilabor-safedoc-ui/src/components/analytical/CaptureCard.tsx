@@ -1,4 +1,4 @@
-import { ClipboardPaste, Lock, Save } from 'lucide-react';
+import { ClipboardPaste, History, Lock, Save } from 'lucide-react';
 import { useState, type ClipboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -13,9 +13,10 @@ import { getApiErrorMessage } from '../../api/service.parsers';
 import { notifyError, notifySuccess } from '../../utils/notify';
 import { qCard } from '../quality/ui/qualityStyles';
 import { FollowupChips } from './followup/FollowupParts';
+import { CaptureHistoryModal } from './CaptureHistoryModal';
 import { AlertList, ControlRuleLine, IndicatorsTable, VerdictBadge } from './PerformanceParts';
 import { AnalyticalPrimaryButton } from './ui/analyticalUi';
-import { STATUS_LABEL, aInput, monthLabel, pct } from './ui/analyticalStyles';
+import { STATUS_LABEL, aInput, changeTotal, historyButton, monthLabel, pct } from './ui/analyticalStyles';
 
 interface Props {
   item: SheetItem;
@@ -71,6 +72,8 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
   const [baseline, setBaseline] = useState<LevelForm[]>(() => toForm(item));
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const changeCount = changeTotal(item);
   const dirty = !sameForm(form, baseline);
   const hasSaved = item.levels.length > 0;
 
@@ -125,6 +128,7 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
       });
     }
     if (!levels.length) return notifyError('Capture al menos un nivel.');
+    if (hasSaved && !reason.trim()) return notifyError('Indique el motivo de la corrección; queda en el historial.');
     setSaving(true);
     try {
       const saved = await saveCapture(item.branch_analyte_id, month, levels, reason.trim() || null);
@@ -158,6 +162,16 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
             {item.measurement_unit ? ` · ${item.measurement_unit}` : ''}
             {item.asset_label ? ` · ${item.asset_label}` : ''}
           </p>
+          {hasSaved && (
+            <button
+              type="button"
+              className={historyButton}
+              onClick={() => setShowHistory(true)}
+              title="Quién capturó y cada corrección con su motivo"
+            >
+              <History size={13} /> {changeCount ? `${changeCount} corrección(es)` : 'Historial'}
+            </button>
+          )}
         </div>
         {item.limit ? (
           <p className="text-right text-xs text-slate-500">
@@ -259,7 +273,8 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
             {hasSaved && (
               <input
                 className={`${aInput} max-w-xs py-1.5`}
-                placeholder="Motivo de la corrección"
+                placeholder="Motivo de la corrección (obligatorio)"
+                aria-required
                 value={reason}
                 maxLength={300}
                 onChange={(e) => setReason(e.target.value)}
@@ -280,6 +295,14 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
       )}
       {!dirty && <AlertList item={item} />}
       {!dirty && <FollowupChips followups={item.followups} onOpen={(id) => navigate(`/analytical/followups?id=${id}`)} />}
+      {showHistory && (
+        <CaptureHistoryModal
+          branchAnalyteId={item.branch_analyte_id}
+          analyteName={item.analyte_name}
+          month={month}
+          onClose={() => setShowHistory(false)}
+        />
+      )}
     </article>
   );
 };

@@ -19,8 +19,11 @@ const cell = (sigma: number, teIndex: number): DashboardCell => ({
   westgard: '13s (N2 R1)',
   levels: [],
   alerts: [],
-  followups: { open: 0, closed: 0, nonconformities: 0 },
+  alert_codes: [],
+  followups: { open: 0, closed: 0, nonconformities: 0, nonconformities_open: 0 },
 });
+
+const BANDS = { Excelente: 0, 'Muy bueno': 0, Bueno: 0, Pobre: 0, Inaceptable: 0 };
 
 const data: AnnualDashboard = {
   branch: { id: 2, name: 'UNILABOR CIDE' },
@@ -39,8 +42,8 @@ const data: AnnualDashboard = {
     },
   ],
   by_month: [
-    { month: '2026-06', analytes: 1, captured: true, evaluated: 1, acceptable: 1, rejected: 0, sigma_below_4: 0, closures: [] },
-    { month: '2026-07', analytes: 1, captured: true, evaluated: 0, acceptable: 0, rejected: 0, sigma_below_4: 0, closures: [] },
+    { month: '2026-06', analytes: 1, captured: true, evaluated: 1, acceptable: 1, rejected: 0, sigma_below_4: 0, sigma_bands: BANDS, closures: [] },
+    { month: '2026-07', analytes: 1, captured: true, evaluated: 0, acceptable: 0, rejected: 0, sigma_below_4: 0, sigma_bands: BANDS, closures: [] },
   ],
   totals: {
     evaluated: 1,

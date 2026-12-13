@@ -3,6 +3,7 @@ import pool from '../../config/db';
 import { monthToDate, shiftMonth } from './analytical-shared';
 import { evaluateBranchAnalyte } from './capture.service';
 import type { AlertCode, PerformanceAlert } from './performance-calc';
+import { notifyFollowupsOpened } from './notify.service';
 import { getTrendSettings } from './trend-settings.service';
 
 /**
@@ -23,6 +24,9 @@ export interface SyncOutcome {
   refreshed: number;
   voided: number;
 }
+
+/** Resultado con los seguimientos que quedaron abiertos de nuevo (nuevos o reabiertos), para avisar. */
+export type SyncResult = SyncOutcome & { opened_ids: number[] };
 
 interface ExistingRow {
   id: number;
@@ -49,7 +53,7 @@ const event = (client: PoolClient, followupId: number, name: string, note: strin
 const syncMonth = async (
   client: PoolClient,
   params: { branchAnalyteId: number; month: string; alerts: PerformanceAlert[]; userId: string | null },
-  outcome: SyncOutcome,
+  outcome: SyncResult,
 ) => {
   const { branchAnalyteId, month, alerts, userId } = params;
   const { rows: existing } = await client.query<ExistingRow>(
@@ -82,6 +86,7 @@ const syncMonth = async (
       );
       await event(client, rows[0]!.id, 'CREATED', alert.message, userId);
       outcome.created += 1;
+      outcome.opened_ids.push(rows[0]!.id);
     } else if (row.status === 'VOIDED') {
       await client.query(
         `UPDATE analytical.followups
@@ -92,6 +97,7 @@ const syncMonth = async (
       );
       await event(client, row.id, 'REOPENED', `La alerta volvió a aplicar: ${alert.message}`, userId);
       outcome.reopened += 1;
+      outcome.opened_ids.push(row.id);
     } else if (row.status === 'OPEN' && row.alert_message !== alert.message) {
       // Aun sin enviar: se actualiza la copia de la alerta (cambiaron los datos del mes).
       await client.query(
@@ -121,8 +127,8 @@ export const syncFollowups = async (
   branchAnalyteId: number,
   months: string[],
   userId: string | null,
-): Promise<SyncOutcome> => {
-  const outcome: SyncOutcome = { created: 0, reopened: 0, refreshed: 0, voided: 0 };
+): Promise<SyncResult> => {
+  const outcome: SyncResult = { created: 0, reopened: 0, refreshed: 0, voided: 0, opened_ids: [] };
   const items = await evaluateBranchAnalyte(branchAnalyteId, months);
   const client = await pool.connect();
   try {
@@ -169,7 +175,10 @@ export const capturedMonths = async (branchAnalyteId: number): Promise<string[]>
  */
 export const syncAfterCapture = async (branchAnalyteId: number, month: string, userId: string) => {
   try {
-    return await syncFollowups(branchAnalyteId, await affectedMonths(month), userId);
+    const result = await syncFollowups(branchAnalyteId, await affectedMonths(month), userId);
+    // Aviso al quimico asignado (no a quien capturo: ya lo ve en pantalla).
+    if (result.opened_ids.length) void notifyFollowupsOpened(result.opened_ids, userId);
+    return result;
   } catch (error) {
     console.error('[analytical] No se pudo sincronizar el seguimiento tras la captura:', error);
     return null;

@@ -22,14 +22,17 @@ interface Props {
   /** Banda sombreada (p. ej. ± sesgo permitido por mes). */
   band?: Array<{ min: number; max: number } | null>;
   format?: (value: number) => string;
+  /** Ancho del lienzo: mayor en paneles anchos para que el texto no se agrande. */
+  viewWidth?: number;
+  /** Marcas fijas del eje Y (p. ej. −3…+3 DE); por defecto, 5 marcas repartidas. */
+  ticks?: number[];
 }
 
-const W = 640;
 const H = 220;
 const PAD = { top: 14, right: 16, bottom: 26, left: 40 };
 
 /** Grafica de lineas por mes en SVG (sin dependencias). Los huecos cortan la linea. */
-export const TrendLineChart = ({ title, months, series, references = [], band, format = (v) => v.toFixed(2) }: Props) => {
+export const TrendLineChart = ({ title, months, series, references = [], band, format = (v) => v.toFixed(2), viewWidth: W = 640, ticks: fixedTicks }: Props) => {
   const values = [
     ...series.flatMap((s) => s.values.filter((v): v is number => v !== null)),
     ...references.map((r) => r.value),
@@ -43,7 +46,7 @@ export const TrendLineChart = ({ title, months, series, references = [], band, f
   max += pad;
   const x = (i: number) => PAD.left + (months.length > 1 ? (i * (W - PAD.left - PAD.right)) / (months.length - 1) : (W - PAD.left - PAD.right) / 2);
   const y = (v: number) => PAD.top + ((max - v) * (H - PAD.top - PAD.bottom)) / (max - min);
-  const ticks = Array.from({ length: 5 }, (_, i) => min + ((max - min) * i) / 4);
+  const ticks = fixedTicks?.filter((t) => t >= min && t <= max) ?? Array.from({ length: 5 }, (_, i) => min + ((max - min) * i) / 4);
 
   const segments = (vals: Array<number | null>) => {
     const out: string[] = [];
@@ -87,7 +90,7 @@ export const TrendLineChart = ({ title, months, series, references = [], band, f
           <g key={t}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="#f1f5f9" />
             <text x={PAD.left - 6} y={y(t) + 3} textAnchor="end" fontSize="9" fill="#94a3b8">
-              {t.toFixed(1)}
+              {fixedTicks ? String(t) : (Math.abs(t) < 0.05 ? 0 : t).toFixed(1)}
             </text>
           </g>
         ))}

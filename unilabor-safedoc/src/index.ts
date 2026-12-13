@@ -42,6 +42,7 @@ import { startInductionScheduler } from './services/rh-induction-scheduler.servi
 import { startProviderDocumentReminderScheduler } from './services/provider-document-scheduler.service';
 import { startClientDocumentReminderScheduler } from './services/client-document-scheduler.service';
 import { startAttendanceScheduler } from './services/attendance/attendance-scheduler.service';
+import { startAnalyticalReminderScheduler } from './services/analytical/reminder-scheduler.service';
 import { resolveUploadLimitMb } from './middlewares/upload.middleware';
 
 dotenv.config();
@@ -153,6 +154,8 @@ const server = app.listen(PORT, () => {
   startClientDocumentReminderScheduler();
   // Proceso nocturno de asistencias (recalculo de ultimos dias + vacaciones). Guardado por env.
   startAttendanceScheduler();
+  // Recordatorios de desempeno analitico (captura del mes y resumen semanal). Guardado por env.
+  startAnalyticalReminderScheduler();
 });
 
 // Si no se pudo tomar el puerto (p. ej. otra instancia ya corre), el proceso

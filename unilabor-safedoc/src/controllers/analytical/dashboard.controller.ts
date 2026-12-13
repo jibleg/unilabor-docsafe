@@ -1,7 +1,8 @@
 import type { Response } from 'express';
-import { dashboardQuerySchema } from '../../schemas/analytical/dashboard.schema';
+import { dashboardQuerySchema, overviewQuerySchema } from '../../schemas/analytical/dashboard.schema';
 import { auditAnalytical } from '../../services/analytical/analytical-shared';
 import { buildDashboardWorkbook } from '../../services/analytical/dashboard-excel';
+import { getAnalyticalOverview } from '../../services/analytical/dashboard-overview.service';
 import { getAnnualDashboard } from '../../services/analytical/dashboard.service';
 import type { AuthRequest } from '../../types';
 import { handle, handleAnalyticalError, parseInput } from './analytical-http';
@@ -10,6 +11,11 @@ export const getDashboardController = handle(async (req) => {
   const { branch_id, year } = parseInput(dashboardQuerySchema, req.query);
   return { dashboard: await getAnnualDashboard(branch_id, year) };
 }, 'No se pudo cargar el tablero anual.');
+
+export const getOverviewController = handle(async (req) => {
+  const { year } = parseInput(overviewQuerySchema, req.query);
+  return { overview: await getAnalyticalOverview(year) };
+}, 'No se pudo cargar el panorama general.');
 
 export const exportDashboardController = async (req: AuthRequest, res: Response) => {
   try {

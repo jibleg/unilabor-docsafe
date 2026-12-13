@@ -8,6 +8,7 @@ import type {
 import { getUserAccessSnapshot } from '../permission.service';
 import { conflict, forbidden, invalid, notFound } from './analytical-errors';
 import { auditAnalytical, monthToDate } from './analytical-shared';
+import { notifyFollowupClosed, notifyFollowupReturned, notifyFollowupSubmitted } from './notify.service';
 
 /**
  * Seguimiento de alertas (etapa 4, ANA-PRC-003 p. 14 / p. 50).
@@ -344,6 +345,7 @@ export const submitFollowup = async (id: number, userId: string): Promise<Follow
     return locked;
   });
   await auditAnalytical(userId, 'analytical_followup_submitted', 'analytical_followup', id, { kind: followup.kind });
+  void notifyFollowupSubmitted(id, userId);
   return getFollowup(id, userId);
 };
 
@@ -357,6 +359,7 @@ export const returnFollowup = async (id: number, note: string, userId: string): 
     await addEvent(client, id, 'RETURNED', note, userId);
   });
   await auditAnalytical(userId, 'analytical_followup_returned', 'analytical_followup', id, {});
+  void notifyFollowupReturned(id, note, userId);
   return getFollowup(id, userId);
 };
 
@@ -385,5 +388,6 @@ export const closeFollowup = async (id: number, input: CloseFollowupInput, userI
   await auditAnalytical(userId, 'analytical_followup_closed', 'analytical_followup', id, {
     effective: input.effective,
   });
+  void notifyFollowupClosed(id, input.note, userId);
   return getFollowup(id, userId);
 };

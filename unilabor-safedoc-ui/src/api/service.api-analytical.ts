@@ -322,6 +322,33 @@ export const saveCapture = async (
 export const getMonthResults = async (branchId: number, month: string): Promise<SheetItem[]> =>
   (await api.get(`${BASE}/results`, { params: { branch_id: branchId, month } })).data?.items ?? [];
 
+// Historial de correcciones de la captura (analito + mes) -----------------------
+
+export type CaptureChangeField = 'cv' | 'mean' | 'group_mean' | 'mean_source' | 'group_n' | 'lot' | 'notes';
+
+export interface CaptureFieldChange {
+  field: CaptureChangeField;
+  before: string | number | null;
+  after: string | number | null;
+}
+
+export interface CaptureChange {
+  id: number;
+  level: number;
+  changed_at: string;
+  changed_by_name: string | null;
+  reason: string | null;
+  fields: CaptureFieldChange[];
+}
+
+export interface CaptureHistory {
+  levels: Array<{ level: number; captured_at: string; captured_by_name: string | null }>;
+  changes: CaptureChange[];
+}
+
+export const getCaptureHistory = async (branchAnalyteId: number, month: string): Promise<CaptureHistory> =>
+  (await api.get(`${BASE}/capture/${branchAnalyteId}/${month}/changes`)).data?.history ?? { levels: [], changes: [] };
+
 // Reglas de control versionadas (tabla sigma -> Westgard del ANA-PRC-003) ------
 
 export interface WestgardTier extends WestgardRule {
@@ -665,6 +692,13 @@ export interface DashboardLevel {
   cv: number;
   te_index: number;
   conclusion: 'A' | 'R';
+  mean: number;
+  group_mean: number;
+  /** DE del laboratorio = CV × media / 100 (unidades del analito). */
+  sd: number;
+  mean_source: MeanSource;
+  group_n: number | null;
+  lot: string | null;
 }
 
 export interface DashboardCell {
@@ -683,7 +717,8 @@ export interface DashboardCell {
   westgard: string;
   levels: DashboardLevel[];
   alerts: string[];
-  followups: { open: number; closed: number; nonconformities: number };
+  alert_codes: AlertCode[];
+  followups: { open: number; closed: number; nonconformities: number; nonconformities_open: number };
 }
 
 export interface DashboardAnalyte {
@@ -705,6 +740,7 @@ export interface DashboardMonth {
   acceptable: number;
   rejected: number;
   sigma_below_4: number;
+  sigma_bands: Record<SigmaLabelText, number>;
   closures: { area_name: string; status: 'NONE' | 'SIGNING' | 'CLOSED' }[];
 }
 
@@ -726,6 +762,34 @@ export interface AnnualDashboard {
     expected_records: number;
   };
 }
+
+// Panorama de todas las sedes (Dirección) --------------------------------------
+
+export type OverviewCell = Pick<
+  DashboardCell,
+  'verdict' | 'sigma' | 'sigma_label' | 'te_index' | 'bias_index' | 'cv_index' | 'alert_codes' | 'followups'
+>;
+
+export interface OverviewAnalyte {
+  branch_analyte_id: number;
+  analyte_name: string;
+  area_name: string;
+  is_active: boolean;
+  months: Record<string, OverviewCell>;
+}
+
+export interface OverviewBranch extends Pick<AnnualDashboard, 'branch' | 'by_month' | 'totals'> {
+  analytes: OverviewAnalyte[];
+}
+
+export interface AnalyticalOverview {
+  year: number;
+  months: string[];
+  branches: OverviewBranch[];
+}
+
+export const getAnalyticalOverview = async (year: number): Promise<AnalyticalOverview> =>
+  (await api.get(`${BASE}/dashboard/overview`, { params: { year } })).data?.overview;
 
 export const getAnnualDashboard = async (branchId: number, year: number): Promise<AnnualDashboard> =>
   (await api.get(`${BASE}/dashboard`, { params: { branch_id: branchId, year } })).data?.dashboard;

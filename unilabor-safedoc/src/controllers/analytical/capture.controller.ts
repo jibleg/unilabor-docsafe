@@ -11,6 +11,7 @@ import {
   listCaptureBranches,
   saveCapture,
 } from '../../services/analytical/capture.service';
+import { getCaptureHistory } from '../../services/analytical/capture-history.service';
 import { handle, parseInput } from './analytical-http';
 
 export const listCaptureBranchesController = handle(
@@ -35,3 +36,8 @@ export const getMonthResultsController = handle(async (req) => {
   const { branch_id, month } = parseInput(captureQuerySchema, req.query);
   return { items: await getMonthResults(branch_id, month) };
 }, 'No se pudieron obtener los resultados.');
+
+export const getCaptureHistoryController = handle(async (req) => {
+  const { id, month } = parseInput(captureParamsSchema, req.params);
+  return { history: await getCaptureHistory(req.user!.id, id, month) };
+}, 'No se pudo obtener el historial de correcciones.');

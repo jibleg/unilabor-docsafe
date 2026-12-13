@@ -458,6 +458,8 @@ const upsertLevel = async (
   const previous = Object.fromEntries(INPUT_KEYS.map((key) => [key, current[key] ?? null]));
   const changed = INPUT_KEYS.some((key) => previous[key] !== next[key]);
   if (!changed) return 'unchanged';
+  // Una correccion sin motivo dejaria el historial sin el porque (trazabilidad ISO 15189 8.4).
+  if (!reason?.trim()) invalid(`Nivel ${level.level}: indique el motivo de la corrección.`);
   await client.query(
     `INSERT INTO analytical.level_result_changes (level_result_id, previous_values, new_values, reason, changed_by_user_id)
      VALUES ($1, $2::jsonb, $3::jsonb, $4, $5)`,

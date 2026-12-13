@@ -10,6 +10,7 @@ import { conflict, forbidden, invalid, notFound } from './analytical-errors';
 import { auditAnalytical, monthToDate } from './analytical-shared';
 import { getMonthResults, type SheetItem } from './capture.service';
 import { buildClosurePdf, type ClosurePdfSignature } from './closure-pdf';
+import { notifyClosureReopened, notifyClosureSigned } from './notify.service';
 
 /**
  * Cierre mensual del ANA-REG-053 por sede, area y mes (etapa 5).
@@ -317,6 +318,7 @@ export const signClosure = async (userId: string, input: SignInput, meta: { ip: 
     version,
     ip: meta.ip,
   });
+  void notifyClosureSigned(closureId, input.slot, userId);
   return listClosures(userId, input.branch_id, input.month);
 };
 
@@ -335,6 +337,7 @@ export const reopenClosure = async (userId: string, closureId: number, reason: s
     closureId,
   ]);
   await auditAnalytical(userId, 'analytical_closure_reopened', 'analytical_monthly_closure', closureId, { reason });
+  void notifyClosureReopened(closureId, reason, userId);
   return listClosures(userId, closure!.branch_id, closure!.month);
 };
 

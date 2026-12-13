@@ -1,4 +1,4 @@
-import type { DashboardCell, SigmaLabelText } from '../../../api/service.api-analytical';
+import type { DashboardCell, DashboardLevel, SigmaLabelText } from '../../../api/service.api-analytical';
 
 /** Metricas que se pueden ver en la matriz anual. */
 export type DashboardMetric = 'sigma' | 'bias' | 'te_index';
@@ -9,12 +9,13 @@ export const METRIC_OPTIONS: Array<{ value: DashboardMetric; label: string; titl
   { value: 'te_index', label: 'IET', title: 'Índice de error total (ET / ET permitido)' },
 ];
 
+/** Tintes de la misma escala divergente de las gráficas (azul = sigma alta, gris = 4–5, rojo = baja). */
 export const SIGMA_CLASS: Record<SigmaLabelText, string> = {
-  Excelente: 'bg-emerald-100 text-emerald-900',
-  'Muy bueno': 'bg-lime-100 text-lime-900',
-  Bueno: 'bg-yellow-100 text-yellow-900',
+  Excelente: 'bg-[#cfe0f7] text-[#0e3d7e]',
+  'Muy bueno': 'bg-[#e6f0fc] text-[#1757ac]',
+  Bueno: 'bg-slate-100 text-slate-800',
   Pobre: 'bg-orange-100 text-orange-900',
-  Inaceptable: 'bg-rose-200 text-rose-900',
+  Inaceptable: 'bg-red-200 text-red-950',
 };
 
 /** Indice contra el permitido: verde hasta 0.80, ambar hasta 1.00 (zona de tendencia), rojo arriba. */
@@ -46,3 +47,13 @@ export const METRIC_LEGEND: Record<DashboardMetric, Array<{ label: string; class
 export const MONTH_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 export const monthShort = (month: string) => MONTH_SHORT[Number(month.slice(5, 7)) - 1] ?? month;
 export { fixed };
+
+/**
+ * Primeros tres colores de la paleta categórica validada (separables también con
+ * daltonismo): nivel 1, 2 y 3 en todas las gráficas por nivel del analito.
+ */
+export const LEVEL_COLORS = ['#257de0', '#f47230', '#00b894'];
+
+/** Diferencia de la media del laboratorio contra la del grupo, en DE del laboratorio. */
+export const sdIndex = (level: Pick<DashboardLevel, 'mean' | 'group_mean' | 'sd'>): number | null =>
+  level.sd > 0 ? (level.mean - level.group_mean) / level.sd : null;

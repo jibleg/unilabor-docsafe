@@ -2,7 +2,7 @@ import pool from '../../config/db';
 import { notFound } from './analytical-errors';
 import { monthToDate } from './analytical-shared';
 import { getMonthResults, type SheetItem } from './capture.service';
-import { MIN_ACCEPTABLE_SIGMA, formatRule, roundSigma, type Conclusion, type SigmaLabel } from './performance-calc';
+import { MIN_ACCEPTABLE_SIGMA, formatRule, roundSigma, type AlertCode, type Conclusion, type SigmaLabel } from './performance-calc';
 
 /**
  * Tablero anual del ANA-REG-053 (etapa 6): por sede y año, cada analito con su
@@ -18,6 +18,14 @@ export interface DashboardLevel {
   cv: number;
   te_index: number;
   conclusion: Conclusion;
+  /** Datos capturados del nivel (para la gráfica de desviación estándar). */
+  mean: number;
+  group_mean: number;
+  /** DE del laboratorio = CV × media / 100, en unidades del analito. */
+  sd: number;
+  mean_source: string;
+  group_n: number | null;
+  lot: string | null;
 }
 
 export interface DashboardCell {
@@ -36,7 +44,10 @@ export interface DashboardCell {
   westgard: string;
   levels: DashboardLevel[];
   alerts: string[];
-  followups: { open: number; closed: number; nonconformities: number };
+  /** Codigos de las alertas (para clasificar sin leer el texto). */
+  alert_codes: AlertCode[];
+  /** nonconformities_open: fichas de incumplimiento aun sin cerrar. */
+  followups: { open: number; closed: number; nonconformities: number; nonconformities_open: number };
 }
 
 export interface DashboardAnalyte {
@@ -61,8 +72,14 @@ export interface DashboardMonth {
   acceptable: number;
   rejected: number;
   sigma_below_4: number;
+  /** Analitos evaluados del mes por categoria de sigma (Excelente ... Inaceptable). */
+  sigma_bands: Record<SigmaLabel, number>;
   closures: { area_name: string; status: 'NONE' | 'SIGNING' | 'CLOSED' }[];
 }
+
+export const SIGMA_BANDS: readonly SigmaLabel[] = ['Excelente', 'Muy bueno', 'Bueno', 'Pobre', 'Inaceptable'];
+const emptyBands = (): Record<SigmaLabel, number> =>
+  Object.fromEntries(SIGMA_BANDS.map((band) => [band, 0])) as Record<SigmaLabel, number>;
 
 export interface AnnualDashboard {
   branch: { id: number; name: string };
@@ -107,19 +124,31 @@ const toCell = (item: SheetItem): DashboardCell | null => {
     allowable_bias: item.limit.allowable_bias,
     allowable_cv: item.limit.allowable_cv,
     westgard: formatRule(perf.westgard),
-    levels: perf.levels.map((l) => ({
-      level: l.level,
-      sigma: roundSigma(l.sigma),
-      bias: l.bias,
-      cv: l.cv,
-      te_index: l.te_index,
-      conclusion: l.te_conclusion,
-    })),
+    levels: perf.levels.map((l) => {
+      const saved = item.levels.find((s) => s.level === l.level);
+      const mean = saved?.mean ?? 0;
+      return {
+        level: l.level,
+        sigma: roundSigma(l.sigma),
+        bias: l.bias,
+        cv: l.cv,
+        te_index: l.te_index,
+        conclusion: l.te_conclusion,
+        mean,
+        group_mean: saved?.group_mean ?? 0,
+        sd: (l.cv * Math.abs(mean)) / 100,
+        mean_source: saved?.mean_source ?? '',
+        group_n: saved?.group_n ?? null,
+        lot: saved?.lot ?? null,
+      };
+    }),
     alerts: perf.alerts.map((a) => a.message),
+    alert_codes: perf.alerts.map((a) => a.code),
     followups: {
       open: item.followups.filter((f) => f.status !== 'CLOSED').length,
       closed: item.followups.filter((f) => f.status === 'CLOSED').length,
       nonconformities: item.followups.filter((f) => f.kind === 'NONCONFORMITY').length,
+      nonconformities_open: item.followups.filter((f) => f.kind === 'NONCONFORMITY' && f.status !== 'CLOSED').length,
     },
   };
 };
@@ -169,6 +198,7 @@ export const getAnnualDashboard = async (branchId: number, year: number): Promis
       acceptable: 0,
       rejected: 0,
       sigma_below_4: 0,
+      sigma_bands: emptyBands(),
       closures: [],
     };
     for (const item of items) {
@@ -192,6 +222,7 @@ export const getAnnualDashboard = async (branchId: number, year: number): Promis
       if (cell.verdict === 'A') summary.acceptable += 1;
       else summary.rejected += 1;
       if (cell.sigma < MIN_ACCEPTABLE_SIGMA) summary.sigma_below_4 += 1;
+      summary.sigma_bands[cell.sigma_label] += 1;
       totals.followups_open += cell.followups.open;
       totals.followups_closed += cell.followups.closed;
       totals.nonconformities += cell.followups.nonconformities;
