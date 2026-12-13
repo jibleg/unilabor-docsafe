@@ -27,7 +27,7 @@ export const InductionPhaseChecklistTab = ({
   onToggleAuto,
 }: InductionPhaseChecklistTabProps) => (
   <div className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5">
       <p className="max-w-md text-xs text-[var(--unilabor-neutral)]">
         {phase.auto_complete_checklist_on_pass
           ? 'Activo: al aprobar la evaluación se marcan todos los contenidos (autor: Recursos Humanos).'
@@ -40,7 +40,7 @@ export const InductionPhaseChecklistTab = ({
         className={
           phase.auto_complete_checklist_on_pass
             ? 'inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-60'
-            : 'inline-flex items-center gap-2 rounded-xl border border-[rgba(191,212,230,0.8)] bg-white px-3 py-2 text-xs font-semibold text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.2)] disabled:opacity-60'
+            : 'inline-flex items-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--color-brand-200)_80%,transparent)] bg-white px-3 py-2 text-xs font-semibold text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)] disabled:opacity-60'
         }
         title="Al aprobar la evaluación de la fase, el sistema marca todos los contenidos del checklist"
       >
@@ -70,7 +70,7 @@ export const InductionPhaseChecklistTab = ({
           </div>
         ))}
         {items.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+          <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
             Sin contenidos en el checklist todavía.
           </p>
         ) : null}

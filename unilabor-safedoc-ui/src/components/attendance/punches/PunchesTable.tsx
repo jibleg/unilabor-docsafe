@@ -87,7 +87,7 @@ const DayPunches = ({ list }: { list: AttendancePunch[] }) => {
               aria-label={`Ver ${middle.length} checada${middle.length === 1 ? '' : 's'} intermedia${middle.length === 1 ? '' : 's'}`}
               title={`Ver ${middle.length} checada${middle.length === 1 ? '' : 's'} más`}
               onClick={() => setExpanded(true)}
-              className="inline-flex items-center gap-0.5 rounded-full border border-[var(--color-brand-500)] bg-[rgba(191,212,230,0.4)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.7)]"
+              className="inline-flex items-center gap-0.5 rounded-full border border-[var(--color-brand-500)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_70%,transparent)]"
             >
               <ChevronsRight size={12} aria-hidden="true" /> +{middle.length}
             </button>
@@ -101,7 +101,7 @@ const DayPunches = ({ list }: { list: AttendancePunch[] }) => {
           aria-label="Ocultar checadas intermedias"
           title="Ocultar checadas intermedias"
           onClick={() => setExpanded(false)}
-          className="inline-flex items-center rounded-full border border-[rgba(0,65,106,0.18)] p-0.5 text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.4)]"
+          className="inline-flex items-center rounded-full border border-[rgba(15,23,42,0.18)] p-0.5 text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]"
         >
           <ChevronsLeft size={12} aria-hidden="true" />
         </button>
@@ -155,7 +155,7 @@ export const PunchesTable = ({ punches, canAuthorize, busyId, onApprove, onRejec
     <div className="overflow-x-auto">
       <MethodLegend methods={usedMethods} />
       <table className="min-w-full text-sm">
-        <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+        <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
           <tr>
             <th className={thClass}>Colaborador</th>
             <th className={thClass}>Fecha</th>
@@ -167,7 +167,7 @@ export const PunchesTable = ({ punches, canAuthorize, busyId, onApprove, onRejec
             {canAuthorize ? <th className={`${thClass} text-center`}>Acciones</th> : null}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[rgba(0,65,106,0.06)]">
+        <tbody className="divide-y divide-[rgba(15,23,42,0.06)]">
           {groups.map(([key, list]) => {
             const first = list[0]!;
             const pendingList = list.filter((punch) => punch.review_status === 'pending');
@@ -187,7 +187,7 @@ export const PunchesTable = ({ punches, canAuthorize, busyId, onApprove, onRejec
                       <p className="text-xs text-[var(--unilabor-neutral)]">
                         {first.employee.code ?? ''}
                         {first.device_employee_number ? (
-                          <span title="Número de empleado" className="ml-1.5 rounded bg-[rgba(191,212,230,0.4)] px-1.5 py-0.5 font-mono font-semibold text-[var(--color-brand-700)]">
+                          <span title="Número de empleado" className="ml-1.5 rounded bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-1.5 py-0.5 font-mono font-semibold text-[var(--color-brand-700)]">
                             {first.device_employee_number}
                           </span>
                         ) : null}
@@ -222,7 +222,7 @@ export const PunchesTable = ({ punches, canAuthorize, busyId, onApprove, onRejec
                           type="button"
                           aria-label="Ver foto de la checada"
                           title={`Ver foto de ${clockOnly(punch.punched_at)}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.12)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                           onClick={() => {
                             openAttendanceFile(`/attendance/punches/${punch.id}/photo`).catch(() => notifyError('No se pudo abrir la foto.'));
                           }}
@@ -253,7 +253,7 @@ export const PunchesTable = ({ punches, canAuthorize, busyId, onApprove, onRejec
                             <span className="font-mono text-[11px] text-[var(--unilabor-neutral)]">{clockOnly(punch.punched_at)}</span>
                             {punch.employee === null ? (
                               <button type="button" title="Vincular a colaborador" aria-label="Vincular a colaborador" disabled={busyId === punch.id} onClick={() => onLink(punch)}
-                                className={`${iconBtn} text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.4)]`}>
+                                className={`${iconBtn} text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]`}>
                                 <Link2 size={17} />
                               </button>
                             ) : null}

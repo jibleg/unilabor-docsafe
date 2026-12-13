@@ -8,7 +8,7 @@ import { StackedTrend } from './TrendChart';
 
 const PersonButton = ({ person, onSelect, badge }: { person: CommitmentPerson; onSelect: (id: number) => void; badge?: string }) => (
   <button type="button" onClick={() => onSelect(person.employee_id)}
-    className="flex w-full items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-left transition hover:border-[var(--color-brand-300)]">
+    className="flex w-full items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-left transition hover:border-[var(--color-brand-300)]">
     {badge && <span className="text-lg font-black" style={{ color: badge }} aria-hidden="true">●</span>}
     <span className="min-w-0 flex-1">
       <span className="block truncate text-sm font-semibold text-[var(--color-brand-700)]">{person.full_name}</span>

@@ -31,7 +31,7 @@ const MonthlyChart = ({ evaluations, employees, today }: { evaluations: Competen
       <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Evaluaciones y vencimientos por mes">
         {[0, 0.5, 1].map((t) => (
           <g key={t}>
-            <line x1={padL} x2={W} y1={H - padB - t * plotH} y2={H - padB - t * plotH} stroke="rgba(0,65,106,0.08)" />
+            <line x1={padL} x2={W} y1={H - padB - t * plotH} y2={H - padB - t * plotH} stroke="rgba(15,23,42,0.08)" />
             <text x={padL - 5} y={H - padB - t * plotH + 3} textAnchor="end" className="fill-[var(--unilabor-neutral)] text-[9px]">
               {Math.round(max * t)}
             </text>
@@ -59,7 +59,7 @@ const MonthlyChart = ({ evaluations, employees, today }: { evaluations: Competen
         })}
       </svg>
       {hover !== null ? (
-        <div className="pointer-events-none absolute right-2 top-0 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-xs shadow-lg" style={{ animation: 'agr-fade .15s ease both' }}>
+        <div className="pointer-events-none absolute right-2 top-0 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 text-xs shadow-lg" style={{ animation: 'agr-fade .15s ease both' }}>
           <p className="font-bold text-[var(--color-brand-700)]">{formatMonth(data[hover].month)}</p>
           {SERIES.map((series) => (
             <p key={series.key} className="flex items-center gap-1.5 text-[var(--unilabor-ink)]">
@@ -95,7 +95,7 @@ const PositionCoverageChart = ({ employees, activePositionId, onFocusPosition }:
             <button
               type="button"
               onClick={() => onFocusPosition(active ? '' : String(row.position_id))}
-              className={`w-full rounded-lg px-2 py-1.5 text-left text-xs transition hover:bg-[rgba(239,245,250,1)] ${active ? 'bg-[rgba(239,245,250,1)] ring-1 ring-[rgba(0,105,166,0.25)]' : ''}`}
+              className={`w-full rounded-lg px-2 py-1.5 text-left text-xs transition hover:bg-[rgba(241,245,249,1)] ${active ? 'bg-[rgba(241,245,249,1)] ring-1 ring-[color-mix(in_srgb,var(--color-brand-500)_25%,transparent)]' : ''}`}
             >
               <div className="mb-1 flex items-center justify-between gap-2">
                 <span className="truncate font-semibold text-[var(--unilabor-ink)]">{row.position_name}</span>
@@ -103,7 +103,7 @@ const PositionCoverageChart = ({ employees, activePositionId, onFocusPosition }:
                   <b className="text-emerald-700">{competent}</b>/{row.total} competentes
                 </span>
               </div>
-              <div className="flex h-2.5 overflow-hidden rounded-full bg-[rgba(0,65,106,0.06)]">
+              <div className="flex h-2.5 overflow-hidden rounded-full bg-[rgba(15,23,42,0.06)]">
                 {STANDING_ORDER.filter((standing) => row.counts[standing] > 0).map((standing, j) => (
                   <span
                     key={standing}

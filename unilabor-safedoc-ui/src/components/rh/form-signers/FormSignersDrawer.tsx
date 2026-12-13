@@ -27,9 +27,9 @@ interface FormSignersDrawerProps {
   slots: FormSignerSlotSpec[];
 }
 
-const INPUT = 'w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
+const INPUT = 'w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
 const ACTION =
-  'inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50';
+  'inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50';
 
 interface SignerCardProps {
   basePath: string;
@@ -138,7 +138,7 @@ const SignerCard = ({ basePath, slot, label, hint, signer, onChanged }: SignerCa
   const dirty = pendingImage !== null || name.trim() !== (signer?.signer_name ?? '') || title.trim() !== (signer?.signer_title ?? '');
 
   return (
-    <section ref={zoneRef} tabIndex={-1} className="space-y-2 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.95)] p-3 outline-none">
+    <section ref={zoneRef} tabIndex={-1} className="space-y-2 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.95)] p-3 outline-none">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--color-brand-700)]">{label}</h3>
         <span className="text-[11px] text-[var(--unilabor-neutral)]">{hint}</span>
@@ -172,7 +172,7 @@ const SignerCard = ({ basePath, slot, label, hint, signer, onChanged }: SignerCa
           ) : null}
         </span>
       </div>
-      <div className={`flex h-24 items-center justify-center rounded-xl border-2 bg-white ${preview ? 'border-[var(--color-brand-300)]' : 'border-dashed border-[rgba(0,65,106,0.2)]'}`}>
+      <div className={`flex h-24 items-center justify-center rounded-xl border-2 bg-white ${preview ? 'border-[var(--color-brand-300)]' : 'border-dashed border-[rgba(15,23,42,0.2)]'}`}>
         {preview ? (
           <img src={preview} alt={`Firma · ${label}`} className="max-h-20 max-w-full object-contain" />
         ) : (
@@ -187,7 +187,7 @@ const SignerCard = ({ basePath, slot, label, hint, signer, onChanged }: SignerCa
               ? `Registrado el ${new Date(signer.registered_at).toLocaleDateString('es-MX')}${signer.registered_by_name ? ` por ${signer.registered_by_name}` : ''}`
               : 'Sin firmante: el PDF imprime el nombre fijo del formato'}
         </p>
-        <button type="button" onClick={() => void save()} disabled={busy || !dirty} className={`${ACTION} bg-[rgba(191,212,230,0.4)]`}>
+        <button type="button" onClick={() => void save()} disabled={busy || !dirty} className={`${ACTION} bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]`}>
           {busy ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />} Guardar
         </button>
       </div>

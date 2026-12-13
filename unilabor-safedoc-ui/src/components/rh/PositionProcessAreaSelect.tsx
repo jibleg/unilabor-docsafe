@@ -49,7 +49,7 @@ export const PositionProcessAreaSelect = ({ position, onSaved }: PositionProcess
         onChange={(event) => void change(event.target.value)}
         disabled={saving}
         className={`rounded-full border px-2.5 py-1 text-xs font-bold outline-none disabled:opacity-60 ${
-          position.process_area_id ? 'border-[rgba(0,65,106,0.16)] bg-[rgba(191,212,230,0.34)] text-[var(--color-brand-700)]' : 'border-amber-300 bg-amber-50 text-amber-700'
+          position.process_area_id ? 'border-[rgba(15,23,42,0.16)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] text-[var(--color-brand-700)]' : 'border-amber-300 bg-amber-50 text-amber-700'
         }`}
         aria-label="Área del puesto"
       >

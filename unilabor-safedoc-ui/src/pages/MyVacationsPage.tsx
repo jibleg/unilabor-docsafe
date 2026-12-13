@@ -150,7 +150,7 @@ export const MyVacationsPage = () => {
         <div className="space-y-2">
           {notices.length === 0 ? <p className="text-sm text-[var(--unilabor-neutral)]">Sin avisos.</p> : null}
           {notices.map((notice) => (
-            <div key={notice.id} className="rounded-xl border border-[rgba(0,65,106,0.1)] p-3">
+            <div key={notice.id} className="rounded-xl border border-[rgba(15,23,42,0.1)] p-3">
               <p className="text-sm font-semibold text-[var(--color-brand-700)]">{notice.title}</p>
               <p className="mt-1 text-xs text-[var(--unilabor-ink)]">{notice.body}</p>
               <p className="mt-1 text-[10px] text-[var(--unilabor-neutral)]">{new Date(notice.created_at).toLocaleString('es-MX')}</p>

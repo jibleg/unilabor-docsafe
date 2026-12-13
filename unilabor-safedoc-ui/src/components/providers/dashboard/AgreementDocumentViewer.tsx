@@ -79,7 +79,7 @@ export const AgreementDocumentViewer = ({ item, onClose }: AgreementDocumentView
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.14)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.14)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
           >
             <X size={14} />
             Cerrar

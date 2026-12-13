@@ -27,7 +27,7 @@ export const AttendanceSettingsPage = () => {
         <p className="text-sm text-slate-500">Reglas de puntualidad, festivos, tipos de incidencia y vacaciones.</p>
       </div>
 
-      <div role="tablist" aria-label="Secciones de parámetros" className="flex gap-1 overflow-x-auto border-b border-[rgba(0,65,106,0.12)]">
+      <div role="tablist" aria-label="Secciones de parámetros" className="flex gap-1 overflow-x-auto border-b border-[rgba(15,23,42,0.12)]">
         {TABS.map((tab) => (
           <button
             key={tab.id}

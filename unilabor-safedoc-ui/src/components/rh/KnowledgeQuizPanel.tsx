@@ -17,10 +17,10 @@ interface KnowledgeQuizPanelProps {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 const buttonClass =
-  'inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50';
 
 const TYPE_LABELS: Record<string, string> = {
   single: 'Opción única',
@@ -146,7 +146,7 @@ export const KnowledgeQuizPanel = ({ evaluation, onChanged }: KnowledgeQuizPanel
   }
 
   return (
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 p-4">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
@@ -238,21 +238,21 @@ export const KnowledgeQuizPanel = ({ evaluation, onChanged }: KnowledgeQuizPanel
           <button
             type="button"
             onClick={() => setSource('phase5')}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${source === 'phase5' ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${source === 'phase5' ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'}`}
           >
             <BookOpenCheck size={13} /> Cuestionario de la Fase 5
           </button>
           <button
             type="button"
             onClick={() => setSource('course')}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${source === 'course' ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${source === 'course' ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'}`}
           >
             <GraduationCap size={13} /> Capacitación del puesto
           </button>
           <button
             type="button"
             onClick={() => setSource('bank')}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${source === 'bank' ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${source === 'bank' ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'}`}
           >
             <Sparkles size={13} /> Banco de preguntas IA del puesto
           </button>
@@ -260,7 +260,7 @@ export const KnowledgeQuizPanel = ({ evaluation, onChanged }: KnowledgeQuizPanel
       ) : null}
 
       {!readOnly && canReassign && source === 'phase5' ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] px-3 py-2">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] px-3 py-2">
           <p className="text-xs leading-5 text-[var(--unilabor-ink)]">
             Usa como evidencia de Conocimiento el cuestionario de la Fase 5 (documentos del puesto) que el colaborador ya acreditó en este puesto: sus
             preguntas, respuestas y aciertos.
@@ -384,8 +384,8 @@ const AssignQuizModal = ({ evaluation, approved, onClose, onAssigned }: AssignQu
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">Sección 3 · Conocimiento</p>
             <h2 className="mt-1 text-lg font-bold text-[var(--color-brand-700)]">Asignar cuestionario a {evaluation.employee_name}</h2>
@@ -393,14 +393,14 @@ const AssignQuizModal = ({ evaluation, approved, onClose, onAssigned }: AssignQu
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <X size={16} />
           </button>
         </div>
 
         <div className="space-y-4 overflow-y-auto px-5 py-4">
-          <div className="rounded-xl bg-[rgba(191,212,230,0.22)] px-4 py-3 text-xs text-[var(--unilabor-ink)]">
+          <div className="rounded-xl bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)] px-4 py-3 text-xs text-[var(--unilabor-ink)]">
             Banco aprobado del puesto <span className="font-semibold">{evaluation.position_name}</span>: {approved.length}{' '}
             pregunta(s)
             {Object.keys(byType).length > 0
@@ -416,7 +416,7 @@ const AssignQuizModal = ({ evaluation, approved, onClose, onAssigned }: AssignQu
               type="button"
               onClick={() => setMode('random')}
               className={`flex items-start gap-3 rounded-xl border p-3 text-left transition ${
-                mode === 'random' ? 'border-[var(--color-brand-500)] bg-[rgba(191,212,230,0.25)]' : 'border-[rgba(0,65,106,0.12)] hover:bg-[rgba(248,251,253,0.9)]'
+                mode === 'random' ? 'border-[var(--color-brand-500)] bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]' : 'border-[rgba(15,23,42,0.12)] hover:bg-[rgba(248,250,252,0.9)]'
               }`}
             >
               <Shuffle size={18} className="mt-0.5 shrink-0 text-[var(--color-brand-700)]" />
@@ -429,7 +429,7 @@ const AssignQuizModal = ({ evaluation, approved, onClose, onAssigned }: AssignQu
               type="button"
               onClick={() => setMode('fixed')}
               className={`flex items-start gap-3 rounded-xl border p-3 text-left transition ${
-                mode === 'fixed' ? 'border-[var(--color-brand-500)] bg-[rgba(191,212,230,0.25)]' : 'border-[rgba(0,65,106,0.12)] hover:bg-[rgba(248,251,253,0.9)]'
+                mode === 'fixed' ? 'border-[var(--color-brand-500)] bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]' : 'border-[rgba(15,23,42,0.12)] hover:bg-[rgba(248,250,252,0.9)]'
               }`}
             >
               <ListChecks size={18} className="mt-0.5 shrink-0 text-[var(--color-brand-700)]" />
@@ -466,12 +466,12 @@ const AssignQuizModal = ({ evaluation, approved, onClose, onAssigned }: AssignQu
                   {selected.size === approved.length ? 'Quitar todas' : 'Marcar todas'}
                 </button>
               </div>
-              <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.1)] p-2">
+              <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.1)] p-2">
                 {approved.map((item) => (
-                  <label key={item.id} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-[rgba(191,212,230,0.18)]">
+                  <label key={item.id} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]">
                     <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggle(item.id)} className="mt-1 h-4 w-4 accent-[var(--color-brand-700)]" />
                     <span>
-                      <span className="mr-2 rounded-full bg-[rgba(0,65,106,0.06)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--unilabor-neutral)]">
+                      <span className="mr-2 rounded-full bg-[rgba(15,23,42,0.06)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--unilabor-neutral)]">
                         {TYPE_LABELS[item.type] ?? item.type}
                       </span>
                       {item.text}
@@ -501,8 +501,8 @@ const AssignQuizModal = ({ evaluation, approved, onClose, onAssigned }: AssignQu
           </p>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
-          <button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-[rgba(0,65,106,0.14)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.2)] disabled:opacity-50">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
+          <button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-[rgba(15,23,42,0.14)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)] disabled:opacity-50">
             Cancelar
           </button>
           <button

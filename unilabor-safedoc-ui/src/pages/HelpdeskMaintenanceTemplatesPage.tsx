@@ -18,11 +18,11 @@ import { confirmAction } from '../utils/confirm';
 import { EXECUTOR_LABELS, KIND_LABELS, KIND_STYLES, describeDraftInterval, newRoutineDraft, type RoutineDraft } from '../utils/maintenanceProgram';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
 
-const actionClass = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50';
+const actionClass = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-50';
 const primaryClass = 'inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-brand-700)] px-3 py-2 text-xs font-semibold text-white shadow transition hover:bg-[var(--color-brand-600)] disabled:opacity-60';
 const headClass = 'px-5 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]';
-const rowActionClass = 'inline-flex items-center rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 p-1.5 transition hover:bg-[rgba(191,212,230,0.28)]';
-const inputClass = 'mt-1 w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] focus:border-[var(--color-brand-500)] focus:outline-none';
+const rowActionClass = 'inline-flex items-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 p-1.5 transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]';
+const inputClass = 'mt-1 w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] focus:border-[var(--color-brand-500)] focus:outline-none';
 
 const PAGE_SIZE_OPTIONS = [20, 30, 50];
 
@@ -203,15 +203,15 @@ export const HelpdeskMaintenanceTemplatesPage = () => {
           <Loader2 size={16} className="animate-spin" /> Cargando plantillas...
         </p>
       ) : sorted.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[rgba(0,65,106,0.2)] p-10 text-center">
+        <div className="rounded-3xl border border-dashed border-[rgba(15,23,42,0.2)] p-10 text-center">
           <p className="text-sm font-semibold text-[var(--color-brand-700)]">Aún no hay plantillas.</p>
           <p className="text-xs text-[var(--unilabor-neutral)]">Crea una por categoría (equipo de laboratorio, refrigeración, cómputo...) con sus rutinas y checklist base.</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+              <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
                 <tr>
                   <th className={headClass}>Plantilla</th>
                   <th className={headClass}>Categoría</th>
@@ -220,13 +220,13 @@ export const HelpdeskMaintenanceTemplatesPage = () => {
                   <th className={`${headClass} text-right`}>Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+              <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
                 {pageRows.map((template) => (
-                  <tr key={template.id} className={`align-top transition-colors hover:bg-[rgba(191,212,230,0.22)] ${template.is_active ? '' : 'opacity-70'}`}>
+                  <tr key={template.id} className={`align-top transition-colors hover:bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)] ${template.is_active ? '' : 'opacity-70'}`}>
                     <td className="px-5 py-4">
                       <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
                         {template.name}
-                        {!template.is_active ? <span className="rounded-full border border-dashed border-[rgba(0,65,106,0.3)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Inactiva</span> : null}
+                        {!template.is_active ? <span className="rounded-full border border-dashed border-[rgba(15,23,42,0.3)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Inactiva</span> : null}
                       </p>
                       {template.description ? <p className="mt-0.5 text-xs text-[var(--unilabor-ink)]">{template.description}</p> : null}
                     </td>
@@ -266,7 +266,7 @@ export const HelpdeskMaintenanceTemplatesPage = () => {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-[rgba(0,65,106,0.08)]">
+          <div className="border-t border-[rgba(15,23,42,0.08)]">
             <Pagination
               page={currentPage}
               totalPages={totalPages}
@@ -285,10 +285,10 @@ export const HelpdeskMaintenanceTemplatesPage = () => {
 
       {draft ? (
         <div className="fixed inset-0 z-[65] flex items-center justify-center bg-[rgba(11,34,53,0.5)] p-3 backdrop-blur-[2px]">
-          <div className="flex max-h-[95vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-6 py-4">
+          <div className="flex max-h-[95vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-6 py-4">
               <h3 className="text-lg font-bold text-[var(--color-brand-700)]">{draft.id ? 'Editar plantilla' : 'Nueva plantilla'}</h3>
-              <button type="button" onClick={() => setDraft(null)} className="rounded-lg p-1 text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]" title="Cerrar">
+              <button type="button" onClick={() => setDraft(null)} className="rounded-lg p-1 text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]" title="Cerrar">
                 <X size={18} />
               </button>
             </div>
@@ -324,7 +324,7 @@ export const HelpdeskMaintenanceTemplatesPage = () => {
               </div>
               <ul className="mt-2 space-y-2">
                 {draft.routines.map((routine) => (
-                  <li key={routine._key} className="flex items-center gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] px-3 py-2.5">
+                  <li key={routine._key} className="flex items-center gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] px-3 py-2.5">
                     <span className={`h-8 w-1.5 shrink-0 rounded-full ${KIND_STYLES[routine.service_kind].dot}`} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-[var(--color-brand-700)]">
@@ -340,7 +340,7 @@ export const HelpdeskMaintenanceTemplatesPage = () => {
                         setEditingRoutine(routine);
                         setRoutineOpen(true);
                       }}
-                      className="rounded-lg p-1.5 text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]"
+                      className="rounded-lg p-1.5 text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
                       title="Editar rutina"
                     >
                       <Pencil size={15} />
@@ -350,11 +350,11 @@ export const HelpdeskMaintenanceTemplatesPage = () => {
                     </button>
                   </li>
                 ))}
-                {draft.routines.length === 0 ? <li className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.2)] p-4 text-center text-xs text-[var(--unilabor-neutral)]">Sin rutinas todavía.</li> : null}
+                {draft.routines.length === 0 ? <li className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.2)] p-4 text-center text-xs text-[var(--unilabor-neutral)]">Sin rutinas todavía.</li> : null}
               </ul>
             </div>
-            <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-6 py-3">
-              <button type="button" onClick={() => setDraft(null)} className="rounded-xl px-4 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.25)]">
+            <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-6 py-3">
+              <button type="button" onClick={() => setDraft(null)} className="rounded-xl px-4 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]">
                 Cancelar
               </button>
               <button type="button" onClick={() => void saveTemplate()} disabled={saving} className={primaryClass}>

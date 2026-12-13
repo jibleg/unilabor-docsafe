@@ -77,7 +77,7 @@ export const RhLateRequestsPage = () => {
           <Loader2 className="mr-2 animate-spin" size={18} /> Cargando...
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.18)] bg-[rgba(248,251,253,0.7)] py-16 text-center text-sm text-[var(--unilabor-neutral)]">
+        <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.18)] bg-[rgba(248,250,252,0.7)] py-16 text-center text-sm text-[var(--unilabor-neutral)]">
           No hay evaluaciones vencidas.
         </div>
       ) : (
@@ -85,7 +85,7 @@ export const RhLateRequestsPage = () => {
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 px-4 py-3"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 px-4 py-3"
             >
               <div>
                 <p className="font-semibold text-[var(--color-brand-700)]">{item.employee_name}</p>
@@ -102,7 +102,7 @@ export const RhLateRequestsPage = () => {
                 <button
                   type="button"
                   onClick={() => setDetailItem(item)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-slate-50"
                 >
                   <Eye size={15} /> Ver detalle
                 </button>
@@ -114,7 +114,7 @@ export const RhLateRequestsPage = () => {
                       setHoursById((prev) => ({ ...prev, [item.id]: Number(event.target.value) }))
                     }
                     disabled={authorizingId === item.id}
-                    className="rounded-lg border border-[rgba(0,65,106,0.14)] bg-white px-2 py-1.5 text-sm font-semibold text-[var(--color-brand-700)] disabled:opacity-50"
+                    className="rounded-lg border border-[rgba(15,23,42,0.14)] bg-white px-2 py-1.5 text-sm font-semibold text-[var(--color-brand-700)] disabled:opacity-50"
                   >
                     {REOPEN_OPTIONS.map((hours) => (
                       <option key={hours} value={hours}>
@@ -127,7 +127,7 @@ export const RhLateRequestsPage = () => {
                   type="button"
                   onClick={() => void authorize(item, hoursById[item.id] ?? item.window_hours)}
                   disabled={authorizingId === item.id}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
                 >
                   {authorizingId === item.id ? <Loader2 size={15} className="animate-spin" /> : <UnlockKeyhole size={15} />}
                   Autorizar extemporáneo

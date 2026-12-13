@@ -27,9 +27,9 @@ interface InductionPhaseRulesPanelProps {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-1.5 text-sm focus:border-[var(--color-brand-300)] focus:outline-none focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-1.5 text-sm focus:border-[var(--color-brand-300)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const softButton =
-  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50';
+  'inline-flex items-center justify-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50';
 
 const Toggle = ({
   checked,
@@ -48,7 +48,7 @@ const Toggle = ({
     type="button"
     disabled={disabled}
     onClick={() => onChange(!checked)}
-    className="flex w-full items-start gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-left transition hover:border-[var(--color-brand-300)] disabled:opacity-50"
+    className="flex w-full items-start gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-left transition hover:border-[var(--color-brand-300)] disabled:opacity-50"
     role="switch"
     aria-checked={checked}
   >
@@ -223,7 +223,7 @@ export const InductionPhaseRulesPanel = ({ phase, pendingReaders, onChanged }: I
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-4 shadow-sm">
+      <section className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 p-4 shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">Estado de la fase</p>
@@ -252,7 +252,7 @@ export const InductionPhaseRulesPanel = ({ phase, pendingReaders, onChanged }: I
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-4 shadow-sm">
+      <section className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 p-4 shadow-sm">
         <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">
           <Workflow size={13} /> Progresión autónoma
         </p>
@@ -361,7 +361,7 @@ export const InductionPhaseRulesPanel = ({ phase, pendingReaders, onChanged }: I
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-4 shadow-sm">
+      <section className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 p-4 shadow-sm">
         <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">
           <Timer size={13} /> Reglas de tiempo
         </p>
@@ -421,7 +421,7 @@ export const InductionPhaseRulesPanel = ({ phase, pendingReaders, onChanged }: I
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-4 shadow-sm text-xs text-[var(--unilabor-ink)]">
+      <section className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 p-4 shadow-sm text-xs text-[var(--unilabor-ink)]">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">Responsable de la fase</p>
         <p className="mt-1 font-semibold">{rules.responsible_name ?? 'Sin capturar'}</p>
         <p className="text-[var(--unilabor-neutral)]">

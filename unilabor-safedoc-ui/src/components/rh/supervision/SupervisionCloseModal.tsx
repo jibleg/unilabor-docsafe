@@ -94,8 +94,8 @@ export const SupervisionCloseModal = ({ checklist, onClose, onSent, onChanged }:
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
               {checklist.form_code} · {checklist.folio}
@@ -111,7 +111,7 @@ export const SupervisionCloseModal = ({ checklist, onClose, onSent, onChanged }:
         </div>
 
         <div className="space-y-4 overflow-y-auto px-5 py-4">
-          <div className="grid gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] p-4 text-sm md:grid-cols-4">
+          <div className="grid gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] p-4 text-sm md:grid-cols-4">
             <div>
               <p className="text-[11px] uppercase text-[var(--unilabor-neutral)]">Evaluados</p>
               <p className="text-lg font-bold text-[var(--color-brand-700)]">{summary.evaluated}</p>
@@ -177,7 +177,7 @@ export const SupervisionCloseModal = ({ checklist, onClose, onSent, onChanged }:
           </div>
 
           {linked ? (
-            <label className="flex items-start gap-3 rounded-xl border border-[rgba(0,65,106,0.1)] bg-white px-3 py-2 text-sm">
+            <label className="flex items-start gap-3 rounded-xl border border-[rgba(15,23,42,0.1)] bg-white px-3 py-2 text-sm">
               <input type="checkbox" checked={isFinal} onChange={(e) => setIsFinal(e.target.checked)} className="mt-1" />
               <span>
                 <span className="block font-semibold text-[var(--unilabor-ink)]">Lista final de la Fase 6 de este puesto</span>
@@ -199,7 +199,7 @@ export const SupervisionCloseModal = ({ checklist, onClose, onSent, onChanged }:
           </p>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-3">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-3">
           <button type="button" onClick={onClose} disabled={saving} className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] hover:bg-slate-100">
             Cancelar
           </button>

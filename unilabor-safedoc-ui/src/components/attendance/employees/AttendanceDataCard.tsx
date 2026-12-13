@@ -85,7 +85,7 @@ export const AttendanceDataCard = ({ employee, branches, canWrite, canDevices, o
 
           <FacePhotoSection employee={employee} canWrite={canWrite} onChanged={onChanged} />
 
-          <div className="rounded-xl border border-[rgba(0,65,106,0.1)] p-3">
+          <div className="rounded-xl border border-[rgba(15,23,42,0.1)] p-3">
             <p className="flex flex-wrap items-center gap-2 text-sm">
               <span className="font-semibold text-[var(--unilabor-ink)]">Reloj:</span>
               <span className={`badge badge-sm ${syncBadgeClass(employee.device_sync_status)}`}>{SYNC_LABEL[employee.device_sync_status]}</span>

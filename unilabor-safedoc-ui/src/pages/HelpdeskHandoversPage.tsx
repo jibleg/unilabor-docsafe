@@ -196,7 +196,7 @@ export const HelpdeskHandoversPage = () => {
           <button
             type="button"
             onClick={() => void loadList()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Recargar
@@ -212,7 +212,7 @@ export const HelpdeskHandoversPage = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         {handovers.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-12 text-center">
             <ClipboardCheck size={32} className="text-[var(--color-brand-500)]" />
@@ -224,7 +224,7 @@ export const HelpdeskHandoversPage = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="border-b border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] text-[11px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
+              <thead className="border-b border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] text-[11px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Folio</th>
                   <th className="px-4 py-3 font-semibold">Unidad / Área</th>
@@ -235,11 +235,11 @@ export const HelpdeskHandoversPage = () => {
                   <th className="px-4 py-3 text-right font-semibold">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(0,65,106,0.06)]">
+              <tbody className="divide-y divide-[rgba(15,23,42,0.06)]">
                 {pagedHandovers.map((handover) => {
                   const badge = STATUS_BADGE[handover.status] ?? STATUS_BADGE.DRAFT;
                   return (
-                    <tr key={handover.id} className="transition hover:bg-[rgba(191,212,230,0.16)]">
+                    <tr key={handover.id} className="transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_16%,transparent)]">
                       <td className="px-4 py-3 font-bold text-[var(--color-brand-700)]">{handover.folio}</td>
                       <td className="px-4 py-3">
                         <span className="block font-semibold text-[var(--unilabor-ink)]">{handover.area_name ?? '—'}</span>
@@ -260,7 +260,7 @@ export const HelpdeskHandoversPage = () => {
                               type="button"
                               onClick={() => void handleView(handover)}
                               title="Ver acta PDF"
-                              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                             >
                               <FileText size={14} /> Acta
                             </button>
@@ -295,7 +295,7 @@ export const HelpdeskHandoversPage = () => {
                 })}
               </tbody>
             </table>
-            <div className="border-t border-[rgba(0,65,106,0.08)]">
+            <div className="border-t border-[rgba(15,23,42,0.08)]">
               <Pagination
                 page={currentPage}
                 totalPages={totalPages}
@@ -311,13 +311,13 @@ export const HelpdeskHandoversPage = () => {
 
       {voidTarget ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-3">
+          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-3">
               <div className="text-sm font-bold text-[#b02a2a]">Anular acta {voidTarget.folio}</div>
               <button
                 type="button"
                 onClick={() => setVoidTarget(null)}
-                className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 <X size={18} />
               </button>
@@ -337,15 +337,15 @@ export const HelpdeskHandoversPage = () => {
                   rows={3}
                   autoFocus
                   placeholder="Describe el motivo…"
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.14)] px-3 py-2 text-sm outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.14)] px-3 py-2 text-sm outline-none"
                 />
               </label>
             </div>
-            <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+            <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
               <button
                 type="button"
                 onClick={() => setVoidTarget(null)}
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 Cancelar
               </button>
@@ -619,7 +619,7 @@ const HandoverWizard = ({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-2 self-start rounded-xl border border-[rgba(0,65,106,0.12)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+          className="inline-flex items-center gap-2 self-start rounded-xl border border-[rgba(15,23,42,0.12)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
         >
           <X size={16} /> Cancelar
         </button>
@@ -635,7 +635,7 @@ const HandoverWizard = ({
                   ? 'bg-[var(--color-brand-500)] text-white'
                   : index === step
                     ? 'bg-[var(--color-brand-700)] text-white'
-                    : 'bg-[rgba(0,65,106,0.1)] text-[var(--unilabor-neutral)]'
+                    : 'bg-[rgba(15,23,42,0.1)] text-[var(--unilabor-neutral)]'
               }`}
             >
               {index < step ? <Check size={14} /> : index + 1}
@@ -643,12 +643,12 @@ const HandoverWizard = ({
             <span className={`text-xs font-semibold ${index === step ? 'text-[var(--color-brand-700)]' : 'text-[var(--unilabor-neutral)]'}`}>
               {label}
             </span>
-            {index < STEPS.length - 1 ? <div className="h-px flex-1 bg-[rgba(0,65,106,0.12)]" /> : null}
+            {index < STEPS.length - 1 ? <div className="h-px flex-1 bg-[rgba(15,23,42,0.12)]" /> : null}
           </div>
         ))}
       </div>
 
-      <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+      <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         {step === 0 ? (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <label className="block">
@@ -668,7 +668,7 @@ const HandoverWizard = ({
             </label>
             {areaId ? (
               <div className="md:col-span-3">
-                <p className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] px-4 py-3 text-sm text-[var(--unilabor-ink)]">
+                <p className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] px-4 py-3 text-sm text-[var(--unilabor-ink)]">
                   {loadingAssets ? (
                     <span className="inline-flex items-center gap-2 text-[var(--unilabor-neutral)]"><Loader2 size={14} className="animate-spin" /> Cargando pendientes…</span>
                   ) : (
@@ -687,7 +687,7 @@ const HandoverWizard = ({
           <div className="space-y-4">
             <BarcodeScanner onScan={handleScan} />
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 sm:w-72">
+              <div className="flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 sm:w-72">
                 <Search size={16} className="text-[var(--color-brand-700)]" />
                 <input value={assetSearch} onChange={(event) => setAssetSearch(event.target.value)} placeholder="Buscar por código, nombre o serie…" className="w-full bg-transparent text-sm outline-none" />
               </div>
@@ -696,7 +696,7 @@ const HandoverWizard = ({
               </span>
             </div>
 
-            <div className="max-h-80 space-y-1 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] p-2">
+            <div className="max-h-80 space-y-1 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] p-2">
               {filteredAssets.length === 0 ? (
                 <p className="p-4 text-sm text-[var(--unilabor-neutral)]">No hay activos pendientes que coincidan.</p>
               ) : (
@@ -709,11 +709,11 @@ const HandoverWizard = ({
                       role="switch"
                       aria-checked={active}
                       onClick={() => toggleAsset(asset.id)}
-                      className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-[rgba(191,212,230,0.28)]"
+                      className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
                       <span
                         className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition ${
-                          active ? 'bg-[var(--color-brand-500)]' : 'bg-[rgba(0,65,106,0.18)]'
+                          active ? 'bg-[var(--color-brand-500)]' : 'bg-[rgba(15,23,42,0.18)]'
                         }`}
                       >
                         <span
@@ -740,20 +740,20 @@ const HandoverWizard = ({
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Detalle de los seleccionados (opcional)</p>
                 <div className="max-h-64 space-y-2 overflow-y-auto">
                   {selectedAssets.map((asset) => (
-                    <div key={asset.id} className="grid grid-cols-1 gap-2 rounded-xl border border-[rgba(0,65,106,0.1)] bg-white p-3 sm:grid-cols-[1fr_170px]">
+                    <div key={asset.id} className="grid grid-cols-1 gap-2 rounded-xl border border-[rgba(15,23,42,0.1)] bg-white p-3 sm:grid-cols-[1fr_170px]">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-[var(--color-brand-700)]">{asset.asset_code}</p>
                         <input
                           value={meta[asset.id]?.observations ?? ''}
                           onChange={(event) => updateMeta(asset.id, { observations: event.target.value })}
                           placeholder="Observaciones del equipo…"
-                          className="mt-1 w-full rounded-lg border border-[rgba(0,65,106,0.12)] px-2 py-1 text-xs outline-none"
+                          className="mt-1 w-full rounded-lg border border-[rgba(15,23,42,0.12)] px-2 py-1 text-xs outline-none"
                         />
                       </div>
                       <select
                         value={meta[asset.id]?.receipt_condition_id ?? ''}
                         onChange={(event) => updateMeta(asset.id, { receipt_condition_id: event.target.value ? Number(event.target.value) : null })}
-                        className="h-9 self-end rounded-lg border border-[rgba(0,65,106,0.12)] px-2 text-xs outline-none"
+                        className="h-9 self-end rounded-lg border border-[rgba(15,23,42,0.12)] px-2 text-xs outline-none"
                       >
                         <option value="">Condición…</option>
                         {receiptConditions.map((condition) => (
@@ -770,7 +770,7 @@ const HandoverWizard = ({
 
         {step === 2 ? (
           <div className="space-y-4">
-            <div className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] p-4">
+            <div className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] p-4">
               <p className="text-sm text-[var(--unilabor-ink)]">
                 Imprime las etiquetas Code128 de los{' '}
                 <strong className="text-[var(--color-brand-700)]">{selectedAssets.length}</strong> activo(s) a entregar para
@@ -785,7 +785,7 @@ const HandoverWizard = ({
                 <Printer size={16} /> Imprimir etiquetas ({selectedAssets.length})
               </button>
             </div>
-            <div className="max-h-64 space-y-1 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.1)] bg-white p-2">
+            <div className="max-h-64 space-y-1 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.1)] bg-white p-2">
               {selectedAssets.map((asset) => (
                 <div key={asset.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                   <span className="shrink-0 font-semibold text-[var(--color-brand-700)]">{asset.asset_code}</span>
@@ -803,21 +803,21 @@ const HandoverWizard = ({
               <div className="space-y-2">
                 <label className="block">
                   <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Nombre de quien entrega</span>
-                  <input value={delivererName} onChange={(event) => setDelivererName(event.target.value)} className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm outline-none" />
+                  <input value={delivererName} onChange={(event) => setDelivererName(event.target.value)} className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm outline-none" />
                 </label>
                 <SignaturePad label="Firma de quien entrega" onChange={setDelivererSignature} />
               </div>
               <div className="space-y-2">
                 <label className="block">
                   <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Nombre de quien recibe (responsable)</span>
-                  <input value={receiverName} onChange={(event) => setReceiverName(event.target.value)} className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm outline-none" />
+                  <input value={receiverName} onChange={(event) => setReceiverName(event.target.value)} className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm outline-none" />
                 </label>
                 <SignaturePad label="Firma de quien recibe" onChange={setReceiverSignature} />
               </div>
             </div>
             <label className="block">
               <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Observaciones generales (opcional)</span>
-              <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={2} className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm outline-none" />
+              <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={2} className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm outline-none" />
             </label>
             <p className="text-xs text-[var(--unilabor-neutral)]">La fecha y hora se registran automáticamente al firmar.</p>
           </div>
@@ -831,7 +831,7 @@ const HandoverWizard = ({
               <SummaryTile label="Entrega" value={delivererName} />
               <SummaryTile label="Recibe" value={receiverName} />
             </div>
-            <div className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] p-4">
+            <div className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] p-4">
               <p className="text-sm">
                 Se firmará el acta con <strong className="text-[var(--color-brand-700)]">{selectedAssets.length}</strong> activo(s).
                 Al confirmar se genera el PDF, se registra en el expediente de cada equipo y quedan bloqueados para futuras entregas.
@@ -846,7 +846,7 @@ const HandoverWizard = ({
         <button
           type="button"
           onClick={() => (step === 0 ? onCancel() : setStep((value) => value - 1))}
-          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
         >
           <ArrowLeft size={16} /> {step === 0 ? 'Cancelar' : 'Atrás'}
         </button>
@@ -888,7 +888,7 @@ const HandoverWizard = ({
 };
 
 const SummaryTile = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-white p-3">
+  <div className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-white p-3">
     <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">{label}</p>
     <p className="mt-1 truncate text-sm font-semibold text-[var(--unilabor-ink)]">{value}</p>
   </div>

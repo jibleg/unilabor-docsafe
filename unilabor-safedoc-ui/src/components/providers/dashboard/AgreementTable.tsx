@@ -79,11 +79,11 @@ export const AgreementTable = ({ items, includes, activeBucket, onFocusBucket, o
   const toggleSort = (key: SortKey) => setSort((prev) => ({ key, dir: prev.key === key ? ((prev.dir * -1) as 1 | -1) : 1 }));
 
   return (
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="inline-flex items-center gap-2 text-lg font-bold text-[var(--color-brand-700)]">
           <Table2 size={18} /> Detalle de acuerdos
-          <span className="rounded-full bg-[rgba(191,212,230,0.4)] px-2 py-0.5 text-xs font-semibold text-[var(--color-brand-700)]">{rows.length}</span>
+          <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--color-brand-700)]">{rows.length}</span>
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative">
@@ -92,17 +92,17 @@ export const AgreementTable = ({ items, includes, activeBucket, onFocusBucket, o
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Buscar contraparte, título, RFC…"
-              className="w-64 rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] py-2 pl-9 pr-3 text-sm focus:border-[var(--color-brand-300)] focus:outline-none focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+              className="w-64 rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] py-2 pl-9 pr-3 text-sm focus:border-[var(--color-brand-300)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
             />
           </label>
           {includes.providers && includes.clients ? (
-            <select value={party} onChange={(e) => setParty(e.target.value as AgreementPartyType | '')} className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-2 py-2 text-xs">
+            <select value={party} onChange={(e) => setParty(e.target.value as AgreementPartyType | '')} className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-2 py-2 text-xs">
               <option value="">Proveedores y clientes</option>
               <option value="provider">Solo proveedores</option>
               <option value="client">Solo clientes</option>
             </select>
           ) : null}
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-2 py-2 text-xs">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-2 py-2 text-xs">
             <option value="">Todos los tipos</option>
             {categories.map((c) => (
               <option key={c} value={c}>
@@ -110,7 +110,7 @@ export const AgreementTable = ({ items, includes, activeBucket, onFocusBucket, o
               </option>
             ))}
           </select>
-          <select value={activeBucket ?? ''} onChange={(e) => onFocusBucket((e.target.value || null) as AgreementBucket | null)} className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-2 py-2 text-xs">
+          <select value={activeBucket ?? ''} onChange={(e) => onFocusBucket((e.target.value || null) as AgreementBucket | null)} className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-2 py-2 text-xs">
             <option value="">Todos los estados</option>
             {BUCKET_ORDER.map((b) => (
               <option key={b} value={b}>
@@ -120,10 +120,10 @@ export const AgreementTable = ({ items, includes, activeBucket, onFocusBucket, o
           </select>
         </div>
       </div>
-      <div className="overflow-hidden rounded-xl border border-[rgba(0,65,106,0.08)]">
+      <div className="overflow-hidden rounded-xl border border-[rgba(15,23,42,0.08)]">
       <div className="overflow-x-auto">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-[rgba(248,251,253,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
+          <thead className="bg-[rgba(248,250,252,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
             <tr>
               <Th label="Estado" k="bucket" active={sort.key === 'bucket'} onSort={toggleSort} />
               <Th label="Contraparte" k="party" active={sort.key === 'party'} onSort={toggleSort} />
@@ -146,7 +146,7 @@ export const AgreementTable = ({ items, includes, activeBucket, onFocusBucket, o
               pagedRows.map((item, index) => {
                 const meta = BUCKET_META[item.bucket];
                 return (
-                  <tr key={`${item.party_type}-${item.id}`} className="border-t border-[rgba(0,65,106,0.06)] transition hover:bg-[rgba(239,245,250,0.8)]" style={{ animation: `agr-fade .3s ease ${Math.min(index, 20) * 20}ms both` }}>
+                  <tr key={`${item.party_type}-${item.id}`} className="border-t border-[rgba(15,23,42,0.06)] transition hover:bg-[rgba(241,245,249,0.8)]" style={{ animation: `agr-fade .3s ease ${Math.min(index, 20) * 20}ms both` }}>
                     <td className="px-3 py-2.5 align-top">
                       <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${meta.soft} ${meta.text}`}>
                         <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: meta.color }} />
@@ -185,7 +185,7 @@ export const AgreementTable = ({ items, includes, activeBucket, onFocusBucket, o
                       <button
                         type="button"
                         onClick={() => navigate(item.detail_path)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
                       >
                         Ficha <ExternalLink size={11} />
                       </button>

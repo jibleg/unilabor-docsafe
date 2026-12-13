@@ -45,7 +45,7 @@ export const ConfirmHost = () => {
   const visual = activeModule ? moduleVisuals[activeModule] : null;
   const danger = active.variant === 'danger';
   const accent = danger ? 'linear-gradient(135deg, #f43f5e, #be123c)' : visual ? moduleGradient(visual, 135) : 'linear-gradient(135deg, #1e73b4, #00416a)';
-  const glow = danger ? 'rgba(244,63,94,0.35)' : (visual?.glow ?? 'rgba(0,65,106,0.3)');
+  const glow = danger ? 'rgba(244,63,94,0.35)' : (visual?.glow ?? 'rgba(15,23,42,0.3)');
   const Icon = danger ? AlertTriangle : HelpCircle;
 
   return (

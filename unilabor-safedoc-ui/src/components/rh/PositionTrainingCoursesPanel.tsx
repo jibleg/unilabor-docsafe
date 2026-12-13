@@ -111,7 +111,7 @@ export const PositionTrainingCoursesPanel = ({ positionId, positionName, focus =
           {linked.map((course) => (
             <div
               key={course.link_id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-1.5 text-sm"
+              className="flex items-center justify-between gap-3 rounded-lg border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-1.5 text-sm"
             >
               <span className="min-w-0">
                 <span className="block truncate text-[var(--unilabor-ink)]">
@@ -133,7 +133,7 @@ export const PositionTrainingCoursesPanel = ({ positionId, positionName, focus =
             </div>
           ))}
           {linked.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-[rgba(0,65,106,0.14)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]">
+            <p className="rounded-lg border border-dashed border-[rgba(15,23,42,0.14)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]">
               Sin capacitaciones ligadas.
             </p>
           ) : null}
@@ -154,7 +154,7 @@ export const PositionTrainingCoursesPanel = ({ positionId, positionName, focus =
           type="button"
           onClick={() => void handleLink()}
           disabled={!selected || saving}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
         >
           {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
         </button>

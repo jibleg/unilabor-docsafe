@@ -195,7 +195,7 @@ export const MyAcknowledgementsPage = () => {
       )}
 
       {!loading && !loadError && items.length === 0 && (
-        <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-5 py-8 text-center">
+        <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 px-5 py-8 text-center">
           <CheckCircle2 className="mx-auto text-emerald-500" size={28} />
           <p className="mt-2 text-sm text-[var(--unilabor-neutral)]">
             No tienes documentos pendientes de acuse.
@@ -209,7 +209,7 @@ export const MyAcknowledgementsPage = () => {
           return (
             <article
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-5 py-4 shadow-sm"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 px-5 py-4 shadow-sm"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -250,15 +250,15 @@ export const MyAcknowledgementsPage = () => {
 
       {active && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="my-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] bg-white/96 px-4 py-3">
+          <div className="my-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] bg-white/96 px-4 py-3">
               <div className="min-w-0 truncate text-sm font-bold text-[var(--color-brand-700)]">
                 {active.document_title ?? 'Documento'}
               </div>
               <button
                 type="button"
                 onClick={closeReader}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] hover:text-[var(--color-brand-700)]"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] hover:text-[var(--color-brand-700)]"
               >
                 <ArrowLeft size={15} />
                 Cerrar
@@ -268,7 +268,7 @@ export const MyAcknowledgementsPage = () => {
             {/* Avance de lectura: va aqui y no en la barra del visor porque ese
                 componente lo comparten Calidad y Activos, y ahi el indicador
                 quedaba apretado entre los controles de zoom y paginacion. */}
-            <div className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.95)] px-4 py-2.5">
+            <div className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.95)] px-4 py-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-[var(--color-brand-700)]">
                   {readComplete
@@ -283,7 +283,7 @@ export const MyAcknowledgementsPage = () => {
                   </span>
                 )}
               </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[rgba(0,65,106,0.1)]">
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[rgba(15,23,42,0.1)]">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
                     readComplete ? 'bg-emerald-500' : 'bg-[var(--color-brand-500)]'
@@ -300,7 +300,7 @@ export const MyAcknowledgementsPage = () => {
             />
 
             {active.status === 'read' ? (
-              <div className="max-h-[38vh] overflow-y-auto border-t border-[rgba(0,65,106,0.08)] bg-white/96 px-4 py-4">
+              <div className="max-h-[38vh] overflow-y-auto border-t border-[rgba(15,23,42,0.08)] bg-white/96 px-4 py-4">
                 <p className="text-sm font-semibold text-[var(--color-brand-700)]">
                   Declaración de conformidad
                 </p>
@@ -323,7 +323,7 @@ export const MyAcknowledgementsPage = () => {
                     type="button"
                     onClick={closeReader}
                     disabled={signing}
-                    className="rounded-lg border border-[rgba(0,65,106,0.12)] px-4 py-2 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                    className="rounded-lg border border-[rgba(15,23,42,0.12)] px-4 py-2 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
                   >
                     Cancelar
                   </button>

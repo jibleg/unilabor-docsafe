@@ -58,7 +58,7 @@ export const ProgramFilterBar = ({ filters, onChange, orgStructure, employees, c
   };
 
   return (
-    <div className="space-y-2 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 px-3 py-2.5 shadow-sm">
+    <div className="space-y-2 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 px-3 py-2.5 shadow-sm">
       <div className="grid gap-2 md:grid-cols-3 xl:grid-cols-6">
         <SearchableSelect
           value={filters.unit_id ?? ''}
@@ -105,7 +105,7 @@ export const ProgramFilterBar = ({ filters, onChange, orgStructure, employees, c
           <select
             value={(filters.status ?? []).join(',')}
             onChange={(event) => onChange({ ...filters, status: event.target.value ? event.target.value.split(',') : [] })}
-            className="h-10 min-w-0 flex-1 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 text-sm text-[var(--unilabor-ink)]"
+            className="h-10 min-w-0 flex-1 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 text-sm text-[var(--unilabor-ink)]"
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -122,7 +122,7 @@ export const ProgramFilterBar = ({ filters, onChange, orgStructure, employees, c
             value={filters.search ?? ''}
             onChange={(event) => onChange({ ...filters, search: event.target.value })}
             placeholder="Código o nombre del activo"
-            className="h-9 w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white pl-8 pr-3 text-sm text-[var(--unilabor-ink)]"
+            className="h-9 w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white pl-8 pr-3 text-sm text-[var(--unilabor-ink)]"
           />
         </label>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -134,7 +134,7 @@ export const ProgramFilterBar = ({ filters, onChange, orgStructure, employees, c
                 type="button"
                 onClick={() => toggleKind(kind)}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
-                  active ? KIND_STYLES[kind].chip : 'border-[rgba(0,65,106,0.1)] bg-white text-[var(--unilabor-neutral)] opacity-60'
+                  active ? KIND_STYLES[kind].chip : 'border-[rgba(15,23,42,0.1)] bg-white text-[var(--unilabor-neutral)] opacity-60'
                 }`}
                 title={activeKinds.includes(kind) ? 'Quitar del filtro' : 'Filtrar por este tipo'}
               >

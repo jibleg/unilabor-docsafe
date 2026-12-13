@@ -61,8 +61,8 @@ export const CompetencySendToSignatureModal = ({ evaluation, onClose, onSent }: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">REH-REG-003 · {evaluation.employee_name}</p>
             <h2 className="mt-1 flex items-center gap-2 text-lg font-bold text-[var(--color-brand-700)]">
@@ -72,7 +72,7 @@ export const CompetencySendToSignatureModal = ({ evaluation, onClose, onSent }: 
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             aria-label="Cerrar"
           >
             <X size={18} />
@@ -108,7 +108,7 @@ export const CompetencySendToSignatureModal = ({ evaluation, onClose, onSent }: 
             </div>
           </div>
         </div>
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           <button type="button" onClick={onClose} disabled={sending} className={buttonClass}>
             Cancelar
           </button>

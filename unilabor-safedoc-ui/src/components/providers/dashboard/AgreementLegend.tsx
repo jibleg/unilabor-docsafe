@@ -22,7 +22,7 @@ const BUCKET_ICON: Record<AgreementBucket, typeof Truck> = {
  * de la contraparte. Cada estado es clicable y filtra todos los componentes.
  */
 export const AgreementLegend = ({ counts, activeBucket, onFocusBucket }: AgreementLegendProps) => (
-  <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]" style={{ animation: 'agr-fade .4s ease both' }}>
+  <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]" style={{ animation: 'agr-fade .4s ease both' }}>
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
         <Info size={16} /> Señalética del tablero
@@ -40,7 +40,7 @@ export const AgreementLegend = ({ counts, activeBucket, onFocusBucket }: Agreeme
             type="button"
             onClick={() => onFocusBucket(active ? null : bucket)}
             className={`flex items-start gap-2.5 rounded-xl border bg-white px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
-              active ? 'ring-2 ring-[rgba(0,105,166,0.25)] border-[var(--color-brand-300)]' : 'border-[rgba(0,65,106,0.1)]'
+              active ? 'ring-2 ring-[color-mix(in_srgb,var(--color-brand-500)_25%,transparent)] border-[var(--color-brand-300)]' : 'border-[rgba(15,23,42,0.1)]'
             }`}
             style={{ animation: `agr-pop .35s ease ${index * 40}ms both` }}
           >
@@ -51,7 +51,7 @@ export const AgreementLegend = ({ counts, activeBucket, onFocusBucket }: Agreeme
               <span className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: meta.color }} />
                 <span className="text-xs font-bold text-[var(--unilabor-ink)]">{meta.label}</span>
-                <span className="ml-auto rounded-full bg-[rgba(0,65,106,0.06)] px-1.5 text-[10px] font-bold tabular-nums text-[var(--color-brand-700)]">{counts[bucket]}</span>
+                <span className="ml-auto rounded-full bg-[rgba(15,23,42,0.06)] px-1.5 text-[10px] font-bold tabular-nums text-[var(--color-brand-700)]">{counts[bucket]}</span>
               </span>
               <span className="block text-[11px] leading-4 text-[var(--unilabor-neutral)]">{meta.description}</span>
             </span>
@@ -59,7 +59,7 @@ export const AgreementLegend = ({ counts, activeBucket, onFocusBucket }: Agreeme
         );
       })}
     </div>
-    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[rgba(0,65,106,0.08)] pt-3 text-[11px] text-[var(--unilabor-ink)]">
+    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[rgba(15,23,42,0.08)] pt-3 text-[11px] text-[var(--unilabor-ink)]">
       <span className="font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Contraparte</span>
       <span className="inline-flex items-center gap-1.5">
         <span className={`inline-flex h-6 w-6 items-center justify-center rounded-md ${PARTY_META.provider.soft} ${PARTY_META.provider.text}`}>

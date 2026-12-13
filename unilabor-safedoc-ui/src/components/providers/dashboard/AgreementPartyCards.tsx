@@ -13,10 +13,10 @@ export const AgreementPartyCards = ({ parties, activeBucket }: AgreementPartyCar
   const navigate = useNavigate();
   const list = activeBucket ? parties.filter((p) => p.worst_bucket === activeBucket) : parties;
   return (
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
       <h2 className="mb-3 inline-flex items-center gap-2 text-lg font-bold text-[var(--color-brand-700)]">
         <Users size={18} /> Contrapartes
-        <span className="rounded-full bg-[rgba(191,212,230,0.4)] px-2 py-0.5 text-xs font-semibold text-[var(--color-brand-700)]">{list.length}</span>
+        <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-2 py-0.5 text-xs font-semibold text-[var(--color-brand-700)]">{list.length}</span>
       </h2>
       {list.length === 0 ? (
         <p className="text-xs text-[var(--unilabor-neutral)]">Sin contrapartes en este estado.</p>
@@ -30,7 +30,7 @@ export const AgreementPartyCards = ({ parties, activeBucket }: AgreementPartyCar
                 key={`${party.party_type}-${party.party_id}`}
                 type="button"
                 onClick={() => navigate(party.party_type === 'provider' ? `/providers/${party.party_id}` : `/providers/clients/${party.party_id}`)}
-                className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-[rgba(0,65,106,0.1)] bg-white px-3 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-[rgba(15,23,42,0.1)] bg-white px-3 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                 style={{ animation: `agr-pop .35s ease ${Math.min(index, 12) * 40}ms both` }}
               >
                 <span className="absolute inset-y-0 left-0 w-1" style={{ backgroundColor: meta.color }} />

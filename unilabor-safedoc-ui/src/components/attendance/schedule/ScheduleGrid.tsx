@@ -19,11 +19,11 @@ interface ScheduleGridProps {
 export const ScheduleGrid = ({ rows, dates, today, maxShiftsPerDay, canWrite, selected, onToggleRow, onToggleAll, onCellClick, onChipClick }: ScheduleGridProps) => {
   const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.employee_id));
   return (
-    <div className="overflow-x-auto rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 shadow-sm">
+    <div className="overflow-x-auto rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 shadow-sm">
       <table className="w-full min-w-[980px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.9)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
-            <th className="sticky left-0 z-10 w-60 min-w-60 bg-[rgba(248,251,253,0.98)] px-3 py-2 text-left">
+          <tr className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.9)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
+            <th className="sticky left-0 z-10 w-60 min-w-60 bg-[rgba(248,250,252,0.98)] px-3 py-2 text-left">
               <label className="flex items-center gap-2">
                 {canWrite && <input type="checkbox" checked={allSelected} onChange={onToggleAll} aria-label="Marcar todos los visibles" />}
                 Colaborador
@@ -43,7 +43,7 @@ export const ScheduleGrid = ({ rows, dates, today, maxShiftsPerDay, canWrite, se
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.employee_id} className="border-b border-[rgba(0,65,106,0.06)] align-top last:border-0">
+            <tr key={row.employee_id} className="border-b border-[rgba(15,23,42,0.06)] align-top last:border-0">
               <td className="sticky left-0 z-10 bg-white px-3 py-2">
                 <label className="flex items-start gap-2">
                   {canWrite && (
@@ -67,7 +67,7 @@ export const ScheduleGrid = ({ rows, dates, today, maxShiftsPerDay, canWrite, se
                     key={date}
                     onClick={canProgram ? () => onCellClick(row, date) : undefined}
                     title={canWrite && day?.is_rest_day ? 'Día de descanso: elimina el descanso para programar un turno' : undefined}
-                    className={`group/cell relative px-1.5 py-1.5 ${isToday ? 'bg-[rgba(249,179,24,0.08)]' : ''} ${canProgram ? 'cursor-pointer hover:bg-[rgba(191,212,230,0.18)]' : ''}`}
+                    className={`group/cell relative px-1.5 py-1.5 ${isToday ? 'bg-[rgba(249,179,24,0.08)]' : ''} ${canProgram ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]' : ''}`}
                   >
                     <div className="space-y-1">
                       {day?.chips.map((chip) => (

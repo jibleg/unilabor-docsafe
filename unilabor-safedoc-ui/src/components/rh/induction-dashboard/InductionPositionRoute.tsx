@@ -27,7 +27,7 @@ interface InductionPositionRouteProps {
 export const InductionPositionRoute = ({ phaseNumber, positions, selectedEnrollmentId, onSelect }: InductionPositionRouteProps) => {
   const open = positions.filter((entry) => entry.queue_status !== 'CANCELLED');
   return (
-    <div className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white p-3">
+    <div className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white p-3">
       <p className="text-xs font-bold text-[var(--color-brand-700)]">
         Ruta por puesto · Fase {phaseNumber} ({open.filter((entry) => entry.passed).length} de {open.length} acreditados)
       </p>
@@ -43,7 +43,7 @@ export const InductionPositionRoute = ({ phaseNumber, positions, selectedEnrollm
                 disabled={!selectable}
                 onClick={() => entry.enrollment_id && onSelect(entry.enrollment_id)}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2 py-1 text-left text-[11px] ${
-                  selected ? 'border-[var(--color-brand-300)] bg-[rgba(191,212,230,0.3)]' : 'border-transparent hover:bg-slate-50'
+                  selected ? 'border-[var(--color-brand-300)] bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]' : 'border-transparent hover:bg-slate-50'
                 } disabled:cursor-default`}
               >
                 <span className="truncate">

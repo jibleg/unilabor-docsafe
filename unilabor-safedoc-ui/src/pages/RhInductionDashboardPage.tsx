@@ -42,7 +42,7 @@ import { confirmAction } from '../utils/confirm';
 import { canReopenReading, formatDateTime } from '../utils/inductionDashboard';
 import { notifyError, notifySuccess } from '../utils/notify';
 
-const cardClass = 'rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]';
+const cardClass = 'rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]';
 const DEFAULT_FILTERS: RosterFilters = { q: '', stages: [], alerts: [], page: 1, limit: 30 };
 const ATTENTION_ALERTS: RosterFilters['alerts'] = ['LECTURA_VENCIDA', 'EVALUACION_TRUNCADA', 'EVALUACION_VENCIDA', 'NO_ACREDITADA', 'SIN_CUESTIONARIO', 'AVANCE_PENDIENTE'];
 
@@ -306,14 +306,14 @@ export const RhInductionDashboardPage = () => {
           <button
             type="button"
             onClick={() => void refreshAll()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
           >
             <RefreshCw size={15} className={loadingOverview || loadingRoster ? 'animate-spin' : ''} /> Actualizar
           </button>
           <button
             type="button"
             onClick={() => navigate('/rh/induction')}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
           >
             <Settings2 size={15} /> Configurar fases
           </button>
@@ -325,7 +325,7 @@ export const RhInductionDashboardPage = () => {
           type="button"
           onClick={() => selectPhase(null)}
           className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-            !selectedPhaseId && !collaboratorsView && !transitionsView ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'
+            !selectedPhaseId && !collaboratorsView && !transitionsView ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'
           }`}
         >
           <LayoutDashboard size={14} /> Panorama
@@ -334,7 +334,7 @@ export const RhInductionDashboardPage = () => {
           type="button"
           onClick={() => openCollaborators(selectedEmployeeId ?? undefined)}
           className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-            collaboratorsView ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'
+            collaboratorsView ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'
           }`}
         >
           <Users size={14} /> Por colaborador
@@ -343,7 +343,7 @@ export const RhInductionDashboardPage = () => {
           type="button"
           onClick={() => openTransitions(transitionsView ? transitionsTab : 5)}
           className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-            transitionsView ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'
+            transitionsView ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'
           }`}
         >
           <StepForward size={14} /> Bandeja de avance
@@ -355,7 +355,7 @@ export const RhInductionDashboardPage = () => {
             type="button"
             onClick={() => selectPhase(phase.phase_id)}
             className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-              selectedPhaseId === phase.phase_id ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'
+              selectedPhaseId === phase.phase_id ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'
             }`}
           >
             Fase {phase.phase_number}
@@ -367,7 +367,7 @@ export const RhInductionDashboardPage = () => {
             type="button"
             onClick={() => openTransitions(7)}
             className={`inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-              transitionsView && transitionsTab === 7 ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'
+              transitionsView && transitionsTab === 7 ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'
             }`}
           >
             <Award size={13} /> Fase 7

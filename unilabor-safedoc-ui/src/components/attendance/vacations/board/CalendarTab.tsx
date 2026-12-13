@@ -153,7 +153,7 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }:
           {focused && people.length === 0 ? <li className="text-sm text-[var(--unilabor-neutral)]">Nadie de vacaciones.</li> : null}
           {people.map((person) => (
             <li key={`${person.employee_id}-${person.status}`}>
-              <button type="button" className="w-full rounded-lg px-2 py-1 text-left hover:bg-[rgba(191,212,230,0.2)]" onClick={() => onOpenEmployee(person.employee_id)}>
+              <button type="button" className="w-full rounded-lg px-2 py-1 text-left hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]" onClick={() => onOpenEmployee(person.employee_id)}>
                 <span className="block text-sm font-semibold">{person.full_name}</span>
                 <span className="block text-xs text-[var(--unilabor-neutral)]">
                   {[person.position, person.branch_name].filter(Boolean).join(' · ')} · {STATUS_TEXT[person.status]}

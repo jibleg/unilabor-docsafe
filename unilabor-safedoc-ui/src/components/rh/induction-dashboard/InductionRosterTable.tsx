@@ -92,8 +92,8 @@ const ReadingCell = ({ row }: { row: InductionRosterRow }) => {
         </span>
         <span className="text-[var(--unilabor-neutral)]">{pagesPct} % pág.</span>
       </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
-        <div className={`h-full rounded-full ${row.reading_completed_at ? 'bg-emerald-500' : 'bg-[#0069a6]'}`} style={{ width: `${pagesPct}%` }} />
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)]">
+        <div className={`h-full rounded-full ${row.reading_completed_at ? 'bg-emerald-500' : 'bg-[var(--color-brand-500)]'}`} style={{ width: `${pagesPct}%` }} />
       </div>
       <p className={`mt-0.5 text-[11px] ${expired ? 'font-semibold text-rose-600' : 'text-[var(--unilabor-neutral)]'}`}>
         {row.reading_completed_at
@@ -187,7 +187,7 @@ export const InductionRosterTable = ({
             value={filters.q}
             onChange={(e) => onFiltersChange({ ...filters, q: e.target.value, page: 1 })}
             placeholder="Buscar por nombre, código, correo, área, unidad o puesto"
-            className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] py-2 pl-9 pr-3 text-sm focus:border-[var(--color-brand-300)] focus:outline-none focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+            className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] py-2 pl-9 pr-3 text-sm focus:border-[var(--color-brand-300)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
           />
         </label>
         <MultiSelectFilter
@@ -207,7 +207,7 @@ export const InductionRosterTable = ({
         <select
           value={filters.limit}
           onChange={(e) => onFiltersChange({ ...filters, limit: Number(e.target.value), page: 1 })}
-          className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-2 py-2 text-xs"
+          className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-2 py-2 text-xs"
         >
           {[30, 50, 100, 200].map((n) => (
             <option key={n} value={n}>
@@ -226,9 +226,9 @@ export const InductionRosterTable = ({
         ) : null}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90">
+      <div className="overflow-x-auto rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-[rgba(248,251,253,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
+          <thead className="bg-[rgba(248,250,252,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
             <tr>
               <th className="w-8 px-3 py-2">
                 <button type="button" onClick={() => onToggleSelectAll(selectableForReopen)} aria-label="Seleccionar todos" className="text-[var(--color-brand-700)]">
@@ -268,7 +268,7 @@ export const InductionRosterTable = ({
                 }));
                 const primary = row.actions.find((action) => action !== 'UNENROLL' && action !== 'COMPLETE_DATA');
                 return (
-                  <tr key={row.enrollment_id} className={`border-t border-[rgba(0,65,106,0.06)] ${selected.has(row.enrollment_id) ? 'bg-[rgba(191,212,230,0.18)]' : ''}`}>
+                  <tr key={row.enrollment_id} className={`border-t border-[rgba(15,23,42,0.06)] ${selected.has(row.enrollment_id) ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]' : ''}`}>
                     <td className="px-3 py-2.5 align-top">
                       {canSelect ? (
                         <button type="button" onClick={() => onToggleSelect(row.enrollment_id)} className="text-[var(--color-brand-700)]" aria-label="Seleccionar">
@@ -331,7 +331,7 @@ export const InductionRosterTable = ({
                                   ? 'bg-amber-50 text-amber-700 hover:bg-amber-100'
                                   : ACTION_META[primary].tone === 'success'
                                     ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                    : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'
+                                    : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'
                             }`}
                           >
                             {ACTION_ICON[primary]} {ACTION_META[primary].label}

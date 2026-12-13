@@ -32,7 +32,7 @@ const optionVisual = (isCorrect: boolean, selected: boolean) => {
   if (isCorrect && !selected) {
     return { icon: MinusCircle, className: 'border-amber-300 bg-amber-50 text-amber-800', tag: 'Correcta (no marcada)', tagClass: 'bg-amber-500 text-white' };
   }
-  return { icon: Circle, className: 'border-[rgba(0,65,106,0.1)] bg-white text-[var(--unilabor-neutral)]', tag: '', tagClass: '' };
+  return { icon: Circle, className: 'border-[rgba(15,23,42,0.1)] bg-white text-[var(--unilabor-neutral)]', tag: '', tagClass: '' };
 };
 
 const QuestionCard = ({ question, index }: { question: EvaluationQuestionResponse; index: number }) => {
@@ -43,18 +43,18 @@ const QuestionCard = ({ question, index }: { question: EvaluationQuestionRespons
   const panelId = `question-panel-${question.question_id}`;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95">
+    <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-[rgba(191,212,230,0.12)]"
+        className="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_12%,transparent)]"
       >
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold text-[var(--color-brand-700)]">Pregunta {index + 1}</span>
-            <span className="rounded-full bg-[rgba(191,212,230,0.35)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-brand-700)]">
+            <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-brand-700)]">
               {QUESTION_TYPE_LABEL[question.type]}
             </span>
             <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${resultClass}`}>
@@ -84,7 +84,7 @@ const QuestionCard = ({ question, index }: { question: EvaluationQuestionRespons
           >
             <div className="px-4 pb-4">
               {question.type === 'open' ? (
-                <div className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] p-3">
+                <div className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] p-3">
                   <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                     Respuesta del colaborador
                   </p>
@@ -166,10 +166,10 @@ export const EvaluationResponsesModal = ({ assignmentId, onClose }: EvaluationRe
         initial={{ opacity: 0, scale: 0.97, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.22, ease: 'easeOut' }}
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.18)]"
+        className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.18)]"
       >
         {/* Cabecera */}
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <h2 className="text-base font-bold text-[var(--color-brand-700)]">Respuestas de la evaluación</h2>
             {assignment && (
@@ -181,7 +181,7 @@ export const EvaluationResponsesModal = ({ assignmentId, onClose }: EvaluationRe
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.4)]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]"
             aria-label="Cerrar"
           >
             <X size={18} />
@@ -199,7 +199,7 @@ export const EvaluationResponsesModal = ({ assignmentId, onClose }: EvaluationRe
         ) : (
           <>
             {/* Resumen */}
-            <div className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.7)] px-5 py-3">
+            <div className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.7)] px-5 py-3">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
                 <span className="font-semibold text-[var(--unilabor-ink)]">{assignment.course_title}</span>
                 <span className="text-[var(--unilabor-neutral)]">{assignment.template_title}</span>
@@ -241,7 +241,7 @@ export const EvaluationResponsesModal = ({ assignmentId, onClose }: EvaluationRe
             </div>
 
             {/* Leyenda */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[rgba(0,65,106,0.08)] px-5 py-2.5 text-[10px] text-[var(--unilabor-neutral)]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[rgba(15,23,42,0.08)] px-5 py-2.5 text-[10px] text-[var(--unilabor-neutral)]">
               <span className="inline-flex items-center gap-1"><CheckCircle2 size={12} className="text-emerald-600" /> Marcó correcta</span>
               <span className="inline-flex items-center gap-1"><XCircle size={12} className="text-red-600" /> Marcó incorrecta</span>
               <span className="inline-flex items-center gap-1"><MinusCircle size={12} className="text-amber-500" /> Correcta no marcada</span>

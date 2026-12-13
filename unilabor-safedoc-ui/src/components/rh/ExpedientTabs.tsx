@@ -29,7 +29,7 @@ export const ExpedientTabs = ({ tabs, active, onChange, ariaLabel = 'Secciones d
             className={`relative inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
               selected
                 ? 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white shadow-md'
-                : 'border-[rgba(0,65,106,0.12)] bg-white text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]'
+                : 'border-[rgba(15,23,42,0.12)] bg-white text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'
             }`}
           >
             {tab.icon}
@@ -37,7 +37,7 @@ export const ExpedientTabs = ({ tabs, active, onChange, ariaLabel = 'Secciones d
             {tab.badge ? (
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
-                  selected ? 'bg-white/20 text-white' : tab.complete ? 'bg-emerald-50 text-emerald-700' : 'bg-[rgba(0,65,106,0.06)] text-[var(--color-brand-700)]'
+                  selected ? 'bg-white/20 text-white' : tab.complete ? 'bg-emerald-50 text-emerald-700' : 'bg-[rgba(15,23,42,0.06)] text-[var(--color-brand-700)]'
                 }`}
               >
                 {tab.badge}

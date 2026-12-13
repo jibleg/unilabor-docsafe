@@ -69,7 +69,7 @@ export const SemesterOverview = ({ months, people, overQuota, focused, onDayClic
                       weekColumn(day.date) === 0 ? 'text-rose-600' : ''
                     }`}
                     style={{
-                      borderColor: 'rgba(0,65,106,0.08)',
+                      borderColor: 'rgba(15,23,42,0.08)',
                       ...(focused === day.date ? { boxShadow: `0 0 0 2px ${color}` } : {}),
                     }}
                   >

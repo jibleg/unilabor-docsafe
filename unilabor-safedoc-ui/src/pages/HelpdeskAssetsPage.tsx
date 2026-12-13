@@ -152,18 +152,18 @@ const catalogName = (item?: HelpdeskCatalogItem | null): string => item?.name ??
 
 // Badges de la columna Clasificación (color según el código del catálogo).
 const BADGE_BASE = 'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold';
-const BADGE_NEUTRAL = 'bg-[rgba(0,65,106,0.08)] text-[var(--color-brand-700)]';
+const BADGE_NEUTRAL = 'bg-[rgba(15,23,42,0.08)] text-[var(--color-brand-700)]';
 const STATUS_BADGE: Record<string, string> = {
   OPERATIONAL: 'bg-[rgba(22,128,74,0.12)] text-[#16804a]',
   CONDITIONAL: 'bg-[rgba(180,120,20,0.16)] text-[#8a5a00]',
-  MAINTENANCE: 'bg-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)]',
+  MAINTENANCE: 'bg-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)]',
   OUT_OF_SERVICE: 'bg-[rgba(176,42,42,0.12)] text-[#b02a2a]',
   RETIRED: 'bg-[rgba(82,96,109,0.14)] text-[#52606d]',
 };
 const CRITICALITY_BADGE: Record<string, string> = {
   CRITICAL: 'bg-[rgba(176,42,42,0.12)] text-[#b02a2a]',
   HIGH: 'bg-[rgba(180,120,20,0.16)] text-[#8a5a00]',
-  MEDIUM: 'bg-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)]',
+  MEDIUM: 'bg-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)]',
   LOW: 'bg-[rgba(22,128,74,0.12)] text-[#16804a]',
 };
 
@@ -728,7 +728,7 @@ export const HelpdeskAssetsPage = () => {
           <button
             type="button"
             onClick={() => refreshAssets()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Recargar
@@ -737,7 +737,7 @@ export const HelpdeskAssetsPage = () => {
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
             >
               <Plus size={16} />
               Nuevo activo
@@ -753,7 +753,7 @@ export const HelpdeskAssetsPage = () => {
           { label: 'Críticos', value: summary.critical },
           { label: 'Fuera de servicio', value: summary.outOfService },
         ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div key={item.label} className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <p className="text-2xl font-black text-[var(--color-brand-700)]">{item.value}</p>
             <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{item.label}</p>
           </div>
@@ -762,7 +762,7 @@ export const HelpdeskAssetsPage = () => {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(340px,0.8fr)]">
         <div className="space-y-4">
-          <div className="space-y-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <div className="flex items-center gap-3">
               <Search size={18} className="text-[var(--color-brand-700)]" />
               <input
@@ -815,12 +815,12 @@ export const HelpdeskAssetsPage = () => {
                 />
               </label>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(0,65,106,0.06)] pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(15,23,42,0.06)] pt-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                   Revisión
                 </span>
-                <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(0,65,106,0.14)]">
+                <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(15,23,42,0.14)]">
                   {([
                     { value: '', label: 'Todos' },
                     { value: 'PENDING', label: 'Pendientes' },
@@ -833,7 +833,7 @@ export const HelpdeskAssetsPage = () => {
                       className={`px-3 py-1.5 text-xs font-semibold transition ${
                         reviewFilter === option.value
                           ? 'bg-[var(--color-brand-700)] text-white'
-                          : 'bg-white text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]'
+                          : 'bg-white text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'
                       }`}
                     >
                       {option.label}
@@ -851,7 +851,7 @@ export const HelpdeskAssetsPage = () => {
                 </span>
               ) : null}
             </div>
-            <div className="flex items-center justify-between gap-3 border-t border-[rgba(0,65,106,0.06)] pt-3">
+            <div className="flex items-center justify-between gap-3 border-t border-[rgba(15,23,42,0.06)] pt-3">
               <p className="text-xs text-[var(--unilabor-neutral)]">
                 {hasActiveFilters
                   ? 'Imprime las etiquetas de todos los activos que cumplen los filtros seleccionados.'
@@ -861,7 +861,7 @@ export const HelpdeskAssetsPage = () => {
                 type="button"
                 onClick={() => void handleBulkPrint()}
                 disabled={loadingBulk}
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
               >
                 {loadingBulk ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />}
                 Imprimir etiquetas (lote)
@@ -869,9 +869,9 @@ export const HelpdeskAssetsPage = () => {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <table className="w-full text-left">
-              <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+              <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
                 <tr>
                   <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Activo</th>
                   <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Clasificación</th>
@@ -879,7 +879,7 @@ export const HelpdeskAssetsPage = () => {
                   <th className="px-5 py-4 text-right text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+              <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
                 {loading ? (
                   <tr>
                     <td colSpan={4} className="p-10 text-center text-sm text-[var(--unilabor-neutral)]">
@@ -894,7 +894,7 @@ export const HelpdeskAssetsPage = () => {
                   </tr>
                 ) : (
                   assets.map((asset) => (
-                    <tr key={asset.id} className="transition-colors hover:bg-[rgba(191,212,230,0.22)]">
+                    <tr key={asset.id} className="transition-colors hover:bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)]">
                       <td className="px-5 py-4">
                         <p className="text-sm font-bold text-[var(--color-brand-700)]">{asset.asset_code}</p>
                         <p className="text-sm font-semibold text-[var(--unilabor-ink)]">{asset.name}</p>
@@ -975,7 +975,7 @@ export const HelpdeskAssetsPage = () => {
                 )}
               </tbody>
             </table>
-            <div className="border-t border-[rgba(0,65,106,0.08)]">
+            <div className="border-t border-[rgba(15,23,42,0.08)]">
               <Pagination
                 page={page}
                 totalPages={pagination.totalPages}
@@ -988,11 +988,11 @@ export const HelpdeskAssetsPage = () => {
           </div>
         </div>
 
-        <aside className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <aside className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           {selectedAsset ? (
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[rgba(191,212,230,0.32)] text-[var(--color-brand-700)]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--color-brand-200)_32%,transparent)] text-[var(--color-brand-700)]">
                   <Laptop size={22} />
                 </div>
                 <div className="min-w-0">
@@ -1015,13 +1015,13 @@ export const HelpdeskAssetsPage = () => {
               <button
                 type="button"
                 onClick={() => setLabelAsset(selectedAsset)}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] px-3 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] px-3 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
               >
                 <Printer size={16} /> Imprimir etiqueta
               </button>
 
               {/* Revisión de la carga: estado + acción para marcar/desmarcar. */}
-              <div className="space-y-2 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-3">
+              <div className="space-y-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                     Revisión de carga
@@ -1042,7 +1042,7 @@ export const HelpdeskAssetsPage = () => {
                     onClick={() => void handleToggleReview(selectedAsset)}
                     className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${
                       selectedAsset.review_status === 'REVIEWED'
-                        ? 'border border-[rgba(0,65,106,0.14)] text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]'
+                        ? 'border border-[rgba(15,23,42,0.14)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'
                         : 'bg-[#16804a] text-white hover:opacity-90'
                     }`}
                   >
@@ -1072,7 +1072,7 @@ export const HelpdeskAssetsPage = () => {
                   ['Modelo', selectedAsset.model ?? 'Sin modelo'],
                   ['Serie', selectedAsset.serial_number ?? 'Sin serie'],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2">
+                  <div key={label} className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">{label}</p>
                     <p className="mt-1 font-semibold text-[var(--color-brand-700)]">{value}</p>
                   </div>
@@ -1082,13 +1082,13 @@ export const HelpdeskAssetsPage = () => {
               {/* Componentes: si el activo es a su vez componente, muestra su padre y
                   permite desvincularlo; si es un activo "todo", lista/gestiona sus
                   componentes. */}
-              <div className="space-y-3 border-t border-[rgba(0,65,106,0.08)] pt-4">
+              <div className="space-y-3 border-t border-[rgba(15,23,42,0.08)] pt-4">
                 {selectedAsset.parent_asset_id != null ? (
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">
                       <Boxes size={14} /> Componente
                     </div>
-                    <div className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-sm">
+                    <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-sm">
                       <p className="text-[11px] text-[var(--unilabor-neutral)]">
                         Este activo es componente de:
                       </p>
@@ -1125,14 +1125,14 @@ export const HelpdeskAssetsPage = () => {
                           <button
                             type="button"
                             onClick={() => setAddComponentOpen(true)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                           >
                             <Plus size={13} /> Agregar
                           </button>
                           <button
                             type="button"
                             onClick={() => setAttachComponentOpen(true)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
                           >
                             <Link2 size={13} /> Vincular existente
                           </button>
@@ -1144,7 +1144,7 @@ export const HelpdeskAssetsPage = () => {
                         {selectedAsset.components.map((component) => (
                           <li
                             key={component.id}
-                            className="flex items-start justify-between gap-2 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2"
+                            className="flex items-start justify-between gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2"
                           >
                             <div className="min-w-0">
                               <button
@@ -1175,7 +1175,7 @@ export const HelpdeskAssetsPage = () => {
                         ))}
                       </ul>
                     ) : (
-                      <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] bg-[rgba(248,251,253,0.8)] px-3 py-3 text-xs text-[var(--unilabor-neutral)]">
+                      <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] bg-[rgba(248,250,252,0.8)] px-3 py-3 text-xs text-[var(--unilabor-neutral)]">
                         Sin componentes.
                       </p>
                     )}
@@ -1184,7 +1184,7 @@ export const HelpdeskAssetsPage = () => {
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.14)] bg-[rgba(248,251,253,0.8)] p-6 text-sm leading-6 text-[var(--unilabor-neutral)]">
+            <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.14)] bg-[rgba(248,250,252,0.8)] p-6 text-sm leading-6 text-[var(--unilabor-neutral)]">
               Selecciona un activo para revisar su ficha técnica, asignación, estado operativo e información de trazabilidad.
             </div>
           )}
@@ -1193,8 +1193,8 @@ export const HelpdeskAssetsPage = () => {
 
       {isFormOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-            <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
+            <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
                 Inventario técnico
               </p>
@@ -1214,7 +1214,7 @@ export const HelpdeskAssetsPage = () => {
                     readOnly
                     placeholder="Se autogenera (UNIDAD-ÁREA-CLASIF-###)"
                     title="El código se genera automáticamente y no es editable."
-                    className="w-full cursor-not-allowed rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(232,238,243,0.9)] px-3 py-2.5 text-sm text-[var(--unilabor-neutral)] outline-none"
+                    className="w-full cursor-not-allowed rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(232,238,243,0.9)] px-3 py-2.5 text-sm text-[var(--unilabor-neutral)] outline-none"
                   />
                 </label>
 
@@ -1225,7 +1225,7 @@ export const HelpdeskAssetsPage = () => {
                   <input
                     value={form.name}
                     onChange={(event) => setField('name', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1302,7 +1302,7 @@ export const HelpdeskAssetsPage = () => {
                     list="helpdesk-brands"
                     value={form.brand_name}
                     onChange={(event) => setField('brand_name', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                   <datalist id="helpdesk-brands">
                     {catalogs.brands.map((brand) => (
@@ -1318,7 +1318,7 @@ export const HelpdeskAssetsPage = () => {
                   <input
                     value={form.model}
                     onChange={(event) => setField('model', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1329,7 +1329,7 @@ export const HelpdeskAssetsPage = () => {
                   <input
                     value={form.serial_number}
                     onChange={(event) => setField('serial_number', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1345,7 +1345,7 @@ export const HelpdeskAssetsPage = () => {
                   <DateField
                     value={form.received_on}
                     onChange={(value) => setField('received_on', value)}
-                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1356,7 +1356,7 @@ export const HelpdeskAssetsPage = () => {
                   <DateField
                     value={form.placed_in_service_on}
                     onChange={(value) => setField('placed_in_service_on', value)}
-                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1367,7 +1367,7 @@ export const HelpdeskAssetsPage = () => {
                   <DateField
                     value={form.acquired_on}
                     onChange={(value) => setField('acquired_on', value)}
-                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1378,7 +1378,7 @@ export const HelpdeskAssetsPage = () => {
                   <DateField
                     value={form.warranty_expires_on}
                     onChange={(value) => setField('warranty_expires_on', value)}
-                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1390,7 +1390,7 @@ export const HelpdeskAssetsPage = () => {
                     value={form.description}
                     onChange={(event) => setField('description', event.target.value)}
                     rows={3}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1402,13 +1402,13 @@ export const HelpdeskAssetsPage = () => {
                     value={form.complementary_info}
                     onChange={(event) => setField('complementary_info', event.target.value)}
                     rows={3}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+            <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
               <button
                 type="button"
                 onClick={() => {
@@ -1416,7 +1416,7 @@ export const HelpdeskAssetsPage = () => {
                   resetForm();
                 }}
                 disabled={saving}
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -1425,7 +1425,7 @@ export const HelpdeskAssetsPage = () => {
                 onClick={() => void handleSave()}
                 disabled={saving || !isFormValid}
                 title={isFormValid ? undefined : 'Completa nombre, categoría, unidad, área y responsable.'}
-                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
               >
                 {saving ? (
                   <>

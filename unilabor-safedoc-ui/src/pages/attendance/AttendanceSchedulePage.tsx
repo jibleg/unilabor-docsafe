@@ -138,9 +138,9 @@ export const AttendanceSchedulePage = () => {
           <h1 className="text-xl font-bold text-[var(--color-brand-700)]">Calendario de horarios</h1>
           <p className="text-sm text-[var(--unilabor-neutral)]">Programación semanal de turnos y descansos.</p>
         </div>
-        <div className="inline-flex rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 p-0.5" role="tablist">
+        <div className="inline-flex rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 p-0.5" role="tablist">
           {([['calendar', 'Calendario', CalendarClock], ['log', 'Bitácora de cambios', History]] as const).map(([key, label, Icon]) => (
-            <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => patchParams({ tab: key === 'log' ? 'log' : null }, false)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${tab === key ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.25)]'}`}>
+            <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => patchParams({ tab: key === 'log' ? 'log' : null }, false)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${tab === key ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]'}`}>
               <Icon size={15} /> {label}
             </button>
           ))}

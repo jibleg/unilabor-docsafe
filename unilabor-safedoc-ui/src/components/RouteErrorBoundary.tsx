@@ -39,7 +39,7 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
 
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
-        <div className="w-full max-w-md rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 p-6 text-center shadow-lg shadow-[rgba(0,65,106,0.08)]">
+        <div className="w-full max-w-md rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 p-6 text-center shadow-lg shadow-[rgba(15,23,42,0.08)]">
           <h1 className="text-lg font-bold text-[var(--color-brand-700)]">
             {isStaleBundle ? 'Hay una versión nueva de SafeDoc' : 'No se pudo mostrar esta pantalla'}
           </h1>
@@ -58,7 +58,7 @@ export class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, Route
             </button>
             <a
               href="/select-module"
-              className="rounded-xl border border-[rgba(0,65,106,0.14)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.35)]"
+              className="rounded-xl border border-[rgba(15,23,42,0.14)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)]"
             >
               Ir al inicio
             </a>

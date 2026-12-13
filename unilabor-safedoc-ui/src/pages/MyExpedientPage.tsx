@@ -22,7 +22,7 @@ const summaryCards = (
   {
     label: 'Tipos configurados',
     value: summary.total_types,
-    accent: 'bg-[rgba(191,212,230,0.32)] text-[var(--color-brand-700)]',
+    accent: 'bg-[color-mix(in_srgb,var(--color-brand-200)_32%,transparent)] text-[var(--color-brand-700)]',
   },
   {
     label: 'Documentos cargados',
@@ -132,8 +132,8 @@ export const MyExpedientPage = () => {
 
   if (loading) {
     return (
-      <div className="rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/92 p-10 text-center shadow-xl shadow-[rgba(0,65,106,0.08)]">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[rgba(191,212,230,0.28)] text-[var(--color-brand-700)]">
+      <div className="rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/92 p-10 text-center shadow-xl shadow-[rgba(15,23,42,0.08)]">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] text-[var(--color-brand-700)]">
           <Loader2 size={24} className="animate-spin" />
         </div>
         <p className="mt-4 text-sm text-[var(--unilabor-neutral)]">Cargando tu expediente personal...</p>
@@ -143,8 +143,8 @@ export const MyExpedientPage = () => {
 
   if (profileMissing) {
     return (
-      <div className="rounded-3xl border border-dashed border-[rgba(0,65,106,0.14)] bg-white/88 p-10 text-center shadow-xl shadow-[rgba(0,65,106,0.08)]">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[rgba(191,212,230,0.28)] text-[var(--color-brand-700)]">
+      <div className="rounded-3xl border border-dashed border-[rgba(15,23,42,0.14)] bg-white/88 p-10 text-center shadow-xl shadow-[rgba(15,23,42,0.08)]">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] text-[var(--color-brand-700)]">
           <UserSquare2 size={24} />
         </div>
         <p className="mt-4 text-base font-semibold text-[var(--color-brand-700)]">
@@ -168,7 +168,7 @@ export const MyExpedientPage = () => {
   return (
     <div className="space-y-6">
       <InductionHeroBanner />
-      <div className="overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.1)] bg-[linear-gradient(135deg,#ffffff_0%,#eef5fa_56%,#dbe8f2_100%)] shadow-xl shadow-[rgba(0,65,106,0.1)]">
+      <div className="overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.1)] bg-[linear-gradient(135deg,#ffffff_0%,#eef5fa_56%,#dbe8f2_100%)] shadow-xl shadow-[rgba(15,23,42,0.1)]">
         <div className="bg-[radial-gradient(circle_at_top_right,rgba(124,173,211,0.22),transparent_28%)] px-6 py-7">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div>
@@ -184,7 +184,7 @@ export const MyExpedientPage = () => {
             <button
               type="button"
               onClick={() => void loadExpedient()}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             >
               <RefreshCw size={16} />
               Recargar
@@ -193,11 +193,11 @@ export const MyExpedientPage = () => {
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/92 p-6 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+      <div className="rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/92 p-6 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[rgba(191,212,230,0.32)] text-[var(--color-brand-700)]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--color-brand-200)_32%,transparent)] text-[var(--color-brand-700)]">
                 <UserSquare2 size={22} />
               </div>
               <div>
@@ -213,7 +213,7 @@ export const MyExpedientPage = () => {
             <p className="mt-1 text-sm text-[var(--unilabor-neutral)]">{expedient.employee.email}</p>
           </div>
 
-          <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.88)] px-4 py-3 text-sm text-[var(--color-brand-700)]">
+          <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.88)] px-4 py-3 text-sm text-[var(--color-brand-700)]">
             <div className="flex items-center gap-2 font-semibold">
               <ShieldCheck size={16} />
               Documentos sensibles propios
@@ -226,7 +226,7 @@ export const MyExpedientPage = () => {
 
         <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {summaryCards(expedient.summary).map((card) => (
-            <div key={card.label} className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.92)] p-4">
+            <div key={card.label} className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.92)] p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">{card.label}</p>
               <div className="mt-3 flex items-end justify-between gap-3">
                 <p className="text-3xl font-bold text-[var(--color-brand-700)]">{card.value}</p>
@@ -268,8 +268,8 @@ export const MyExpedientPage = () => {
 
       {selectedPdfUrl && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] bg-white/96 px-4 py-3">
+          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+            <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] bg-white/96 px-4 py-3">
               <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
                 <Eye size={16} />
                 VISOR SEGURO RH
@@ -277,7 +277,7 @@ export const MyExpedientPage = () => {
               <button
                 type="button"
                 onClick={() => setSelectedPdfUrl(null)}
-                className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] hover:text-[var(--color-brand-700)]"
+                className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] hover:text-[var(--color-brand-700)]"
               >
                 Cerrar
               </button>

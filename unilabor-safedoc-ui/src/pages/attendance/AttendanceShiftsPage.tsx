@@ -91,7 +91,7 @@ export const AttendanceShiftsPage = () => {
         <div className={`${cardClass} overflow-x-auto`}>
           <table className="w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="border-b border-[rgba(0,65,106,0.08)] text-left text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
+              <tr className="border-b border-[rgba(15,23,42,0.08)] text-left text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
                 <th className="px-4 py-2.5">Turno</th>
                 <th className="px-3 py-2.5">Horario</th>
                 <th className="px-3 py-2.5">Horas netas</th>
@@ -102,7 +102,7 @@ export const AttendanceShiftsPage = () => {
             </thead>
             <tbody>
               {shifts.map((shift) => (
-                <tr key={shift.id} className={`border-b border-[rgba(0,65,106,0.06)] last:border-0 ${shift.is_active ? '' : 'opacity-50'}`}>
+                <tr key={shift.id} className={`border-b border-[rgba(15,23,42,0.06)] last:border-0 ${shift.is_active ? '' : 'opacity-50'}`}>
                   <td className="px-4 py-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: shift.color_hex }} aria-hidden />
@@ -117,10 +117,10 @@ export const AttendanceShiftsPage = () => {
                   <td className="px-3 py-2.5 tabular-nums">{shift.break_minutes} min</td>
                   <td className="px-3 py-2.5 tabular-nums">{shift.assignments_count ?? 0}</td>
                   <td className="px-3 py-2.5 text-right">
-                    <button type="button" className="rounded-lg p-1.5 text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]" aria-label={`Editar ${shift.name}`} title="Editar turno" onClick={() => openDrawer({ shift })}>
+                    <button type="button" className="rounded-lg p-1.5 text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]" aria-label={`Editar ${shift.name}`} title="Editar turno" onClick={() => openDrawer({ shift })}>
                       <Edit3 size={16} />
                     </button>
-                    <button type="button" className="rounded-lg p-1.5 text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]" aria-label={`Duplicar ${shift.name}`} title="Duplicar turno" onClick={() => openDrawer({ shift: null, template: shift })}>
+                    <button type="button" className="rounded-lg p-1.5 text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]" aria-label={`Duplicar ${shift.name}`} title="Duplicar turno" onClick={() => openDrawer({ shift: null, template: shift })}>
                       <Copy size={16} />
                     </button>
                     <button type="button" className="rounded-lg p-1.5 text-[#d03b3b] hover:bg-[rgba(208,59,59,0.12)]" aria-label={`Eliminar ${shift.name}`} title="Eliminar turno" onClick={() => void remove(shift)}>

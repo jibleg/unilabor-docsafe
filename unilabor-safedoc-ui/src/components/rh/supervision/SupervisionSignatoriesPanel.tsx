@@ -127,7 +127,7 @@ export const SupervisionSignatoriesPanel = () => {
               <th className="w-[30%] px-3 py-2">Suplente</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+          <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
             {rows.map((row) => {
               const responsibleId = responsibleOf(row, edits);
               const alternateId = alternateOf(row, edits);

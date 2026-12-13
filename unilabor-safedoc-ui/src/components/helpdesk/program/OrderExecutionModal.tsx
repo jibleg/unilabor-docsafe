@@ -42,7 +42,7 @@ const nowLocal = (): string => {
   return new Date(now.getTime() - offset * 60000).toISOString().slice(0, 16);
 };
 
-const inputClass = 'mt-1 w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] focus:border-[var(--color-brand-500)] focus:outline-none';
+const inputClass = 'mt-1 w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] focus:border-[var(--color-brand-500)] focus:outline-none';
 const labelClass = 'block text-xs font-semibold text-[var(--unilabor-ink)]';
 
 export const OrderExecutionModal = ({ open, order, evidence, employees, suppliers, saving, onClose, onSubmit, onEvidenceChanged }: OrderExecutionModalProps) => {
@@ -130,8 +130,8 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[rgba(11,34,53,0.5)] p-3 backdrop-blur-[2px]">
-      <div className="flex max-h-[95vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-6 py-4">
+      <div className="flex max-h-[95vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-6 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Registrar ejecución · {KIND_LABELS[order.service_kind]}</p>
             <h3 className="text-lg font-bold text-[var(--color-brand-700)]">
@@ -142,7 +142,7 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
               {order.asset?.criticality_code ? <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${CRITICALITY_STYLES[order.asset.criticality_code] ?? ''}`}>{order.asset.criticality_name}</span> : null}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]">
+          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]">
             <X size={18} />
           </button>
         </div>
@@ -157,7 +157,7 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
                   </h4>
                   <ul className="space-y-2">
                     {checklist.map((row, index) => (
-                      <li key={`${row.plan_task_id ?? 'x'}-${index}`} className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.9)] p-2.5">
+                      <li key={`${row.plan_task_id ?? 'x'}-${index}`} className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.9)] p-2.5">
                         <p className="text-sm font-semibold text-[var(--unilabor-ink)]">{row.task_text}</p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                           {RESULT_OPTIONS.map((option) => {
@@ -168,7 +168,7 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
                                 key={option.value}
                                 type="button"
                                 onClick={() => setRow(index, { result: option.value })}
-                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${active ? `${option.active} ring-1` : 'bg-white text-[var(--unilabor-neutral)] ring-1 ring-[rgba(0,65,106,0.12)] hover:bg-[rgba(191,212,230,0.25)]'}`}
+                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${active ? `${option.active} ring-1` : 'bg-white text-[var(--unilabor-neutral)] ring-1 ring-[rgba(15,23,42,0.12)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]'}`}
                               >
                                 <Icon size={12} /> {option.label}
                               </button>
@@ -178,7 +178,7 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
                             value={row.notes}
                             onChange={(event) => setRow(index, { notes: event.target.value })}
                             placeholder="Observación"
-                            className="h-7 min-w-[140px] flex-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-2 text-xs"
+                            className="h-7 min-w-[140px] flex-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-2 text-xs"
                           />
                         </div>
                       </li>
@@ -227,7 +227,7 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
               </section>
 
               {hasNotOk || findings.trim() ? (
-                <section className={`rounded-2xl border p-3 ${hasNotOk && strict ? 'border-[rgba(190,40,40,0.35)] bg-[rgba(254,202,202,0.25)]' : 'border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)]'}`}>
+                <section className={`rounded-2xl border p-3 ${hasNotOk && strict ? 'border-[rgba(190,40,40,0.35)] bg-[rgba(254,202,202,0.25)]' : 'border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)]'}`}>
                   <label className="flex items-start gap-2 text-sm font-semibold text-[var(--unilabor-ink)]">
                     <input type="checkbox" checked={openTicket} onChange={(event) => setOpenTicket(event.target.checked)} className="mt-1" />
                     <span>
@@ -241,8 +241,8 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
                   </label>
                   {openTicket ? (
                     <div className="mt-2 grid gap-2">
-                      <input value={ticketTitle} onChange={(event) => setTicketTitle(event.target.value)} placeholder="Título del ticket (opcional)" className="h-9 rounded-xl border border-[rgba(0,65,106,0.14)] px-3 text-sm" />
-                      <textarea value={ticketDescription} onChange={(event) => setTicketDescription(event.target.value)} rows={2} placeholder="Descripción (por defecto se usan los hallazgos)" className="rounded-xl border border-[rgba(0,65,106,0.14)] px-3 py-2 text-sm" />
+                      <input value={ticketTitle} onChange={(event) => setTicketTitle(event.target.value)} placeholder="Título del ticket (opcional)" className="h-9 rounded-xl border border-[rgba(15,23,42,0.14)] px-3 text-sm" />
+                      <textarea value={ticketDescription} onChange={(event) => setTicketDescription(event.target.value)} rows={2} placeholder="Descripción (por defecto se usan los hallazgos)" className="rounded-xl border border-[rgba(15,23,42,0.14)] px-3 py-2 text-sm" />
                     </div>
                   ) : null}
                 </section>
@@ -250,7 +250,7 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
             </div>
 
             <div className="space-y-4">
-              <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.9)] p-3">
+              <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.9)] p-3">
                 <h4 className="flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
                   <Paperclip size={15} /> Evidencia {order.evidence_required ? <span className="text-[11px] font-semibold text-[#b02a2a]">({external ? 'documento obligatorio' : 'documento o nota'})</span> : null}
                 </h4>
@@ -267,8 +267,8 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
                 )}
                 <div className="mt-2 grid gap-2">
                   <input type="file" accept="application/pdf,image/*" onChange={(event) => setFile(event.target.files?.[0] ?? null)} className="text-xs" />
-                  <input value={fileTitle} onChange={(event) => setFileTitle(event.target.value)} placeholder="Título (ej. Reporte del proveedor)" className="h-8 rounded-lg border border-[rgba(0,65,106,0.12)] px-2 text-xs" />
-                  <button type="button" onClick={() => void upload()} disabled={!file || uploading} className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-white text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50">
+                  <input value={fileTitle} onChange={(event) => setFileTitle(event.target.value)} placeholder="Título (ej. Reporte del proveedor)" className="h-8 rounded-lg border border-[rgba(15,23,42,0.12)] px-2 text-xs" />
+                  <button type="button" onClick={() => void upload()} disabled={!file || uploading} className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-white text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-50">
                     {uploading ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />} Adjuntar
                   </button>
                 </div>
@@ -297,10 +297,10 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[rgba(0,65,106,0.08)] px-6 py-3">
+        <div className="flex items-center justify-between gap-3 border-t border-[rgba(15,23,42,0.08)] px-6 py-3">
           <p className="text-[11px] text-[var(--unilabor-neutral)]">Al cerrar se genera la constancia PDF y el evento en el expediente del activo (ISO 15189 6.4.7).</p>
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.25)]">
+            <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]">
               Cancelar
             </button>
             <button type="button" onClick={submit} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-brand-700)] px-4 py-2 text-sm font-semibold text-white shadow hover:bg-[var(--color-brand-600)] disabled:opacity-60">

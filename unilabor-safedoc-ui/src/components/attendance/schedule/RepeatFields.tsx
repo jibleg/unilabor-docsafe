@@ -24,7 +24,7 @@ export const RepeatFields = ({ value, onChange, weekdayOrder }: RepeatFieldsProp
     });
 
   return (
-    <div className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.7)] p-3">
+    <div className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.7)] p-3">
       <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--color-brand-700)]">
         <input type="checkbox" checked={value.repeats} onChange={(e) => onChange({ ...value, repeats: e.target.checked })} />
         <Repeat size={15} /> Repetir cada semana
@@ -53,7 +53,7 @@ export const RepeatFields = ({ value, onChange, weekdayOrder }: RepeatFieldsProp
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggleDay(day)}
-                  className={`h-9 min-w-11 rounded-lg border px-2 text-xs font-bold transition ${on ? 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white' : 'border-[rgba(0,65,106,0.14)] bg-white text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.25)]'}`}
+                  className={`h-9 min-w-11 rounded-lg border px-2 text-xs font-bold transition ${on ? 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white' : 'border-[rgba(15,23,42,0.14)] bg-white text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]'}`}
                 >
                   {WEEKDAY_SHORT[day]}
                 </button>

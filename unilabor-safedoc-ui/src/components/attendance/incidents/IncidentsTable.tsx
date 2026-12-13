@@ -18,7 +18,7 @@ interface Props {
 export const IncidentsTable = ({ incidents, canAuthorize, onOpen, onAuthorize, onReject, onCancel }: Props) => (
   <div className="overflow-x-auto">
     <table className="w-full min-w-[860px] text-left">
-      <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+      <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
         <tr>
           <th className={thClass}>Colaborador</th>
           <th className={thClass}>Incidencia</th>
@@ -29,7 +29,7 @@ export const IncidentsTable = ({ incidents, canAuthorize, onOpen, onAuthorize, o
           <th className={`${thClass} text-right`}>Acciones</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+      <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
         {incidents.map((incident) => {
           const actions = availableActions(incident.status);
           const items: ActionMenuItem[] = [];
@@ -38,7 +38,7 @@ export const IncidentsTable = ({ incidents, canAuthorize, onOpen, onAuthorize, o
           if (canAuthorize && actions.canCancel) items.push({ key: 'cancel', label: 'Cancelar', icon: <Slash size={14} />, onClick: () => onCancel(incident), danger: true });
           const dim = incident.status === 'cancelled' ? 'opacity-60' : '';
           return (
-            <tr key={incident.id} className={`align-top hover:bg-[rgba(191,212,230,0.12)] ${dim}`}>
+            <tr key={incident.id} className={`align-top hover:bg-[color-mix(in_srgb,var(--color-brand-200)_12%,transparent)] ${dim}`}>
               <td className="px-4 py-3">
                 <p className="text-sm font-semibold text-[var(--unilabor-ink)]">{incident.employee.full_name}</p>
                 <p className="text-xs text-[var(--unilabor-neutral)]">

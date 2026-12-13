@@ -83,7 +83,7 @@ export const CompetencyAuthorizeModal = ({ evaluation, onClose, onAuthorized }: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.35)] p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Autorizar evaluación de competencia">
-      <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white p-6 shadow-2xl">
+      <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white p-6 shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">REH-REG-003 · Autorización</p>
@@ -93,7 +93,7 @@ export const CompetencyAuthorizeModal = ({ evaluation, onClose, onAuthorized }: 
               {dictamenUi ? <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${dictamenUi.className}`}>{dictamenUi.label}</span> : null}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.3)]" aria-label="Cerrar">
+          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]" aria-label="Cerrar">
             <X size={16} />
           </button>
         </div>
@@ -108,7 +108,7 @@ export const CompetencyAuthorizeModal = ({ evaluation, onClose, onAuthorized }: 
             <label
               key={option.value}
               className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 transition ${
-                decision === option.value ? option.tone : 'border-[rgba(0,65,106,0.12)] bg-white hover:bg-[rgba(191,212,230,0.18)]'
+                decision === option.value ? option.tone : 'border-[rgba(15,23,42,0.12)] bg-white hover:bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]'
               }`}
             >
               <input type="radio" name="competency-authorization" value={option.value} checked={decision === option.value} onChange={() => setDecision(option.value)} className="mt-1" />
@@ -131,7 +131,7 @@ export const CompetencyAuthorizeModal = ({ evaluation, onClose, onAuthorized }: 
                 key={level.id}
                 title={level.description ?? undefined}
                 className={`flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2 transition ${
-                  levelId === level.id ? 'border-[var(--color-brand-500)] bg-[rgba(191,212,230,0.34)]' : 'border-[rgba(0,65,106,0.12)] bg-white hover:bg-[rgba(191,212,230,0.18)]'
+                  levelId === level.id ? 'border-[var(--color-brand-500)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)]' : 'border-[rgba(15,23,42,0.12)] bg-white hover:bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]'
                 }`}
               >
                 <input type="radio" name="competency-authorization-level" checked={levelId === level.id} onChange={() => setLevelId(level.id)} className="mt-1" />
@@ -156,12 +156,12 @@ export const CompetencyAuthorizeModal = ({ evaluation, onClose, onAuthorized }: 
             rows={3}
             maxLength={1000}
             placeholder="Observación de la autorización (se imprime en el registro)"
-            className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+            className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
           />
         </label>
 
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50">
+          <button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-50">
             Cancelar
           </button>
           <button type="button" onClick={() => void handleSubmit()} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-brand-700)] px-4 py-2 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50">

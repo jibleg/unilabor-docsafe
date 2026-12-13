@@ -95,7 +95,7 @@ export const VacationTab = () => {
 
       <TabStatus loading={!rows && !error} error={error && !rows} onRetry={() => void load()} label="Cargando tabla…" />
       {rows ? (
-        <ul className="divide-y divide-[rgba(0,65,106,0.08)] rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/90">
+        <ul className="divide-y divide-[rgba(15,23,42,0.08)] rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white/90">
           {rows.map((row, index) => (
             <li key={row.from_seniority_year} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <p className="min-w-0 flex-1 basis-40 text-sm font-semibold text-[var(--unilabor-ink)]">{vacationRowLabel(rows, index)}</p>
@@ -107,7 +107,7 @@ export const VacationTab = () => {
               </p>
               <div className="flex gap-1.5">
                 <button type="button" aria-label={`Editar ${vacationRowLabel(rows, index)}`} onClick={() => setModal({ row })}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.14)] text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.28)]">
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.14)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]">
                   <Pencil size={14} />
                 </button>
                 {row.from_seniority_year !== 1 ? (

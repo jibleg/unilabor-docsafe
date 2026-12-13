@@ -21,7 +21,7 @@ export const ImportStepper = ({ steps, current, canGoTo, onGo }: ImportStepperPr
   const progress = steps.length > 1 ? current / (steps.length - 1) : 0;
   return (
     <div className="relative px-2 pb-1 pt-2">
-      <div className="absolute left-8 right-8 top-[1.6rem] h-1 rounded-full bg-[rgba(0,65,106,0.08)]" aria-hidden="true">
+      <div className="absolute left-8 right-8 top-[1.6rem] h-1 rounded-full bg-[rgba(15,23,42,0.08)]" aria-hidden="true">
         <motion.div
           className="h-full rounded-full"
           style={{ background: attendanceGradient }}
@@ -44,7 +44,7 @@ export const ImportStepper = ({ steps, current, canGoTo, onGo }: ImportStepperPr
                 onClick={() => onGo(index)}
                 title={clickable ? `Ir a «${step.label}»` : step.label}
                 className={`flex h-10 w-10 items-center justify-center rounded-full border-2 transition ${
-                  done || active ? 'border-transparent text-white' : 'border-[rgba(0,65,106,0.12)] bg-white text-[var(--unilabor-neutral)]'
+                  done || active ? 'border-transparent text-white' : 'border-[rgba(15,23,42,0.12)] bg-white text-[var(--unilabor-neutral)]'
                 } ${clickable ? 'cursor-pointer hover:brightness-110' : 'cursor-default'}`}
                 style={done || active ? { background: attendanceGradient, boxShadow: active ? `0 0 0 6px ${ATTENDANCE.glow}` : undefined } : undefined}
                 animate={active && !reduce ? { scale: [1, 1.08, 1] } : { scale: 1 }}

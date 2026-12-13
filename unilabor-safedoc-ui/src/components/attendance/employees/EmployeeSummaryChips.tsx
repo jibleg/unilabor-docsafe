@@ -17,7 +17,7 @@ const CHIPS: Array<{ key: SummaryChipKey; label: string; tone: 'neutral' | 'warn
 ];
 
 const TONE_CLASS = {
-  neutral: 'border-[rgba(0,65,106,0.14)] text-[var(--color-brand-700)]',
+  neutral: 'border-[rgba(15,23,42,0.14)] text-[var(--color-brand-700)]',
   warn: 'border-amber-300 text-amber-900',
   bad: 'border-red-300 text-red-800',
 } as const;
@@ -34,12 +34,12 @@ export const EmployeeSummaryChips = ({ summary, active, onSelect }: Props) => (
           type="button"
           aria-pressed={isActive}
           onClick={() => onSelect(isActive ? null : chip.key)}
-          className={`inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs font-semibold transition hover:bg-[rgba(191,212,230,0.28)] ${TONE_CLASS[chip.tone]} ${
+          className={`inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs font-semibold transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] ${TONE_CLASS[chip.tone]} ${
             isActive ? 'ring-2 ring-[var(--color-brand-500)]' : ''
           } ${dim ? 'opacity-60' : ''}`}
         >
           {chip.label}
-          <span className="rounded-full bg-[rgba(0,65,106,0.08)] px-2 py-0.5">{count ?? '—'}</span>
+          <span className="rounded-full bg-[rgba(15,23,42,0.08)] px-2 py-0.5">{count ?? '—'}</span>
         </button>
       );
     })}

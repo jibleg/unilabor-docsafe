@@ -127,7 +127,7 @@ const PAGE_SIZE_OPTIONS = [30, 50, 100] as const;
 const DEFAULT_PAGE_SIZE: (typeof PAGE_SIZE_OPTIONS)[number] = 30;
 
 const SELECT_CLASS =
-  'w-full rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/92 px-3 py-2 text-sm text-[var(--color-brand-700)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-500)]';
+  'w-full rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/92 px-3 py-2 text-sm text-[var(--color-brand-700)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-500)]';
 
 const SourceBadge = ({ item }: { item: AcknowledgementBoardItem }) => {
   const Icon = item.induction_phase
@@ -305,7 +305,7 @@ export const RhAcknowledgementsPage = () => {
         <button
           type="button"
           onClick={() => void load()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/92 px-3 py-2 text-sm text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/92 px-3 py-2 text-sm text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
         >
           <RefreshCw size={15} />
           Actualizar
@@ -321,7 +321,7 @@ export const RhAcknowledgementsPage = () => {
         ].map((card) => (
           <div
             key={card.label}
-            className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-4 py-3 shadow-sm"
+            className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 px-4 py-3 shadow-sm"
           >
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
               {card.label}
@@ -341,7 +341,7 @@ export const RhAcknowledgementsPage = () => {
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                 statusFilter === option.value
                   ? 'bg-[var(--color-brand-700)] text-white'
-                  : 'border border-[rgba(0,65,106,0.12)] bg-white/92 text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.28)]'
+                  : 'border border-[rgba(15,23,42,0.12)] bg-white/92 text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]'
               }`}
             >
               {option.label}
@@ -357,7 +357,7 @@ export const RhAcknowledgementsPage = () => {
               className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 sourceFilter === option.value
                   ? 'bg-[var(--color-brand-500)] text-white'
-                  : 'border border-dashed border-[rgba(0,65,106,0.18)] bg-white/92 text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.28)]'
+                  : 'border border-dashed border-[rgba(15,23,42,0.18)] bg-white/92 text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]'
               }`}
             >
               {option.label}
@@ -430,7 +430,7 @@ export const RhAcknowledgementsPage = () => {
       {loading && <p className="text-sm text-[var(--unilabor-neutral)]">Cargando…</p>}
 
       {!loading && visibleItems.length === 0 && (
-        <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-5 py-8 text-center">
+        <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 px-5 py-8 text-center">
           <CheckCircle2 className="mx-auto text-emerald-500" size={26} />
           <p className="mt-2 text-sm text-[var(--unilabor-neutral)]">
             No hay acuses con este filtro.
@@ -439,10 +439,10 @@ export const RhAcknowledgementsPage = () => {
       )}
 
       {!loading && visibleItems.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 shadow-sm">
           <table className="w-full min-w-[1120px] text-sm">
             <thead>
-              <tr className="border-b border-[rgba(0,65,106,0.08)] text-left text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
+              <tr className="border-b border-[rgba(15,23,42,0.08)] text-left text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
                 <th className="px-4 py-3 font-semibold">Colaborador</th>
                 <th className="px-4 py-3 font-semibold">Documento</th>
                 <th className="px-4 py-3 font-semibold">Origen</th>
@@ -463,7 +463,7 @@ export const RhAcknowledgementsPage = () => {
                 return (
                   <tr
                     key={rowKey}
-                    className="border-b border-[rgba(0,65,106,0.05)] last:border-0"
+                    className="border-b border-[rgba(15,23,42,0.05)] last:border-0"
                   >
                     <td className="px-4 py-3">
                       <p className="font-semibold text-[var(--color-brand-700)]">
@@ -552,7 +552,7 @@ export const RhAcknowledgementsPage = () => {
               })}
             </tbody>
           </table>
-          <div className="border-t border-[rgba(0,65,106,0.08)]">
+          <div className="border-t border-[rgba(15,23,42,0.08)]">
             <Pagination
               page={currentPage}
               totalPages={totalPages}

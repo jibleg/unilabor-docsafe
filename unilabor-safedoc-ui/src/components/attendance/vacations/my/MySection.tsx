@@ -26,7 +26,7 @@ const IconChip = ({ icon: Icon, colors, className = '' }: { icon: LucideIcon; co
 /** Tarjeta de seccion de Mis vacaciones: franja de color arriba, chip de icono con degradado y entrada animada. */
 export const MySection = ({ icon: Icon, colors, title, subtitle, delay = 0, className = '', children }: MySectionProps) => (
   <section
-    className={`myv-rise relative overflow-hidden rounded-3xl border border-white/70 bg-white/95 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)] ${className}`}
+    className={`myv-rise relative overflow-hidden rounded-3xl border border-white/70 bg-white/95 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)] ${className}`}
     style={{ animationDelay: `${delay}ms` }}
   >
     <span className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${colors[0]}, ${colors[1]})` }} aria-hidden="true" />

@@ -121,7 +121,7 @@ export const PositionAssignmentAuthorizationsPanel = ({ positionId, positionName
           maxLength={500}
           placeholder={otherEnabled ? 'Ej. Elaboración de bitácoras de trabajo, Generación de facturas a pacientes' : 'Activa «Otras» para capturar su texto'}
           title="Se precarga en la carta de cada colaborador del puesto"
-          className="mt-1 block w-full rounded-xl border border-[rgba(0,65,106,0.15)] bg-white px-3 py-2 text-sm font-normal text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
+          className="mt-1 block w-full rounded-xl border border-[rgba(15,23,42,0.15)] bg-white px-3 py-2 text-sm font-normal text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
         />
       </label>
       <AuthorizationGroups

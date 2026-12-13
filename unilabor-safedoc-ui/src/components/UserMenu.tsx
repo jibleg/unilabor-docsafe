@@ -71,7 +71,7 @@ export const UserMenu = ({ moduleCode }: { moduleCode: ModuleCode }) => {
   };
 
   const itemClass =
-    'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--unilabor-ink)] transition hover:bg-[rgba(191,212,230,0.34)] hover:text-[var(--color-brand-700)]';
+    'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--unilabor-ink)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] hover:text-[var(--color-brand-700)]';
 
   return (
     <div ref={containerRef} className="relative">
@@ -80,9 +80,9 @@ export const UserMenu = ({ moduleCode }: { moduleCode: ModuleCode }) => {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-2 rounded-full border border-[rgba(0,65,106,0.1)] bg-[rgba(239,245,250,0.92)] py-1 pl-1 pr-2 transition hover:bg-[rgba(191,212,230,0.34)]"
+        className="flex items-center gap-2 rounded-full border border-[rgba(15,23,42,0.1)] bg-[rgba(241,245,249,0.92)] py-1 pl-1 pr-2 transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)]"
       >
-        <span className="h-8 w-8 overflow-hidden rounded-full border border-[rgba(0,65,106,0.1)] bg-[rgba(124,173,211,0.28)]">
+        <span className="h-8 w-8 overflow-hidden rounded-full border border-[rgba(15,23,42,0.1)] bg-[color-mix(in_srgb,var(--color-brand-300)_28%,transparent)]">
           {avatarUrl ? (
             <img src={avatarUrl} alt={`Avatar de ${displayName}`} className="h-full w-full object-cover" />
           ) : (
@@ -101,9 +101,9 @@ export const UserMenu = ({ moduleCode }: { moduleCode: ModuleCode }) => {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/98 p-2 shadow-2xl shadow-[rgba(0,65,106,0.18)]"
+          className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/98 p-2 shadow-2xl shadow-[rgba(15,23,42,0.18)]"
         >
-          <div className="border-b border-[rgba(0,65,106,0.08)] px-3 pb-2 pt-1">
+          <div className="border-b border-[rgba(15,23,42,0.08)] px-3 pb-2 pt-1">
             <p className="truncate text-sm font-bold text-[var(--unilabor-ink)]">{displayName}</p>
             <p className="truncate text-[11px] text-[var(--unilabor-neutral)]">{user?.email}</p>
           </div>

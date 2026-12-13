@@ -62,7 +62,7 @@ export const CommitmentFilters = ({ query, board, onChange }: Props) => {
               className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
                 active
                   ? 'bg-[var(--color-brand-700)] text-white'
-                  : 'border border-[rgba(0,65,106,0.12)] bg-white text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.28)]'
+                  : 'border border-[rgba(15,23,42,0.12)] bg-white text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]'
               }`}>
               {option.label}
             </button>

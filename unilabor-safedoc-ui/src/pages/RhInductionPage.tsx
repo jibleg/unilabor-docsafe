@@ -55,7 +55,7 @@ import type {
   RhInductionPhaseEnrollmentSummary,
 } from '../types/models';
 
-const cardClass = 'rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]';
+const cardClass = 'rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]';
 /** Tamaños de página del listado de inscritos. */
 const ENROLLMENT_PAGE_SIZES = [10, 20, 30];
 
@@ -556,7 +556,7 @@ export const RhInductionPage = () => {
           <h1 className="text-3xl font-bold text-[var(--color-brand-700)]">Fases de inducción</h1>
           <a
             href="/rh/induction/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
           >
             Abrir Tablero de inducción (Fases 1-4)
           </a>
@@ -582,8 +582,8 @@ export const RhInductionPage = () => {
                   onClick={() => selectPhase(phase)}
                   className={`w-full rounded-xl border px-3 py-2 text-left transition ${
                     selectedPhaseId === phase.id
-                      ? 'border-[rgba(0,65,106,0.16)] bg-[rgba(191,212,230,0.34)]'
-                      : 'border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] hover:bg-[rgba(191,212,230,0.2)]'
+                      ? 'border-[rgba(15,23,42,0.16)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)]'
+                      : 'border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]'
                   }`}
                 >
                   <p className="text-sm font-bold text-[var(--color-brand-700)]">
@@ -609,11 +609,11 @@ export const RhInductionPage = () => {
 
         <section className={cardClass}>
           {!selectedPhase ? (
-            <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
+            <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
               Selecciona una fase para configurarla.
             </p>
           ) : selectedPhase.phase_number === 7 ? (
-            <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
+            <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
               La Fase 7 (Evaluación de competencia inicial) se resuelve con el registro REH-REG-003 en la página{' '}
               <strong>Evaluación de competencia</strong>: al cerrar la evaluación tipo "Inicial" del colaborador, su
               resultado se refleja automáticamente en esta fase del Formato de Inducción.
@@ -764,7 +764,7 @@ export const RhInductionPage = () => {
                         {phasePositions.map((entry) => (
                           <div
                             key={entry.id}
-                            className="flex items-center justify-between rounded-lg border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-1.5 text-sm"
+                            className="flex items-center justify-between rounded-lg border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-1.5 text-sm"
                           >
                             <span className="text-[var(--unilabor-ink)]">
                               {entry.position_name}
@@ -855,7 +855,7 @@ export const RhInductionPage = () => {
                       ) : null}
                     </div>
                     {bulkResult ? (
-                      <div className="mb-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(248,251,253,0.96)] p-3 text-xs">
+                      <div className="mb-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[rgba(248,250,252,0.96)] p-3 text-xs">
                         <div className="flex items-center justify-between gap-2">
                           <p className="font-semibold text-[var(--color-brand-700)]">
                             Inscripción masiva: {bulkResult.enrolled} de {bulkResult.total} inscritos
@@ -911,11 +911,11 @@ export const RhInductionPage = () => {
                     {loadingEnrollments ? (
                       <p className="text-sm text-[var(--unilabor-neutral)]">Cargando...</p>
                     ) : enrollments.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+                      <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
                         Sin colaboradores inscritos todavía.
                       </p>
                     ) : (
-                      <div className="overflow-hidden rounded-xl border border-[rgba(0,65,106,0.08)]">
+                      <div className="overflow-hidden rounded-xl border border-[rgba(15,23,42,0.08)]">
                         <div className="space-y-1.5 p-2">
                           {pagedEnrollments.map((item) => (
                             <InductionEnrollmentCard

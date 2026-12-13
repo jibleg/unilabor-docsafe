@@ -142,7 +142,7 @@ export const HelpdeskDashboardPage = () => {
         <button
           type="button"
           onClick={() => void loadDashboard()}
-          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           Recargar
@@ -151,13 +151,13 @@ export const HelpdeskDashboardPage = () => {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {summaryCards.map((card) => (
-          <div key={card.label} className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div key={card.label} className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-3xl font-black text-[var(--color-brand-700)]">{card.value}</p>
                 <p className="mt-1 text-sm text-[var(--unilabor-neutral)]">{card.label}</p>
               </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[rgba(191,212,230,0.32)] text-[var(--color-brand-700)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--color-brand-200)_32%,transparent)] text-[var(--color-brand-700)]">
                 <card.icon size={22} />
               </div>
             </div>
@@ -167,9 +167,9 @@ export const HelpdeskDashboardPage = () => {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {kpiCards.map((card) => (
-          <div key={card.label} className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div key={card.label} className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[rgba(191,212,230,0.28)] text-[var(--color-brand-700)]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] text-[var(--color-brand-700)]">
                 <card.icon size={20} />
               </div>
               <div>
@@ -182,18 +182,18 @@ export const HelpdeskDashboardPage = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
-        <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           <div className="flex items-center gap-3">
             <BarChart3 size={22} className="text-[var(--color-brand-700)]" />
             <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Disponibilidad por estado</h2>
           </div>
           <div className="mt-4 grid gap-3">
             {dashboard.availability.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+              <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
                 Sin activos clasificados por estado.
               </p>
             ) : dashboard.availability.map((item) => (
-              <div key={item.code} className="flex items-center justify-between rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-4 py-3">
+              <div key={item.code} className="flex items-center justify-between rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-4 py-3">
                 <div>
                   <p className="font-semibold text-[var(--color-brand-700)]">{item.name}</p>
                   <p className="text-xs text-[var(--unilabor-neutral)]">{item.code}</p>
@@ -204,7 +204,7 @@ export const HelpdeskDashboardPage = () => {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           <div className="flex items-center gap-3">
             <CheckCircle2 size={22} className="text-[var(--color-brand-700)]" />
             <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Mantenimiento preventivo</h2>
@@ -217,7 +217,7 @@ export const HelpdeskDashboardPage = () => {
               ['Cerradas', dashboard.maintenance.closed],
               ['Cumplimiento', `${dashboard.maintenance.compliance_percent}%`],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-3">
+              <div key={label} className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-3">
                 <p className="text-xl font-black text-[var(--color-brand-700)]">{value}</p>
                 <p className="text-xs text-[var(--unilabor-neutral)]">{label}</p>
               </div>
@@ -227,15 +227,15 @@ export const HelpdeskDashboardPage = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Reincidencias por equipo</h2>
           <div className="mt-4 space-y-3">
             {dashboard.recurrences.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+              <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
                 No hay equipos con reincidencias registradas.
               </p>
             ) : dashboard.recurrences.map((item) => (
-              <div key={item.asset_id} className="flex items-center justify-between rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-4 py-3">
+              <div key={item.asset_id} className="flex items-center justify-between rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-4 py-3">
                 <div>
                   <p className="font-bold text-[var(--color-brand-700)]">{item.asset_code}</p>
                   <p className="text-sm text-[var(--unilabor-neutral)]">{item.asset_name}</p>
@@ -246,15 +246,15 @@ export const HelpdeskDashboardPage = () => {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Reporte por area</h2>
           <div className="mt-4 space-y-3">
             {dashboard.by_area.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+              <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
                 Sin actividad agrupada por area.
               </p>
             ) : dashboard.by_area.map((item) => (
-              <div key={item.area} className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-4 py-3">
+              <div key={item.area} className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-4 py-3">
                 <p className="font-bold text-[var(--color-brand-700)]">{item.area}</p>
                 <p className="mt-1 text-sm text-[var(--unilabor-neutral)]">
                   {item.ticket_count} tickets | {item.maintenance_count} mantenimientos
@@ -265,11 +265,11 @@ export const HelpdeskDashboardPage = () => {
         </section>
       </div>
 
-      <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+      <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Trazabilidad auditable reciente</h2>
-        <div className="mt-4 overflow-hidden rounded-xl border border-[rgba(0,65,106,0.08)]">
+        <div className="mt-4 overflow-hidden rounded-xl border border-[rgba(15,23,42,0.08)]">
           <table className="w-full text-left">
-            <thead className="bg-[rgba(239,245,250,0.96)]">
+            <thead className="bg-[rgba(241,245,249,0.96)]">
               <tr>
                 <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Folio</th>
                 <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Activo</th>
@@ -278,7 +278,7 @@ export const HelpdeskDashboardPage = () => {
                 <th className="px-4 py-3 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Fecha</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+            <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
               {dashboard.audit_items.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="p-6 text-center text-sm text-[var(--unilabor-neutral)]">

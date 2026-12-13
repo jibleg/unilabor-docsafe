@@ -43,7 +43,7 @@ export const LoginShowcase = ({ reduce }: { reduce: boolean }) => {
         transition={{ duration: 0.6, ease: EASE }}
         className="flex items-center gap-3"
       >
-        <img src={unilaborIcon} alt="UNILABOR" className="h-12 w-12 rounded-2xl bg-white p-1.5 shadow-lg shadow-[rgba(0,65,106,0.12)]" />
+        <img src={unilaborIcon} alt="UNILABOR" className="h-12 w-12 rounded-2xl bg-white p-1.5 shadow-lg shadow-[rgba(15,23,42,0.12)]" />
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-[var(--color-brand-500)]">SafeDoc · UNILABOR</p>
           <p className="text-sm font-semibold text-[var(--color-brand-700)]">Sistema electrónico documental</p>
@@ -71,7 +71,7 @@ export const LoginShowcase = ({ reduce }: { reduce: boolean }) => {
 
         {/* Vitrina del modulo en turno */}
         <div
-          className="relative mt-8 h-44 overflow-hidden rounded-3xl border border-white/70 bg-white/75 shadow-[0_24px_60px_-24px_rgba(0,65,106,0.4)] backdrop-blur-xl"
+          className="relative mt-8 h-44 overflow-hidden rounded-3xl border border-white/70 bg-white/75 shadow-[0_24px_60px_-24px_rgba(15,23,42,0.4)] backdrop-blur-xl"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >

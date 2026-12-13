@@ -80,7 +80,7 @@ export const InductionPhaseFunnelChart = ({ phases, onSelectPhase }: InductionPh
                 >
                   Fase {phase.phase_number}
                 </text>
-                <rect x={LABEL_WIDTH} y={y} width={plotWidth} height={BAR_HEIGHT} rx={4} fill="rgba(0,65,106,0.05)" />
+                <rect x={LABEL_WIDTH} y={y} width={plotWidth} height={BAR_HEIGHT} rx={4} fill="rgba(15,23,42,0.05)" />
                 {segments.map((segment) => {
                   if (segment.value === 0) return null;
                   const w = Math.max(0, (segment.value / max) * plotWidth - GAP);
@@ -124,7 +124,7 @@ export const InductionPhaseFunnelChart = ({ phases, onSelectPhase }: InductionPh
         </svg>
         {hovered ? (
           <div
-            className="pointer-events-none absolute z-10 min-w-[180px] -translate-x-1/2 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-xs shadow-lg"
+            className="pointer-events-none absolute z-10 min-w-[180px] -translate-x-1/2 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 text-xs shadow-lg"
             style={{ left: hover?.x, top: (hover?.y ?? 0) + BAR_HEIGHT + 6 }}
           >
             <p className="font-bold text-[var(--color-brand-700)]">
@@ -146,7 +146,7 @@ export const InductionPhaseFunnelChart = ({ phases, onSelectPhase }: InductionPh
         <summary className="cursor-pointer font-semibold text-[var(--color-brand-500)]">Ver tabla de etapas</summary>
         <div className="mt-2 overflow-x-auto">
           <table className="min-w-full text-left">
-            <thead className="bg-[rgba(248,251,253,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
+            <thead className="bg-[rgba(248,250,252,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
               <tr>
                 <th className="px-3 py-1.5">Etapa</th>
                 {phases.map((phase) => (
@@ -158,7 +158,7 @@ export const InductionPhaseFunnelChart = ({ phases, onSelectPhase }: InductionPh
             </thead>
             <tbody>
               {STAGE_ORDER.map((stage) => (
-                <tr key={stage} className="border-t border-[rgba(0,65,106,0.06)]">
+                <tr key={stage} className="border-t border-[rgba(15,23,42,0.06)]">
                   <td className="px-3 py-1">{STAGE_META[stage].label}</td>
                   {phases.map((phase) => (
                     <td key={phase.phase_id} className="px-3 py-1 text-right tabular-nums">

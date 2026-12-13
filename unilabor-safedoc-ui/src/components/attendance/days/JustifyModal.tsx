@@ -71,7 +71,7 @@ export const JustifyModal = ({ day, onClose, onDone }: { day: AttendanceDay; onC
           <input
             type="file"
             accept=".pdf,.png,.jpg,.jpeg,.webp"
-            className="w-full text-sm text-[var(--unilabor-ink)] file:mr-3 file:rounded-lg file:border-0 file:bg-[rgba(191,212,230,0.4)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--color-brand-700)]"
+            className="w-full text-sm text-[var(--unilabor-ink)] file:mr-3 file:rounded-lg file:border-0 file:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--color-brand-700)]"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
         </div>

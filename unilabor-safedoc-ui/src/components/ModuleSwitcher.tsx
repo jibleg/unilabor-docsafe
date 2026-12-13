@@ -24,7 +24,7 @@ export const ModuleSwitcher = ({ moduleCode, compact = false }: { moduleCode: Mo
   const size = compact ? 'h-7 w-7' : 'h-8 w-8';
 
   return (
-    <nav aria-label="Cambiar de módulo" className={`flex items-center ${compact ? 'gap-1' : 'gap-1.5 border-r border-[rgba(0,65,106,0.08)] pr-3'}`}>
+    <nav aria-label="Cambiar de módulo" className={`flex items-center ${compact ? 'gap-1' : 'gap-1.5 border-r border-[rgba(15,23,42,0.08)] pr-3'}`}>
       {modules.map((access) => {
         const visual = moduleVisuals[access.code];
         const Icon = visual.icon;

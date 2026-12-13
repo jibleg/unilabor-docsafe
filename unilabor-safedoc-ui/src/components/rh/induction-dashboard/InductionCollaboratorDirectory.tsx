@@ -41,7 +41,7 @@ const PhaseStrip = ({ row }: { row: InductionDirectoryRow }) => (
               : `Fase ${phaseNumber}: sin inscribir`
           }
           className="flex h-4 items-center justify-center rounded text-[9px] font-bold text-white"
-          style={{ backgroundColor: color ?? 'rgba(0,65,106,0.1)', color: color ? '#fff' : 'var(--unilabor-neutral)' }}
+          style={{ backgroundColor: color ?? 'rgba(15,23,42,0.1)', color: color ? '#fff' : 'var(--unilabor-neutral)' }}
         >
           F{phaseNumber}
           {phase?.positions_total && phase.positions_total > 1 ? (
@@ -102,7 +102,7 @@ export const InductionCollaboratorDirectory = ({ selectedEmployeeId, refreshKey,
             setLoading(true);
           }}
           placeholder="Buscar por nombre, clave, puesto o sucursal…"
-          className="w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white py-2 pl-9 pr-3 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-500)]"
+          className="w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white py-2 pl-9 pr-3 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-500)]"
         />
       </div>
 
@@ -119,7 +119,7 @@ export const InductionCollaboratorDirectory = ({ selectedEmployeeId, refreshKey,
             className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
               status === tab.value
                 ? 'bg-[var(--color-brand-700)] text-white'
-                : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'
+                : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'
             }`}
           >
             {tab.label}
@@ -133,7 +133,7 @@ export const InductionCollaboratorDirectory = ({ selectedEmployeeId, refreshKey,
           <Loader2 size={20} className="animate-spin text-[var(--unilabor-neutral)]" />
         </div>
       ) : directory && directory.rows.length === 0 ? (
-        <p className="rounded-xl bg-[rgba(248,251,253,0.96)] px-3 py-6 text-center text-xs text-[var(--unilabor-neutral)]">
+        <p className="rounded-xl bg-[rgba(248,250,252,0.96)] px-3 py-6 text-center text-xs text-[var(--unilabor-neutral)]">
           No hay colaboradores que coincidan con la búsqueda.
         </p>
       ) : (
@@ -148,7 +148,7 @@ export const InductionCollaboratorDirectory = ({ selectedEmployeeId, refreshKey,
                   className={`w-full rounded-xl border px-3 py-2 text-left transition ${
                     active
                       ? 'border-[var(--color-brand-500)] bg-white shadow-sm'
-                      : 'border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] hover:border-[rgba(0,65,106,0.2)] hover:bg-white'
+                      : 'border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] hover:border-[rgba(15,23,42,0.2)] hover:bg-white'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">

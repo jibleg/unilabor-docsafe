@@ -61,7 +61,7 @@ export const RhMyNotificationsPage = () => {
             <Loader2 size={14} className="animate-spin" /> Cargando…
           </p>
         ) : data.rows.length === 0 ? (
-          <p className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-8 text-center text-sm leading-6 text-[var(--unilabor-neutral)]">
+          <p className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-8 text-center text-sm leading-6 text-[var(--unilabor-neutral)]">
             <BellOff size={22} />
             {notificationsEmptyMessage(data.linked, data.available)}
           </p>
@@ -70,7 +70,7 @@ export const RhMyNotificationsPage = () => {
             <p className="text-xs text-[var(--unilabor-neutral)]">
               {data.total} en total · {data.unread} sin leer
             </p>
-            <ul className="divide-y divide-[rgba(0,65,106,0.08)] overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white">
+            <ul className="divide-y divide-[rgba(15,23,42,0.08)] overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white">
               {data.rows.map((notification) => (
                 <li key={notification.id}>
                   <NotificationRow notification={notification} onOpen={(row) => void markRead(row)} />

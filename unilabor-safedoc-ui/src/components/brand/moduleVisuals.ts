@@ -84,6 +84,21 @@ export const moduleVisuals: Record<ModuleCode, ModuleVisual> = {
 /** Orden de presentacion de los modulos en el login. */
 export const MODULE_ORDER: ModuleCode[] = ['QUALITY', 'RH', 'HELPDESK', 'ATTENDANCE', 'ANALYTICAL', 'PROVIDERS', 'ADMIN'];
 
-/** Degradado del modulo, de su color claro a su color fuerte. */
-export const moduleGradient = (visual: Pick<ModuleVisual, 'from' | 'to'>, angle = 135): string =>
-  `linear-gradient(${angle}deg, ${visual.from}, ${visual.to})`;
+/**
+ * Fondo del modulo. Con el rediseño flat (dic-2026) es el color solido fuerte del
+ * modulo; se conserva el nombre y la firma para no tocar cada uso (`background`).
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- el angulo se conserva por compatibilidad (antes era degradado)
+export const moduleGradient = (visual: Pick<ModuleVisual, 'from' | 'to'>, _angle = 135): string => visual.to;
+
+/**
+ * Colores para los iconos del menu y de las tarjetas (iconos coloridos): uno por
+ * ruta, estable entre visitas.
+ */
+export const ICON_PALETTE = ['#0ea5e9', '#8b5cf6', '#f59e0b', '#10b981', '#ec4899', '#6366f1', '#14b8a6', '#f97316', '#84cc16', '#ef4444'];
+
+export const iconColorFor = (key: string): string => {
+  let hash = 0;
+  for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return ICON_PALETTE[hash % ICON_PALETTE.length]!;
+};

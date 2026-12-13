@@ -48,7 +48,7 @@ export const InductionPositionPhasePanel = ({ phase, onOpenTransitions, onOpenPo
   const isPractical = phase.phase_number === 6;
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-4">
+      <div className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 p-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--unilabor-neutral)]">Configuración por puesto</p>
         <ul className="mt-2 space-y-1.5">
           <Row ok={phase.readiness.published} label="Fase publicada" value={phase.readiness.published ? 'Sí' : 'Borrador'} />
@@ -79,7 +79,7 @@ export const InductionPositionPhasePanel = ({ phase, onOpenTransitions, onOpenPo
       </div>
 
       {isPractical ? (
-        <div className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-4">
+        <div className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 p-4">
           <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">
             <Workflow size={13} /> Progresión autónoma
           </p>
@@ -87,7 +87,7 @@ export const InductionPositionPhasePanel = ({ phase, onOpenTransitions, onOpenPo
             type="button"
             disabled={togglingAuto}
             onClick={() => void toggleAutoAdvance(!phase.rules.auto_advance_on_pass)}
-            className="mt-2 flex w-full items-start gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-left transition hover:border-[var(--color-brand-300)] disabled:opacity-50"
+            className="mt-2 flex w-full items-start gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-left transition hover:border-[var(--color-brand-300)] disabled:opacity-50"
             role="switch"
             aria-checked={phase.rules.auto_advance_on_pass}
           >
@@ -122,7 +122,7 @@ export const InductionPositionPhasePanel = ({ phase, onOpenTransitions, onOpenPo
           <button
             type="button"
             onClick={onOpenPositions}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
           >
             <ClipboardList size={14} /> Preparación por puesto
           </button>
@@ -132,7 +132,7 @@ export const InductionPositionPhasePanel = ({ phase, onOpenTransitions, onOpenPo
       <button
         type="button"
         onClick={() => navigate('/rh/induction')}
-        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]"
+        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
       >
         <Settings2 size={14} /> Habilitar puestos / publicar en Fases 5-7
       </button>

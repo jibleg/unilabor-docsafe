@@ -153,7 +153,7 @@ export const MySupervisionDetail = ({ checklist, onBack, onDone }: MySupervision
         </button>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white px-4 py-3">
         <div className="flex flex-wrap items-end gap-5 text-sm">
           <div>
             <p className="text-[11px] uppercase text-[var(--unilabor-neutral)]">SÍ / NO / N/A</p>
@@ -201,7 +201,7 @@ export const MySupervisionDetail = ({ checklist, onBack, onDone }: MySupervision
         <textarea value={comments} disabled={!canSupervise} onChange={(e) => setComments(e.target.value)} rows={2} className={inputClass} placeholder="Comentarios del supervisor" />
       </section>
 
-      <section className="space-y-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] p-4">
+      <section className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] p-4">
         <SupervisionSignatureProgress signers={checklist.signers} inSignature={!canSupervise} />
         {canSupervise ? (
           <div className="flex flex-wrap items-center justify-between gap-3">

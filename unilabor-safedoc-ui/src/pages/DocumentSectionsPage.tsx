@@ -172,7 +172,7 @@ export const DocumentSectionsPage = () => {
           <button
             type="button"
             onClick={() => void loadSections()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Recargar
@@ -180,7 +180,7 @@ export const DocumentSectionsPage = () => {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
           >
             <Plus size={16} />
             Nueva sección
@@ -188,18 +188,18 @@ export const DocumentSectionsPage = () => {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Buscar por código, nombre o descripción..."
-          className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+          className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
         />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         <table className="w-full text-left">
-          <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+          <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
             <tr>
               <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Orden</th>
               <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Código</th>
@@ -208,7 +208,7 @@ export const DocumentSectionsPage = () => {
               <th className="px-5 py-4 text-right text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+          <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
             {loading ? (
               <tr>
                 <td colSpan={5} className="p-10 text-center text-sm text-[var(--unilabor-neutral)]">
@@ -223,7 +223,7 @@ export const DocumentSectionsPage = () => {
               </tr>
             ) : (
               filteredSections.map((section) => (
-                <tr key={section.id} className="transition-colors hover:bg-[rgba(191,212,230,0.22)]">
+                <tr key={section.id} className="transition-colors hover:bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)]">
                   <td className="px-5 py-4 text-sm font-semibold text-[var(--color-brand-700)]">{section.sort_order}</td>
                   <td className="px-5 py-4 text-sm text-[var(--unilabor-ink)]">{section.code}</td>
                   <td className="px-5 py-4">
@@ -232,11 +232,11 @@ export const DocumentSectionsPage = () => {
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex flex-wrap gap-2">
-                      <span className="rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
+                      <span className="rounded-full border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
                         {section.is_active ? 'Activa' : 'Inactiva'}
                       </span>
                       {section.is_system_defined ? (
-                        <span className="rounded-full border border-[rgba(124,173,211,0.28)] bg-[rgba(191,212,230,0.34)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
+                        <span className="rounded-full border border-[color-mix(in_srgb,var(--color-brand-300)_28%,transparent)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
                           Base
                         </span>
                       ) : null}
@@ -247,7 +247,7 @@ export const DocumentSectionsPage = () => {
                       <button
                         type="button"
                         onClick={() => openEdit(section)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                       >
                         <Edit3 size={14} />
                         Editar
@@ -272,8 +272,8 @@ export const DocumentSectionsPage = () => {
 
       {(isCreateOpen || isEditOpen) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-            <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+          <div className="w-full max-w-2xl rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+            <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
               <h2 className="text-base font-bold text-[var(--color-brand-700)]">
                 {isCreateOpen ? 'Nueva sección documental' : 'Editar sección documental'}
               </h2>
@@ -288,7 +288,7 @@ export const DocumentSectionsPage = () => {
                     value={form.code}
                     onChange={(event) => setForm((current) => ({ ...current, code: event.target.value }))}
                     placeholder="PERSONAL, CONTRACTS..."
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </div>
                 <div>
@@ -300,7 +300,7 @@ export const DocumentSectionsPage = () => {
                     min="0"
                     value={form.sort_order}
                     onChange={(event) => setForm((current) => ({ ...current, sort_order: event.target.value }))}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </div>
               </div>
@@ -312,7 +312,7 @@ export const DocumentSectionsPage = () => {
                 <input
                   value={form.name}
                   onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                 />
               </div>
 
@@ -324,7 +324,7 @@ export const DocumentSectionsPage = () => {
                   value={form.description}
                   onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
                   rows={3}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                 />
               </div>
 
@@ -333,7 +333,7 @@ export const DocumentSectionsPage = () => {
                   type="checkbox"
                   checked={form.is_active}
                   onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))}
-                  className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] bg-white text-[var(--color-brand-500)]"
+                  className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] bg-white text-[var(--color-brand-500)]"
                 />
                 Mantener activa
               </label>
@@ -347,7 +347,7 @@ export const DocumentSectionsPage = () => {
                     resetForm();
                   }}
                   disabled={saving}
-                  className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                  className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
                 >
                   Cancelar
                 </button>
@@ -355,7 +355,7 @@ export const DocumentSectionsPage = () => {
                   type="button"
                   onClick={() => void (isCreateOpen ? handleCreate() : handleUpdate())}
                   disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
                 >
                   {saving ? (
                     <>

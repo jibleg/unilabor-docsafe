@@ -16,7 +16,7 @@ import { holidayYears } from './settingsHelpers';
 import { TabStatus } from './TabStatus';
 
 const iconButton =
-  'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.14)] text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.28)]';
+  'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.14)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]';
 
 export const HolidaysTab = () => {
   const currentYear = new Date().getFullYear();
@@ -94,7 +94,7 @@ export const HolidaysTab = () => {
         <p className="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500">No hay festivos en {year}.</p>
       ) : null}
       {holidays && holidays.length > 0 ? (
-        <ul className={`divide-y divide-[rgba(0,65,106,0.08)] rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/90 ${loading ? 'opacity-60' : ''}`}>
+        <ul className={`divide-y divide-[rgba(15,23,42,0.08)] rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white/90 ${loading ? 'opacity-60' : ''}`}>
           {holidays.map((holiday) => (
             <li key={holiday.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1 basis-48">

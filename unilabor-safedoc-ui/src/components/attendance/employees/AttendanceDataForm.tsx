@@ -106,7 +106,7 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
         </p>
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {branches.filter((branch) => String(branch.id) !== branchId).map((branch) => (
-            <label key={branch.id} className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-1.5 text-sm">
+            <label key={branch.id} className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-1.5 text-sm">
               <span className="min-w-0 truncate">{branch.name}</span>
               <input
                 type="checkbox"

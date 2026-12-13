@@ -407,14 +407,14 @@ export const SupervisionChecklistEditor = ({ checklist, onChanged, onClosed, onD
         </section>
       ) : null}
 
-      <section className="grid gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white p-4 md:grid-cols-6">
+      <section className="grid gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white p-4 md:grid-cols-6">
         <div>
           <label className={labelClass}>Fecha</label>
           <DateField value={date} max={todayIsoDate()} disabled={readOnly} onChange={signer(setDate)} inputClassName={inputClass} required />
         </div>
         <div>
           <label className={labelClass}>Tipo</label>
-          <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(0,65,106,0.14)]">
+          <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(15,23,42,0.14)]">
             {(['PROGRAMADA', 'NO_PROGRAMADA'] as SupervisionType[]).map((option) => (
               <button
                 key={option}
@@ -501,7 +501,7 @@ export const SupervisionChecklistEditor = ({ checklist, onChanged, onClosed, onD
 
       <SupervisionSectionsEditor sections={checklist.sections} values={values} readOnly={readOnly} onChange={handleItemChange} onBulk={handleBulk} />
 
-      <section className="space-y-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white p-4">
+      <section className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white p-4">
         <label className="flex items-start gap-3 text-sm text-[var(--unilabor-ink)]">
           <input
             type="checkbox"

@@ -65,9 +65,9 @@ export const FacePhotoSection = ({ employee, canWrite, onChanged }: Props) => {
   };
 
   return (
-    <div className="rounded-xl border border-[rgba(0,65,106,0.1)] p-3">
+    <div className="rounded-xl border border-[rgba(15,23,42,0.1)] p-3">
       <div className="flex items-start gap-3">
-        <div className="flex h-[120px] w-[90px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[rgba(0,65,106,0.12)] bg-[rgba(239,245,250,0.9)]">
+        <div className="flex h-[120px] w-[90px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[rgba(15,23,42,0.12)] bg-[rgba(241,245,249,0.9)]">
           {photoUrl ? (
             <img src={photoUrl} alt={`Fotografía de ${employee.full_name}`} className="h-full w-full object-cover" />
           ) : (

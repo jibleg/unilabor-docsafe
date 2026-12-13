@@ -99,7 +99,7 @@ export const ShiftForm = ({ shift, template = null, onSaved, onCancel }: ShiftFo
             ['fixed', 'Fijo', 'Se evalúa retardo y salida anticipada contra el horario.'],
             ['flexible', 'Flexible', 'Solo cuenta horas: sin retardo ni salida anticipada.'],
           ] as const).map(([value, label, help]) => (
-            <label key={value} className={`cursor-pointer rounded-xl border p-2.5 text-sm transition ${shiftType === value ? 'border-[var(--color-brand-500)] bg-[rgba(191,212,230,0.25)]' : 'border-[rgba(0,65,106,0.12)] bg-white'}`}>
+            <label key={value} className={`cursor-pointer rounded-xl border p-2.5 text-sm transition ${shiftType === value ? 'border-[var(--color-brand-500)] bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]' : 'border-[rgba(15,23,42,0.12)] bg-white'}`}>
               <span className="flex items-center gap-2 font-semibold text-[var(--color-brand-700)]">
                 <input type="radio" name="shift-type" checked={shiftType === value} onChange={() => setShiftType(value)} />
                 {label}
@@ -118,7 +118,7 @@ export const ShiftForm = ({ shift, template = null, onSaved, onCancel }: ShiftFo
               ['Entrada', start, entryBefore, setEntryBefore, entryAfter, setEntryAfter, 'entry'],
               ['Salida', end, exitBefore, setExitBefore, exitAfter, setExitAfter, 'exit'],
             ] as const).map(([label, time, before, setBefore, after, setAfter, key]) => (
-              <fieldset key={key} className="rounded-xl border border-[rgba(0,65,106,0.12)] p-3">
+              <fieldset key={key} className="rounded-xl border border-[rgba(15,23,42,0.12)] p-3">
                 <legend className="px-1 text-xs font-semibold text-[var(--color-brand-700)]">{label}</legend>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
@@ -145,7 +145,7 @@ export const ShiftForm = ({ shift, template = null, onSaved, onCancel }: ShiftFo
       <div>
         <span className={labelClass}>Color</span>
         <div className="flex flex-wrap items-center gap-2">
-          <input type="color" aria-label="Elegir color" value={HEX_COLOR.test(color) ? color : '#034898'} onChange={(e) => setColor(e.target.value)} className="h-9 w-12 cursor-pointer rounded-lg border border-[rgba(0,65,106,0.12)] bg-white p-0.5" />
+          <input type="color" aria-label="Elegir color" value={HEX_COLOR.test(color) ? color : '#034898'} onChange={(e) => setColor(e.target.value)} className="h-9 w-12 cursor-pointer rounded-lg border border-[rgba(15,23,42,0.12)] bg-white p-0.5" />
           {PALETTE.map((swatch) => (
             <button key={swatch} type="button" aria-label={`Color ${swatch}`} onClick={() => setColor(swatch)} className={`h-7 w-7 rounded-full border-2 transition ${color.toLowerCase() === swatch.toLowerCase() ? 'scale-110 border-[var(--unilabor-ink)]' : 'border-white shadow'}`} style={{ backgroundColor: swatch }} />
           ))}
@@ -159,7 +159,7 @@ export const ShiftForm = ({ shift, template = null, onSaved, onCancel }: ShiftFo
         </label>
       )}
 
-      <div className="rounded-xl border border-dashed border-[rgba(0,65,106,0.2)] bg-[rgba(248,251,253,0.8)] p-3">
+      <div className="rounded-xl border border-dashed border-[rgba(15,23,42,0.2)] bg-[rgba(248,250,252,0.8)] p-3">
         <span className={labelClass}>Vista previa</span>
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold" style={{ backgroundColor: color, color: readableTextColor(color) }}>

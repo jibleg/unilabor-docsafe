@@ -128,14 +128,14 @@ export const PositionSupervisionItemsPanel = ({ positionId, positionName }: Posi
       {sections.map(([code, section]) => {
         const allNa = section.items.every((item) => na.has(item.id));
         return (
-          <section key={code} className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)]">
+          <section key={code} className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)]">
             <header className="flex items-center justify-between bg-[rgba(238,245,250,0.9)] px-4 py-2">
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-brand-700)]">{section.title}</p>
               <button type="button" onClick={() => toggleSection(section.items, !allNa)} className="text-[11px] font-semibold text-[var(--color-brand-500)] hover:underline">
                 {allNa ? 'Activar toda la sección' : 'Desactivar toda la sección'}
               </button>
             </header>
-            <ul className="divide-y divide-[rgba(0,65,106,0.08)]">
+            <ul className="divide-y divide-[rgba(15,23,42,0.08)]">
               {section.items.map((item) => (
                 <li key={item.id}>
                   <button
@@ -144,7 +144,7 @@ export const PositionSupervisionItemsPanel = ({ positionId, positionName }: Posi
                     aria-checked={!na.has(item.id)}
                     aria-label={`Aplica: ${item.item_text}`}
                     onClick={() => toggle(item.id)}
-                    className={`flex w-full items-start gap-3 px-4 py-2 text-left text-sm transition hover:bg-[rgba(191,212,230,0.15)] ${na.has(item.id) ? 'bg-slate-50 text-slate-500' : 'text-[var(--unilabor-ink)]'}`}
+                    className={`flex w-full items-start gap-3 px-4 py-2 text-left text-sm transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_15%,transparent)] ${na.has(item.id) ? 'bg-slate-50 text-slate-500' : 'text-[var(--unilabor-ink)]'}`}
                   >
                     <span className={`mt-0.5 inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition ${na.has(item.id) ? 'bg-slate-300' : 'bg-emerald-500'}`}>
                       <span className={`h-3 w-3 rounded-full bg-white shadow transition ${na.has(item.id) ? '' : 'translate-x-3'}`} />

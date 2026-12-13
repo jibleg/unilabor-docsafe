@@ -337,6 +337,7 @@ function App() {
             El redirectTo es explicito a proposito: el destino por defecto de
             Calidad es /quality/dashboard, o sea esta misma ruta, y con el gate
             puesto eso seria un bucle de redireccion. */}
+        <Route index element={<Navigate to="/quality/dashboard" replace />} />
         <Route
           path="dashboard"
           element={

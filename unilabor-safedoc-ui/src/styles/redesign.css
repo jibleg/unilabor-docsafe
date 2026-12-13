@@ -1,0 +1,531 @@
+/*
+ * Rediseño flat de SafeDoc (dic-2026).
+ *
+ * Estas reglas van FUERA de las capas de Tailwind a proposito: en Tailwind v4 lo
+ * que no esta en una capa gana a cualquier utilidad, asi que aqui se define el
+ * comportamiento comun de todo el sistema sin tocar cada pantalla:
+ *   - color del modulo activo (html[data-module], lo pone MainLayout), incluido
+ *     el azul de marca (--color-brand-*), que en cada modulo toma su color;
+ *   - campos (texto, select, memo, fecha, buscadores), checks y toggles: al pasar
+ *     el mouse el borde toma el color del modulo y al enfocar se resalta discreto;
+ *   - superficies planas (sin vidrio ni sombras grandes) y microanimaciones.
+ * Respeta prefers-reduced-motion.
+ */
+
+:root {
+  --mod: #0069a6;
+  --mod-strong: #00588b;
+  --mod-deep: #00416a;
+  --mod-light: #7cadd3;
+  --mod-soft: color-mix(in srgb, var(--mod) 12%, transparent);
+  --mod-ring: color-mix(in srgb, var(--mod) 22%, transparent);
+  --mod-tint: color-mix(in srgb, var(--mod) 5%, #ffffff);
+  --mod-tint-strong: color-mix(in srgb, var(--mod) 10%, #ffffff);
+  --canvas: #f3f5f8;
+  --line: #e3e8ef;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  accent-color: var(--mod);
+}
+
+html[data-module='QUALITY'] {
+  --mod: #0d9488;
+  --mod-strong: #0f766e;
+  --mod-deep: #115e59;
+  --mod-light: #5eead4;
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #14b8a6;
+  --color-brand-500: #0d9488;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #115e59;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+  --unilabor-primary: #115e59;
+  --unilabor-primary-strong: #0d9488;
+  --unilabor-primary-soft: #5eead4;
+  --unilabor-primary-pale: #99f6e4;
+}
+
+html[data-module='RH'] {
+  --mod: #7c3aed;
+  --mod-strong: #6d28d9;
+  --mod-deep: #5b21b6;
+  --mod-light: #c4b5fd;
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #8b5cf6;
+  --color-brand-500: #7c3aed;
+  --color-brand-600: #6d28d9;
+  --color-brand-700: #5b21b6;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --unilabor-primary: #5b21b6;
+  --unilabor-primary-strong: #7c3aed;
+  --unilabor-primary-soft: #c4b5fd;
+  --unilabor-primary-pale: #ddd6fe;
+}
+
+html[data-module='HELPDESK'] {
+  --mod: #d97706;
+  --mod-strong: #b45309;
+  --mod-deep: #b45309;
+  --mod-light: #fcd34d;
+  --color-brand-50: #fffbeb;
+  --color-brand-100: #fef3c7;
+  --color-brand-200: #fde68a;
+  --color-brand-300: #fcd34d;
+  --color-brand-400: #f59e0b;
+  --color-brand-500: #d97706;
+  --color-brand-600: #c2410c;
+  --color-brand-700: #b45309;
+  --color-brand-800: #92400e;
+  --color-brand-900: #78350f;
+  --unilabor-primary: #b45309;
+  --unilabor-primary-strong: #d97706;
+  --unilabor-primary-soft: #fcd34d;
+  --unilabor-primary-pale: #fde68a;
+}
+
+html[data-module='ADMIN'] {
+  --mod: #4f46e5;
+  --mod-strong: #4338ca;
+  --mod-deep: #3730a3;
+  --mod-light: #a5b4fc;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #6366f1;
+  --color-brand-500: #4f46e5;
+  --color-brand-600: #4338ca;
+  --color-brand-700: #3730a3;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --unilabor-primary: #3730a3;
+  --unilabor-primary-strong: #4f46e5;
+  --unilabor-primary-soft: #a5b4fc;
+  --unilabor-primary-pale: #c7d2fe;
+}
+
+html[data-module='PROVIDERS'] {
+  --mod: #0284c7;
+  --mod-strong: #0369a1;
+  --mod-deep: #075985;
+  --mod-light: #7dd3fc;
+  --color-brand-50: #f0f9ff;
+  --color-brand-100: #e0f2fe;
+  --color-brand-200: #bae6fd;
+  --color-brand-300: #7dd3fc;
+  --color-brand-400: #0ea5e9;
+  --color-brand-500: #0284c7;
+  --color-brand-600: #0369a1;
+  --color-brand-700: #075985;
+  --color-brand-800: #075985;
+  --color-brand-900: #0c4a6e;
+  --unilabor-primary: #075985;
+  --unilabor-primary-strong: #0284c7;
+  --unilabor-primary-soft: #7dd3fc;
+  --unilabor-primary-pale: #bae6fd;
+}
+
+html[data-module='ATTENDANCE'] {
+  --mod: #db2777;
+  --mod-strong: #be185d;
+  --mod-deep: #9d174d;
+  --mod-light: #f9a8d4;
+  --color-brand-50: #fdf2f8;
+  --color-brand-100: #fce7f3;
+  --color-brand-200: #fbcfe8;
+  --color-brand-300: #f9a8d4;
+  --color-brand-400: #ec4899;
+  --color-brand-500: #db2777;
+  --color-brand-600: #be185d;
+  --color-brand-700: #9d174d;
+  --color-brand-800: #9d174d;
+  --color-brand-900: #831843;
+  --unilabor-primary: #9d174d;
+  --unilabor-primary-strong: #db2777;
+  --unilabor-primary-soft: #f9a8d4;
+  --unilabor-primary-pale: #fbcfe8;
+}
+
+html[data-module='ANALYTICAL'] {
+  --mod: #65a30d;
+  --mod-strong: #4d7c0f;
+  --mod-deep: #3f6212;
+  --mod-light: #bef264;
+  --color-brand-50: #f7fee7;
+  --color-brand-100: #ecfccb;
+  --color-brand-200: #d9f99d;
+  --color-brand-300: #bef264;
+  --color-brand-400: #84cc16;
+  --color-brand-500: #65a30d;
+  --color-brand-600: #4d7c0f;
+  --color-brand-700: #3f6212;
+  --color-brand-800: #3f6212;
+  --color-brand-900: #365314;
+  --unilabor-primary: #3f6212;
+  --unilabor-primary-strong: #65a30d;
+  --unilabor-primary-soft: #bef264;
+  --unilabor-primary-pale: #d9f99d;
+}
+
+/* ── Lienzo plano ───────────────────────────────────────────────────────── */
+
+body {
+  background: var(--canvas);
+  background-image: none;
+}
+
+::selection {
+  background: var(--mod-ring);
+}
+
+* {
+  scrollbar-color: #cbd5e1 transparent;
+}
+*:hover {
+  scrollbar-color: color-mix(in srgb, var(--mod) 45%, #cbd5e1) transparent;
+}
+
+/* Sin vidrio esmerilado: superficies solidas (tambien mas fluido en equipos modestos). */
+[class*='backdrop-blur'] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.bg-white\/70,
+.bg-white\/75,
+.bg-white\/80,
+.bg-white\/85,
+.bg-white\/88,
+.bg-white\/90,
+.bg-white\/92,
+.bg-white\/95,
+.bg-white\/96 {
+  background-color: #ffffff;
+}
+
+/* Tarjetas: borde fino en lugar de sombras grandes. Los flotantes (menus, popovers)
+   son fixed/absolute y conservan su sombra. */
+:is(.shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl, [class*='shadow-[0_']):is(.rounded-xl, .rounded-2xl, .rounded-3xl, [class*='rounded-[']):not(
+    .fixed,
+    .absolute,
+    [role='dialog'],
+    [role='menu'],
+    [role='listbox'],
+    [role='tooltip'],
+    [class*='z-[']
+  ) {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Tarjetas y filas que se pueden tocar: se levantan y el borde toma el color del modulo. */
+:is(a, button, [role='button']):is(.rounded-xl, .rounded-2xl, .rounded-3xl):is([class*='border']):not(:disabled, [role='switch'], [role='tab'], [aria-current='page']) {
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    translate 0.2s var(--ease-out-soft),
+    scale 0.12s ease,
+    color 0.2s ease;
+}
+:is(a, button, [role='button']):is(.rounded-2xl, .rounded-3xl):is([class*='border']):not(:disabled, [role='switch'], [role='tab'], [aria-current='page']):hover {
+  border-color: color-mix(in srgb, var(--mod) 55%, transparent);
+  translate: 0 -2px;
+  box-shadow: 0 8px 20px -14px color-mix(in srgb, var(--mod) 60%, transparent);
+}
+
+/* ── Campos: texto, numero, fecha, select, memo y buscadores ─────────────── */
+
+:is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden'], [type='submit'], [type='button'], [type='reset'], [type='image']),
+    select,
+    textarea,
+    .ui-field
+  ) {
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+:is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden'], [type='submit'], [type='button'], [type='reset'], [type='image']),
+    select,
+    textarea,
+    .ui-field
+  ):not(:disabled, [readonly], [aria-invalid='true'], [class*='bg-transparent'], [class*='border-0'], [class*='border-none'], [class*='border-rose'], [class*='border-red'], .ui-bare):hover {
+  border-color: color-mix(in srgb, var(--mod) 70%, transparent);
+}
+
+:is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden'], [type='submit'], [type='button'], [type='reset'], [type='image']),
+    select,
+    textarea
+  ):not([class*='bg-transparent'], [class*='border-0'], [class*='border-none'], .ui-bare):focus,
+.ui-field:focus-visible,
+.ui-field[aria-expanded='true'] {
+  border-color: var(--mod);
+  box-shadow: 0 0 0 3px var(--mod-ring);
+  outline: none;
+}
+
+:is(input, select, textarea)[aria-invalid='true']:focus {
+  border-color: #e11d48;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15);
+}
+
+/* ── Checks y opciones ──────────────────────────────────────────────────── */
+
+input:is([type='checkbox'], [type='radio']):not([role='switch'], [class*='appearance-none'], [class*='opacity-0']) {
+  accent-color: var(--mod);
+  cursor: pointer;
+  transition:
+    scale 0.15s var(--ease-out-soft),
+    box-shadow 0.15s ease;
+}
+input:is([type='checkbox'], [type='radio']):not([role='switch'], [class*='appearance-none'], [class*='opacity-0'], :disabled):hover {
+  scale: 1.1;
+  box-shadow: 0 0 0 3px var(--mod-soft);
+  border-radius: 4px;
+}
+input:is([type='checkbox'], [type='radio']):focus-visible {
+  outline: 2px solid var(--mod);
+  outline-offset: 2px;
+}
+input[type='range'] {
+  accent-color: var(--mod);
+}
+
+/* ── Toggles (role=switch): encendido en el color del modulo ────────────── */
+
+[role='switch'] {
+  transition:
+    background-color 0.22s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    scale 0.12s ease;
+}
+[role='switch']:not(:disabled):hover {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px color-mix(in srgb, var(--mod) 45%, transparent);
+}
+/* Fila con interruptor: basta el borde del color del modulo y un tinte. */
+[role='switch']:not(.rounded-full, input):not(:disabled):hover {
+  box-shadow: none;
+  background-color: var(--mod-tint);
+}
+[role='switch']:not(.rounded-full, input):not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--mod) 60%, transparent);
+}
+[role='switch']:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px var(--mod);
+}
+/* Interruptor compacto (el propio boton es la pista) */
+button.rounded-full[role='switch'][aria-checked='true'],
+input[role='switch']:checked {
+  background: var(--mod) !important;
+}
+/* Fila con interruptor dentro: la pista es el primer span redondo que contiene la perilla */
+[role='switch'][aria-checked='true'] span.rounded-full:has(> span.rounded-full) {
+  background: var(--mod) !important;
+}
+[role='switch'] span.rounded-full > span.rounded-full,
+button.rounded-full[role='switch'] > span.rounded-full {
+  transition: translate 0.25s var(--ease-out-soft), transform 0.25s var(--ease-out-soft);
+}
+
+/* ── Botones, enlaces y pestañas ────────────────────────────────────────── */
+
+button,
+a,
+[role='button'],
+[role='tab'] {
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled, [role='switch']):active,
+[role='button']:active {
+  scale: 0.97;
+}
+:is(button, a, [role='button'], [role='tab'], summary):focus-visible {
+  outline: 2px solid var(--mod);
+  outline-offset: 2px;
+}
+
+/* Filas de tabla: resaltado suave del modulo al pasar el mouse. */
+tbody tr {
+  transition: background-color 0.15s ease;
+}
+tbody tr:hover {
+  background-color: var(--mod-tint);
+}
+
+/* ── Movimiento: entrada de pantalla y barra de navegacion ──────────────── */
+
+@keyframes sd-page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Solo opacidad: un transform convertiria este contenedor en el ancla de los
+   modales fixed de la pagina. Los bloques de la pantalla aparecen escalonados. */
+.sd-page-in {
+  animation: sd-page-in 0.28s ease-out backwards;
+}
+.sd-page-in > * > * {
+  animation: sd-page-in 0.45s ease-out backwards;
+}
+.sd-page-in > * > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.sd-page-in > * > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.sd-page-in > * > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.sd-page-in > * > :nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+
+@keyframes sd-route-bar {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(0.85);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+.sd-route-bar {
+  transform-origin: left;
+  animation: sd-route-bar 0.6s var(--ease-out-soft) both;
+}
+
+/* Iconos del menu: se mueven un poco al pasar el mouse. */
+@keyframes sd-wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: -10deg;
+  }
+  60% {
+    rotate: 8deg;
+  }
+}
+.sd-icon-hover:hover .sd-icon {
+  animation: sd-wiggle 0.45s ease;
+}
+
+@keyframes sd-pop {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.sd-pop {
+  animation: sd-pop 0.25s var(--ease-out-soft) both;
+}
+
+/* Aviso de la paleta de colores del sistema (toasts) en el color del modulo. */
+.Toastify__toast--success .unilabor-toast-progress,
+.Toastify__toast--warning .unilabor-toast-progress,
+.Toastify__toast--info .unilabor-toast-progress {
+  background: var(--mod) !important;
+}
+.unilabor-toast {
+  background: #ffffff !important;
+  border-left: 3px solid var(--mod) !important;
+}
+.unilabor-toast.Toastify__toast--error {
+  border-left-color: #e11d48 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-page-in,
+  .sd-page-in > * > *,
+  .sd-route-bar,
+  .sd-pop,
+  .sd-icon-hover:hover .sd-icon {
+    animation: none;
+  }
+  :is(a, button, [role='button']):hover,
+  button:active,
+  input:hover {
+    translate: none !important;
+    scale: none !important;
+  }
+}
+
+/* ── Fondos decorativos heredados (degradados azul pálido) → planos ─────── */
+
+[class*='bg-[linear-gradient('][class*='#eef5fa'],
+[class*='bg-[linear-gradient('][class*='#f8fbfd'],
+[class*='bg-[linear-gradient('][class*='#eef4fb'],
+[class*='bg-[linear-gradient('][class*='#efe9fb'],
+[class*='bg-[linear-gradient(180deg,rgba(255,255,255'] {
+  background-image: none;
+  background-color: #ffffff;
+}
+[class*='bg-[radial-gradient(circle_at_top_right,rgba(124,173,211'] {
+  background-image: none;
+}
+/* Bandas oscuras de marca → color solido del modulo */
+[class*='bg-[linear-gradient(135deg,#00416a'],
+[class*='bg-[linear-gradient(135deg,var(--color-brand-500),var(--color-brand-700))]'],
+[class*='bg-[linear-gradient(180deg,rgba(15,23,42,0.98)'] {
+  background-image: none;
+  background-color: var(--mod-strong);
+}
+
+/* ── Iconos coloridos ─────────────────────────────────────────────────────
+   Las fichas de icono que usan el color de marca/modulo, dentro de una
+   cuadricula, toman un color por posicion. Las de color con significado
+   (alertas en rojo, avisos en ambar...) no llevan «brand» y se respetan. */
+.grid > :nth-child(6n + 1) { --chip: #0284c7; }
+.grid > :nth-child(6n + 2) { --chip: #7c3aed; }
+.grid > :nth-child(6n + 3) { --chip: #059669; }
+.grid > :nth-child(6n + 4) { --chip: #ea580c; }
+.grid > :nth-child(6n + 5) { --chip: #db2777; }
+.grid > :nth-child(6n + 6) { --chip: #4f46e5; }
+
+.grid > * :is(span, div)[class*='rounded'][class*='brand']:has(> svg:only-child) {
+  background: color-mix(in srgb, var(--chip, var(--mod)) 13%, #ffffff) !important;
+  color: var(--chip, var(--mod)) !important;
+  border-color: color-mix(in srgb, var(--chip, var(--mod)) 22%, transparent) !important;
+  transition:
+    scale 0.25s var(--ease-out-soft),
+    rotate 0.25s var(--ease-out-soft);
+}
+.grid > :hover :is(span, div)[class*='rounded']:has(> svg:only-child) {
+  scale: 1.08;
+  rotate: -4deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid > :hover :is(span, div)[class*='rounded']:has(> svg:only-child) {
+    scale: none;
+    rotate: none;
+  }
+}

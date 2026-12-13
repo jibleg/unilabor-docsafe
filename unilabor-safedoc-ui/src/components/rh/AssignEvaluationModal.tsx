@@ -132,8 +132,8 @@ export const AssignEvaluationModal = ({ template, onClose, onAssigned }: AssignE
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
               Asignar evaluación
@@ -147,14 +147,14 @@ export const AssignEvaluationModal = ({ template, onClose, onAssigned }: AssignE
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             aria-label="Cerrar"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="flex gap-1 border-b border-[rgba(0,65,106,0.08)] px-5 pt-3">
+        <div className="flex gap-1 border-b border-[rgba(15,23,42,0.08)] px-5 pt-3">
           {(['assign', 'assigned'] as Tab[]).map((value) => (
             <button
               key={value}
@@ -189,7 +189,7 @@ export const AssignEvaluationModal = ({ template, onClose, onAssigned }: AssignE
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Buscar colaborador..."
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                 />
               </div>
               {selectableIds.length > 0 && (
@@ -211,8 +211,8 @@ export const AssignEvaluationModal = ({ template, onClose, onAssigned }: AssignE
                   return (
                     <label
                       key={employee.id}
-                      className={`flex items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] px-3 py-2 text-sm ${
-                        already ? 'opacity-50' : 'cursor-pointer hover:bg-[rgba(191,212,230,0.2)]'
+                      className={`flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] px-3 py-2 text-sm ${
+                        already ? 'opacity-50' : 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]'
                       }`}
                     >
                       <input
@@ -232,7 +232,7 @@ export const AssignEvaluationModal = ({ template, onClose, onAssigned }: AssignE
                 })
               )}
             </div>
-            <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+            <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
               <span className="mr-auto self-center text-xs text-[var(--unilabor-neutral)]">
                 {selected.size} seleccionado(s)
               </span>
@@ -240,7 +240,7 @@ export const AssignEvaluationModal = ({ template, onClose, onAssigned }: AssignE
                 type="button"
                 onClick={() => void handleAssign()}
                 disabled={assigning || template.status !== 'published' || selected.size === 0}
-                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
               >
                 {assigning ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                 Asignar evaluación
@@ -260,7 +260,7 @@ export const AssignEvaluationModal = ({ template, onClose, onAssigned }: AssignE
                   return (
                     <li
                       key={assignment.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(0,65,106,0.1)] bg-white/90 px-3 py-2"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(15,23,42,0.1)] bg-white/90 px-3 py-2"
                     >
                       <div>
                         <p className="text-sm font-medium text-[var(--unilabor-ink)]">{assignment.employee_name}</p>

@@ -103,7 +103,7 @@ export const BulkEnableModal = ({ branches, onClose, onDone }: Props) => {
   return (
     <div className={modalBackdropClass} role="dialog" aria-modal="true" aria-label="Habilitar en lote">
       <div className={`${modalPanelClass} max-w-3xl`}>
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">Habilitar en lote</h2>
           <p className="text-xs text-[var(--unilabor-neutral)]">Si una fila falla no se habilita a nadie.</p>
         </div>
@@ -135,9 +135,9 @@ export const BulkEnableModal = ({ branches, onClose, onDone }: Props) => {
           ) : candidates.length === 0 ? (
             <p className="py-6 text-center text-sm text-[var(--unilabor-neutral)]">No hay colaboradores sin habilitar con esa búsqueda.</p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-[rgba(0,65,106,0.1)]">
+            <div className="overflow-x-auto rounded-xl border border-[rgba(15,23,42,0.1)]">
               <table className="w-full min-w-[520px] text-left text-sm">
-                <thead className="bg-[rgba(239,245,250,0.96)] text-xs uppercase text-[var(--unilabor-neutral)]">
+                <thead className="bg-[rgba(241,245,249,0.96)] text-xs uppercase text-[var(--unilabor-neutral)]">
                   <tr>
                     <th className="w-10 px-3 py-2"><span className="sr-only">Elegir</span></th>
                     <th className="px-3 py-2">Colaborador</th>
@@ -145,7 +145,7 @@ export const BulkEnableModal = ({ branches, onClose, onDone }: Props) => {
                     <th className="px-3 py-2">N.º empleado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+                <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
                   {candidates.map((employee) => {
                     const row = selected[employee.id];
                     return (
@@ -196,7 +196,7 @@ export const BulkEnableModal = ({ branches, onClose, onDone }: Props) => {
             </p>
           ) : null}
         </div>
-        <div className="flex items-center justify-between gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex items-center justify-between gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           <span className="text-xs text-[var(--unilabor-neutral)]">{selectedList.length} elegido(s)</span>
           <div className="flex gap-2">
             <button type="button" className={secondaryButtonClass} onClick={onClose} disabled={saving}>Cancelar</button>

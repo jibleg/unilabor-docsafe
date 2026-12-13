@@ -70,7 +70,7 @@ export const InductionEnrollmentCard = ({
 }: InductionEnrollmentCardProps) => {
   const readingExpired = isReadingExpired(item);
   return (
-    <div className="rounded-lg border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-sm">
+    <div className="rounded-lg border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-sm">
       <div className="flex items-center justify-between">
         <div>
           <p className="font-bold text-[var(--color-brand-700)]">{item.employee_name}</p>
@@ -119,7 +119,7 @@ export const InductionEnrollmentCard = ({
         </div>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(0,65,106,0.08)] pt-2 text-xs">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(15,23,42,0.08)] pt-2 text-xs">
         {editingSupervisor ? (
           <div className="flex flex-1 items-center gap-2">
             <div className="flex-1">
@@ -213,7 +213,7 @@ export const InductionEnrollmentCard = ({
                 type="button"
                 key={progressItem.checklist_item_id}
                 onClick={() => onToggleChecklistItem(progressItem.checklist_item_id, !progressItem.completed_at)}
-                className="flex w-full items-center gap-2 rounded px-1 py-0.5 text-left text-xs text-[var(--unilabor-ink)] hover:bg-[rgba(191,212,230,0.2)]"
+                className="flex w-full items-center gap-2 rounded px-1 py-0.5 text-left text-xs text-[var(--unilabor-ink)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]"
               >
                 {progressItem.completed_at ? (
                   <CheckSquare size={13} className="text-emerald-600" />

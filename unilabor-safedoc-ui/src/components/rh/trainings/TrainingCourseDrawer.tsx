@@ -52,10 +52,10 @@ interface TrainingCourseDrawerProps {
 const headerButtonClass =
   'inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25';
 const rowButtonClass =
-  'inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.4)]';
+  'inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]';
 
 const Metric = ({ icon: Icon, value, title }: { icon: typeof Clock3; value: string; title: string }) => (
-  <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(0,65,106,0.06)] px-2 py-0.5" title={title}>
+  <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(15,23,42,0.06)] px-2 py-0.5" title={title}>
     <Icon size={12} /> {value}
   </span>
 );
@@ -202,10 +202,10 @@ export const TrainingCourseDrawer = ({
           {course.description ? <p className="relative mt-3 line-clamp-2 text-xs text-white/80">{course.description}</p> : null}
         </header>
 
-        <div className="flex items-center justify-between gap-2 border-b border-[rgba(0,65,106,0.08)] bg-white/70 px-6 py-3">
+        <div className="flex items-center justify-between gap-2 border-b border-[rgba(15,23,42,0.08)] bg-white/70 px-6 py-3">
           <h3 className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
             <ListChecks size={16} /> Evaluaciones
-            <span className="rounded-full bg-[rgba(0,65,106,0.08)] px-2 text-xs">{templates.length}</span>
+            <span className="rounded-full bg-[rgba(15,23,42,0.08)] px-2 text-xs">{templates.length}</span>
           </h3>
           <div className="flex items-center gap-1.5">
             <button
@@ -222,7 +222,7 @@ export const TrainingCourseDrawer = ({
               type="button"
               onClick={() => void handleCreate('practical')}
               disabled={creating !== null}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.16)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.16)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-50"
               title="Nueva práctica"
             >
               {creating === 'practical' ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />}
@@ -237,7 +237,7 @@ export const TrainingCourseDrawer = ({
               <Loader2 className="animate-spin" size={20} />
             </div>
           ) : templates.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[rgba(0,65,106,0.18)] py-12 text-sm text-[var(--unilabor-neutral)]">
+            <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[rgba(15,23,42,0.18)] py-12 text-sm text-[var(--unilabor-neutral)]">
               <ListChecks size={28} className="text-[var(--color-brand-300)]" />
               Sin evaluaciones
             </div>
@@ -249,7 +249,7 @@ export const TrainingCourseDrawer = ({
               return (
                 <div
                   key={template.id}
-                  className="group rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white p-3.5 transition hover:border-[var(--color-brand-300)] hover:shadow-[0_8px_20px_rgba(0,65,106,0.1)]"
+                  className="group rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white p-3.5 transition hover:border-[var(--color-brand-300)] hover:shadow-[0_8px_20px_rgba(15,23,42,0.1)]"
                 >
                   <div className="flex items-start gap-3">
                     <span

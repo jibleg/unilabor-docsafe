@@ -20,7 +20,7 @@ export const InductionPhaseCard = ({ phase, onOpen }: InductionPhaseCardProps) =
   const progressPct = phase.enrolled > 0 ? Math.round((passed / phase.enrolled) * 100) : 0;
   const alerts = ALERT_ORDER.filter((alert) => (phase.alert_counts[alert] ?? 0) > 0).slice(0, 3);
   return (
-    <div className="flex flex-col rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-4 shadow-sm shadow-[rgba(0,65,106,0.05)]">
+    <div className="flex flex-col rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 p-4 shadow-sm shadow-[rgba(15,23,42,0.05)]">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">
@@ -45,21 +45,21 @@ export const InductionPhaseCard = ({ phase, onOpen }: InductionPhaseCardProps) =
           </span>
           <span className="font-semibold text-emerald-700">{passed} aprobados · {progressPct} %</span>
         </div>
-        <div className="mt-1 h-2 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
+        <div className="mt-1 h-2 overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)]">
           <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${progressPct}%` }} />
         </div>
       </div>
 
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-lg bg-[rgba(248,251,253,0.96)] px-2 py-1.5">
+        <div className="rounded-lg bg-[rgba(248,250,252,0.96)] px-2 py-1.5">
           <dt className="text-[10px] uppercase text-[var(--unilabor-neutral)]">Acreditación</dt>
           <dd className="text-sm font-bold text-[var(--color-brand-700)]">{percent(phase.pass_rate)}</dd>
         </div>
-        <div className="rounded-lg bg-[rgba(248,251,253,0.96)] px-2 py-1.5">
+        <div className="rounded-lg bg-[rgba(248,250,252,0.96)] px-2 py-1.5">
           <dt className="text-[10px] uppercase text-[var(--unilabor-neutral)]">Promedio</dt>
           <dd className="text-sm font-bold text-[var(--color-brand-700)]">{percent(phase.average_percentage)}</dd>
         </div>
-        <div className="rounded-lg bg-[rgba(248,251,253,0.96)] px-2 py-1.5">
+        <div className="rounded-lg bg-[rgba(248,250,252,0.96)] px-2 py-1.5">
           <dt className="inline-flex items-center gap-1 text-[10px] uppercase text-[var(--unilabor-neutral)]">
             <Clock3 size={10} /> Tiempo
           </dt>
@@ -106,7 +106,7 @@ export const InductionPhaseCard = ({ phase, onOpen }: InductionPhaseCardProps) =
       <button
         type="button"
         onClick={() => onOpen(phase.phase_id)}
-        className="mt-4 inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+        className="mt-4 inline-flex items-center justify-center gap-1 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
       >
         Gestionar fase <ArrowRight size={14} />
       </button>

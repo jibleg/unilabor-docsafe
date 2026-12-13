@@ -163,7 +163,7 @@ export const AttendanceVacationsPage = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1 border-b border-[rgba(0,65,106,0.1)]">
+      <div className="flex flex-wrap gap-1 border-b border-[rgba(15,23,42,0.1)]">
         {TABS.map(([value, label, Icon]) => (
           <button
             key={value}

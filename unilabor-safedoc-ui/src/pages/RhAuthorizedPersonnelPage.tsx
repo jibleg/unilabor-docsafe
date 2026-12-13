@@ -23,7 +23,7 @@ import { formatDateOnly } from '../utils/competency';
 import { notifyError } from '../utils/notify';
 import { useHasPermission } from '../utils/permissions';
 
-const SELECT = 'rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
+const SELECT = 'rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
 // Puestos de firma del pie del REH-REG-026.
 const SIGNER_SLOTS: FormSignerSlotSpec[] = [
   { slot: 'ELABORO', label: 'Elaboró', hint: 'Coordinación de Recursos Humanos' },
@@ -31,7 +31,7 @@ const SIGNER_SLOTS: FormSignerSlotSpec[] = [
   { slot: 'AUTORIZO', label: 'Autorizó', hint: 'Dirección General' },
 ];
 const PAGE_SIZE_OPTIONS = [30, 50, 70];
-const BUTTON = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50';
+const BUTTON = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50';
 
 /**
  * Listado de personal autorizado (REH-REG-026). No se captura: cada fila
@@ -141,7 +141,7 @@ export const RhAuthorizedPersonnelPage = () => {
       </div>
 
       {loading && !listing ? (
-        <div className="flex items-center justify-center rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 py-20 shadow-xl">
+        <div className="flex items-center justify-center rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 py-20 shadow-xl">
           <Loader2 size={22} className="animate-spin text-[var(--unilabor-neutral)]" />
         </div>
       ) : listing ? (
@@ -201,7 +201,7 @@ export const RhAuthorizedPersonnelPage = () => {
             </span>
           </div>
 
-          <div className="inline-flex max-w-full flex-wrap overflow-hidden rounded-xl border border-[rgba(0,65,106,0.16)] shadow-sm" role="group" aria-label="Búsqueda rápida">
+          <div className="inline-flex max-w-full flex-wrap overflow-hidden rounded-xl border border-[rgba(15,23,42,0.16)] shadow-sm" role="group" aria-label="Búsqueda rápida">
             {QUICK_FILTERS.map((quick) => (
               <button
                 key={quick.focus}
@@ -209,7 +209,7 @@ export const RhAuthorizedPersonnelPage = () => {
                 title={quick.hint}
                 aria-pressed={filters.focus === quick.focus}
                 onClick={() => updateFilters((current) => ({ ...current, focus: current.focus === quick.focus ? 'ALL' : quick.focus }))}
-                className={`-ml-px border-l border-[rgba(0,65,106,0.16)] px-3.5 py-2 text-xs font-bold transition first:ml-0 first:border-l-0 ${
+                className={`-ml-px border-l border-[rgba(15,23,42,0.16)] px-3.5 py-2 text-xs font-bold transition first:ml-0 first:border-l-0 ${
                   filters.focus === quick.focus ? `${quick.active} shadow-inner` : quick.idle
                 }`}
               >

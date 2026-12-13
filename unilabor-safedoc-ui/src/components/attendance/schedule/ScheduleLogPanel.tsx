@@ -91,7 +91,7 @@ export const ScheduleLogPanel = ({ refreshKey }: { refreshKey: number }) => {
       ) : entries.length === 0 ? (
         <div className={`${cardClass} p-8 text-center text-sm text-[var(--unilabor-neutral)]`}>No hay cambios registrados con esos filtros.</div>
       ) : (
-        <div className={`${cardClass} divide-y divide-[rgba(0,65,106,0.06)]`}>
+        <div className={`${cardClass} divide-y divide-[rgba(15,23,42,0.06)]`}>
           {entries.map((entry) => (
             <div key={entry.id} className="flex flex-wrap items-start gap-3 px-4 py-3 text-sm">
               <span className={`mt-0.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${ACTION_STYLE[entry.action] ?? 'bg-slate-100 text-slate-700'}`}>{ACTION_LABEL[entry.action] ?? entry.action}</span>

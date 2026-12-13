@@ -12,7 +12,7 @@ import type { HelpdeskAsset } from '../../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/notify';
 
 const FIELD_CLASS =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const LABEL_CLASS =
   'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 
@@ -26,8 +26,8 @@ const ModalShell = ({
   children: React.ReactNode;
 }) => (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-    <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-      <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+    <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
+      <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
           {eyebrow}
         </p>
@@ -88,7 +88,7 @@ export const AddComponentModal = ({ parent, onClose, onCreated }: AddComponentMo
   return (
     <ModalShell eyebrow="Activo compuesto" title="Agregar componente">
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
-        <div className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.8)] px-3 py-2.5 text-xs leading-5 text-[var(--unilabor-neutral)]">
+        <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.8)] px-3 py-2.5 text-xs leading-5 text-[var(--unilabor-neutral)]">
           El componente se registra bajo{' '}
           <span className="font-semibold text-[var(--color-brand-700)]">{parent.asset_code}</span>. La
           unidad, area, ubicacion y responsable se heredan del activo padre y el codigo se genera
@@ -132,12 +132,12 @@ export const AddComponentModal = ({ parent, onClose, onCreated }: AddComponentMo
         </label>
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
         <button
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+          className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
         >
           Cancelar
         </button>
@@ -145,7 +145,7 @@ export const AddComponentModal = ({ parent, onClose, onCreated }: AddComponentMo
           type="button"
           onClick={() => void handleSubmit()}
           disabled={saving || !name.trim()}
-          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
         >
           {saving ? <Loader2 size={14} className="animate-spin" /> : <Boxes size={14} />}
           Agregar componente
@@ -240,7 +240,7 @@ export const AttachComponentModal = ({ parent, onClose, onAttached }: AttachComp
   return (
     <ModalShell eyebrow="Activo compuesto" title="Vincular activo existente">
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
-        <div className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.8)] px-3 py-2.5 text-xs leading-5 text-[var(--unilabor-neutral)]">
+        <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.8)] px-3 py-2.5 text-xs leading-5 text-[var(--unilabor-neutral)]">
           El activo seleccionado pasara a ser componente de{' '}
           <span className="font-semibold text-[var(--color-brand-700)]">{parent.asset_code}</span>. Solo
           se muestran activos independientes sin componentes propios.
@@ -249,7 +249,7 @@ export const AttachComponentModal = ({ parent, onClose, onAttached }: AttachComp
         <label className="block">
           <span className={LABEL_CLASS}>Activo a vincular</span>
           {loading ? (
-            <div className="flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-neutral)]">
+            <div className="flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-neutral)]">
               <Loader2 size={14} className="animate-spin" /> Cargando activos disponibles...
             </div>
           ) : (
@@ -270,12 +270,12 @@ export const AttachComponentModal = ({ parent, onClose, onAttached }: AttachComp
         </label>
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
         <button
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+          className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
         >
           Cancelar
         </button>
@@ -283,7 +283,7 @@ export const AttachComponentModal = ({ parent, onClose, onAttached }: AttachComp
           type="button"
           onClick={() => void handleSubmit()}
           disabled={saving || loading || !selectedId}
-          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
         >
           {saving ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />}
           Vincular componente

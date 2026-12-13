@@ -8,6 +8,7 @@ import { useSidebarNav } from './sidebar/useSidebarNav';
 import type { ModuleCode } from '../types/models';
 import { getModuleHomePath } from '../utils/modules';
 
+const SHORTCUT_LABEL = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
 
 interface AppSidebarProps {
   moduleCode: ModuleCode;
@@ -42,9 +43,27 @@ export const AppSidebar = ({ moduleCode, mode, onToggleMode }: AppSidebarProps) 
     window.requestAnimationFrame(() => searchRef.current?.focus());
   };
 
+  // Ctrl K / ⌘K: buscar en el menu desde cualquier pantalla.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (rail) {
+        setHint(null);
+        onToggleMode();
+        window.requestAnimationFrame(() => searchRef.current?.focus());
+      } else {
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [rail, onToggleMode]);
+
   return (
     <aside
-      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col border-r border-[rgba(15,23,42,0.06)] bg-white/95 shadow-[4px_0_24px_-12px_rgba(15,23,42,0.12)] backdrop-blur-xl transition-[width] duration-300 ease-out lg:flex ${SIDEBAR_WIDTH[mode]}`}
+      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col border-r border-[var(--line)] bg-white transition-[width] duration-300 ease-out lg:flex ${SIDEBAR_WIDTH[mode]}`}
       aria-label="Menú del módulo"
     >
       <button
@@ -64,7 +83,7 @@ export const AppSidebar = ({ moduleCode, mode, onToggleMode }: AppSidebarProps) 
         <NavLink
           to={getModuleHomePath(moduleCode)}
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white transition hover:scale-105"
-          style={{ background: moduleGradient(visual), boxShadow: `0 10px 22px -10px ${visual.glow}` }}
+          style={{ background: moduleGradient(visual) }}
           title={`Inicio de ${visual.name ?? visual.eyebrow}`}
           aria-label={`Inicio de ${visual.name ?? visual.eyebrow}`}
         >
@@ -96,7 +115,7 @@ export const AppSidebar = ({ moduleCode, mode, onToggleMode }: AppSidebarProps) 
             <Search size={17} aria-hidden="true" />
           </button>
         ) : (
-          <label className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-[rgba(15,23,42,0.05)] transition focus-within:bg-white focus-within:ring-2" style={{ ['--tw-ring-color' as string]: visual.glow }}>
+          <label className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-slate-50 px-3 py-2 transition hover:border-[var(--mod)] focus-within:border-[var(--mod)] focus-within:bg-white focus-within:shadow-[0_0_0_3px_var(--mod-ring)]">
             <Search size={16} className="shrink-0 text-slate-400" aria-hidden="true" />
             <input
               ref={searchRef}
@@ -107,6 +126,11 @@ export const AppSidebar = ({ moduleCode, mode, onToggleMode }: AppSidebarProps) 
               aria-label="Buscar en el menú"
               className="min-w-0 flex-1 bg-transparent text-[13px] text-slate-700 outline-none placeholder:text-slate-400"
             />
+            {!query ? (
+              <kbd className="hidden shrink-0 rounded-md border border-[var(--line)] bg-white px-1.5 py-0.5 font-sans text-[10px] font-semibold text-slate-400 xl:inline">
+                {SHORTCUT_LABEL}
+              </kbd>
+            ) : null}
             {query ? (
               <button type="button" onClick={() => setQuery('')} className="rounded-md p-0.5 text-slate-400 hover:text-slate-700" aria-label="Limpiar búsqueda">
                 <X size={14} aria-hidden="true" />

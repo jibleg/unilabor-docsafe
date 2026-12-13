@@ -33,7 +33,7 @@ const EMPTY_COURSE_FORM: CourseFormState = {
 };
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 
 type KindTab = 'all' | TrainingCourseKind;
@@ -195,7 +195,7 @@ export const RhTrainingsPage = () => {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <h1 className="flex items-center gap-3 text-2xl font-black text-[var(--color-brand-700)]">
-          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--color-brand-500),var(--color-brand-700))] text-white shadow-[0_8px_18px_rgba(0,65,106,0.25)]">
+          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--color-brand-500),var(--color-brand-700))] text-white shadow-[0_8px_18px_rgba(15,23,42,0.25)]">
             <GraduationCap size={22} />
           </span>
           Capacitaciones
@@ -203,13 +203,13 @@ export const RhTrainingsPage = () => {
         <button
           type="button"
           onClick={openCreateCourse}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-brand-700)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(0,65,106,0.25)] transition hover:brightness-110"
+          className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-brand-700)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(15,23,42,0.25)] transition hover:brightness-110"
         >
           <Plus size={16} /> <span className="hidden sm:inline">Nueva capacitación</span>
         </button>
       </div>
 
-      <div className="space-y-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/70 p-3 shadow-[0_1px_2px_rgba(0,65,106,0.05)] backdrop-blur">
+      <div className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/70 p-3 shadow-[0_1px_2px_rgba(15,23,42,0.05)] backdrop-blur">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" />
@@ -223,14 +223,14 @@ export const RhTrainingsPage = () => {
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(0,65,106,0.08)]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(15,23,42,0.08)]"
                 aria-label="Limpiar búsqueda"
               >
                 <X size={14} />
               </button>
             ) : null}
           </div>
-          <div className="flex gap-1 overflow-x-auto rounded-xl bg-[rgba(0,65,106,0.05)] p-1" role="tablist">
+          <div className="flex gap-1 overflow-x-auto rounded-xl bg-[rgba(15,23,42,0.05)] p-1" role="tablist">
             {KIND_TABS.map(({ key, label, icon: Icon, count }) => {
               const active = kind === key;
               return (
@@ -242,7 +242,7 @@ export const RhTrainingsPage = () => {
                   onClick={() => selectKind(key)}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
                     active
-                      ? 'bg-white text-[var(--color-brand-700)] shadow-[0_2px_8px_rgba(0,65,106,0.14)]'
+                      ? 'bg-white text-[var(--color-brand-700)] shadow-[0_2px_8px_rgba(15,23,42,0.14)]'
                       : 'text-[var(--unilabor-neutral)] hover:text-[var(--color-brand-700)]'
                   }`}
                 >
@@ -250,7 +250,7 @@ export const RhTrainingsPage = () => {
                   {label}
                   <span
                     className={`rounded-full px-1.5 text-[10px] ${
-                      active ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(0,65,106,0.08)]'
+                      active ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(15,23,42,0.08)]'
                     }`}
                   >
                     {count(summary)}
@@ -273,7 +273,7 @@ export const RhTrainingsPage = () => {
                   className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                     active
                       ? 'bg-[var(--color-brand-700)] text-white shadow-sm'
-                      : 'bg-[rgba(191,212,230,0.35)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.35)]'
+                      : 'bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_35%,transparent)]'
                   }`}
                 >
                   {value === null ? 'Todas' : `Fase ${value}`}
@@ -291,7 +291,7 @@ export const RhTrainingsPage = () => {
           ))}
         </div>
       ) : courses.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[rgba(0,65,106,0.18)] bg-[rgba(248,251,253,0.7)] py-16 text-sm text-[var(--unilabor-neutral)]">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[rgba(15,23,42,0.18)] bg-[rgba(248,250,252,0.7)] py-16 text-sm text-[var(--unilabor-neutral)]">
           {filtersActive ? <SearchX size={32} className="text-[var(--color-brand-300)]" /> : <GraduationCap size={32} className="text-[var(--color-brand-300)]" />}
           {filtersActive ? 'Sin resultados' : 'Sin capacitaciones'}
           {filtersActive ? (
@@ -301,7 +301,7 @@ export const RhTrainingsPage = () => {
                 setSearch('');
                 selectKind('all');
               }}
-              className="rounded-lg border border-[rgba(0,65,106,0.14)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+              className="rounded-lg border border-[rgba(15,23,42,0.14)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
             >
               Limpiar filtros
             </button>
@@ -348,7 +348,7 @@ export const RhTrainingsPage = () => {
       {/* Modal capacitación */}
       {isCourseModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 p-5 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
+          <div className="w-full max-w-lg rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 p-5 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
             <h2 className="mb-4 text-lg font-bold text-[var(--color-brand-700)]">
               {editingCourse ? 'Editar capacitación' : 'Nueva capacitación'}
             </h2>
@@ -394,7 +394,7 @@ export const RhTrainingsPage = () => {
                 type="button"
                 onClick={() => setIsCourseModalOpen(false)}
                 disabled={savingCourse}
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -402,7 +402,7 @@ export const RhTrainingsPage = () => {
                 type="button"
                 onClick={() => void handleSaveCourse()}
                 disabled={savingCourse}
-                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
               >
                 {savingCourse ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                 {editingCourse ? 'Guardar cambios' : 'Crear capacitación'}

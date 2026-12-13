@@ -20,6 +20,6 @@ export const AuroraBackground = ({ reduce }: { reduce: boolean }) => (
         transition={{ duration: 18 + index * 4, repeat: Infinity, ease: 'easeInOut' }}
       />
     ))}
-    <div className="absolute inset-0 bg-[linear-gradient(rgba(0,65,106,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,65,106,0.05)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
+    <div className="absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.05)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
   </div>
 );

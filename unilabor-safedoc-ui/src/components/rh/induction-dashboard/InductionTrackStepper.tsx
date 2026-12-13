@@ -32,7 +32,7 @@ export const InductionTrackStepper = ({ detail, openPhase, onSelectPhase }: Indu
               onClick={() => onSelectPhase(phase.phase_number)}
               title={phase.phase_name}
               className={`w-full rounded-xl border px-1.5 py-2 text-left transition ${
-                openPhase === phase.phase_number ? 'border-[var(--color-brand-500)] bg-white shadow-sm' : 'border-[rgba(0,65,106,0.08)] bg-white/70'
+                openPhase === phase.phase_number ? 'border-[var(--color-brand-500)] bg-white shadow-sm' : 'border-[rgba(15,23,42,0.08)] bg-white/70'
               } ${phase.state === 'blocked' ? 'border-rose-200' : ''} disabled:cursor-default`}
             >
               <span className="flex items-center gap-1 text-[11px] font-bold text-[var(--color-brand-700)]">

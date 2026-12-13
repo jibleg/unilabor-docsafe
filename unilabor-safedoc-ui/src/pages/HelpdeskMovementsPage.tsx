@@ -138,7 +138,7 @@ export const HelpdeskMovementsPage = () => {
           <button
             type="button"
             onClick={() => void loadData()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Recargar
@@ -154,7 +154,7 @@ export const HelpdeskMovementsPage = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         {movements.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-12 text-center">
             <Move size={32} className="text-[var(--color-brand-500)]" />
@@ -166,7 +166,7 @@ export const HelpdeskMovementsPage = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-sm">
-              <thead className="border-b border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] text-[11px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
+              <thead className="border-b border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] text-[11px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Folio</th>
                   <th className="px-4 py-3 font-semibold">Activo / Código</th>
@@ -176,9 +176,9 @@ export const HelpdeskMovementsPage = () => {
                   <th className="px-4 py-3 text-right font-semibold">Evidencia</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(0,65,106,0.06)]">
+              <tbody className="divide-y divide-[rgba(15,23,42,0.06)]">
                 {pagedMovements.map((movement) => (
-                  <tr key={movement.id} className="align-top transition hover:bg-[rgba(191,212,230,0.16)]">
+                  <tr key={movement.id} className="align-top transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_16%,transparent)]">
                     <td className="px-4 py-3 font-bold text-[var(--color-brand-700)]">{movement.folio}</td>
                     <td className="px-4 py-3">
                       <span className="block font-semibold text-[var(--unilabor-ink)]">{movement.asset_name}</span>
@@ -201,7 +201,7 @@ export const HelpdeskMovementsPage = () => {
                           type="button"
                           onClick={() => setSignatureModal(movement)}
                           title="Ver firmas"
-                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                         >
                           <PenSquare size={14} /> Firmas
                         </button>
@@ -210,7 +210,7 @@ export const HelpdeskMovementsPage = () => {
                             type="button"
                             onClick={() => void openReprintForAsset(movement.asset_id, movement.to_asset_code as string, movement.asset_name)}
                             title="Reimprimir etiqueta del activo con el nuevo código"
-                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                           >
                             <Tag size={14} /> Etiqueta
                           </button>
@@ -221,7 +221,7 @@ export const HelpdeskMovementsPage = () => {
                 ))}
               </tbody>
             </table>
-            <div className="border-t border-[rgba(0,65,106,0.08)]">
+            <div className="border-t border-[rgba(15,23,42,0.08)]">
               <Pagination page={currentPage} totalPages={totalPages} total={movements.length} pageSize={MOVEMENTS_PAGE_SIZE} onPageChange={setPage} loading={loading} />
             </div>
           </div>
@@ -294,10 +294,10 @@ const SignaturesModal = ({ movement, onClose }: { movement: HelpdeskAssetMovemen
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-3">
+      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-3">
           <div className="text-sm font-bold text-[var(--color-brand-700)]">Firmas del movimiento {movement.folio}</div>
-          <button type="button" onClick={onClose} className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]">
+          <button type="button" onClick={onClose} className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]">
             <X size={18} />
           </button>
         </div>
@@ -308,7 +308,7 @@ const SignaturesModal = ({ movement, onClose }: { movement: HelpdeskAssetMovemen
           ].map((item) => (
             <div key={item.label} className="space-y-2">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">{item.label}</p>
-              <div className="flex h-28 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.96)]">
+              <div className="flex h-28 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.96)]">
                 {item.url ? (
                   <img src={item.url} alt={`Firma ${item.label}`} className="max-h-24 max-w-full" />
                 ) : (
@@ -320,7 +320,7 @@ const SignaturesModal = ({ movement, onClose }: { movement: HelpdeskAssetMovemen
           ))}
         </div>
         {movement.reason ? (
-          <div className="border-t border-[rgba(0,65,106,0.08)] px-5 py-3 text-sm">
+          <div className="border-t border-[rgba(15,23,42,0.08)] px-5 py-3 text-sm">
             <span className="text-[var(--unilabor-neutral)]">Motivo: </span>
             <span className="text-[var(--unilabor-ink)]">{movement.reason}</span>
           </div>
@@ -491,10 +491,10 @@ const MovementFormModal = ({ structure, categories, currentUserName, onClose, on
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="my-6 w-full max-w-2xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-3">
+      <div className="my-6 w-full max-w-2xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-3">
           <div className="text-sm font-bold text-[var(--color-brand-700)]">Nuevo movimiento de activo</div>
-          <button type="button" onClick={onClose} className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]">
+          <button type="button" onClick={onClose} className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]">
             <X size={18} />
           </button>
         </div>
@@ -504,7 +504,7 @@ const MovementFormModal = ({ structure, categories, currentUserName, onClose, on
           {!asset ? (
             <div>
               <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Activo</span>
-              <div className="flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2">
+              <div className="flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2">
                 <Search size={16} className="text-[var(--color-brand-700)]" />
                 <input
                   value={assetQuery}
@@ -516,13 +516,13 @@ const MovementFormModal = ({ structure, categories, currentUserName, onClose, on
                 {searching ? <Loader2 size={14} className="animate-spin text-[var(--unilabor-neutral)]" /> : null}
               </div>
               {assetResults.length > 0 ? (
-                <div className="mt-1 max-h-56 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.1)] bg-white">
+                <div className="mt-1 max-h-56 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.1)] bg-white">
                   {assetResults.map((result) => (
                     <button
                       key={result.id}
                       type="button"
                       onClick={() => handlePickAsset(result)}
-                      className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition hover:bg-[rgba(191,212,230,0.28)]"
+                      className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
                       <span className="min-w-0">
                         <span className="block font-semibold text-[var(--color-brand-700)]">{result.asset_code}</span>
@@ -535,7 +535,7 @@ const MovementFormModal = ({ structure, categories, currentUserName, onClose, on
               ) : null}
             </div>
           ) : (
-            <div className="flex items-center justify-between rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.96)] px-3 py-2">
+            <div className="flex items-center justify-between rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.96)] px-3 py-2">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-[var(--color-brand-700)]">{asset.asset_code}</p>
                 <p className="truncate text-xs text-[var(--unilabor-neutral)]">
@@ -545,7 +545,7 @@ const MovementFormModal = ({ structure, categories, currentUserName, onClose, on
               <button
                 type="button"
                 onClick={() => setAsset(null)}
-                className="shrink-0 rounded-lg border border-[rgba(0,65,106,0.12)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="shrink-0 rounded-lg border border-[rgba(15,23,42,0.12)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 Cambiar
               </button>
@@ -570,7 +570,7 @@ const MovementFormModal = ({ structure, categories, currentUserName, onClose, on
               </div>
 
               {orgChanged ? (
-                <p className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-xs text-[var(--unilabor-ink)]">
+                <p className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-xs text-[var(--unilabor-ink)]">
                   El código de inventario se <strong className="text-[var(--color-brand-700)]">regenerará</strong> (UNIDAD-ÁREA-CATEGORÍA-NNN) con el consecutivo del área destino. Podrás reimprimir la etiqueta al terminar.
                 </p>
               ) : null}
@@ -585,17 +585,17 @@ const MovementFormModal = ({ structure, categories, currentUserName, onClose, on
                 </label>
                 <label className="block">
                   <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Nombre del responsable</span>
-                  <input value={responsibleName} onChange={(event) => setResponsibleName(event.target.value)} placeholder="Nombre de quien recibe" className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm outline-none" />
+                  <input value={responsibleName} onChange={(event) => setResponsibleName(event.target.value)} placeholder="Nombre de quien recibe" className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm outline-none" />
                 </label>
               </div>
 
               <label className="block">
                 <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Motivo del movimiento</span>
-                <textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={2} placeholder="Describe el motivo…" className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm outline-none" />
+                <textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={2} placeholder="Describe el motivo…" className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm outline-none" />
               </label>
 
               {asset && (asset.component_count ?? 0) > 0 ? (
-                <label className="flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(239,245,250,0.6)] px-3 py-2 text-sm text-[var(--unilabor-ink)]">
+                <label className="flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(241,245,249,0.6)] px-3 py-2 text-sm text-[var(--unilabor-ink)]">
                   <input type="checkbox" checked={includeComponents} onChange={(event) => setIncludeComponents(event.target.checked)} />
                   <span>
                     Mover también sus <b>{asset.component_count}</b> componente(s) a la misma adscripción (regenera sus códigos).
@@ -607,7 +607,7 @@ const MovementFormModal = ({ structure, categories, currentUserName, onClose, on
                 <div className="space-y-2">
                   <label className="block">
                     <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Nombre de quien realiza</span>
-                    <input value={performedName} onChange={(event) => setPerformedName(event.target.value)} className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm outline-none" />
+                    <input value={performedName} onChange={(event) => setPerformedName(event.target.value)} className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm outline-none" />
                   </label>
                   <SignaturePad label="Firma de quien realiza" onChange={setPerformedSignature} />
                 </div>
@@ -619,8 +619,8 @@ const MovementFormModal = ({ structure, categories, currentUserName, onClose, on
           ) : null}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
-          <button type="button" onClick={onClose} className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
+          <button type="button" onClick={onClose} className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]">
             Cancelar
           </button>
           <button

@@ -94,7 +94,7 @@ export const IncidentTypeModal = ({ type, nextSortOrder, onClose, onSaved }: Inc
         <fieldset className="space-y-2">
           <legend className={labelClass}>Comportamiento</legend>
           {FLAG_FIELDS.map((field) => (
-            <label key={field.key} className="flex cursor-pointer items-start gap-3 rounded-xl border border-[rgba(0,65,106,0.1)] p-2.5">
+            <label key={field.key} className="flex cursor-pointer items-start gap-3 rounded-xl border border-[rgba(15,23,42,0.1)] p-2.5">
               <input
                 type="checkbox"
                 className="toggle toggle-sm mt-0.5"

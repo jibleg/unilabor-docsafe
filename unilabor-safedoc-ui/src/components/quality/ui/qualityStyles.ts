@@ -5,8 +5,9 @@ import { moduleVisuals } from '../../brand/moduleVisuals';
 
 export const QUALITY = moduleVisuals.QUALITY;
 
-export const qualityGradient = (angle = 135, accent: QualityAccent = QUALITY): string =>
-  `linear-gradient(${angle}deg, ${accent.from}, ${accent.to})`;
+/** Fondo del acento: solido en el rediseño flat (se conserva la firma). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- el angulo se conserva por compatibilidad (antes era degradado)
+export const qualityGradient = (_angle = 135, accent: QualityAccent = QUALITY): string => accent.to;
 
 /** Color de otro módulo para reutilizar la pieza (por defecto, el teal de Calidad). */
 export interface QualityAccent {
@@ -16,9 +17,8 @@ export interface QualityAccent {
 }
 
 
-/** Superficie base: vidrio esmerilado, borde fino y sombra suave en dos capas. */
-export const qCard =
-  'rounded-2xl border border-white/80 bg-white/70 ring-1 ring-slate-900/[0.04] backdrop-blur-xl shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_36px_-20px_rgba(15,23,42,0.18)]';
+/** Superficie base flat: blanco solido con borde fino. */
+export const qCard = 'rounded-2xl border border-[var(--line)] bg-white transition-colors duration-200';
 
 /** Entrada escalonada: `style={rise(i)}` junto a la clase `myv-rise`. */
 export const rise = (index: number, base = 0, step = 60): { animationDelay: string } => ({

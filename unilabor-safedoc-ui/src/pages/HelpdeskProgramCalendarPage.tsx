@@ -238,7 +238,7 @@ export const HelpdeskProgramCalendarPage = () => {
       </div>
 
       <div className={`grid min-h-0 flex-1 gap-3 ${selected ? 'lg:grid-cols-[1fr_400px]' : ''}`}>
-        <div className="flex min-h-[560px] flex-col rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 p-3 shadow-xl shadow-[rgba(0,65,106,0.08)] print:border-0 print:shadow-none">
+        <div className="flex min-h-[560px] flex-col rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 p-3 shadow-xl shadow-[rgba(15,23,42,0.08)] print:border-0 print:shadow-none">
           {viewMode === 'month' ? (
             <ProgramMonthGrid anchorDate={anchor} events={events} selectedId={selected?.id ?? null} onSelectEvent={setSelected} onDropEvent={handleDrop} onOpenDay={openDay} />
           ) : viewMode === 'week' ? (

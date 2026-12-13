@@ -92,7 +92,7 @@ export const BarcodeScanner = ({ onScan, disabled = false }: BarcodeScannerProps
   return (
     <div className="space-y-2">
       <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="flex flex-1 items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2">
+        <div className="flex flex-1 items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2">
           <ScanLine size={16} className="text-[var(--color-brand-700)]" />
           <input
             value={manualValue}
@@ -111,7 +111,7 @@ export const BarcodeScanner = ({ onScan, disabled = false }: BarcodeScannerProps
           className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${
             cameraOn
               ? 'bg-[#b02a2a] text-white hover:opacity-90'
-              : 'border border-[rgba(0,65,106,0.14)] text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.28)]'
+              : 'border border-[rgba(15,23,42,0.14)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]'
           }`}
         >
           {cameraOn ? <CameraOff size={16} /> : <Camera size={16} />}
@@ -120,7 +120,7 @@ export const BarcodeScanner = ({ onScan, disabled = false }: BarcodeScannerProps
       </div>
 
       {cameraOn ? (
-        <div className="overflow-hidden rounded-xl border border-[rgba(0,65,106,0.14)] bg-black">
+        <div className="overflow-hidden rounded-xl border border-[rgba(15,23,42,0.14)] bg-black">
           <video ref={videoRef} className="max-h-64 w-full object-contain" muted playsInline />
         </div>
       ) : null}

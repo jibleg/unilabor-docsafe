@@ -54,12 +54,12 @@ export const ForgotPasswordPage = () => {
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#f8fbfd_0%,#eef5fa_52%,#dbe8f2_100%)] px-6 py-10 text-[var(--unilabor-ink)] sm:px-10">
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl items-center justify-center">
-        <div className="grid w-full overflow-hidden rounded-[2rem] border border-[rgba(0,65,106,0.08)] bg-white/90 shadow-2xl shadow-[rgba(0,65,106,0.12)] backdrop-blur-xl lg:grid-cols-[1.1fr_0.9fr]">
-          <section className="relative hidden overflow-hidden border-r border-[rgba(0,65,106,0.08)] bg-[linear-gradient(135deg,#ffffff_0%,#eef5fa_52%,#dbe8f2_100%)] p-8 lg:block">
+        <div className="grid w-full overflow-hidden rounded-[2rem] border border-[rgba(15,23,42,0.08)] bg-white/90 shadow-2xl shadow-[rgba(15,23,42,0.12)] backdrop-blur-xl lg:grid-cols-[1.1fr_0.9fr]">
+          <section className="relative hidden overflow-hidden border-r border-[rgba(15,23,42,0.08)] bg-[linear-gradient(135deg,#ffffff_0%,#eef5fa_52%,#dbe8f2_100%)] p-8 lg:block">
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,transparent_0%,rgba(255,255,255,0.04)_50%,transparent_100%)]" />
             <div className="relative z-10 flex h-full flex-col justify-between">
               <div>
-                <div className="inline-flex items-center gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 px-4 py-2 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+                <div className="inline-flex items-center gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 px-4 py-2 shadow-xl shadow-[rgba(15,23,42,0.08)]">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-200)] font-black text-[var(--color-brand-700)]">
                     U
                   </div>
@@ -82,13 +82,13 @@ export const ForgotPasswordPage = () => {
               </div>
 
               <div className="grid gap-4">
-                <div className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(191,212,230,0.28)] p-4">
+                <div className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] p-4">
                   <p className="text-sm font-semibold text-[var(--color-brand-700)]">Revisa spam o correo no deseado</p>
                   <p className="mt-2 text-sm leading-6 text-[var(--unilabor-neutral)]">
                     Algunos servidores pueden tardar unos minutos en entregar la contrasena temporal.
                   </p>
                 </div>
-                <div className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/84 p-4">
+                <div className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/84 p-4">
                   <p className="text-sm font-semibold text-[var(--color-brand-700)]">Proteccion de cuenta</p>
                   <p className="mt-2 text-sm leading-6 text-[var(--unilabor-neutral)]">
                     La nueva clave temporal invalida la anterior y fuerza un cambio inmediato al entrar.
@@ -101,14 +101,14 @@ export const ForgotPasswordPage = () => {
           <section className="p-8 sm:p-10">
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/92 px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/92 px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             >
               <ArrowLeft size={14} />
               Volver al login
             </Link>
 
             <div className="mt-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(0,65,106,0.1)] bg-[rgba(191,212,230,0.32)] px-3 py-1 text-xs font-semibold text-[var(--color-brand-700)]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(15,23,42,0.1)] bg-[color-mix(in_srgb,var(--color-brand-200)_32%,transparent)] px-3 py-1 text-xs font-semibold text-[var(--color-brand-700)]">
                 <ShieldCheck size={14} />
                 Recuperacion por correo
               </div>
@@ -164,7 +164,7 @@ export const ForgotPasswordPage = () => {
                     className={`w-full rounded-2xl border pl-11 pr-4 py-3.5 text-sm outline-none transition ${
                       emailError
                         ? 'border-rose-300 bg-rose-50 text-[var(--unilabor-ink)] placeholder:text-rose-300 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20'
-                        : 'border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] text-[var(--unilabor-ink)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]'
+                        : 'border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] text-[var(--unilabor-ink)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]'
                     }`}
                   />
                 </div>
@@ -174,7 +174,7 @@ export const ForgotPasswordPage = () => {
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="w-full rounded-2xl bg-[linear-gradient(135deg,#00416a_0%,#0069a6_58%,#7cadd3_100%)] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[rgba(0,65,106,0.24)] transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:translate-y-0 disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
+                className="w-full rounded-2xl bg-[linear-gradient(135deg,#00416a_0%,#0069a6_58%,#7cadd3_100%)] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[rgba(15,23,42,0.24)] transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:translate-y-0 disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">
@@ -187,7 +187,7 @@ export const ForgotPasswordPage = () => {
               </button>
             </form>
 
-            <div className="mt-6 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.9)] p-4 text-xs leading-6 text-[var(--unilabor-neutral)]">
+            <div className="mt-6 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.9)] p-4 text-xs leading-6 text-[var(--unilabor-neutral)]">
               Usa el mismo correo con el que inicias sesion normalmente. Si la cuenta existe,
               recibirás una contrasena temporal y luego deberás actualizarla al entrar.
             </div>

@@ -99,7 +99,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                 </>
               ) : null}
             </div>
-            {detail.reason ? <p className="rounded-lg bg-[rgba(248,251,253,0.95)] px-3 py-2 text-xs"><span className="font-semibold">Motivo del colaborador:</span> {detail.reason}</p> : null}
+            {detail.reason ? <p className="rounded-lg bg-[rgba(248,250,252,0.95)] px-3 py-2 text-xs"><span className="font-semibold">Motivo del colaborador:</span> {detail.reason}</p> : null}
 
             {[...new Set([...(editable ? detail.current_warnings : detail.submitted_warnings)])].map((warning) => (
               <p key={warning} className="flex items-start gap-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-xs text-amber-800">
@@ -116,7 +116,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                   </thead>
                   <tbody>
                     {detail.competitors.map((row) => (
-                      <tr key={row.request_id} className={row.is_current ? 'bg-[rgba(191,212,230,0.3)] font-semibold' : ''}>
+                      <tr key={row.request_id} className={row.is_current ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] font-semibold' : ''}>
                         <td className="py-1">{row.rank}{row.tie ? ' =' : ''}</td>
                         <td>{row.employee_name}</td>
                         <td>{fmtDate(row.hire_date)}</td>
@@ -138,7 +138,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                   const key = keyOf(day.operation, day.date);
                   const on = Boolean(decisions[key]);
                   return (
-                    <label key={key} className="flex items-center justify-between gap-2 rounded-lg border border-[rgba(0,65,106,0.08)] px-2 py-1 text-xs">
+                    <label key={key} className="flex items-center justify-between gap-2 rounded-lg border border-[rgba(15,23,42,0.08)] px-2 py-1 text-xs">
                       <span>
                         <span className={day.operation === 'remove' ? 'text-rose-700' : ''}>{day.operation === 'remove' ? 'Quitar ' : ''}{fmtDate(day.date)}</span>
                         {!day.working ? <span className="ml-1 text-[10px] text-[var(--unilabor-neutral)]">(no laborable)</span> : null}
@@ -175,7 +175,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                 </label>
               </>
             ) : detail.resolved_at ? (
-              <p className="rounded-lg bg-[rgba(248,251,253,0.95)] px-3 py-2 text-xs">
+              <p className="rounded-lg bg-[rgba(248,250,252,0.95)] px-3 py-2 text-xs">
                 Resolvió {detail.resolved_by_name ?? 'RH'} el {fmtDate(detail.resolved_at)}. Días autorizados: {detail.approved_days ?? 0}.
                 {detail.resolution_notes ? ` Motivo: ${detail.resolution_notes}` : ''}
                 {detail.advance_authorized ? ' · Adelanto autorizado.' : ''}
@@ -185,7 +185,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
         ) : null}
       </div>
       {editable ? (
-        <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] bg-white px-4 py-3">
+        <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] bg-white px-4 py-3">
           <button type="button" className={secondaryButtonClass} disabled={saving} onClick={() => void save(false)} title="No aprobar ningún día (escribe el motivo)">
             <X size={15} aria-hidden="true" /> No aprobar
           </button>

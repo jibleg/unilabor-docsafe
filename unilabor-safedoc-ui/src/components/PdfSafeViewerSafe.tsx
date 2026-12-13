@@ -306,13 +306,13 @@ export const PdfSafeViewer = ({
 
   return (
     <div
-      className={`overflow-hidden border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] shadow-inner shadow-[rgba(0,65,106,0.08)] ${
+      className={`overflow-hidden border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] shadow-inner shadow-[rgba(15,23,42,0.08)] ${
         expanded ? 'fixed inset-0 z-[60] h-screen w-screen rounded-none' : 'relative h-[80vh] rounded-xl'
       }`}
       onContextMenu={(event) => event.preventDefault()}
       onDragStart={(event) => event.preventDefault()}
     >
-      <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] bg-white/92 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] bg-white/92 px-4 py-3">
         {!expanded && (
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-700)]">
@@ -338,7 +338,7 @@ export const PdfSafeViewer = ({
           <button
             type="button"
             onClick={fitToWidth}
-            className="rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/92 px-3 py-2 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/92 px-3 py-2 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             title="Ajustar al ancho"
             aria-label="Ajustar al ancho"
           >
@@ -347,7 +347,7 @@ export const PdfSafeViewer = ({
           <button
             type="button"
             onClick={() => setScale((current) => clamp(Number((current - 0.1).toFixed(2)), 0.8, 2))}
-            className="rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/92 px-3 py-2 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/92 px-3 py-2 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             title="Reducir zoom"
           >
             <ZoomOut size={16} />
@@ -358,7 +358,7 @@ export const PdfSafeViewer = ({
           <button
             type="button"
             onClick={() => setScale((current) => clamp(Number((current + 0.1).toFixed(2)), 0.8, 2))}
-            className="rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/92 px-3 py-2 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/92 px-3 py-2 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             title="Aumentar zoom"
           >
             <ZoomIn size={16} />
@@ -367,7 +367,7 @@ export const PdfSafeViewer = ({
             type="button"
             onClick={() => setPageNumber((current) => Math.max(1, current - 1))}
             disabled={!canGoBack}
-            className="rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/92 px-3 py-2 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/92 px-3 py-2 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
             title="Página anterior"
           >
             <ChevronLeft size={16} />
@@ -379,7 +379,7 @@ export const PdfSafeViewer = ({
             type="button"
             onClick={() => setPageNumber((current) => Math.min(numPages, current + 1))}
             disabled={!canGoForward}
-            className="rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/92 px-3 py-2 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/92 px-3 py-2 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
             title="Página siguiente"
           >
             <ChevronRight size={16} />
@@ -397,7 +397,7 @@ export const PdfSafeViewer = ({
             file={documentFile}
             options={documentOptions}
             loading={
-              <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 px-5 py-4 text-sm text-[var(--color-brand-700)]">
+              <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 px-5 py-4 text-sm text-[var(--color-brand-700)]">
                 Cargando documento protegido...
               </div>
             }
@@ -417,7 +417,7 @@ export const PdfSafeViewer = ({
             }
             className="select-none"
           >
-            <div className="relative rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/97 p-2 shadow-2xl shadow-[rgba(0,65,106,0.12)]">
+            <div className="relative rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/97 p-2 shadow-2xl shadow-[rgba(15,23,42,0.12)]">
               <Page
                 pageNumber={pageNumber}
                 scale={scale}

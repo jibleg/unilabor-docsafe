@@ -120,7 +120,7 @@ const SignatoryEditForm = ({ target, units, generals, employeeOptions, onClose, 
       {otherUnits.length > 0 ? (
         <div>
           <p className={labelClass}>Aplicar también a estas unidades</p>
-          <div className="space-y-2 rounded-xl border border-[rgba(0,65,106,0.1)] p-3">
+          <div className="space-y-2 rounded-xl border border-[rgba(15,23,42,0.1)] p-3">
             {otherUnits.map((other) => {
               const otherCell = other.areas.find((candidate) => candidate.area_key === cell.area_key);
               const staff = otherCell?.employees ?? 0;
@@ -143,7 +143,7 @@ const SignatoryEditForm = ({ target, units, generals, employeeOptions, onClose, 
         </div>
       ) : null}
 
-      <div className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] px-3 py-2.5 text-xs leading-5 text-[var(--unilabor-ink)]" aria-live="polite">
+      <div className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] px-3 py-2.5 text-xs leading-5 text-[var(--unilabor-ink)]" aria-live="polite">
         <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Impacto</p>
         {!currentImpact ? (
           <p className="inline-flex items-center gap-2 text-[var(--unilabor-neutral)]">

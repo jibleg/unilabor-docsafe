@@ -50,7 +50,7 @@ export const EmployeeDetail = ({ board, onBack }: { board: CommitmentBoard; onBa
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {cells.map((kpi) => (
-            <div key={kpi.label} className="min-w-[6.5rem] rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2">
+            <div key={kpi.label} className="min-w-[6.5rem] rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2">
               <p className="text-[11px] text-[var(--unilabor-neutral)]">{kpi.label}</p>
               <p className="text-lg font-black" style={{ color: kpi.color }}>{kpi.value}</p>
             </div>
@@ -121,14 +121,14 @@ export const EmployeeDetail = ({ board, onBack }: { board: CommitmentBoard; onBa
           <EmptyNote>Sin días pendientes de revisión.</EmptyNote>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-[rgba(0,65,106,0.08)]">
+            <table className="min-w-full divide-y divide-[rgba(15,23,42,0.08)]">
               <thead>
                 <tr>
                   <th className={thClass}>Fecha</th><th className={thClass}>Resultado</th><th className={thClass}>Motivo</th>
                   <th className={thClass}>Entrada / salida</th><th className={`${thClass} text-right`}>Horas</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(0,65,106,0.06)]">
+              <tbody className="divide-y divide-[rgba(15,23,42,0.06)]">
                 {detail.days_to_review.map((row) => {
                   const day = dayMap.get(row.date);
                   return (

@@ -217,7 +217,7 @@ export const AttendanceEmployeesPage = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         {list.loading && !hasItems ? (
           <p className="flex items-center justify-center gap-2 p-10 text-sm text-[var(--unilabor-neutral)]">
             <Loader2 size={16} className="animate-spin" /> Cargando colaboradores…

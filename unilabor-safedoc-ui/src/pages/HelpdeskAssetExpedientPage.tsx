@@ -247,7 +247,7 @@ export const HelpdeskAssetExpedientPage = () => {
       </button>
 
       {/* Identidad ISO */}
-      <div className="rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white p-5 shadow-sm">
+      <div className="rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Expediente del equipo</p>
@@ -258,14 +258,14 @@ export const HelpdeskAssetExpedientPage = () => {
             <button
               type="button"
               onClick={() => navigate(`/helpdesk/assets/${assetId}/program`)}
-              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
             >
               <CalendarDays size={16} /> Programa de mantenimiento
             </button>
             <button
               type="button"
               onClick={() => setShowLabel(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
             >
               <Printer size={16} /> Imprimir etiqueta
             </button>
@@ -294,7 +294,7 @@ export const HelpdeskAssetExpedientPage = () => {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Linea de tiempo */}
-        <div className="rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white p-5 shadow-sm">
+        <div className="rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white p-5 shadow-sm">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Linea de tiempo</h2>
             <button
@@ -306,11 +306,11 @@ export const HelpdeskAssetExpedientPage = () => {
             </button>
           </div>
           {events.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+            <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
               Aun no hay eventos registrados.
             </p>
           ) : (
-            <ol className="relative space-y-4 border-l-2 border-[rgba(0,65,106,0.12)] pl-5">
+            <ol className="relative space-y-4 border-l-2 border-[rgba(15,23,42,0.12)] pl-5">
               {events.map((ev: HelpdeskLifecycleEvent) => {
                 const Icon = EVENT_ICONS[ev.event_type?.code ?? ''] ?? PackagePlus;
                 return (
@@ -328,7 +328,7 @@ export const HelpdeskAssetExpedientPage = () => {
                           navigate(`/helpdesk/assets/${assetId}/events/${ev.id}`);
                         }
                       }}
-                      className="-mx-2 cursor-pointer rounded-xl px-2 py-1.5 transition hover:bg-[rgba(191,212,230,0.24)]"
+                      className="-mx-2 cursor-pointer rounded-xl px-2 py-1.5 transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_24%,transparent)]"
                       title="Ver detalle del evento"
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -387,7 +387,7 @@ export const HelpdeskAssetExpedientPage = () => {
                                 }}
                                 title="Editar evento"
                                 aria-label={`Editar evento ${ev.event_code}`}
-                                className="rounded-lg border border-transparent p-1.5 text-[var(--color-brand-500)] transition hover:border-[rgba(0,65,106,0.12)] hover:bg-white hover:text-[var(--color-brand-700)]"
+                                className="rounded-lg border border-transparent p-1.5 text-[var(--color-brand-500)] transition hover:border-[rgba(15,23,42,0.12)] hover:bg-white hover:text-[var(--color-brand-700)]"
                               >
                                 <PencilLine size={13} />
                               </button>
@@ -417,7 +417,7 @@ export const HelpdeskAssetExpedientPage = () => {
         </div>
 
         {/* Evidencias */}
-        <div className="rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white p-5 shadow-sm">
+        <div className="rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white p-5 shadow-sm">
           <h2 className="mb-3 text-lg font-bold text-[var(--color-brand-700)]">Evidencias documentales</h2>
           <AssetEvidencePanel
             documents={expedient?.documents ?? []}
@@ -434,15 +434,15 @@ export const HelpdeskAssetExpedientPage = () => {
 
       {selectedPdfUrl && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/95 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
               <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
                 <Eye size={16} /> VISOR SEGURO — EVIDENCIA
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedPdfUrl(null)}
-                className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 Cerrar
               </button>
@@ -464,8 +464,8 @@ export const HelpdeskAssetExpedientPage = () => {
 
       {editingEvent && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="my-6 w-full max-w-xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-3">
+          <div className="my-6 w-full max-w-xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-3">
               <div className="text-sm font-bold text-[var(--color-brand-700)]">
                 Editar evento · {editingEvent.event_code}
               </div>
@@ -473,7 +473,7 @@ export const HelpdeskAssetExpedientPage = () => {
                 type="button"
                 onClick={() => setEditingEvent(null)}
                 disabled={savingEvent}
-                className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 <X size={18} />
               </button>
@@ -505,13 +505,13 @@ export const HelpdeskAssetExpedientPage = () => {
 
       {showEventForm && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="my-6 w-full max-w-xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-3">
+          <div className="my-6 w-full max-w-xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-3">
               <div className="text-sm font-bold text-[var(--color-brand-700)]">Registrar nuevo evento</div>
               <button
                 type="button"
                 onClick={() => setShowEventForm(false)}
-                className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 <X size={18} />
               </button>

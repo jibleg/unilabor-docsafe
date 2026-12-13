@@ -115,7 +115,7 @@ export const HelpdeskLifecycleEventPage = () => {
       </button>
 
       {/* Encabezado del evento */}
-      <div className="rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white p-5 shadow-sm">
+      <div className="rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white p-5 shadow-sm">
         <div className="flex items-start gap-4">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-brand-700)] text-white">
             <Icon size={22} />
@@ -130,7 +130,7 @@ export const HelpdeskLifecycleEventPage = () => {
         </div>
 
         {event.description ? (
-          <p className="mt-4 rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] p-3 text-sm text-[var(--unilabor-ink)]">
+          <p className="mt-4 rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] p-3 text-sm text-[var(--unilabor-ink)]">
             {event.description}
           </p>
         ) : null}
@@ -180,25 +180,25 @@ export const HelpdeskLifecycleEventPage = () => {
       </div>
 
       {/* Evidencias asociadas */}
-      <div className="rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white p-5 shadow-sm">
+      <div className="rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white p-5 shadow-sm">
         <h2 className="mb-3 text-lg font-bold text-[var(--color-brand-700)]">Evidencias asociadas</h2>
 
         {event.generated_act_document_id ? (
           <button
             type="button"
             onClick={() => handleView(event.generated_act_document_id as number)}
-            className="mb-3 inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+            className="mb-3 inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
           >
             <FileText size={16} /> Ver acta/reporte generado
           </button>
         ) : null}
 
         {documents.length === 0 && !event.generated_act_document_id ? (
-          <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+          <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
             Este evento no tiene evidencias documentales asociadas.
           </p>
         ) : (
-          <ul className="divide-y divide-[rgba(0,65,106,0.08)] rounded-xl border border-[rgba(0,65,106,0.1)]">
+          <ul className="divide-y divide-[rgba(15,23,42,0.08)] rounded-xl border border-[rgba(15,23,42,0.1)]">
             {documents.map((doc) => (
               <li key={doc.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
@@ -212,7 +212,7 @@ export const HelpdeskLifecycleEventPage = () => {
                 <button
                   type="button"
                   onClick={() => handleView(doc.id)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                 >
                   <Eye size={14} /> Ver
                 </button>
@@ -224,15 +224,15 @@ export const HelpdeskLifecycleEventPage = () => {
 
       {pdfUrl ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/95 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
               <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
                 <Eye size={16} /> VISOR SEGURO — EVIDENCIA
               </div>
               <button
                 type="button"
                 onClick={() => setPdfUrl(null)}
-                className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 Cerrar
               </button>

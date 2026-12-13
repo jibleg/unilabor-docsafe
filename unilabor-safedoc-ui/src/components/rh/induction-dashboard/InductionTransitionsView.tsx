@@ -15,7 +15,7 @@ interface InductionTransitionsViewProps {
   onOpenEmployee: (employeeId: number) => void;
 }
 
-const cardClass = 'rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]';
+const cardClass = 'rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]';
 
 /**
  * "Bandeja de avance" del tablero: control de las fases por puesto (5-7). Una
@@ -26,7 +26,7 @@ export const InductionTransitionsView = ({ tab, overview, refreshKey, onTabChang
   const counts = (target: InductionTransitionTarget) => overview?.transitions.find((item) => item.target === target);
   const tabClass = (active: boolean) =>
     `inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${
-      active ? 'bg-[var(--color-brand-700)] text-white shadow' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'
+      active ? 'bg-[var(--color-brand-700)] text-white shadow' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'
     }`;
 
   return (

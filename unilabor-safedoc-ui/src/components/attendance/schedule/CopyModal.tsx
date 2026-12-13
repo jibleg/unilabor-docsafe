@@ -136,7 +136,7 @@ export const CopyModal = ({ weekDate, defaultSourceId, onClose, onCopied }: Copy
             <span className="text-xs text-[var(--unilabor-neutral)]">Vacío = el mismo colaborador</span>
           </div>
           <input className={`${inputClass} mb-2`} placeholder="Buscar colaborador" aria-label="Buscar destino" value={targetSearch} onChange={(e) => setTargetSearch(e.target.value)} />
-          <div className="max-h-44 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.12)] p-1">
+          <div className="max-h-44 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.12)] p-1">
             {visibleTargets.length === 0 ? (
               <p className="p-3 text-center text-xs text-[var(--unilabor-neutral)]">{loadingPeople ? 'Cargando…' : 'Sin colaboradores'}</p>
             ) : (
@@ -151,7 +151,7 @@ export const CopyModal = ({ weekDate, defaultSourceId, onClose, onCopied }: Copy
           </div>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-[rgba(0,65,106,0.12)] p-3 text-sm">
+        <div className="space-y-2 rounded-xl border border-[rgba(15,23,42,0.12)] p-3 text-sm">
           <label className="flex flex-wrap items-center gap-2">
             <input type="radio" checked={mode === 'next'} onChange={() => setMode('next')} />
             Las siguientes
@@ -163,7 +163,7 @@ export const CopyModal = ({ weekDate, defaultSourceId, onClose, onCopied }: Copy
             La misma semana
           </label>
           {mode === 'same' && <p className="text-xs text-[var(--unilabor-neutral)]">Si el destino es el mismo colaborador, se copia a la semana siguiente.</p>}
-          <label className="flex items-center gap-2 border-t border-[rgba(0,65,106,0.08)] pt-2">
+          <label className="flex items-center gap-2 border-t border-[rgba(15,23,42,0.08)] pt-2">
             <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
             Reemplazar lo que ya esté programado en esos días
           </label>

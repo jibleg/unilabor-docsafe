@@ -95,7 +95,7 @@ export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, defa
       {/* Desplazamiento propio con altura de la ventana: el encabezado queda fijo al bajar. */}
       <div className="max-h-[calc(100vh-16rem)] min-h-[16rem] overflow-auto">
         <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-white shadow-[0_1px_0_rgba(0,65,106,0.08)]">
+          <thead className="sticky top-0 z-10 bg-white shadow-[0_1px_0_rgba(15,23,42,0.08)]">
             <tr>
               <th className={thClass}>Colaborador</th>
               <th className={thClass}>Ingreso</th>
@@ -112,7 +112,7 @@ export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, defa
           </thead>
           <tbody>
             {(result?.data ?? []).map((row) => (
-              <tr key={row.employee_id} className="cursor-pointer border-b border-[rgba(0,65,106,0.05)] hover:bg-[rgba(191,212,230,0.15)]" onClick={() => onOpenEmployee(row.employee_id)}>
+              <tr key={row.employee_id} className="cursor-pointer border-b border-[rgba(15,23,42,0.05)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_15%,transparent)]" onClick={() => onOpenEmployee(row.employee_id)}>
                 <td className="px-4 py-2">
                   <p className="flex items-center gap-1 font-semibold">
                     {row.full_name}

@@ -68,7 +68,7 @@ export const ManualPunchModal = ({ onClose, onDone, preset }: ManualPunchModalPr
       <div>
         <span className={labelClass}>Colaborador</span>
         {preset ? (
-          <p className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.82)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)]">{preset.employee.full_name}</p>
+          <p className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.82)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)]">{preset.employee.full_name}</p>
         ) : (
           <EmployeePicker value={employeeId} onChange={setEmployeeId} emptyLabel="" placeholder="Busca un colaborador" />
         )}

@@ -24,7 +24,7 @@ interface PunchesFiltersProps {
 }
 
 export const PunchesFilters = ({ values, branches, rangeError, onChange }: PunchesFiltersProps) => (
-  <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+  <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]">
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
       <label>
         <span className={labelClass}>Desde</span>

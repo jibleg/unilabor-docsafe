@@ -12,10 +12,10 @@ export interface SearchableOption {
 const TONE_CLASSES = {
   brand: {
     trigger:
-      'border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] text-[var(--unilabor-ink)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]',
-    panel: 'border-[rgba(0,65,106,0.12)] shadow-[rgba(0,65,106,0.18)]',
-    divider: 'border-[rgba(0,65,106,0.08)]',
-    option: 'hover:bg-[rgba(191,212,230,0.28)]',
+      'border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] text-[var(--unilabor-ink)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]',
+    panel: 'border-[rgba(15,23,42,0.12)] shadow-[rgba(15,23,42,0.18)]',
+    divider: 'border-[rgba(15,23,42,0.08)]',
+    option: 'hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]',
     check: 'text-[var(--color-brand-700)]',
   },
   quality: {
@@ -28,7 +28,7 @@ const TONE_CLASSES = {
   },
   rh: {
     trigger:
-      'border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] text-[var(--unilabor-ink)] focus:border-violet-500 focus:ring-4 focus:ring-violet-500/15',
+      'border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] text-[var(--unilabor-ink)] focus:border-violet-500 focus:ring-4 focus:ring-violet-500/15',
     panel: 'border-slate-200 shadow-slate-900/15',
     divider: 'border-slate-100',
     option: 'hover:bg-violet-50',
@@ -163,7 +163,9 @@ export const SearchableSelect = ({
         type="button"
         onClick={openMenu}
         disabled={disabled}
-        className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 ${size === 'compact' ? 'h-9' : 'py-2.5'} text-left text-sm outline-none transition disabled:opacity-60 ${toneClasses.trigger}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`ui-field flex w-full items-center justify-between gap-2 rounded-xl border px-3 ${size === 'compact' ? 'h-9' : 'py-2.5'} text-left text-sm outline-none transition disabled:opacity-60 ${toneClasses.trigger}`}
       >
         {/* Una sola linea con puntos suspensivos: una etiqueta larga no debe hacer crecer el control
             (el texto completo queda en el tooltip). */}

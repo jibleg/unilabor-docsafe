@@ -95,7 +95,7 @@ export const AllPendingBySigner = ({ kindFilter, reloadKey, onOpenOne, onOpenBat
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Busca firmante, colaborador o folio…"
-            className="w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white py-2 pl-9 pr-3 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-500)]"
+            className="w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white py-2 pl-9 pr-3 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-500)]"
             aria-label="Buscar en los pendientes"
           />
         </label>
@@ -106,7 +106,7 @@ export const AllPendingBySigner = ({ kindFilter, reloadKey, onOpenOne, onOpenBat
           <Loader2 size={14} className="animate-spin" /> Cargando…
         </p>
       ) : visible.length === 0 ? (
-        <p className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-8 text-center text-sm text-[var(--unilabor-neutral)]">
+        <p className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-8 text-center text-sm text-[var(--unilabor-neutral)]">
           <Inbox size={22} />
           {groups.length === 0 ? 'No hay firmas pendientes de ningún firmante.' : 'Ningún pendiente coincide con el filtro.'}
         </p>
@@ -117,8 +117,8 @@ export const AllPendingBySigner = ({ kindFilter, reloadKey, onOpenOne, onOpenBat
             const chosen = group.pending.filter((entry) => selected.has(keyOf(signerId, entry)));
             const allSelected = chosen.length === group.pending.length;
             return (
-              <div key={signerId} className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.12)] bg-white">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.9)] px-4 py-2.5">
+              <div key={signerId} className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.12)] bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.9)] px-4 py-2.5">
                   <label className="inline-flex min-w-0 items-center gap-2.5">
                     <input
                       type="checkbox"
@@ -144,11 +144,11 @@ export const AllPendingBySigner = ({ kindFilter, reloadKey, onOpenOne, onOpenBat
                     <ImageUp size={14} /> Firmar seleccionados ({chosen.length})
                   </button>
                 </div>
-                <ul className="divide-y divide-[rgba(0,65,106,0.06)]">
+                <ul className="divide-y divide-[rgba(15,23,42,0.06)]">
                   {group.pending.map((entry) => {
                     const key = keyOf(signerId, entry);
                     return (
-                      <li key={key} className={`flex items-center gap-3 px-4 py-2.5 ${selected.has(key) ? 'bg-[rgba(191,212,230,0.18)]' : ''}`}>
+                      <li key={key} className={`flex items-center gap-3 px-4 py-2.5 ${selected.has(key) ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]' : ''}`}>
                         <input
                           type="checkbox"
                           checked={selected.has(key)}

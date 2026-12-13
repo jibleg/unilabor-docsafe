@@ -56,7 +56,7 @@ export const ProvidersDashboardPage = () => {
         </div>
         <div className="flex items-center gap-2">
           {dashboard ? (
-            <span className="hidden items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.1)] bg-white/80 px-3 py-2 text-[11px] text-[var(--unilabor-neutral)] md:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.1)] bg-white/80 px-3 py-2 text-[11px] text-[var(--unilabor-neutral)] md:inline-flex">
               <Bell size={13} />
               Alertas a {dashboard.alert_recipients.providers + dashboard.alert_recipients.clients} destinatario(s) · actualizado {formatDate(dashboard.today)}
             </span>
@@ -64,7 +64,7 @@ export const ProvidersDashboardPage = () => {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
           >
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Actualizar
           </button>
@@ -72,7 +72,7 @@ export const ProvidersDashboardPage = () => {
       </div>
 
       {loading && !dashboard ? (
-        <div className="flex items-center justify-center rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 py-16 shadow-xl">
+        <div className="flex items-center justify-center rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 py-16 shadow-xl">
           <Loader2 size={22} className="animate-spin text-[var(--unilabor-neutral)]" />
         </div>
       ) : dashboard ? (
@@ -96,7 +96,7 @@ export const ProvidersDashboardPage = () => {
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: BUCKET_META[activeBucket].color }} />
                 {BUCKET_META[activeBucket].label} · {filteredItems.length}
               </span>
-              <button type="button" onClick={() => setActiveBucket(null)} className="inline-flex items-center gap-1 rounded-full border border-[rgba(0,65,106,0.14)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]">
+              <button type="button" onClick={() => setActiveBucket(null)} className="inline-flex items-center gap-1 rounded-full border border-[rgba(15,23,42,0.14)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]">
                 <X size={12} /> Quitar filtro
               </button>
             </div>

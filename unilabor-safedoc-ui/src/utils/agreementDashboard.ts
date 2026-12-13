@@ -21,7 +21,7 @@ export const BUCKET_META: Record<
 export const BUCKET_ORDER: AgreementBucket[] = ['expired', 'critical', 'warning', 'upcoming', 'ok', 'no_expiry'];
 
 export const PARTY_META: Record<AgreementPartyType, { label: string; plural: string; color: string; soft: string; text: string }> = {
-  provider: { label: 'Proveedor', plural: 'Proveedores', color: '#0069a6', soft: 'bg-[rgba(191,212,230,0.45)]', text: 'text-[var(--color-brand-700)]' },
+  provider: { label: 'Proveedor', plural: 'Proveedores', color: '#0069a6', soft: 'bg-[color-mix(in_srgb,var(--color-brand-200)_45%,transparent)]', text: 'text-[var(--color-brand-700)]' },
   client: { label: 'Cliente', plural: 'Clientes', color: '#8b5cf6', soft: 'bg-violet-50', text: 'text-violet-700' },
 };
 

@@ -267,7 +267,7 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
               const multi = range.marks.length > 1;
               const open = expanded.has(range.key);
               return (
-                <li key={range.key} className="rounded-lg px-2 py-1 hover:bg-[rgba(191,212,230,0.15)]">
+                <li key={range.key} className="rounded-lg px-2 py-1 hover:bg-[color-mix(in_srgb,var(--color-brand-200)_15%,transparent)]">
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-start gap-1">
                       {multi ? (

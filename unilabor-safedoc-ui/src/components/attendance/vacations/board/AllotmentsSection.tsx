@@ -93,7 +93,7 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, today, ca
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.semester_id} className="border-t border-[rgba(0,65,106,0.05)]">
+            <tr key={row.semester_id} className="border-t border-[rgba(15,23,42,0.05)]">
               <td className="py-1">{row.label}{!row.eligible ? ' · sin derecho aún' : ''}</td>
               <td>{row.annual_entitlement}</td>
               <td>
@@ -211,7 +211,7 @@ export const AllotmentsSection = ({ employeeId, allotments, transfers, today, ca
             <input id="transfer-days" type="number" step="0.5" min={0.5} className={inputClass} value={moveDays} onChange={(event) => setMoveDays(event.target.value)} />
           </div>
           {validDays ? (
-            <div className="rounded-lg bg-[rgba(248,251,253,0.95)] px-3 py-2 text-xs">
+            <div className="rounded-lg bg-[rgba(248,250,252,0.95)] px-3 py-2 text-xs">
               <p>Libre {shortLabel(from)}: {from.available_days} → <b className={fromAfter < 0 ? 'text-rose-700' : ''}>{fromAfter}</b>
                 {from.collective_days > 0 ? <span className="text-[var(--unilabor-neutral)]"> (ya sin los {from.collective_days} día(s) colectivo(s))</span> : null}
               </p>

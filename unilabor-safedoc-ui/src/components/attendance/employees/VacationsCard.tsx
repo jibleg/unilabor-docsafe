@@ -97,7 +97,7 @@ export const VacationsCard = ({ employeeId, canAuthorize, reloadKey }: Props) =>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-left text-sm">
-                <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+                <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
                   <tr>
                     <th className={thClass}>Año</th>
                     <th className={thClass}>Periodo</th>
@@ -108,7 +108,7 @@ export const VacationsCard = ({ employeeId, canAuthorize, reloadKey }: Props) =>
                     <th className={`${thClass} text-right`}>Saldo</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+                <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
                   {(data.periods ?? []).map((period) => (
                     <tr key={period.id} className={period.expired ? 'opacity-50' : ''}>
                       <td className="px-4 py-2">{period.seniority_year}</td>

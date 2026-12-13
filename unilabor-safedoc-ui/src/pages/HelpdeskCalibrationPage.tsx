@@ -492,7 +492,7 @@ export const HelpdeskCalibrationPage = () => {
           <button
             type="button"
             onClick={() => void loadData()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Recargar
@@ -501,7 +501,7 @@ export const HelpdeskCalibrationPage = () => {
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
             >
               <Plus size={16} />
               Nuevo plan
@@ -517,7 +517,7 @@ export const HelpdeskCalibrationPage = () => {
           { label: 'Próximos 30 días', value: summary.soon },
           { label: 'Órdenes en proceso', value: summary.inProgress },
         ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div key={item.label} className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <p className="text-2xl font-black text-[var(--color-brand-700)]">{item.value}</p>
             <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{item.label}</p>
           </div>
@@ -526,7 +526,7 @@ export const HelpdeskCalibrationPage = () => {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(360px,0.9fr)]">
         <div className="space-y-4">
-          <div className="space-y-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <div className="flex items-center gap-3">
               <Search size={18} className="text-[var(--color-brand-700)]" />
               <input
@@ -581,9 +581,9 @@ export const HelpdeskCalibrationPage = () => {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <table className="w-full text-left">
-              <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+              <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
                 <tr>
                   <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Plan</th>
                   <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Activo</th>
@@ -591,7 +591,7 @@ export const HelpdeskCalibrationPage = () => {
                   <th className="px-5 py-4 text-right text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+              <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
                 {loading ? (
                   <tr>
                     <td colSpan={4} className="p-10 text-center text-sm text-[var(--unilabor-neutral)]">
@@ -608,7 +608,7 @@ export const HelpdeskCalibrationPage = () => {
                   filteredPlans.map((plan) => {
                     const planState = getPlanState(plan);
                     return (
-                      <tr key={plan.id} className="transition-colors hover:bg-[rgba(191,212,230,0.22)]">
+                      <tr key={plan.id} className="transition-colors hover:bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)]">
                         <td className="px-5 py-4">
                           <p className="text-sm font-bold text-[var(--color-brand-700)]">{plan.plan_code}</p>
                           <p className="text-sm font-semibold text-[var(--unilabor-ink)]">{plan.title}</p>
@@ -627,7 +627,7 @@ export const HelpdeskCalibrationPage = () => {
                             <button
                               type="button"
                               onClick={() => setSelectedPlan(plan)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                             >
                               <Eye size={14} />
                               Ver
@@ -636,7 +636,7 @@ export const HelpdeskCalibrationPage = () => {
                               <button
                                 type="button"
                                 onClick={() => openEdit(plan)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                               >
                                 <Edit3 size={14} />
                                 Editar
@@ -653,11 +653,11 @@ export const HelpdeskCalibrationPage = () => {
           </div>
         </div>
 
-        <aside className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <aside className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           {selectedPlan ? (
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[rgba(191,212,230,0.32)] text-[var(--color-brand-700)]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--color-brand-200)_32%,transparent)] text-[var(--color-brand-700)]">
                   <CalendarClock size={22} />
                 </div>
                 <div>
@@ -665,7 +665,7 @@ export const HelpdeskCalibrationPage = () => {
                     {selectedPlan.plan_code}
                   </p>
                   <h2 className="mt-1 text-lg font-bold text-[var(--color-brand-700)]">{selectedPlan.title}</h2>
-                  <span className="mt-1 inline-flex items-center rounded-full border border-[rgba(0,65,106,0.12)] bg-[rgba(191,212,230,0.32)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-brand-700)]">
+                  <span className="mt-1 inline-flex items-center rounded-full border border-[rgba(15,23,42,0.12)] bg-[color-mix(in_srgb,var(--color-brand-200)_32%,transparent)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-brand-700)]">
                     {scheduleModeLabel(selectedPlan.schedule_mode)}
                   </span>
                 </div>
@@ -684,7 +684,7 @@ export const HelpdeskCalibrationPage = () => {
                   ['Certificado', selectedPlan.certificate_required ? 'Requerido' : 'No requerido'],
                   ['Evidencia', selectedPlan.evidence_required ? 'Requerida' : 'No requerida'],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2">
+                  <div key={label} className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">{label}</p>
                     <p className="mt-1 font-semibold text-[var(--color-brand-700)]">{value}</p>
                   </div>
@@ -695,7 +695,7 @@ export const HelpdeskCalibrationPage = () => {
                 <button
                   type="button"
                   onClick={() => setIsScheduleOpen(true)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                 >
                   <CalendarPlus size={16} />
                   Cargar cronograma
@@ -705,12 +705,12 @@ export const HelpdeskCalibrationPage = () => {
               <div className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Órdenes programadas</p>
                 {selectedPlan.orders.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] bg-[rgba(248,251,253,0.8)] p-4 text-sm text-[var(--unilabor-neutral)]">
+                  <div className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] bg-[rgba(248,250,252,0.8)] p-4 text-sm text-[var(--unilabor-neutral)]">
                     Sin órdenes programadas. Carga un cronograma o configura la frecuencia.
                   </div>
                 ) : (
                   selectedPlan.orders.map((order) => (
-                    <div key={order.id} className="space-y-2 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-sm">
+                    <div key={order.id} className="space-y-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-sm">
                       <div>
                         <p className="font-bold text-[var(--color-brand-700)]">{order.order_code}</p>
                         <p className="text-xs text-[var(--unilabor-neutral)]">
@@ -732,7 +732,7 @@ export const HelpdeskCalibrationPage = () => {
                               type="button"
                               onClick={() => void handleStartOrder(order)}
                               disabled={saving}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
                             >
                               <PlayCircle size={13} />
                               Iniciar
@@ -742,7 +742,7 @@ export const HelpdeskCalibrationPage = () => {
                             type="button"
                             onClick={() => openExecution(order)}
                             disabled={saving}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
                           >
                             <Send size={13} />
                             Cerrar
@@ -752,7 +752,7 @@ export const HelpdeskCalibrationPage = () => {
                               type="button"
                               onClick={() => openReschedule(order)}
                               disabled={saving}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
                             >
                               <CalendarClock size={13} />
                               Reprogramar
@@ -766,7 +766,7 @@ export const HelpdeskCalibrationPage = () => {
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.14)] bg-[rgba(248,251,253,0.8)] p-6 text-sm leading-6 text-[var(--unilabor-neutral)]">
+            <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.14)] bg-[rgba(248,250,252,0.8)] p-6 text-sm leading-6 text-[var(--unilabor-neutral)]">
               Selecciona un plan para ver su calendario, responsable técnico, norma de referencia y órdenes programadas.
             </div>
           )}
@@ -775,8 +775,8 @@ export const HelpdeskCalibrationPage = () => {
 
       {isFormOpen ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-            <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
+            <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
                 Calibración (ISO 15189)
               </p>
@@ -792,7 +792,7 @@ export const HelpdeskCalibrationPage = () => {
                   <input
                     value={form.title}
                     onChange={(event) => setField('title', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -813,7 +813,7 @@ export const HelpdeskCalibrationPage = () => {
                   <select
                     value={form.schedule_mode}
                     onChange={(event) => setField('schedule_mode', event.target.value as HelpdeskScheduleMode)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   >
                     <option value="FREQUENCY">Por frecuencia</option>
                     <option value="CALENDAR">Calendario provisto</option>
@@ -854,7 +854,7 @@ export const HelpdeskCalibrationPage = () => {
                   <input
                     value={form.provider_name}
                     onChange={(event) => setField('provider_name', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -864,7 +864,7 @@ export const HelpdeskCalibrationPage = () => {
                     value={form.standard_ref}
                     onChange={(event) => setField('standard_ref', event.target.value)}
                     placeholder="p. ej. ISO 17025, patrón trazable..."
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -873,7 +873,7 @@ export const HelpdeskCalibrationPage = () => {
                   <DateField
                     value={form.starts_on}
                     onChange={(value) => setField('starts_on', value)}
-                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -882,7 +882,7 @@ export const HelpdeskCalibrationPage = () => {
                   <DateField
                     value={form.next_due_on}
                     onChange={(value) => setField('next_due_on', value)}
-                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -893,7 +893,7 @@ export const HelpdeskCalibrationPage = () => {
                     min="0"
                     value={form.tolerance_before_days}
                     onChange={(event) => setField('tolerance_before_days', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -904,7 +904,7 @@ export const HelpdeskCalibrationPage = () => {
                     min="0"
                     value={form.tolerance_after_days}
                     onChange={(event) => setField('tolerance_after_days', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -914,33 +914,33 @@ export const HelpdeskCalibrationPage = () => {
                     rows={3}
                     value={form.description}
                     onChange={(event) => setField('description', event.target.value)}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
-                <label className="flex items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2.5">
+                <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5">
                   <input
                     type="checkbox"
                     checked={form.certificate_required}
                     onChange={(event) => setField('certificate_required', event.target.checked)}
-                    className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] text-[var(--color-brand-500)]"
+                    className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
                   />
                   <span className="text-sm font-semibold text-[var(--color-brand-700)]">Certificado requerido</span>
                 </label>
 
-                <label className="flex items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2.5">
+                <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5">
                   <input
                     type="checkbox"
                     checked={form.evidence_required}
                     onChange={(event) => setField('evidence_required', event.target.checked)}
-                    className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] text-[var(--color-brand-500)]"
+                    className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
                   />
                   <span className="text-sm font-semibold text-[var(--color-brand-700)]">Evidencia requerida</span>
                 </label>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+            <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
               <button
                 type="button"
                 onClick={() => {
@@ -948,7 +948,7 @@ export const HelpdeskCalibrationPage = () => {
                   resetForm();
                 }}
                 disabled={saving}
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -956,7 +956,7 @@ export const HelpdeskCalibrationPage = () => {
                 type="button"
                 onClick={() => void handleSave()}
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
               >
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <CalendarClock size={14} />}
                 Guardar plan
@@ -968,8 +968,8 @@ export const HelpdeskCalibrationPage = () => {
 
       {isExecutionOpen && selectedOrder ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-            <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
+            <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
                 {selectedOrder.order_code}
               </p>
@@ -987,7 +987,7 @@ export const HelpdeskCalibrationPage = () => {
                     type="datetime-local"
                     value={executionForm.completed_at}
                     onChange={(event) => setExecutionForm((current) => ({ ...current, completed_at: event.target.value }))}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -996,7 +996,7 @@ export const HelpdeskCalibrationPage = () => {
                   <select
                     value={executionForm.result}
                     onChange={(event) => setExecutionForm((current) => ({ ...current, result: event.target.value }))}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   >
                     <option value="APROBADA">Aprobada</option>
                     <option value="CONDICIONADA">Condicionada</option>
@@ -1009,7 +1009,7 @@ export const HelpdeskCalibrationPage = () => {
                   <input
                     value={executionForm.certificate_no}
                     onChange={(event) => setExecutionForm((current) => ({ ...current, certificate_no: event.target.value }))}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1018,7 +1018,7 @@ export const HelpdeskCalibrationPage = () => {
                   <DateField
                     value={executionForm.calibration_due_on}
                     onChange={(value) => setExecutionForm((current) => ({ ...current, calibration_due_on: value }))}
-                    inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                   <span className="mt-1 block text-[11px] text-[var(--unilabor-neutral)]">
                     Si se captura, define la próxima orden en modo por frecuencia.
@@ -1030,7 +1030,7 @@ export const HelpdeskCalibrationPage = () => {
                   <input
                     value={executionForm.provider_name}
                     onChange={(event) => setExecutionForm((current) => ({ ...current, provider_name: event.target.value }))}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1040,7 +1040,7 @@ export const HelpdeskCalibrationPage = () => {
                     value={executionForm.evidence_notes}
                     onChange={(event) => setExecutionForm((current) => ({ ...current, evidence_notes: event.target.value }))}
                     placeholder="Folio, ruta o referencia documental"
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
 
@@ -1050,18 +1050,18 @@ export const HelpdeskCalibrationPage = () => {
                     rows={3}
                     value={executionForm.findings}
                     onChange={(event) => setExecutionForm((current) => ({ ...current, findings: event.target.value }))}
-                    className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                    className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   />
                 </label>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+            <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
               <button
                 type="button"
                 onClick={() => setIsExecutionOpen(false)}
                 disabled={saving}
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -1069,7 +1069,7 @@ export const HelpdeskCalibrationPage = () => {
                 type="button"
                 onClick={() => void handleCloseOrder()}
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
               >
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                 Cerrar orden
@@ -1081,8 +1081,8 @@ export const HelpdeskCalibrationPage = () => {
 
       {isRescheduleOpen && selectedOrder ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-xl rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-            <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+          <div className="w-full max-w-xl rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
+            <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
                 {selectedOrder.order_code}
               </p>
@@ -1094,7 +1094,7 @@ export const HelpdeskCalibrationPage = () => {
                 <DateField
                   value={rescheduleForm.scheduled_for}
                   onChange={(value) => setRescheduleForm((current) => ({ ...current, scheduled_for: value }))}
-                  inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                 />
               </label>
               <label className="block">
@@ -1103,16 +1103,16 @@ export const HelpdeskCalibrationPage = () => {
                   rows={3}
                   value={rescheduleForm.reschedule_reason}
                   onChange={(event) => setRescheduleForm((current) => ({ ...current, reschedule_reason: event.target.value }))}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                 />
               </label>
             </div>
-            <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+            <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
               <button
                 type="button"
                 onClick={() => setIsRescheduleOpen(false)}
                 disabled={saving}
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -1120,7 +1120,7 @@ export const HelpdeskCalibrationPage = () => {
                 type="button"
                 onClick={() => void handleRescheduleOrder()}
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
               >
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <CalendarClock size={14} />}
                 Reprogramar

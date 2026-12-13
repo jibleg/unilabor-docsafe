@@ -63,7 +63,7 @@ export const PrivilegesQuotasPanel = ({ positions, canManage, onChanged }: Panel
         ) : null}
         <ul className="space-y-1 text-xs">
           {privileges.map((row) => (
-            <li key={row.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 hover:bg-[rgba(191,212,230,0.15)]">
+            <li key={row.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 hover:bg-[color-mix(in_srgb,var(--color-brand-200)_15%,transparent)]">
               <span>
                 <b>{row.employee_name}</b> · {row.reason}
                 <span className="block text-[10px] text-[var(--unilabor-neutral)]">

@@ -77,8 +77,8 @@ export const EmployeePositionsPanel = ({ employeeId, readOnly = false }: Employe
     .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
   return (
-    <div className="rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/92 shadow-xl shadow-[rgba(0,65,106,0.08)]">
-      <div className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)] px-5 py-4">
+    <div className="rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/92 shadow-xl shadow-[rgba(15,23,42,0.08)]">
+      <div className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)] px-5 py-4">
         <p className="text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Inducción por puesto</p>
         <h3 className="mt-1 flex items-center gap-2 text-lg font-bold text-[var(--color-brand-700)]">
           <Briefcase size={18} />
@@ -90,7 +90,7 @@ export const EmployeePositionsPanel = ({ employeeId, readOnly = false }: Employe
         {loading ? (
           <p className="text-sm text-[var(--unilabor-neutral)]">Cargando...</p>
         ) : assigned.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+          <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
             Sin puestos asignados. Un colaborador puede tener más de un puesto activo a la vez.
           </p>
         ) : (
@@ -98,7 +98,7 @@ export const EmployeePositionsPanel = ({ employeeId, readOnly = false }: Employe
             {assigned.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-sm"
               >
                 <div>
                   <p className="font-bold text-[var(--color-brand-700)]">{item.position_name}</p>
@@ -138,7 +138,7 @@ export const EmployeePositionsPanel = ({ employeeId, readOnly = false }: Employe
             type="button"
             onClick={() => void handleAssign()}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
           </button>

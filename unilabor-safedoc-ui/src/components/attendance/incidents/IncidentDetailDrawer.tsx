@@ -102,7 +102,7 @@ export const IncidentDetailDrawer = ({ incidentId, canEdit, onClose, onChanged }
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-[rgba(11,34,53,0.28)] backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Detalle de incidencia">
       <div className="flex h-full w-full max-w-lg flex-col overflow-y-auto bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">Incidencia #{incidentId}</h2>
           <button type="button" className={iconButtonClass} aria-label="Cerrar detalle" onClick={onClose}><X size={16} /></button>
         </div>
@@ -157,7 +157,7 @@ export const IncidentDetailDrawer = ({ incidentId, canEdit, onClose, onChanged }
                 ) : (
                   <ul className="space-y-2">
                     {attachments.map((attachment) => (
-                      <li key={attachment.id} className="flex items-center justify-between gap-2 rounded-xl border border-[rgba(0,65,106,0.1)] px-3 py-2">
+                      <li key={attachment.id} className="flex items-center justify-between gap-2 rounded-xl border border-[rgba(15,23,42,0.1)] px-3 py-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-[var(--unilabor-ink)]">{attachment.original_file_name}</p>
                           <p className="text-xs text-[var(--unilabor-neutral)]">
@@ -181,7 +181,7 @@ export const IncidentDetailDrawer = ({ incidentId, canEdit, onClose, onChanged }
                 )}
               </section>
 
-              <section className="flex gap-2 rounded-xl bg-[rgba(239,245,250,0.7)] p-3 text-xs text-[var(--unilabor-ink)]">
+              <section className="flex gap-2 rounded-xl bg-[rgba(241,245,249,0.7)] p-3 text-xs text-[var(--unilabor-ink)]">
                 <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <ul className="list-disc space-y-1 pl-4">
                   <li>Los comprobantes se dan de baja de forma lógica: nunca se borra el archivo.</li>

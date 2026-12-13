@@ -119,7 +119,7 @@ export const CompetencyEmployeeDrawer = ({ employee, onClose }: CompetencyEmploy
                 className={`inline-flex items-center gap-1.5 rounded-t-xl px-4 py-2 text-xs font-bold transition ${tab === key ? 'bg-[rgba(246,249,252,1)] text-[var(--color-brand-700)]' : 'text-white/80 hover:bg-white/10'}`}
               >
                 <Icon size={13} /> {label}
-                <span className={`rounded-full px-1.5 text-[10px] ${tab === key ? 'bg-[rgba(191,212,230,0.6)]' : 'bg-white/20'}`}>{count}</span>
+                <span className={`rounded-full px-1.5 text-[10px] ${tab === key ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_60%,transparent)]' : 'bg-white/20'}`}>{count}</span>
               </button>
             ))}
           </nav>
@@ -132,7 +132,7 @@ export const CompetencyEmployeeDrawer = ({ employee, onClose }: CompetencyEmploy
             </div>
           ) : tab === 'trace' ? (
             detail.evaluations.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.16)] bg-white py-14 text-center">
+              <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.16)] bg-white py-14 text-center">
                 <p className="text-sm font-bold text-[var(--color-brand-700)]">Sin evaluaciones de competencia</p>
                 <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">Crea el REH-REG-003 desde “Evaluación de competencia”.</p>
               </div>
@@ -150,13 +150,13 @@ export const CompetencyEmployeeDrawer = ({ employee, onClose }: CompetencyEmploy
               </div>
             )
           ) : detail.documents.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.16)] bg-white py-14 text-center text-xs text-[var(--unilabor-neutral)]">
+            <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.16)] bg-white py-14 text-center text-xs text-[var(--unilabor-neutral)]">
               Aún no hay documentos de competencia archivados en el expediente.
             </div>
           ) : (
             <div className="space-y-4">
               {[...new Set(detail.documents.map((document) => document.evaluation_id))].map((evaluationId) => (
-                <section key={evaluationId} className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white p-4">
+                <section key={evaluationId} className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white p-4">
                   <h3 className="mb-2 text-xs font-black text-[var(--color-brand-700)]">REH-REG-003 #{evaluationId}</h3>
                   <ul className="space-y-1.5">
                     {detail.documents
@@ -177,12 +177,12 @@ export const CompetencyEmployeeDrawer = ({ employee, onClose }: CompetencyEmploy
 
       {viewer ? (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[rgba(11,34,53,0.4)] p-4" onClick={(event) => event.stopPropagation()}>
-          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/95 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
               <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
                 <Eye size={16} /> {viewer.title}
               </div>
-              <button type="button" onClick={closeViewer} className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]">
+              <button type="button" onClick={closeViewer} className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]">
                 Cerrar
               </button>
             </div>

@@ -32,7 +32,7 @@ const Field = ({ icon: Icon, label, children }: { icon: typeof Search; label: st
 );
 
 const selectClass =
-  'h-10 w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[rgba(0,105,166,0.15)]';
+  'h-10 w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-500)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-500)_15%,transparent)]';
 
 const isDefault = (filters: CompetencyFilters): boolean =>
   JSON.stringify({ ...filters, standings: [...filters.standings].sort() }) ===
@@ -51,11 +51,11 @@ export const CompetencyFiltersBar = ({
 }: CompetencyFiltersBarProps) => {
   const set = <K extends keyof CompetencyFilters>(key: K, value: CompetencyFilters[K]) => onChange({ ...filters, [key]: value });
   return (
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4 shadow-lg shadow-[rgba(0,65,106,0.06)]">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4 shadow-lg shadow-[rgba(15,23,42,0.06)]">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
           <Filter size={16} /> Filtros
-          <span className="rounded-full bg-[rgba(191,212,230,0.5)] px-2 py-0.5 text-[11px] font-bold tabular-nums">
+          <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_50%,transparent)] px-2 py-0.5 text-[11px] font-bold tabular-nums">
             {resultCount} de {totalCount} colaboradores
           </span>
         </h2>
@@ -63,7 +63,7 @@ export const CompetencyFiltersBar = ({
           <button
             type="button"
             onClick={() => onChange(EMPTY_FILTERS)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(0,65,106,0.14)] bg-white px-3 py-1 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(15,23,42,0.14)] bg-white px-3 py-1 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
           >
             <RotateCcw size={12} /> Limpiar filtros
           </button>

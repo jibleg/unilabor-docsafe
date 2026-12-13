@@ -144,7 +144,7 @@ export const FacePhotoCropper = ({ initialFile, employeeId, onSaved, onCancel }:
           <button
             type="button"
             onClick={() => setCameraOpen(true)}
-            className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[rgba(0,65,106,0.2)] bg-[rgba(248,251,253,0.9)] px-4 py-8 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.25)]"
+            className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[rgba(15,23,42,0.2)] bg-[rgba(248,250,252,0.9)] px-4 py-8 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]"
           >
             <Camera size={28} aria-hidden="true" /> Tomar foto con la cámara
             <span className="text-center text-xs font-normal text-[var(--unilabor-neutral)]">PC o celular · de frente y con buena luz</span>
@@ -152,7 +152,7 @@ export const FacePhotoCropper = ({ initialFile, employeeId, onSaved, onCancel }:
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[rgba(0,65,106,0.2)] bg-[rgba(248,251,253,0.9)] px-4 py-8 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.25)]"
+            className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[rgba(15,23,42,0.2)] bg-[rgba(248,250,252,0.9)] px-4 py-8 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]"
           >
             <ImagePlus size={28} aria-hidden="true" /> Elegir archivo de imagen
             <span className="text-center text-xs font-normal text-[var(--unilabor-neutral)]">JPG, PNG o WebP</span>

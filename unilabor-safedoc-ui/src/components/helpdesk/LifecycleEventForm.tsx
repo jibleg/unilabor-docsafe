@@ -12,7 +12,7 @@ interface LifecycleEventFormProps {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
 const labelClass = 'mb-1 block text-xs font-semibold text-[var(--unilabor-neutral)]';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);

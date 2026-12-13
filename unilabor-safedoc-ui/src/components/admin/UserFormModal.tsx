@@ -30,13 +30,13 @@ interface UserFormModalProps {
 }
 
 const inputClassName =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)] disabled:cursor-not-allowed disabled:opacity-70';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)] disabled:cursor-not-allowed disabled:opacity-70';
 
 const labelClassName =
   'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 
 const optionClassName =
-  'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[rgba(0,65,106,0.08)] bg-white/90 px-3 py-2 text-xs text-[var(--unilabor-ink)] transition hover:border-[rgba(124,173,211,0.35)] hover:bg-[rgba(191,212,230,0.2)]';
+  'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[rgba(15,23,42,0.08)] bg-white/90 px-3 py-2 text-xs text-[var(--unilabor-ink)] transition hover:border-[color-mix(in_srgb,var(--color-brand-300)_35%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]';
 
 export const UserFormModal = ({
   title,
@@ -79,13 +79,13 @@ export const UserFormModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+      <div className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">{title}</h2>
         </div>
 
         <div className="px-4 pt-3">
-          <div className="flex gap-1 rounded-xl bg-[rgba(239,245,250,0.95)] p-1">
+          <div className="flex gap-1 rounded-xl bg-[rgba(241,245,249,0.95)] p-1">
             <button
               type="button"
               onClick={() => setActiveTab('info')}
@@ -151,7 +151,7 @@ export const UserFormModal = ({
                 </select>
               </div>
 
-              <div className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.95)] p-3">
+              <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.95)] p-3">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                   Acceso a módulos
                 </p>
@@ -163,13 +163,13 @@ export const UserFormModal = ({
               </div>
 
               {showCredentialsNote && (
-                <div className="rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.28)] px-3 py-2 text-xs text-[var(--color-brand-700)]">
+                <div className="rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] px-3 py-2 text-xs text-[var(--color-brand-700)]">
                   Al crear el usuario, el sistema envía por correo una contraseña temporal y se fuerza el cambio en el primer inicio de sesión.
                 </div>
               )}
             </>
           ) : (
-            <div className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.95)] p-3">
+            <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.95)] p-3">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                 Categorías asignadas
               </p>
@@ -201,7 +201,7 @@ export const UserFormModal = ({
                               type="checkbox"
                               checked={selected}
                               onChange={() => onToggleCategory(category.id)}
-                              className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] bg-white text-[var(--color-brand-500)]"
+                              className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] bg-white text-[var(--color-brand-500)]"
                             />
                             <span className={selected ? 'font-semibold text-[var(--color-brand-700)]' : ''}>
                               {category.name}
@@ -217,12 +217,12 @@ export const UserFormModal = ({
           )}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-4 py-3">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-4 py-3">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -230,7 +230,7 @@ export const UserFormModal = ({
             type="button"
             onClick={onSubmit}
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? (
               <>

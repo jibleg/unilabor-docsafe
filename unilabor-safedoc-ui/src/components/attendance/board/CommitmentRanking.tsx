@@ -31,7 +31,7 @@ export const CommitmentRanking = ({ board, onSelect }: { board: CommitmentBoard;
       <EmptyNote>No hay colaboradores con control de asistencia habilitado para estos filtros.</EmptyNote>
     ) : (
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-[rgba(0,65,106,0.08)]">
+        <table className="min-w-full divide-y divide-[rgba(15,23,42,0.08)]">
           <thead>
             <tr>
               <th className={thClass}>Lugar</th>
@@ -46,7 +46,7 @@ export const CommitmentRanking = ({ board, onSelect }: { board: CommitmentBoard;
               <th className={`${thClass} text-right`}>Horas</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[rgba(0,65,106,0.06)]">
+          <tbody className="divide-y divide-[rgba(15,23,42,0.06)]">
             {board.people.map((person) => {
               const s = person.summary;
               const color = levelColor(person.level);
@@ -54,7 +54,7 @@ export const CommitmentRanking = ({ board, onSelect }: { board: CommitmentBoard;
                 <tr key={person.employee_id} tabIndex={0} aria-label={`Ver detalle de ${person.full_name}`}
                   onClick={() => onSelect(person)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(person); } }}
-                  className="cursor-pointer transition hover:bg-[rgba(191,212,230,0.2)] focus:bg-[rgba(191,212,230,0.2)] focus:outline-none">
+                  className="cursor-pointer transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)] focus:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)] focus:outline-none">
                   <td className={tdClass}><Place place={person.place} /></td>
                   <td className={tdClass}>
                     <span className="block font-semibold text-[var(--color-brand-700)]">{person.full_name}</span>

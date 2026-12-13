@@ -203,7 +203,7 @@ export const RhSignatureInboxPage = () => {
       {canSignOnBehalf ? (
         <section className={`${cardClass} space-y-2`}>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(0,65,106,0.14)] bg-white">
+            <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(15,23,42,0.14)] bg-white">
               {(
                 [
                   ['inbox', 'Por firmante'],
@@ -217,7 +217,7 @@ export const RhSignatureInboxPage = () => {
                     setScope(key);
                     setDrawer(null);
                   }}
-                  className={`px-3 py-1.5 text-xs font-semibold ${scope === key ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]'}`}
+                  className={`px-3 py-1.5 text-xs font-semibold ${scope === key ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'}`}
                 >
                   {label}
                 </button>
@@ -285,7 +285,7 @@ export const RhSignatureInboxPage = () => {
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className={`inline-flex overflow-hidden rounded-xl border border-[rgba(0,65,106,0.14)] bg-white ${showAll ? 'invisible' : ''}`} aria-hidden={showAll}>
+        <div className={`inline-flex overflow-hidden rounded-xl border border-[rgba(15,23,42,0.14)] bg-white ${showAll ? 'invisible' : ''}`} aria-hidden={showAll}>
           {(
             [
               ['pending', 'Pendientes'],
@@ -296,7 +296,7 @@ export const RhSignatureInboxPage = () => {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`px-4 py-2 text-sm font-semibold ${tab === key ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]'}`}
+              className={`px-4 py-2 text-sm font-semibold ${tab === key ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'}`}
             >
               {label} ({inbox[key].length})
             </button>
@@ -311,7 +311,7 @@ export const RhSignatureInboxPage = () => {
               className={`rounded-full border px-3 py-1 text-xs font-semibold ${
                 kindFilter === kind
                   ? 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white'
-                  : 'border-[rgba(0,65,106,0.14)] bg-white text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]'
+                  : 'border-[rgba(15,23,42,0.14)] bg-white text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'
               }`}
             >
               {label}
@@ -331,7 +331,7 @@ export const RhSignatureInboxPage = () => {
       ) : null}
 
       {!showAll && tab === 'pending' && rows.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white px-4 py-2">
           <label className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--unilabor-ink)]">
             <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} className="h-4 w-4 accent-[var(--color-brand-700)]" />
             Seleccionar {kindFilter === 'ALL' ? 'todos' : 'los visibles'}
@@ -354,7 +354,7 @@ export const RhSignatureInboxPage = () => {
             <Loader2 size={14} className="animate-spin" /> Cargando…
           </p>
         ) : rows.length === 0 ? (
-          <p className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-8 text-center text-sm text-[var(--unilabor-neutral)]">
+          <p className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-8 text-center text-sm text-[var(--unilabor-neutral)]">
             <Inbox size={22} />
             {onBehalfOf
               ? tab === 'pending'
@@ -372,7 +372,7 @@ export const RhSignatureInboxPage = () => {
                 <div
                   key={key}
                   className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 ${
-                    selected.has(key) ? 'border-[var(--color-brand-300)] bg-[rgba(191,212,230,0.18)]' : 'border-[rgba(0,65,106,0.1)]'
+                    selected.has(key) ? 'border-[var(--color-brand-300)] bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]' : 'border-[rgba(15,23,42,0.1)]'
                   }`}
                 >
                   {tab === 'pending' ? (

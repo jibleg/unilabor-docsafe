@@ -62,7 +62,7 @@ export const RhNotificationsPage = () => {
   }, [load]);
 
   const selectClass =
-    'rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm outline-none';
+    'rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm outline-none';
 
   return (
     <div className="space-y-6">
@@ -105,7 +105,7 @@ export const RhNotificationsPage = () => {
               setFrom(todayIso());
               setTo(todayIso());
             }}
-            className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             Hoy
           </button>
@@ -128,13 +128,13 @@ export const RhNotificationsPage = () => {
           <Loader2 className="mr-2 animate-spin" size={18} /> Cargando bandeja...
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.18)] bg-[rgba(248,251,253,0.7)] py-16 text-center text-sm text-[var(--unilabor-neutral)]">
+        <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.18)] bg-[rgba(248,250,252,0.7)] py-16 text-center text-sm text-[var(--unilabor-neutral)]">
           No hay envíos registrados.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90">
+        <div className="overflow-x-auto rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[rgba(248,251,253,0.9)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
+            <thead className="bg-[rgba(248,250,252,0.9)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
               <tr>
                 <th className="px-4 py-3">Fecha</th>
                 <th className="px-4 py-3">Canal</th>
@@ -149,7 +149,7 @@ export const RhNotificationsPage = () => {
                 <tr
                   key={entry.id}
                   onClick={() => setDetail(entry)}
-                  className="cursor-pointer border-t border-[rgba(0,65,106,0.06)] hover:bg-[rgba(191,212,230,0.18)]"
+                  className="cursor-pointer border-t border-[rgba(15,23,42,0.06)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]"
                 >
                   <td className="whitespace-nowrap px-4 py-2.5 text-xs text-[var(--unilabor-neutral)]">
                     {new Date(entry.sent_at).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}
@@ -186,13 +186,13 @@ export const RhNotificationsPage = () => {
 
       {detail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+          <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
               <h2 className="text-base font-bold text-[var(--color-brand-700)]">Detalle del envío</h2>
               <button
                 type="button"
                 onClick={() => setDetail(null)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                 aria-label="Cerrar"
               >
                 <X size={16} />
@@ -208,7 +208,7 @@ export const RhNotificationsPage = () => {
               {detail.body && (
                 <div>
                   <p className="font-semibold">Contenido:</p>
-                  <pre className="mt-1 whitespace-pre-wrap rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.7)] p-3 text-xs text-[var(--unilabor-ink)]">{detail.body}</pre>
+                  <pre className="mt-1 whitespace-pre-wrap rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.7)] p-3 text-xs text-[var(--unilabor-ink)]">{detail.body}</pre>
                 </div>
               )}
               {detail.error && <p className="text-red-600"><span className="font-semibold">Error:</span> {detail.error}</p>}

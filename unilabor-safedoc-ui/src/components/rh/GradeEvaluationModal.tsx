@@ -93,8 +93,8 @@ export const GradeEvaluationModal = ({ assignmentId, onClose, onGraded }: GradeE
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
               Calificar evaluación
@@ -111,7 +111,7 @@ export const GradeEvaluationModal = ({ assignmentId, onClose, onGraded }: GradeE
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             aria-label="Cerrar"
           >
             <X size={18} />
@@ -126,11 +126,11 @@ export const GradeEvaluationModal = ({ assignmentId, onClose, onGraded }: GradeE
           <>
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
               {detail.open_answers.map((answer, index) => (
-                <div key={answer.question_id} className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.6)] p-4">
+                <div key={answer.question_id} className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.6)] p-4">
                   <p className="text-sm font-semibold text-[var(--unilabor-ink)]">
                     {index + 1}. {answer.text}
                   </p>
-                  <div className="mt-2 rounded-lg border border-[rgba(0,65,106,0.08)] bg-white/80 px-3 py-2 text-sm text-[var(--unilabor-ink)]">
+                  <div className="mt-2 rounded-lg border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2 text-sm text-[var(--unilabor-ink)]">
                     {answer.text_answer || <span className="italic text-[var(--unilabor-neutral)]">Sin respuesta</span>}
                   </div>
                   <div className="mt-3 flex items-center gap-2">
@@ -141,7 +141,7 @@ export const GradeEvaluationModal = ({ assignmentId, onClose, onGraded }: GradeE
                       max={answer.points}
                       value={points[answer.question_id] ?? 0}
                       onChange={(event) => setQuestionPoints(answer.question_id, Number(event.target.value), answer.points)}
-                      className="w-20 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-2 py-1.5 text-sm outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                      className="w-20 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-2 py-1.5 text-sm outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                     />
                     <span className="text-xs text-[var(--unilabor-neutral)]">de {answer.points}</span>
                   </div>
@@ -149,8 +149,8 @@ export const GradeEvaluationModal = ({ assignmentId, onClose, onGraded }: GradeE
               ))}
             </div>
 
-            <div className="border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
-              <div className="mb-3 flex items-center justify-between rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.8)] px-4 py-2 text-sm">
+            <div className="border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
+              <div className="mb-3 flex items-center justify-between rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.8)] px-4 py-2 text-sm">
                 <span className="text-[var(--unilabor-neutral)]">
                   Objetivas {detail.assignment.objective_score} + abiertas = {projected.score}/{detail.assignment.max_score}
                 </span>
@@ -166,7 +166,7 @@ export const GradeEvaluationModal = ({ assignmentId, onClose, onGraded }: GradeE
                   type="button"
                   onClick={onClose}
                   disabled={saving}
-                  className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                  className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
                 >
                   Cancelar
                 </button>
@@ -174,7 +174,7 @@ export const GradeEvaluationModal = ({ assignmentId, onClose, onGraded }: GradeE
                   type="button"
                   onClick={() => void handleSave()}
                   disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
                 >
                   {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                   Calificar y cerrar

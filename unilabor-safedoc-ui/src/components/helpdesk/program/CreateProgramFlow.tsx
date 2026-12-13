@@ -93,7 +93,7 @@ export const CreateProgramFlow = ({ suppliers, employees, onClose, onCreated }: 
     : '';
 
   const assetPicker = (
-    <section className="mb-4 rounded-2xl border border-[rgba(0,105,166,0.18)] bg-[rgba(191,212,230,0.16)] p-3">
+    <section className="mb-4 rounded-2xl border border-[color-mix(in_srgb,var(--color-brand-500)_18%,transparent)] bg-[color-mix(in_srgb,var(--color-brand-200)_16%,transparent)] p-3">
       <p className="mb-1 text-xs font-semibold text-[var(--unilabor-ink)]">Activo</p>
       <SearchableSelect
         value={assetId}
@@ -114,7 +114,7 @@ export const CreateProgramFlow = ({ suppliers, employees, onClose, onCreated }: 
         <p className="mt-2 text-xs text-[var(--unilabor-neutral)]">Elige el activo para habilitar el formulario.</p>
       )}
       {hasProgram && overview ? (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[rgba(0,105,166,0.18)] bg-white px-3 py-2 text-xs text-[var(--color-brand-700)]">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[color-mix(in_srgb,var(--color-brand-500)_18%,transparent)] bg-white px-3 py-2 text-xs text-[var(--color-brand-700)]">
           <span className="flex min-w-0 flex-1 items-start gap-2">
             <Info size={14} className="mt-0.5 shrink-0" />
             <span>

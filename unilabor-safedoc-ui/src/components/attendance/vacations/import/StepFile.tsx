@@ -38,7 +38,7 @@ export const StepFile = ({ year, years, onYear, fileName, loading, problem, hist
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Año</span>
-          <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(0,65,106,0.12)]">
+          <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(15,23,42,0.12)]">
             {years.map((item) => (
               <button
                 key={item}
@@ -101,7 +101,7 @@ export const StepFile = ({ year, years, onYear, fileName, loading, problem, hist
         </p>
       </div>
 
-      <aside className="rounded-2xl bg-[rgba(248,251,253,0.95)] p-4">
+      <aside className="rounded-2xl bg-[rgba(248,250,252,0.95)] p-4">
         <h3 className="mb-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase text-[var(--unilabor-neutral)]">
           <History size={13} aria-hidden="true" /> Importaciones {year}
         </h3>

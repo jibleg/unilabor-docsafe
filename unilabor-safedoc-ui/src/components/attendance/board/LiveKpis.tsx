@@ -49,7 +49,7 @@ export const LiveKpis = ({ board, branchId }: { board: LiveBoard; branchId: stri
           <p className="text-sm font-semibold text-[var(--color-brand-700)]">
             {kpis.present} de {kpis.expected} esperados
           </p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[rgba(0,65,106,0.1)]" aria-hidden="true">
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[rgba(15,23,42,0.1)]" aria-hidden="true">
             <div className="h-full rounded-full bg-[var(--color-brand-500)]" style={{ width: `${pct}%`, transition: 'width 0.5s ease' }} />
           </div>
           <p className="mt-2 text-xs text-[var(--unilabor-neutral)]">

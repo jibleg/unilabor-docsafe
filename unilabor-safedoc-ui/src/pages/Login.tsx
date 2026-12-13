@@ -20,7 +20,7 @@ const inputClass = (hasError: boolean, withRightIcon: boolean) =>
   `peer w-full rounded-2xl border py-3.5 pl-11 ${withRightIcon ? 'pr-11' : 'pr-4'} text-sm text-[var(--unilabor-ink)] outline-none transition duration-200 ${
     hasError
       ? 'border-rose-300 bg-rose-50 placeholder:text-rose-300 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/15'
-      : 'border-[rgba(0,65,106,0.12)] bg-white/80 placeholder:text-slate-400 hover:border-[rgba(0,65,106,0.22)] focus:border-[#8b5cf6] focus:bg-white focus:ring-4 focus:ring-[rgba(139,92,246,0.15)]'
+      : 'border-[rgba(15,23,42,0.12)] bg-white/80 placeholder:text-slate-400 hover:border-[rgba(15,23,42,0.22)] focus:border-[#8b5cf6] focus:bg-white focus:ring-4 focus:ring-[rgba(139,92,246,0.15)]'
   }`;
 
 export const LoginPage = () => {
@@ -123,7 +123,7 @@ export const LoginPage = () => {
           className="w-full max-w-md"
         >
           <div className="mb-6 flex items-center gap-3 lg:hidden">
-            <img src={unilaborIcon} alt="UNILABOR" className="h-11 w-11 rounded-2xl bg-white p-1.5 shadow-lg shadow-[rgba(0,65,106,0.12)]" />
+            <img src={unilaborIcon} alt="UNILABOR" className="h-11 w-11 rounded-2xl bg-white p-1.5 shadow-lg shadow-[rgba(15,23,42,0.12)]" />
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.3em] text-[var(--color-brand-500)]">SafeDoc · UNILABOR</p>
               <p className="text-sm font-semibold text-[var(--color-brand-700)]">Sistema electrónico documental</p>
@@ -131,7 +131,7 @@ export const LoginPage = () => {
           </div>
 
           {/* Borde animado con los colores de los modulos */}
-          <div className="relative overflow-hidden rounded-[1.75rem] p-[1.5px] shadow-[0_30px_80px_-30px_rgba(0,65,106,0.45)]">
+          <div className="relative overflow-hidden rounded-[1.75rem] p-[1.5px] shadow-[0_30px_80px_-30px_rgba(15,23,42,0.45)]">
             <motion.div
               className="absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2"
               style={{ background: BORDER_GRADIENT }}
@@ -157,7 +157,7 @@ export const LoginPage = () => {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="rounded-2xl border border-[rgba(124,173,211,0.3)] bg-[rgba(191,212,230,0.25)] px-4 py-3 text-sm text-[var(--color-brand-700)]"
+                      className="rounded-2xl border border-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)] px-4 py-3 text-sm text-[var(--color-brand-700)]"
                     >
                       {infoMessage}
                     </motion.div>

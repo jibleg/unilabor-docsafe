@@ -28,7 +28,7 @@ export const SupervisionSectionsEditor = ({ sections, values, readOnly, onChange
       const ids = section.items.map((item) => item.item_id);
       const answered = ids.filter((id) => values[id]?.result).length;
       return (
-        <section key={section.section_code} className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white">
+        <section key={section.section_code} className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white">
           <header className="flex flex-wrap items-center justify-between gap-2 bg-[var(--color-brand-700)] px-4 py-2 text-white">
             <p className="text-xs font-bold uppercase tracking-wide">{section.section_title}</p>
             <div className="flex items-center gap-2 text-[11px]">
@@ -57,7 +57,7 @@ export const SupervisionSectionsEditor = ({ sections, values, readOnly, onChange
               ) : null}
             </div>
           </header>
-          <ul className="divide-y divide-[rgba(0,65,106,0.08)]">
+          <ul className="divide-y divide-[rgba(15,23,42,0.08)]">
             {section.items.map((item) => {
               const value = values[item.item_id] ?? { result: item.result, observations: item.observations ?? '' };
               const [lead, ...rest] = item.item_text.split(': ');
@@ -79,7 +79,7 @@ export const SupervisionSectionsEditor = ({ sections, values, readOnly, onChange
                       </span>
                     ) : null}
                   </p>
-                  <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(0,65,106,0.14)]" role="radiogroup" aria-label={`Resultado del aspecto ${item.item_no}`}>
+                  <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(15,23,42,0.14)]" role="radiogroup" aria-label={`Resultado del aspecto ${item.item_no}`}>
                     {RESULTS.map((option) => {
                       const active = value.result === option;
                       return (
@@ -92,7 +92,7 @@ export const SupervisionSectionsEditor = ({ sections, values, readOnly, onChange
                           title={RESULT_UI[option].title}
                           onClick={() => onChange(item.item_id, { result: active ? null : option })}
                           className={`min-w-[44px] px-3 py-1.5 text-xs font-bold transition disabled:cursor-default ${
-                            active ? RESULT_UI[option].active : 'bg-white text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]'
+                            active ? RESULT_UI[option].active : 'bg-white text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'
                           }`}
                         >
                           {RESULT_UI[option].label}
@@ -107,7 +107,7 @@ export const SupervisionSectionsEditor = ({ sections, values, readOnly, onChange
                       value={value.observations}
                       onChange={(e) => onChange(item.item_id, { observations: e.target.value })}
                       placeholder={value.result === 'NO' ? 'Observación / acción correctiva (recomendado)' : 'Observación (opcional)'}
-                      className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-1.5 text-xs text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
+                      className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-1.5 text-xs text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]"
                     />
                   )}
                 </li>

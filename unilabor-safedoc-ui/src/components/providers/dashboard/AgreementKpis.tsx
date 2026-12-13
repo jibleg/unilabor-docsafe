@@ -47,9 +47,9 @@ const Tile = ({
   delay: number;
 }) => {
   const shown = useCountUp(value);
-  const className = `group relative flex items-center gap-3 overflow-hidden rounded-2xl border bg-white/90 px-4 py-3 text-left shadow-sm shadow-[rgba(0,65,106,0.05)] transition-all duration-300 ${
-    active ? 'border-[var(--color-brand-500)] ring-2 ring-[rgba(0,105,166,0.18)]' : 'border-[rgba(0,65,106,0.1)]'
-  } ${onClick ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[rgba(0,65,106,0.12)]' : ''}`;
+  const className = `group relative flex items-center gap-3 overflow-hidden rounded-2xl border bg-white/90 px-4 py-3 text-left shadow-sm shadow-[rgba(15,23,42,0.05)] transition-all duration-300 ${
+    active ? 'border-[var(--color-brand-500)] ring-2 ring-[color-mix(in_srgb,var(--color-brand-500)_18%,transparent)]' : 'border-[rgba(15,23,42,0.1)]'
+  } ${onClick ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[rgba(15,23,42,0.12)]' : ''}`;
   const body = (
     <>
       <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${accent}`}>
@@ -86,7 +86,7 @@ export const AgreementKpis = ({ dashboard, onFocusBucket, activeBucket }: Agreem
     .join(' · ');
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-      <Tile icon={FileSignature} label="Acuerdos vigentes" value={kpis.agreements} hint={parties} accent="bg-[rgba(191,212,230,0.5)] text-[var(--color-brand-700)]" delay={0} />
+      <Tile icon={FileSignature} label="Acuerdos vigentes" value={kpis.agreements} hint={parties} accent="bg-[color-mix(in_srgb,var(--color-brand-200)_50%,transparent)] text-[var(--color-brand-700)]" delay={0} />
       <Tile icon={Building2} label="Contrapartes con acuerdo" value={kpis.providers_with_agreements + kpis.clients_with_agreements} hint={`${kpis.providers_active + kpis.clients_active} activas en catálogo`} accent="bg-violet-50 text-violet-700" delay={50} />
       <Tile
         icon={AlertTriangle}

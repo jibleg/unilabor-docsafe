@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
-import { moduleGradient, moduleVisuals } from '../brand/moduleVisuals';
+import { iconColorFor, moduleGradient, moduleVisuals } from '../brand/moduleVisuals';
 import type { ModuleCode } from '../../types/models';
 import type { SidebarSection } from './useSidebarNav';
 
@@ -29,7 +29,7 @@ export const SidebarNavList = ({ moduleCode, sections, activePath, rail = false,
       {sections.map((section, index) => (
         <div key={section.key}>
           {rail ? (
-            index > 0 ? <div className="mx-auto mb-2 h-px w-6 bg-[rgba(0,65,106,0.1)]" aria-hidden="true" /> : null
+            index > 0 ? <div className="mx-auto mb-2 h-px w-6 bg-[rgba(15,23,42,0.1)]" aria-hidden="true" /> : null
           ) : section.title ? (
             <button
               type="button"
@@ -54,6 +54,7 @@ export const SidebarNavList = ({ moduleCode, sections, activePath, rail = false,
               {section.items.map((item) => {
                 const active = item.path === activePath;
                 const Icon = item.icon;
+                const tint = iconColorFor(item.path);
                 return (
                   <li key={item.path} className={rail ? '' : 'w-full'}>
                     <NavLink
@@ -66,12 +67,21 @@ export const SidebarNavList = ({ moduleCode, sections, activePath, rail = false,
                       onMouseLeave={rail ? () => onHint?.(null) : undefined}
                       onFocus={rail ? (event) => showHint(item.label, event.currentTarget) : undefined}
                       onBlur={rail ? () => onHint?.(null) : undefined}
-                      className={`relative flex items-center transition duration-200 ${
-                        rail ? 'h-10 w-10 justify-center rounded-xl' : 'gap-3 rounded-xl px-3 py-2 text-[13px]'
-                      } ${active ? 'font-medium text-white' : 'font-normal text-slate-500 hover:bg-slate-100/80 hover:text-slate-900'}`}
-                      style={active ? { background: moduleGradient(visual), boxShadow: `0 8px 18px -8px ${visual.glow}, 0 2px 6px -2px ${visual.glow}` } : undefined}
+                      className={`sd-icon-hover relative flex items-center transition duration-200 ${
+                        rail ? 'h-10 w-10 justify-center rounded-xl' : 'gap-2.5 rounded-xl px-2 py-1.5 text-[13px]'
+                      } ${active ? 'font-semibold text-white' : 'font-normal text-slate-600 hover:translate-x-0.5 hover:bg-[var(--mod-tint-strong)] hover:text-slate-900'}`}
+                      style={active ? { background: moduleGradient(visual) } : undefined}
                     >
-                      <Icon size={rail ? 18 : 17} strokeWidth={active ? 2 : 1.6} aria-hidden="true" className="shrink-0" />
+                      {rail ? (
+                        <Icon size={18} strokeWidth={active ? 2.2 : 1.9} aria-hidden="true" className="sd-icon shrink-0" style={active ? undefined : { color: tint }} />
+                      ) : (
+                        <span
+                          className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${active ? 'bg-white/20' : ''}`}
+                          style={active ? undefined : { background: `color-mix(in srgb, ${tint} 13%, transparent)`, color: tint }}
+                        >
+                          <Icon size={16} strokeWidth={active ? 2.2 : 1.9} aria-hidden="true" className="sd-icon" />
+                        </span>
+                      )}
                       {!rail ? <span className="min-w-0 flex-1 truncate">{item.label}</span> : null}
                       {item.badgeCount > 0 ? (
                         rail ? (

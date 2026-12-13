@@ -82,11 +82,11 @@ import {
   type CancelFormState,
 } from './HelpdeskTicketsPage.helpers';
 
-const cardClass = 'rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white p-5 shadow-sm';
+const cardClass = 'rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white p-5 shadow-sm';
 const fieldClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/95 px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/95 px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const primaryButtonClass =
-  'inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50';
+  'inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50';
 
 const employeeOptions = (employees: Employee[]) =>
   employees.map((employee) => ({ value: String(employee.id), label: employee.full_name, hint: employee.employee_code }));
@@ -103,7 +103,7 @@ const TimelineStep = ({ icon: Icon, title, timestamp, done, children }: Timeline
   <li className="relative pb-2">
     <span
       className={`absolute -left-[27px] flex h-6 w-6 items-center justify-center rounded-full ${
-        done ? 'bg-[var(--color-brand-700)] text-white' : 'border-2 border-[rgba(0,65,106,0.22)] bg-white text-[var(--unilabor-neutral)]'
+        done ? 'bg-[var(--color-brand-700)] text-white' : 'border-2 border-[rgba(15,23,42,0.22)] bg-white text-[var(--unilabor-neutral)]'
       }`}
     >
       <Icon size={13} />
@@ -594,10 +594,10 @@ export const HelpdeskTicketDetailPage = () => {
             <h1 className="mt-1 text-2xl font-bold text-[var(--color-brand-700)]">{ticket.title}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[rgba(191,212,230,0.4)] px-3 py-1 text-xs font-bold text-[var(--color-brand-700)]">
+            <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-1 text-xs font-bold text-[var(--color-brand-700)]">
               {statusName(ticket.status)}
             </span>
-            <span className="rounded-full bg-[rgba(0,65,106,0.08)] px-3 py-1 text-xs font-bold text-[var(--unilabor-ink)]">
+            <span className="rounded-full bg-[rgba(15,23,42,0.08)] px-3 py-1 text-xs font-bold text-[var(--unilabor-ink)]">
               {priorityName(ticket.priority)}
             </span>
             {canManage && !isTerminal ? (
@@ -635,7 +635,7 @@ export const HelpdeskTicketDetailPage = () => {
           </div>
         </div>
 
-        <div className="mt-4 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-sm">
+        <div className="mt-4 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Descripción</p>
           <p className="mt-1 leading-6 text-[var(--unilabor-ink)]">{ticket.description}</p>
           {ticket.operational_impact ? (
@@ -671,7 +671,7 @@ export const HelpdeskTicketDetailPage = () => {
       {/* Linea de tiempo */}
       <div className={cardClass}>
         <h2 className="mb-4 text-lg font-bold text-[var(--color-brand-700)]">Línea de tiempo</h2>
-        <ol className="relative space-y-6 border-l-2 border-[rgba(0,65,106,0.12)] pl-6">
+        <ol className="relative space-y-6 border-l-2 border-[rgba(15,23,42,0.12)] pl-6">
           {/* 1. Creado */}
           <TimelineStep icon={LifeBuoy} title="Creado" timestamp={formatDateTime(ticket.reported_at)} done>
             <p className="text-sm text-[var(--unilabor-ink)]">
@@ -690,7 +690,7 @@ export const HelpdeskTicketDetailPage = () => {
               Responsable: <span className="font-semibold">{ticket.assigned_employee?.full_name ?? 'Sin asignar'}</span>
             </p>
             {canManage && !isTerminal ? (
-              <div className="grid gap-2 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.72)] p-3">
+              <div className="grid gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.72)] p-3">
                 <SearchableSelect
                   value={assignForm.assigned_employee_id}
                   onChange={(value) => setAssignForm({ assigned_employee_id: value })}
@@ -704,7 +704,7 @@ export const HelpdeskTicketDetailPage = () => {
                   Asignar responsable
                 </button>
                 {workingTransitions.length > 0 ? (
-                  <div className="flex flex-wrap gap-2 border-t border-[rgba(0,65,106,0.08)] pt-2">
+                  <div className="flex flex-wrap gap-2 border-t border-[rgba(15,23,42,0.08)] pt-2">
                     {workingTransitions.map((targetCode) => {
                       const targetLabel = catalogs.ticket_statuses.find((status) => status.code === targetCode)?.name ?? targetCode;
                       return (
@@ -713,7 +713,7 @@ export const HelpdeskTicketDetailPage = () => {
                           type="button"
                           onClick={() => void handleChangeWorkingStatus(targetCode)}
                           disabled={savingStatus !== null}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
                         >
                           {savingStatus === targetCode ? <Loader2 size={12} className="animate-spin" /> : null}
                           Mover a {targetLabel}
@@ -735,7 +735,7 @@ export const HelpdeskTicketDetailPage = () => {
           >
             {ticket.solution_summary ? <p className="text-sm leading-6 text-[var(--unilabor-ink)]">{ticket.solution_summary}</p> : null}
             {ticket.support_channel === 'REMOTE_PHONE' ? (
-              <div className="rounded-xl border border-dashed border-[rgba(0,65,106,0.18)] bg-[rgba(248,251,253,0.6)] p-2.5 text-xs leading-5 text-[var(--unilabor-ink)]">
+              <div className="rounded-xl border border-dashed border-[rgba(15,23,42,0.18)] bg-[rgba(248,250,252,0.6)] p-2.5 text-xs leading-5 text-[var(--unilabor-ink)]">
                 <p className="font-semibold text-[var(--unilabor-neutral)]">Bitácora de llamada (soporte telefónico, sin evidencia documental)</p>
                 <p className="mt-1">
                   Proveedor: {ticket.provider_name ?? 'Sin registrar'} · Contacto: {ticket.provider_contact ?? 'Sin registrar'}
@@ -746,7 +746,7 @@ export const HelpdeskTicketDetailPage = () => {
             ) : null}
 
             {canManage && !ticket.solved_at ? (
-              <div className="grid gap-2 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.72)] p-3">
+              <div className="grid gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.72)] p-3">
                 <input
                   type="datetime-local"
                   value={solutionForm.solved_at}
@@ -786,7 +786,7 @@ export const HelpdeskTicketDetailPage = () => {
                   ))}
                 </select>
                 {solutionForm.support_channel === 'REMOTE_PHONE' ? (
-                  <div className="grid gap-2 rounded-xl border border-dashed border-[rgba(0,65,106,0.18)] bg-[rgba(248,251,253,0.6)] p-2.5">
+                  <div className="grid gap-2 rounded-xl border border-dashed border-[rgba(15,23,42,0.18)] bg-[rgba(248,250,252,0.6)] p-2.5">
                     <p className="text-[11px] leading-5 text-[var(--unilabor-neutral)]">
                       Sin documento de evidencia posible (soporte telefónico): estos datos sustituyen la evidencia.
                     </p>
@@ -828,14 +828,14 @@ export const HelpdeskTicketDetailPage = () => {
             ) : null}
 
             {/* Evidencia de la intervencion */}
-            <div className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-sm">
+            <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-sm">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Evidencia de la intervención</p>
               {ticketDocuments.length === 0 ? (
                 <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">Sin evidencia documental adjunta.</p>
               ) : (
                 <ul className="mt-2 space-y-1.5">
                   {ticketDocuments.map((document) => (
-                    <li key={document.id} className="flex items-center justify-between gap-2 rounded-lg border border-[rgba(0,65,106,0.08)] bg-white/80 px-2.5 py-1.5">
+                    <li key={document.id} className="flex items-center justify-between gap-2 rounded-lg border border-[rgba(15,23,42,0.08)] bg-white/80 px-2.5 py-1.5">
                       <div className="min-w-0">
                         <p className="truncate text-xs font-semibold text-[var(--color-brand-700)]">{document.title}</p>
                         <p className="text-[10px] text-[var(--unilabor-neutral)]">
@@ -845,7 +845,7 @@ export const HelpdeskTicketDetailPage = () => {
                       <button
                         type="button"
                         onClick={() => void handleViewDocument(document.id)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                       >
                         <Eye size={12} /> Ver
                       </button>
@@ -854,7 +854,7 @@ export const HelpdeskTicketDetailPage = () => {
                 </ul>
               )}
               {canManage && !isTerminal ? (
-                <div className="mt-3 grid gap-2 border-t border-[rgba(0,65,106,0.08)] pt-2">
+                <div className="mt-3 grid gap-2 border-t border-[rgba(15,23,42,0.08)] pt-2">
                   <input
                     value={documentTitle}
                     onChange={(event) => setDocumentTitle(event.target.value)}
@@ -865,7 +865,7 @@ export const HelpdeskTicketDetailPage = () => {
                     type="file"
                     accept="application/pdf,image/jpeg,image/png,image/webp"
                     onChange={(event) => setDocumentFile(event.target.files?.[0] ?? null)}
-                    className="w-full text-xs text-[var(--unilabor-neutral)] file:mr-2 file:rounded-lg file:border-0 file:bg-[rgba(191,212,230,0.4)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--color-brand-700)]"
+                    className="w-full text-xs text-[var(--unilabor-neutral)] file:mr-2 file:rounded-lg file:border-0 file:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--color-brand-700)]"
                   />
                   <button type="button" onClick={() => void handleUploadDocument()} disabled={savingDocument} className={primaryButtonClass}>
                     {savingDocument ? <Loader2 size={14} className="animate-spin" /> : <FileUp size={14} />}
@@ -877,7 +877,7 @@ export const HelpdeskTicketDetailPage = () => {
 
             {/* Evaluacion ISO / liberacion tecnica */}
             {canManage ? (
-              <details className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.72)] p-3 text-sm">
+              <details className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.72)] p-3 text-sm">
                 <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                   Evaluación ISO 15189 / liberación técnica {ticket.risk_level && ticket.risk_level !== 'NOT_EVALUATED' ? `(${riskLabel(ticket.risk_level)})` : ''}
                 </summary>
@@ -906,12 +906,12 @@ export const HelpdeskTicketDetailPage = () => {
                     placeholder="Uso en análisis recientes o lotes potencialmente afectados..."
                     className={fieldClass}
                   />
-                  <label className="flex items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-white/80 px-3 py-2">
+                  <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2">
                     <input
                       type="checkbox"
                       checked={isoRiskForm.alternate_equipment_used}
                       onChange={(event) => setIsoRiskForm((current) => ({ ...current, alternate_equipment_used: event.target.checked }))}
-                      className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] text-[var(--color-brand-500)]"
+                      className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
                     />
                     <span className="text-sm font-semibold text-[var(--color-brand-700)]">Se usó equipo alterno</span>
                   </label>
@@ -923,12 +923,12 @@ export const HelpdeskTicketDetailPage = () => {
                       className={fieldClass}
                     />
                   ) : null}
-                  <label className="flex items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-white/80 px-3 py-2">
+                  <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2">
                     <input
                       type="checkbox"
                       checked={isoRiskForm.corrective_action_required}
                       onChange={(event) => setIsoRiskForm((current) => ({ ...current, corrective_action_required: event.target.checked }))}
-                      className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] text-[var(--color-brand-500)]"
+                      className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
                     />
                     <span className="text-sm font-semibold text-[var(--color-brand-700)]">Requiere acción correctiva</span>
                   </label>
@@ -941,21 +941,21 @@ export const HelpdeskTicketDetailPage = () => {
                     />
                   ) : null}
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                    <label className="flex items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-white/80 px-3 py-2">
+                    <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2">
                       <input
                         type="checkbox"
                         checked={isoRiskForm.technical_release_required}
                         onChange={(event) => setIsoRiskForm((current) => ({ ...current, technical_release_required: event.target.checked }))}
-                        className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] text-[var(--color-brand-500)]"
+                        className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
                       />
                       <span className="text-sm font-semibold text-[var(--color-brand-700)]">Requiere liberación</span>
                     </label>
-                    <label className="flex items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-white/80 px-3 py-2">
+                    <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2">
                       <input
                         type="checkbox"
                         checked={isoRiskForm.operational_lock}
                         onChange={(event) => setIsoRiskForm((current) => ({ ...current, operational_lock: event.target.checked }))}
-                        className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] text-[var(--color-brand-500)]"
+                        className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
                       />
                       <span className="text-sm font-semibold text-[var(--color-brand-700)]">Bloquear uso</span>
                     </label>
@@ -966,7 +966,7 @@ export const HelpdeskTicketDetailPage = () => {
                   </button>
 
                   {ticket.technical_release_summary ? (
-                    <p className="mt-2 rounded-lg border border-[rgba(0,65,106,0.08)] bg-white/80 px-3 py-2 text-xs leading-5 text-[var(--unilabor-ink)]">
+                    <p className="mt-2 rounded-lg border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2 text-xs leading-5 text-[var(--unilabor-ink)]">
                       <span className="font-semibold text-[var(--unilabor-neutral)]">Liberación técnica registrada: </span>
                       {ticket.technical_release_summary}
                     </p>
@@ -1034,7 +1034,7 @@ export const HelpdeskTicketDetailPage = () => {
               </div>
             ) : null}
             {canManage && ticket.solved_at && !ticket.validated_at ? (
-              <div className="grid gap-2 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.72)] p-3">
+              <div className="grid gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.72)] p-3">
                 <input
                   type="datetime-local"
                   value={returnForm.return_to_operation_at}
@@ -1064,7 +1064,7 @@ export const HelpdeskTicketDetailPage = () => {
           {/* 5. Confirmacion del solicitante */}
           <TimelineStep icon={FileSignature} title="Confirmación del solicitante" timestamp={signatureUrls.requester ? null : 'Pendiente'} done={Boolean(signatureUrls.requester)}>
             {signatureUrls.requester ? (
-              <div className="flex h-20 w-40 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] bg-white">
+              <div className="flex h-20 w-40 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.1)] bg-white">
                 <img src={signatureUrls.requester} alt="Firma del solicitante" className="max-h-16 max-w-full" />
               </div>
             ) : (
@@ -1083,7 +1083,7 @@ export const HelpdeskTicketDetailPage = () => {
             <TimelineStep icon={ShieldCheck} title="Cerrado" timestamp={ticket.closed_at ? formatDateTime(ticket.closed_at) : 'Pendiente'} done={Boolean(ticket.closed_at)}>
               {ticket.closure_notes ? <p className="text-sm text-[var(--unilabor-ink)]">{ticket.closure_notes}</p> : null}
               {signatureUrls.closer ? (
-                <div className="flex h-20 w-40 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] bg-white">
+                <div className="flex h-20 w-40 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.1)] bg-white">
                   <img src={signatureUrls.closer} alt="Firma de cierre" className="max-h-16 max-w-full" />
                 </div>
               ) : null}
@@ -1098,7 +1098,7 @@ export const HelpdeskTicketDetailPage = () => {
               ) : null}
 
               {canManage && ticket.validated_at && !ticket.closed_at ? (
-                <div className="grid gap-2 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.72)] p-3">
+                <div className="grid gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.72)] p-3">
                   <textarea
                     value={closeForm.closure_notes}
                     onChange={(event) => setCloseForm((current) => ({ ...current, closure_notes: event.target.value }))}
@@ -1132,7 +1132,7 @@ export const HelpdeskTicketDetailPage = () => {
         <h2 className="mb-3 text-lg font-bold text-[var(--color-brand-700)]">Seguimiento</h2>
         <div className="space-y-2">
           {(ticket.comments ?? []).length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] bg-[rgba(248,251,253,0.8)] p-4 text-sm text-[var(--unilabor-neutral)]">
+            <div className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] bg-[rgba(248,250,252,0.8)] p-4 text-sm text-[var(--unilabor-neutral)]">
               Sin comentarios registrados.
             </div>
           ) : (
@@ -1140,7 +1140,7 @@ export const HelpdeskTicketDetailPage = () => {
               <div
                 key={item.id}
                 className={`rounded-xl border px-3 py-2 ${
-                  item.is_internal ? 'border-[rgba(217,164,6,0.3)] bg-[rgba(255,244,214,0.7)]' : 'border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)]'
+                  item.is_internal ? 'border-[rgba(217,164,6,0.3)] bg-[rgba(255,244,214,0.7)]' : 'border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)]'
                 }`}
               >
                 <p className="flex items-center gap-2 text-xs font-semibold text-[var(--color-brand-700)]">
@@ -1166,12 +1166,12 @@ export const HelpdeskTicketDetailPage = () => {
             className={fieldClass}
           />
           {canManage ? (
-            <label className="flex items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-white/80 px-3 py-2">
+            <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2">
               <input
                 type="checkbox"
                 checked={commentInternal}
                 onChange={(event) => setCommentInternal(event.target.checked)}
-                className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] text-[var(--color-brand-500)]"
+                className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
               />
               <span className="text-sm font-semibold text-[var(--color-brand-700)]">Comentario interno (no visible al solicitante)</span>
             </label>
@@ -1182,22 +1182,22 @@ export const HelpdeskTicketDetailPage = () => {
           </button>
         </div>
 
-        <div className="mt-3 space-y-2 border-t border-[rgba(0,65,106,0.08)] pt-3">
+        <div className="mt-3 space-y-2 border-t border-[rgba(15,23,42,0.08)] pt-3">
           <button
             type="button"
             onClick={() => void handleToggleHistory()}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <History size={14} />
             {showHistory ? 'Ocultar historial' : 'Ver historial completo'}
           </button>
           {showHistory ? (
-            <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.72)] p-2">
+            <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.72)] p-2">
               {ticketHistory.length === 0 ? (
                 <p className="p-2 text-xs text-[var(--unilabor-neutral)]">Sin eventos registrados.</p>
               ) : (
                 ticketHistory.map((entry) => (
-                  <div key={entry.id} className="rounded-lg border border-[rgba(0,65,106,0.08)] bg-white/90 px-2.5 py-1.5">
+                  <div key={entry.id} className="rounded-lg border border-[rgba(15,23,42,0.08)] bg-white/90 px-2.5 py-1.5">
                     <p className="text-[11px] font-semibold text-[var(--color-brand-700)]">
                       {entry.action} · {formatDateTime(entry.created_at)}
                     </p>

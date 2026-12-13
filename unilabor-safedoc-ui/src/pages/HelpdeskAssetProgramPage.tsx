@@ -24,11 +24,11 @@ import { useHasPermission } from '../utils/permissions';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
 import { DateField } from '../components/DateField';
 
-const actionClass = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50';
+const actionClass = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-50';
 const primaryClass = 'inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-brand-700)] px-3 py-2 text-xs font-semibold text-white shadow transition hover:bg-[var(--color-brand-600)] disabled:opacity-60';
 
 const Stat = ({ label, value, tone = 'text-[var(--color-brand-700)]' }: { label: string; value: string | number; tone?: string }) => (
-  <div className="rounded-xl bg-[rgba(248,251,253,0.9)] px-3 py-2">
+  <div className="rounded-xl bg-[rgba(248,250,252,0.9)] px-3 py-2">
     <p className={`text-lg font-bold leading-none ${tone}`}>{value}</p>
     <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">{label}</p>
   </div>
@@ -158,7 +158,7 @@ export const HelpdeskAssetProgramPage = () => {
         </div>
       </div>
 
-      <section className="rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white p-5 shadow-sm">
+      <section className="rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Programa de mantenimiento · ISO 15189:2022 6.4.5</p>
@@ -166,8 +166,8 @@ export const HelpdeskAssetProgramPage = () => {
             <p className="text-sm text-[var(--unilabor-ink)]">{asset.name}</p>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--unilabor-neutral)]">
               {[asset.category_name, asset.brand_name, asset.model, asset.serial_number ? `S/N ${asset.serial_number}` : null].filter(Boolean).join(' · ')}
-              {asset.criticality_code ? <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${CRITICALITY_STYLES[asset.criticality_code] ?? ''}`}>{asset.criticality_name}</span> : <span className="rounded-full bg-[rgba(191,212,230,0.4)] px-2 py-0.5 text-[10px] font-bold text-[var(--unilabor-neutral)]">Sin criticidad</span>}
-              {asset.operational_status_name ? <span className="rounded-full bg-[rgba(191,212,230,0.4)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-700)]">{asset.operational_status_name}</span> : null}
+              {asset.criticality_code ? <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${CRITICALITY_STYLES[asset.criticality_code] ?? ''}`}>{asset.criticality_name}</span> : <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-2 py-0.5 text-[10px] font-bold text-[var(--unilabor-neutral)]">Sin criticidad</span>}
+              {asset.operational_status_name ? <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-700)]">{asset.operational_status_name}</span> : null}
             </p>
             <p className="text-xs text-[var(--unilabor-neutral)]">
               {asset.unit_name ?? '—'} / {asset.area_name ?? '—'} · Responsable: {asset.responsible_employee_name ?? '—'} · Operador: {asset.assigned_employee_name ?? '—'}
@@ -182,7 +182,7 @@ export const HelpdeskAssetProgramPage = () => {
         </div>
 
         {program ? (
-          <div className="mt-4 grid gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.9)] p-3 md:grid-cols-4">
+          <div className="mt-4 grid gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.9)] p-3 md:grid-cols-4">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Versión vigente</p>
               <p className="text-sm font-bold text-[var(--color-brand-700)]">v{program.version} · desde {formatDateShort(program.effective_from)}</p>
@@ -200,7 +200,7 @@ export const HelpdeskAssetProgramPage = () => {
                   value={program.projection_months}
                   disabled={saving}
                   onChange={(e) => void run(() => setProgramProjectionMonths(program.id, Number(e.target.value)), 'Horizonte actualizado.')}
-                  className="mt-1 h-8 rounded-lg border border-[rgba(0,65,106,0.14)] bg-white px-2 text-sm"
+                  className="mt-1 h-8 rounded-lg border border-[rgba(15,23,42,0.14)] bg-white px-2 text-sm"
                 >
                   {[3, 6, 12, 18, 24, 36].map((m) => (
                     <option key={m} value={m}>
@@ -228,7 +228,7 @@ export const HelpdeskAssetProgramPage = () => {
             </div>
           </div>
         ) : (
-          <div className="mt-4 rounded-2xl border border-dashed border-[rgba(0,65,106,0.2)] p-8 text-center">
+          <div className="mt-4 rounded-2xl border border-dashed border-[rgba(15,23,42,0.2)] p-8 text-center">
             <ClipboardList size={28} className="mx-auto text-[var(--unilabor-neutral)]" />
             <p className="mt-2 text-sm font-semibold text-[var(--color-brand-700)]">Este activo no tiene programa de mantenimiento.</p>
             <p className="text-xs text-[var(--unilabor-neutral)]">Créalo desde una plantilla de su categoría y ajústalo al plan del fabricante o del proveedor.</p>
@@ -241,7 +241,7 @@ export const HelpdeskAssetProgramPage = () => {
         )}
 
         {showVersions && versions.length > 0 ? (
-          <ul className="mt-3 divide-y divide-[rgba(0,65,106,0.06)] rounded-2xl border border-[rgba(0,65,106,0.08)]">
+          <ul className="mt-3 divide-y divide-[rgba(15,23,42,0.06)] rounded-2xl border border-[rgba(15,23,42,0.08)]">
             {versions.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
                 <span className="font-bold text-[var(--color-brand-700)]">
@@ -265,7 +265,7 @@ export const HelpdeskAssetProgramPage = () => {
             const style = KIND_STYLES[routine.service_kind];
             const isOpen = expanded === routine.id;
             return (
-              <article key={routine.id} className={`rounded-3xl border bg-white shadow-sm ${routine.paused_at ? 'border-[rgba(180,120,20,0.35)]' : 'border-[rgba(0,65,106,0.1)]'}`}>
+              <article key={routine.id} className={`rounded-3xl border bg-white shadow-sm ${routine.paused_at ? 'border-[rgba(180,120,20,0.35)]' : 'border-[rgba(15,23,42,0.1)]'}`}>
                 <div className="flex flex-wrap items-start gap-3 p-4">
                   <span className={`mt-1 h-10 w-1.5 shrink-0 rounded-full ${style.dot}`} />
                   <div className="min-w-0 flex-1">
@@ -285,11 +285,11 @@ export const HelpdeskAssetProgramPage = () => {
                     {routine.description ? <p className="mt-1 text-xs text-[var(--unilabor-ink)]">{routine.description}</p> : null}
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
                       {routine.next_order ? (
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold ${routine.next_order.window_ends_on && routine.next_order.window_ends_on < todayIso() ? 'bg-[rgba(190,40,40,0.12)] text-[#b02a2a]' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)]'}`}>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold ${routine.next_order.window_ends_on && routine.next_order.window_ends_on < todayIso() ? 'bg-[rgba(190,40,40,0.12)] text-[#b02a2a]' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)]'}`}>
                           Próxima: {formatDateShort(routine.next_order.scheduled_for)} · {STATUS_LABELS[routine.next_order.status] ?? routine.next_order.status}
                         </span>
                       ) : (
-                        <span className="rounded-full bg-[rgba(191,212,230,0.4)] px-2.5 py-1 font-semibold text-[var(--unilabor-neutral)]">Sin órdenes pendientes</span>
+                        <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-2.5 py-1 font-semibold text-[var(--unilabor-neutral)]">Sin órdenes pendientes</span>
                       )}
                       <span className="text-[var(--unilabor-neutral)]">
                         {routine.closed_count} ejecutadas · {routine.projected_count} proyectadas{routine.overdue_count ? ` · ${routine.overdue_count} vencidas` : ''} · {routine.tasks.length} tareas
@@ -351,7 +351,7 @@ export const HelpdeskAssetProgramPage = () => {
                 </div>
 
                 {isOpen ? (
-                  <div className="grid gap-4 border-t border-[rgba(0,65,106,0.08)] px-4 py-3 md:grid-cols-3">
+                  <div className="grid gap-4 border-t border-[rgba(15,23,42,0.08)] px-4 py-3 md:grid-cols-3">
                     <div>
                       <h4 className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Checklist ({routine.tasks.length})</h4>
                       <ul className="space-y-0.5 text-xs text-[var(--unilabor-ink)]">
@@ -447,7 +447,7 @@ export const HelpdeskAssetProgramPage = () => {
           <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl">
             <h3 className="text-lg font-bold text-[var(--color-brand-700)]">Pausar "{pausing.title}"</h3>
             <p className="text-xs text-[var(--unilabor-neutral)]">Se retiran las órdenes proyectadas no iniciadas. Las ya iniciadas o con recordatorio enviado se conservan.</p>
-            <textarea value={pauseReason} onChange={(e) => setPauseReason(e.target.value)} rows={3} placeholder="Motivo (ej. equipo en préstamo, fuera de servicio, baja temporal)" className="mt-3 w-full rounded-xl border border-[rgba(0,65,106,0.14)] px-3 py-2 text-sm" />
+            <textarea value={pauseReason} onChange={(e) => setPauseReason(e.target.value)} rows={3} placeholder="Motivo (ej. equipo en préstamo, fuera de servicio, baja temporal)" className="mt-3 w-full rounded-xl border border-[rgba(15,23,42,0.14)] px-3 py-2 text-sm" />
             <div className="mt-3 flex justify-end gap-2">
               <button type="button" onClick={() => setPausing(null)} className="rounded-xl px-4 py-2 text-sm font-semibold text-[var(--unilabor-neutral)]">
                 Cancelar
@@ -478,7 +478,7 @@ export const HelpdeskAssetProgramPage = () => {
             <h3 className="text-lg font-bold text-[var(--color-brand-700)]">Reanudar "{resuming.title}"</h3>
             <label className="mt-3 block text-xs font-semibold text-[var(--unilabor-ink)]">
               Próxima ejecución
-              <DateField value={resumeDate} onChange={(value) => setResumeDate(value)} className="mt-1" inputClassName="h-10 w-full rounded-xl border border-[rgba(0,65,106,0.14)] px-3 text-sm" />
+              <DateField value={resumeDate} onChange={(value) => setResumeDate(value)} className="mt-1" inputClassName="h-10 w-full rounded-xl border border-[rgba(15,23,42,0.14)] px-3 text-sm" />
             </label>
             <div className="mt-3 flex justify-end gap-2">
               <button type="button" onClick={() => setResuming(null)} className="rounded-xl px-4 py-2 text-sm font-semibold text-[var(--unilabor-neutral)]">

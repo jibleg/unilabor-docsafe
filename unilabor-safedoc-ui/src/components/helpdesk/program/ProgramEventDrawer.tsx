@@ -37,7 +37,7 @@ const Row = ({ label, value }: { label: string; value: string | null | undefined
   </div>
 );
 
-const actionClass = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50';
+const actionClass = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-50';
 const primaryClass = 'inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-brand-700)] px-3 py-2 text-xs font-semibold text-white shadow transition hover:bg-[var(--color-brand-600)] disabled:opacity-60';
 
 export const ProgramEventDrawer = ({ event, employees, suppliers, pendingDropDate, onClearDrop, onClose, onChanged }: ProgramEventDrawerProps) => {
@@ -115,8 +115,8 @@ export const ProgramEventDrawer = ({ event, employees, suppliers, pendingDropDat
 
   return (
     <>
-      <aside className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white shadow-xl">
-        <div className={`border-b border-[rgba(0,65,106,0.08)] px-4 py-3 ${style.bar}`}>
+      <aside className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white shadow-xl">
+        <div className={`border-b border-[rgba(15,23,42,0.08)] px-4 py-3 ${style.bar}`}>
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">{KIND_LABELS[event.kind]} · {event.code}</p>
@@ -141,7 +141,7 @@ export const ProgramEventDrawer = ({ event, employees, suppliers, pendingDropDat
         </div>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3">
-          <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.9)] p-3">
+          <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.9)] p-3">
             <p className="text-sm font-bold text-[var(--color-brand-700)]">{formatDateLong(event.date)}</p>
             {event.window_starts_on || event.window_ends_on ? (
               <div className="mt-1.5">
@@ -149,7 +149,7 @@ export const ProgramEventDrawer = ({ event, employees, suppliers, pendingDropDat
                   <span>Desde {formatDateShort(event.window_starts_on)}</span>
                   <span className={event.window_state === 'OVERDUE' && status !== 'CLOSED' ? 'text-[#b02a2a]' : ''}>Hasta {formatDateShort(event.window_ends_on)}</span>
                 </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[rgba(191,212,230,0.4)]">
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]">
                   <div className={`h-full rounded-full ${event.window_state === 'OVERDUE' && status !== 'CLOSED' ? 'bg-[#b02a2a]' : style.dot}`} style={{ width: '100%' }} />
                 </div>
               </div>
@@ -186,7 +186,7 @@ export const ProgramEventDrawer = ({ event, employees, suppliers, pendingDropDat
               <ul className="space-y-1">
                 {order.checklist.map((item) => (
                   <li key={`${item.id}-${item.task_text}`} className="flex items-start gap-2 text-xs text-[var(--unilabor-ink)]">
-                    <span className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${item.result === 'OK' ? 'bg-[#1c7a4a]' : item.result === 'NOT_OK' ? 'bg-[#b02a2a]' : item.result === 'NA' ? 'bg-[#64748b]' : 'bg-[rgba(0,65,106,0.2)]'}`} />
+                    <span className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${item.result === 'OK' ? 'bg-[#1c7a4a]' : item.result === 'NOT_OK' ? 'bg-[#b02a2a]' : item.result === 'NA' ? 'bg-[#64748b]' : 'bg-[rgba(15,23,42,0.2)]'}`} />
                     <span>
                       {item.task_text}
                       {item.notes ? <span className="text-[var(--unilabor-neutral)]"> — {item.notes}</span> : null}
@@ -198,7 +198,7 @@ export const ProgramEventDrawer = ({ event, employees, suppliers, pendingDropDat
           ) : null}
 
           {order && (order.status === 'CLOSED' || order.status === 'PENDING_VALIDATION') ? (
-            <section className="space-y-2 rounded-2xl border border-[rgba(0,65,106,0.08)] p-3">
+            <section className="space-y-2 rounded-2xl border border-[rgba(15,23,42,0.08)] p-3">
               <Row label="Ejecutada" value={formatDateTime(order.completed_at)} />
               <Row label="Actividades" value={order.performed_activities} />
               <Row label="Resultado" value={order.result} />
@@ -208,8 +208,8 @@ export const ProgramEventDrawer = ({ event, employees, suppliers, pendingDropDat
                 <Row label="Fuera de servicio" value={order.downtime_minutes !== null ? `${order.downtime_minutes} min` : null} />
               </div>
               <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold">
-                <span className={`rounded-full px-2 py-0.5 ${order.has_technician_signature ? 'bg-[rgba(34,139,84,0.12)] text-[#1c7a4a]' : 'bg-[rgba(191,212,230,0.4)] text-[var(--unilabor-neutral)]'}`}>Firma ejecutor {order.has_technician_signature ? '✓' : '—'}</span>
-                <span className={`rounded-full px-2 py-0.5 ${order.has_responsible_signature ? 'bg-[rgba(34,139,84,0.12)] text-[#1c7a4a]' : 'bg-[rgba(191,212,230,0.4)] text-[var(--unilabor-neutral)]'}`}>Firma responsable {order.has_responsible_signature ? '✓' : '—'}</span>
+                <span className={`rounded-full px-2 py-0.5 ${order.has_technician_signature ? 'bg-[rgba(34,139,84,0.12)] text-[#1c7a4a]' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--unilabor-neutral)]'}`}>Firma ejecutor {order.has_technician_signature ? '✓' : '—'}</span>
+                <span className={`rounded-full px-2 py-0.5 ${order.has_responsible_signature ? 'bg-[rgba(34,139,84,0.12)] text-[#1c7a4a]' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--unilabor-neutral)]'}`}>Firma responsable {order.has_responsible_signature ? '✓' : '—'}</span>
                 {order.derived_ticket_code ? <span className="rounded-full bg-[rgba(190,40,40,0.12)] px-2 py-0.5 text-[#b02a2a]">Correctivo {order.derived_ticket_code}</span> : null}
               </div>
               {evidence.length > 0 ? (
@@ -228,7 +228,7 @@ export const ProgramEventDrawer = ({ event, employees, suppliers, pendingDropDat
           ) : null}
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-[rgba(0,65,106,0.08)] px-4 py-3">
+        <div className="flex flex-wrap gap-2 border-t border-[rgba(15,23,42,0.08)] px-4 py-3">
           {canWrite && canStart ? (
             <button type="button" className={actionClass} disabled={saving} onClick={() => void run('Orden iniciada.', () => startMaintenanceOrderById(event.source_id).then(() => undefined))}>
               <Play size={13} /> Iniciar

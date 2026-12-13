@@ -65,7 +65,7 @@ export const EmployeePicker = ({
 
   if (value) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm">
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm">
         <span className="min-w-0 truncate text-[var(--unilabor-ink)]">
           <strong>{value.full_name}</strong>
           {value.employee_code ? <span className="text-[var(--unilabor-neutral)]"> · {value.employee_code}</span> : null}
@@ -100,7 +100,7 @@ export const EmployeePicker = ({
         {loading ? <Loader2 size={15} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-[var(--unilabor-neutral)]" /> : null}
       </div>
       {open ? (
-        <div className="absolute z-[90] mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.12)] bg-white py-1 shadow-2xl">
+        <div className="absolute z-[90] mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.12)] bg-white py-1 shadow-2xl">
           {failed ? (
             <p className="px-3 py-2 text-sm text-[var(--unilabor-neutral)]">No se pudo buscar. Intenta de nuevo.</p>
           ) : results.length === 0 && !loading ? (
@@ -110,7 +110,7 @@ export const EmployeePicker = ({
               <button
                 key={employee.id}
                 type="button"
-                className="flex w-full flex-col items-start px-3 py-2 text-left text-sm hover:bg-[rgba(191,212,230,0.28)]"
+                className="flex w-full flex-col items-start px-3 py-2 text-left text-sm hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                 onClick={() => {
                   onChange(employee);
                   setOpen(false);

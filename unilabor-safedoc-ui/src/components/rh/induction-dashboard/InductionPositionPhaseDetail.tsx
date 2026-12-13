@@ -28,7 +28,7 @@ interface InductionPositionPhaseDetailProps {
 export const InductionPositionPhaseDetail = ({ phase, positionId, onTransition }: InductionPositionPhaseDetailProps) => {
   const target = phase.phase_number as InductionTransitionTarget;
   return (
-    <div className="space-y-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white p-4">
+    <div className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white p-4">
       <div>
         <p className="text-sm font-bold text-[var(--color-brand-700)]">
           Fase {phase.phase_number} · {phase.phase_name}

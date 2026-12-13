@@ -18,10 +18,10 @@ interface SignatureRegistryDrawerProps {
 }
 
 const INPUT =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)] disabled:opacity-60';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)] disabled:opacity-60';
 const LABEL = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 const ACTION =
-  'inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50';
+  'inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50';
 
 const draftOf = (row: SignatureRegistryRow): SignatureAuthorizationPayload => ({
   discipline_id: row.discipline_id,
@@ -105,7 +105,7 @@ export const SignatureRegistryDrawer = ({ row, disciplines, onClose, onChanged }
     <DrawerShell open={row !== null} onClose={onClose} busy={saving} title={row?.full_name ?? ''} subtitle={row ? `REH-REG-027 · ${row.position_name} · ${row.branch_name ?? ''}` : undefined} widthClass="max-w-2xl">
       {row && draft ? (
         <div className="space-y-6">
-          <section className="grid grid-cols-2 gap-3 rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.95)] p-3">
+          <section className="grid grid-cols-2 gap-3 rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.95)] p-3">
             {fact('Fecha de alta', row.start_date ? formatDateOnly(row.start_date) : 'Sin carta REH-REG-008 cerrada', row.letter_folio ?? undefined)}
             {fact('Última evaluación (REH-REG-003)', row.last_evaluation_date ? formatDateOnly(row.last_evaluation_date) : '', row.valid_until ? `Vigente hasta ${formatDateOnly(row.valid_until)}` : undefined)}
             {fact(row.end_or_change_kind === 'CAMBIO_ALCANCE' ? 'Cambio de alcance' : 'Fecha de baja', row.end_or_change_date ? formatDateOnly(row.end_or_change_date) : '')}

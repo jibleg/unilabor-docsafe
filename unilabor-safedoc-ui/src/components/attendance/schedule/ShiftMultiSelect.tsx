@@ -117,7 +117,7 @@ export const ShiftMultiSelect = ({ shifts, selection, onToggle }: Props) => {
       </button>
 
       {open && createPortal(
-        <div ref={panelRef} style={panelStyle} className="z-[70] flex flex-col rounded-xl border border-[rgba(0,65,106,0.15)] bg-white p-2 shadow-xl">
+        <div ref={panelRef} style={panelStyle} className="z-[70] flex flex-col rounded-xl border border-[rgba(15,23,42,0.15)] bg-white p-2 shadow-xl">
           <label className="relative mb-2 block">
             <span className="sr-only">Buscar turno</span>
             <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" />
@@ -145,7 +145,7 @@ export const ShiftMultiSelect = ({ shifts, selection, onToggle }: Props) => {
                   tabIndex={0}
                   onClick={() => choose(s.id)}
                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), choose(s.id))}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2 text-sm ${on ? 'border-[var(--color-brand-500)] bg-[rgba(191,212,230,0.3)]' : 'border-transparent hover:bg-slate-50'}`}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2 text-sm ${on ? 'border-[var(--color-brand-500)] bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]' : 'border-transparent hover:bg-slate-50'}`}
                 >
                   <span className="h-4 w-4 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: s.color_hex }} aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate font-semibold text-[var(--unilabor-ink)]">{s.name}</span>

@@ -86,7 +86,7 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
         {canManage ? (
           <>
             <div className="mt-3 flex flex-wrap items-end gap-4">
-              <fieldset className="flex items-end gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] px-3 pb-2 pt-1">
+              <fieldset className="flex items-end gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] px-3 pb-2 pt-1">
                 <legend className="px-1 text-[11px] font-semibold text-[var(--color-brand-700)]" title="Las solicitudes que llegan en esta subventana se ordenan por antigüedad">1.ª subventana · antigüedad</legend>
                 <div>
                   <label className={labelClass} htmlFor="win-open">Abre</label>
@@ -97,7 +97,7 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
                   <DateField id="win-close" inputClassName={inputClass} value={closes} onChange={(value) => setCloses(value)} />
                 </div>
               </fieldset>
-              <fieldset className="flex items-end gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] px-3 pb-2 pt-1">
+              <fieldset className="flex items-end gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] px-3 pb-2 pt-1">
                 <legend className="px-1 text-[11px] font-semibold text-[var(--color-brand-700)]" title="Las solicitudes que llegan en esta subventana se ordenan por fecha de solicitud">2.ª subventana · fecha de solicitud</legend>
                 <div>
                   <label className={labelClass} htmlFor="win2-open">Abre</label>
@@ -216,7 +216,7 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
           {unscheduled.length === 0 ? <p className="text-sm text-[var(--unilabor-neutral)]">Todos tienen sus días programados.</p> : null}
           <ul className="grid gap-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
             {unscheduled.map((row) => (
-              <li key={row.employee_id} className="rounded-lg bg-[rgba(248,251,253,0.95)] px-2 py-1">
+              <li key={row.employee_id} className="rounded-lg bg-[rgba(248,250,252,0.95)] px-2 py-1">
                 <span className="font-semibold">{row.full_name}</span> · {row.available_days} día(s)
                 <span className="block text-[11px] text-[var(--unilabor-neutral)]">
                   {[row.position, row.branch_name].filter(Boolean).join(' · ')}

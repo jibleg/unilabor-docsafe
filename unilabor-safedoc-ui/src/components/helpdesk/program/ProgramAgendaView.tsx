@@ -31,12 +31,12 @@ const StatusBadge = ({ event }: { event: CalendarEvent }) => {
     );
   if (event.status === 'IN_PROGRESS')
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(0,105,166,0.12)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-700)]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--color-brand-500)_12%,transparent)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-700)]">
         <Clock3 size={11} /> En ejecución
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(191,212,230,0.4)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-700)]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-700)]">
       {event.is_projected ? <Sparkles size={11} /> : null} {STATUS_LABELS[event.status] ?? event.status}
     </span>
   );
@@ -61,7 +61,7 @@ export const ProgramAgendaView = ({ events, selectedId, onSelectEvent, emptyLabe
     <div className="h-full min-h-0 overflow-y-auto pr-1">
       {groups.map(([date, dayEvents]) => (
         <section key={date} className="mb-4">
-          <h3 className={`sticky top-0 z-10 mb-1.5 rounded-lg px-2 py-1 text-xs font-bold backdrop-blur ${date === today ? 'bg-[rgba(191,212,230,0.6)] text-[var(--color-brand-700)]' : 'bg-white/90 text-[var(--unilabor-neutral)]'}`}>
+          <h3 className={`sticky top-0 z-10 mb-1.5 rounded-lg px-2 py-1 text-xs font-bold backdrop-blur ${date === today ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_60%,transparent)] text-[var(--color-brand-700)]' : 'bg-white/90 text-[var(--unilabor-neutral)]'}`}>
             {formatDateLong(date)} {date === today ? '· Hoy' : ''}
           </h3>
           <ul className="space-y-1.5">
@@ -71,7 +71,7 @@ export const ProgramAgendaView = ({ events, selectedId, onSelectEvent, emptyLabe
                   type="button"
                   onClick={() => onSelectEvent(event)}
                   className={`flex w-full items-center gap-3 rounded-2xl border bg-white/95 px-3 py-2.5 text-left transition hover:shadow-md ${
-                    selectedId === event.id ? 'border-[var(--color-brand-500)] ring-1 ring-[var(--color-brand-500)]' : 'border-[rgba(0,65,106,0.08)]'
+                    selectedId === event.id ? 'border-[var(--color-brand-500)] ring-1 ring-[var(--color-brand-500)]' : 'border-[rgba(15,23,42,0.08)]'
                   } ${event.status === 'CLOSED' ? 'opacity-70' : ''}`}
                 >
                   <span className={`h-10 w-1.5 shrink-0 rounded-full ${KIND_STYLES[event.kind].dot}`} />

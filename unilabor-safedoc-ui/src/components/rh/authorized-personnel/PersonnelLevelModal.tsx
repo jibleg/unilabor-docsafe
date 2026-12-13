@@ -25,7 +25,7 @@ interface PersonnelLevelModalProps {
 }
 
 const INPUT =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const LABEL = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 
 /**
@@ -78,14 +78,14 @@ export const PersonnelLevelModal = ({ initial, onClose, onSaved }: PersonnelLeve
           event.preventDefault();
           void save();
         }}
-        className="w-full max-w-md rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white p-6 shadow-2xl"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">REH-REG-026 · Catálogos</p>
             <h2 className="mt-1 text-lg font-bold text-[var(--color-brand-700)]">{title}</h2>
           </div>
-          <button type="button" onClick={onClose} disabled={saving} className="rounded-lg p-1.5 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-40" aria-label="Cerrar">
+          <button type="button" onClick={onClose} disabled={saving} className="rounded-lg p-1.5 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-40" aria-label="Cerrar">
             <X size={16} />
           </button>
         </div>
@@ -130,7 +130,7 @@ export const PersonnelLevelModal = ({ initial, onClose, onSaved }: PersonnelLeve
         </label>
 
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50">
+          <button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-50">
             Cancelar
           </button>
           <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-brand-700)] px-4 py-2 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50">

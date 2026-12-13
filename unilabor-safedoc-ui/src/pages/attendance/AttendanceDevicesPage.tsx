@@ -253,7 +253,7 @@ export const AttendanceDevicesPage = () => {
         ))}
       </div>
 
-      <section className="rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/90 shadow-sm" aria-label="Últimas órdenes">
+      <section className="rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white/90 shadow-sm" aria-label="Últimas órdenes">
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">Últimas órdenes</h2>
           <div className="flex flex-wrap gap-2">

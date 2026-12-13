@@ -30,7 +30,7 @@ export const ReasonModal = ({ title, description, confirmLabel, children, reason
   return (
     <div className={modalBackdropClass} role="dialog" aria-modal="true" aria-label={title}>
       <div className={`${modalPanelClass} max-w-md`}>
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">{title}</h2>
           {description ? <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{description}</p> : null}
         </div>
@@ -42,7 +42,7 @@ export const ReasonModal = ({ title, description, confirmLabel, children, reason
           </div>
           {error ? <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</p> : null}
         </div>
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-3">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-3">
           <button type="button" className={secondaryButtonClass} disabled={saving} onClick={onClose}>Cancelar</button>
           <button type="button" className={primaryButtonClass} disabled={saving} onClick={() => void submit()}>
             {saving ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null} {confirmLabel}

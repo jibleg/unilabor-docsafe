@@ -41,7 +41,7 @@ export const VacationAdjustModal = ({ periods, initialPeriodId, onClose, onSaved
   return (
     <div className={modalBackdropClass} role="dialog" aria-modal="true" aria-label="Ajuste de vacaciones">
       <div className={`${modalPanelClass} max-w-md`}>
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">Ajuste manual de vacaciones</h2>
         </div>
         <div className="space-y-4 overflow-y-auto px-5 py-5">
@@ -79,7 +79,7 @@ export const VacationAdjustModal = ({ periods, initialPeriodId, onClose, onSaved
             </p>
           ) : null}
         </div>
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           <button type="button" className={secondaryButtonClass} onClick={onClose} disabled={saving}>Cancelar</button>
           <button type="button" className={primaryButtonClass} onClick={() => void handleSave()} disabled={saving}>
             {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} aria-hidden="true" />} Guardar

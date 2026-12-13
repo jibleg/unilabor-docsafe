@@ -28,7 +28,7 @@ interface MultiSelectFilterProps {
 const normalize = (value: string): string => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const DEFAULT_TRIGGER_CLASS =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)] disabled:opacity-60';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)] disabled:opacity-60';
 
 /**
  * Dropdown de seleccion multiple con casillas (mismo patron de SearchableSelect:
@@ -138,7 +138,7 @@ export const MultiSelectFilter = ({
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`flex items-center justify-between gap-2 text-left ${triggerClassName}`}
+        className={`ui-field flex items-center justify-between gap-2 text-left ${triggerClassName}`}
       >
         <span className="inline-flex min-w-0 items-center gap-2">
           <ListChecks size={15} className="shrink-0 text-[var(--color-brand-500)]" />
@@ -154,9 +154,9 @@ export const MultiSelectFilter = ({
               role="listbox"
               aria-multiselectable="true"
               style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width }}
-              className="z-[90] overflow-hidden rounded-xl border border-[rgba(0,65,106,0.12)] bg-white shadow-2xl shadow-[rgba(0,65,106,0.18)]"
+              className="z-[90] overflow-hidden rounded-xl border border-[rgba(15,23,42,0.12)] bg-white shadow-2xl shadow-[rgba(15,23,42,0.18)]"
             >
-              <div className="flex items-center justify-between gap-2 border-b border-[rgba(0,65,106,0.08)] px-3 py-2 text-xs">
+              <div className="flex items-center justify-between gap-2 border-b border-[rgba(15,23,42,0.08)] px-3 py-2 text-xs">
                 <button
                   type="button"
                   onClick={() => onChange(options.map((option) => option.value))}
@@ -176,7 +176,7 @@ export const MultiSelectFilter = ({
                 ) : null}
               </div>
               {searchable ? (
-                <div className="flex items-center gap-2 border-b border-[rgba(0,65,106,0.08)] px-3 py-2">
+                <div className="flex items-center gap-2 border-b border-[rgba(15,23,42,0.08)] px-3 py-2">
                   <Search size={14} className="shrink-0 text-[var(--unilabor-neutral)]" />
                   <input
                     value={query}
@@ -198,13 +198,13 @@ export const MultiSelectFilter = ({
                       role="option"
                       aria-selected={checked}
                       onClick={() => toggleValue(option.value)}
-                      className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-[var(--unilabor-ink)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                      className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-[var(--unilabor-ink)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
                       <span
                         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                           checked
                             ? 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white'
-                            : 'border-[rgba(0,65,106,0.3)] bg-white'
+                            : 'border-[rgba(15,23,42,0.3)] bg-white'
                         }`}
                       >
                         {checked ? <Check size={12} /> : null}

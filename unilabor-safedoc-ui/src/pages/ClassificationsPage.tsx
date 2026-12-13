@@ -180,7 +180,7 @@ export const ClassificationsPage = () => {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
           >
             <Plus size={16} />
             Nueva clasificación
@@ -189,7 +189,7 @@ export const ClassificationsPage = () => {
             type="button"
             onClick={() => void loadClassifications(activeType)}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Recargar
@@ -197,7 +197,7 @@ export const ClassificationsPage = () => {
         </div>
       </div>
 
-      <div className="flex gap-2 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-2 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="flex gap-2 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 p-2 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         {TYPE_TABS.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -207,8 +207,8 @@ export const ClassificationsPage = () => {
               onClick={() => setActiveType(tab.key)}
               className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                 activeType === tab.key
-                  ? 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)]'
-                  : 'text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.2)]'
+                  ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)]'
+                  : 'text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]'
               }`}
             >
               <Icon size={16} />
@@ -218,19 +218,19 @@ export const ClassificationsPage = () => {
         })}
       </div>
 
-      <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         <input
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Buscar clasificación..."
-          className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)] lg:max-w-md"
+          className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)] lg:max-w-md"
         />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         <table className="w-full text-left">
-          <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+          <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
             <tr>
               <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Nombre</th>
               <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Descripción</th>
@@ -238,7 +238,7 @@ export const ClassificationsPage = () => {
               <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+          <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
             {loading ? (
               <tr>
                 <td colSpan={4} className="p-10 text-center text-[var(--unilabor-neutral)]">Cargando clasificaciones...</td>
@@ -251,7 +251,7 @@ export const ClassificationsPage = () => {
               filteredClassifications.map((classification) => {
                 const isBusy = busyId === classification.id;
                 return (
-                  <tr key={classification.id} className="transition-colors hover:bg-[rgba(191,212,230,0.22)]">
+                  <tr key={classification.id} className="transition-colors hover:bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)]">
                     <td className="px-6 py-4 text-sm font-semibold text-[var(--color-brand-700)]">
                       {classification.name}
                     </td>
@@ -275,7 +275,7 @@ export const ClassificationsPage = () => {
                           type="button"
                           onClick={() => openEditModal(classification)}
                           disabled={isBusy}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <Edit3 size={14} />
                           Editar
@@ -285,7 +285,7 @@ export const ClassificationsPage = () => {
                             type="button"
                             onClick={() => void handleDeactivate(classification)}
                             disabled={isBusy}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             <EyeOff size={14} />
                             Desactivar
@@ -312,8 +312,8 @@ export const ClassificationsPage = () => {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-            <div className="border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+          <div className="w-full max-w-md rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+            <div className="border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
               <h2 className="text-base font-bold text-[var(--color-brand-700)]">
                 {editingClassification
                   ? 'Editar clasificación'
@@ -329,7 +329,7 @@ export const ClassificationsPage = () => {
                 <input
                   value={form.name}
                   onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                   placeholder="Ejemplo: Estratégico"
                 />
               </div>
@@ -341,7 +341,7 @@ export const ClassificationsPage = () => {
                   value={form.description}
                   onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
                   rows={2}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                 />
               </div>
               <div>
@@ -352,7 +352,7 @@ export const ClassificationsPage = () => {
                   type="number"
                   value={form.sort_order}
                   onChange={(event) => setForm((current) => ({ ...current, sort_order: event.target.value }))}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                 />
               </div>
 
@@ -361,7 +361,7 @@ export const ClassificationsPage = () => {
                   type="button"
                   onClick={closeModal}
                   disabled={saving}
-                  className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Cancelar
                 </button>
@@ -369,7 +369,7 @@ export const ClassificationsPage = () => {
                   type="button"
                   onClick={() => void submitForm()}
                   disabled={saving}
-                  className="rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {saving ? 'Guardando...' : 'Guardar clasificación'}
                 </button>

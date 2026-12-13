@@ -210,7 +210,7 @@ export const AssignmentLetterEditor = ({ letter, onBack, onChanged, onDeleted }:
         />
       ) : null}
 
-      <section className="grid gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white p-4 md:grid-cols-3">
+      <section className="grid gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white p-4 md:grid-cols-3">
         <div>
           <label className={labelClass}>Fecha de la carta</label>
           <DateField value={letterDate} disabled={readOnly} onChange={(value) => mark(setLetterDate)(value)} inputClassName={inputClass} />

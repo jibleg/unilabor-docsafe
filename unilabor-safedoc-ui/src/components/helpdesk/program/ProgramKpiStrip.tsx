@@ -29,11 +29,11 @@ export const ProgramKpiStrip = ({ summary, loading, onPick, active }: ProgramKpi
           onClick={() => onPick(tile.key as Parameters<typeof onPick>[0])}
           className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition ${
             isActive
-              ? 'border-[rgba(0,105,166,0.35)] bg-[rgba(191,212,230,0.35)] shadow-inner'
-              : 'border-[rgba(0,65,106,0.08)] bg-white/90 hover:bg-[rgba(191,212,230,0.2)]'
+              ? 'border-[color-mix(in_srgb,var(--color-brand-500)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)] shadow-inner'
+              : 'border-[rgba(15,23,42,0.08)] bg-white/90 hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]'
           }`}
         >
-          <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgba(191,212,230,0.35)] ${tile.tone}`}>
+          <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)] ${tile.tone}`}>
             <Icon size={17} />
           </span>
           <span className="min-w-0">
@@ -43,8 +43,8 @@ export const ProgramKpiStrip = ({ summary, loading, onPick, active }: ProgramKpi
         </button>
       );
     })}
-    <div className="col-span-2 flex items-center gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 px-3 py-2.5">
-      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgba(191,212,230,0.35)] text-[var(--color-brand-700)]">
+    <div className="col-span-2 flex items-center gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 px-3 py-2.5">
+      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)] text-[var(--color-brand-700)]">
         <Gauge size={17} />
       </span>
       <div className="min-w-0 flex-1">
@@ -56,7 +56,7 @@ export const ProgramKpiStrip = ({ summary, loading, onPick, active }: ProgramKpi
             <Sparkles size={11} /> {summary?.projected ?? 0} proyectadas
           </span>
         </div>
-        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[rgba(191,212,230,0.4)]">
+        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]">
           <div
             className={`h-full rounded-full transition-all ${
               (summary?.compliance_pct ?? 0) >= 90 ? 'bg-[#1c7a4a]' : (summary?.compliance_pct ?? 0) >= 70 ? 'bg-[#d0952a]' : 'bg-[#b02a2a]'

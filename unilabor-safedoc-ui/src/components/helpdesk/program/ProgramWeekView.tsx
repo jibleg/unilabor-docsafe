@@ -28,7 +28,7 @@ export const ProgramWeekView = ({ anchorDate, events, selectedId, onSelectEvent,
   };
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 gap-px overflow-y-auto bg-[rgba(0,65,106,0.06)] md:grid-cols-7">
+    <div className="grid h-full min-h-0 grid-cols-1 gap-px overflow-y-auto bg-[rgba(15,23,42,0.06)] md:grid-cols-7">
       {days.map((date) => {
         const dayEvents = events.filter((event) => event.date === date);
         const isToday = date === today;
@@ -41,9 +41,9 @@ export const ProgramWeekView = ({ anchorDate, events, selectedId, onSelectEvent,
             }}
             onDragLeave={() => setDragOver((current) => (current === date ? null : current))}
             onDrop={(dragEvent) => handleDrop(dragEvent, date)}
-            className={`flex min-h-[160px] flex-col bg-[rgba(252,253,254,0.98)] ${dragOver === date ? 'bg-[rgba(191,212,230,0.45)] ring-2 ring-inset ring-[var(--color-brand-400)]' : ''}`}
+            className={`flex min-h-[160px] flex-col bg-[rgba(252,253,254,0.98)] ${dragOver === date ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_45%,transparent)] ring-2 ring-inset ring-[var(--color-brand-400)]' : ''}`}
           >
-            <div className={`flex flex-col items-center border-b border-[rgba(0,65,106,0.08)] px-2 py-1.5 ${isToday ? 'bg-[rgba(191,212,230,0.35)]' : ''}`}>
+            <div className={`flex flex-col items-center border-b border-[rgba(15,23,42,0.08)] px-2 py-1.5 ${isToday ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)]' : ''}`}>
               <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">{WEEKDAYS[parseIsoDate(date).getDay()].slice(0, 3)}</span>
               <span className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1.5 text-sm font-bold ${isToday ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--unilabor-ink)]'}`}>{parseIsoDate(date).getDate()}</span>
               <span className="text-[10px] text-[var(--unilabor-neutral)]">{formatDateShort(date).slice(3)}</span>

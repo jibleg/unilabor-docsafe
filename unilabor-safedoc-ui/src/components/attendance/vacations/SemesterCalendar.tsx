@@ -65,7 +65,7 @@ export const SemesterCalendar = ({
         {months.map(({ month, days: monthDays }) => {
           const offset = weekColumn(monthDays[0]!.date);
           return (
-            <div key={month} className="rounded-xl border border-[rgba(0,65,106,0.1)] p-2">
+            <div key={month} className="rounded-xl border border-[rgba(15,23,42,0.1)] p-2">
               <p className="mb-1 text-center text-xs font-bold uppercase text-[var(--color-brand-700)]">
                 {MONTH_NAMES[Number(month.slice(5, 7)) - 1]} {month.slice(0, 4)}
               </p>
@@ -105,7 +105,7 @@ export const SemesterCalendar = ({
                       disabled={!onDayClick || past}
                       onClick={() => onDayClick?.(day.date, day)}
                       className={`relative flex h-8 items-center justify-center rounded-md border text-xs transition ${base} ${
-                        isPending ? 'border-2 border-dashed border-amber-500' : 'border-[rgba(0,65,106,0.08)]'
+                        isPending ? 'border-2 border-dashed border-amber-500' : 'border-[rgba(15,23,42,0.08)]'
                       } ${
                         weekColumn(day.date) === 0 && !isAdd && !isApproved ? 'text-rose-600' : ''
                       } ${onDayClick && !past ? 'hover:brightness-95' : 'cursor-default'} ${past ? 'opacity-50' : ''}`}

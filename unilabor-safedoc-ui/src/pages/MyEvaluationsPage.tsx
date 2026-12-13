@@ -75,7 +75,7 @@ export const MyEvaluationsPage = () => {
           <Loader2 className="mr-2 animate-spin" size={18} /> Cargando tus evaluaciones...
         </div>
       ) : assignments.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.18)] bg-[rgba(248,251,253,0.7)] py-16 text-center text-sm text-[var(--unilabor-neutral)]">
+        <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.18)] bg-[rgba(248,250,252,0.7)] py-16 text-center text-sm text-[var(--unilabor-neutral)]">
           No tienes evaluaciones asignadas por ahora.
         </div>
       ) : (
@@ -90,7 +90,7 @@ export const MyEvaluationsPage = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.3) }}
-                className="flex flex-col gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-4 shadow-[0_8px_20px_rgba(0,65,106,0.05)]"
+                className="flex flex-col gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 p-4 shadow-[0_8px_20px_rgba(15,23,42,0.05)]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -130,7 +130,7 @@ export const MyEvaluationsPage = () => {
                   )}
                   {assignment.status === 'expired' &&
                     (assignment.late_requested_at ? (
-                      <span className="inline-flex items-center gap-1 rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-xs font-semibold text-[var(--unilabor-neutral)]">
+                      <span className="inline-flex items-center gap-1 rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-xs font-semibold text-[var(--unilabor-neutral)]">
                         <Clock size={14} /> Solicitud enviada a RH
                       </span>
                     ) : (
@@ -146,7 +146,7 @@ export const MyEvaluationsPage = () => {
                     <button
                       type="button"
                       onClick={() => navigate(`/rh/my-evaluations/${assignment.id}`)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                     >
                       Realizar evaluación
                     </button>

@@ -22,7 +22,7 @@ export const SignatoryUnitCard = ({ unit, onEdit }: SignatoryUnitCardProps) => {
   const cells = showEmpty ? unit.areas : unit.areas.filter(hasStaff);
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)]">
+    <section className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)]">
       <button
         type="button"
         onClick={() => setExpanded((value) => !value)}
@@ -56,7 +56,7 @@ export const SignatoryUnitCard = ({ unit, onEdit }: SignatoryUnitCardProps) => {
                   <th className="w-10 px-3 py-2" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+              <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
                 {cells.map((cell) => {
                   const badge = SOURCE_BADGE[cell.effective_source ?? 'NONE'];
                   const warnings = unitAreaWarnings(unit.unit_id, cell);
@@ -86,7 +86,7 @@ export const SignatoryUnitCard = ({ unit, onEdit }: SignatoryUnitCardProps) => {
                           onClick={() => onEdit(unit, cell)}
                           title={`Cambiar el responsable de ${cell.area_name} en ${unit.unit_name}`}
                           aria-label={`Cambiar el responsable de ${cell.area_name} en ${unit.unit_name}`}
-                          className="rounded-lg p-1.5 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.4)]"
+                          className="rounded-lg p-1.5 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]"
                         >
                           <Pencil size={15} />
                         </button>

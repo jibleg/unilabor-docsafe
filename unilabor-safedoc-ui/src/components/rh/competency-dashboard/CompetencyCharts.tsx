@@ -16,7 +16,7 @@ import {
 } from '../../../utils/competencyDashboard';
 
 export const ChartCard = ({ icon: Icon, title, hint, children }: { icon: typeof PieChart; title: string; hint?: string; children: ReactNode }) => (
-  <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]" style={{ animation: 'agr-pop .5s ease both' }}>
+  <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]" style={{ animation: 'agr-pop .5s ease both' }}>
     <div className="mb-3">
       <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
         <Icon size={16} /> {title}
@@ -57,7 +57,7 @@ const StandingDonut = ({ employees, activeStanding, onFocusStanding }: StandingD
   return (
     <div className="flex flex-wrap items-center gap-5">
       <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Colaboradores por estado de competencia">
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(0,65,106,0.08)" strokeWidth="20" />
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(15,23,42,0.08)" strokeWidth="20" />
         {segments.map((segment) => (
           <path
             key={segment.standing}
@@ -93,8 +93,8 @@ const StandingDonut = ({ employees, activeStanding, onFocusStanding }: StandingD
                 onMouseEnter={() => setHover(standing)}
                 onMouseLeave={() => setHover(null)}
                 onClick={() => onFocusStanding(activeStanding === standing ? null : standing)}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1 text-left transition hover:bg-[rgba(239,245,250,1)] ${
-                  activeStanding === standing ? 'bg-[rgba(239,245,250,1)] ring-1 ring-[rgba(0,105,166,0.2)]' : ''
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1 text-left transition hover:bg-[rgba(241,245,249,1)] ${
+                  activeStanding === standing ? 'bg-[rgba(241,245,249,1)] ring-1 ring-[color-mix(in_srgb,var(--color-brand-500)_20%,transparent)]' : ''
                 }`}
               >
                 <span className="inline-flex items-center gap-2 text-[var(--unilabor-ink)]">
@@ -131,14 +131,14 @@ const SectionAverages = ({ evaluations }: { evaluations: CompetencyDashboardEval
               </span>
               <span className="font-black tabular-nums text-[var(--color-brand-700)]">{value !== null ? `${value}%` : '—'}</span>
             </div>
-            <div className="relative h-3 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
+            <div className="relative h-3 overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)]">
               <span className="block h-full rounded-full" style={{ width: `${value ?? 0}%`, backgroundColor: section.color, animation: `agr-wide .8s ease ${i * 90}ms both` }} />
               <span className="absolute inset-y-0 w-px bg-[var(--color-brand-700)]/40" style={{ left: '90%' }} title="Umbral competente y autorizado (90%)" />
             </div>
           </div>
         );
       })}
-      <div className="mt-2 flex items-center justify-between rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,1)] px-3 py-2">
+      <div className="mt-2 flex items-center justify-between rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,1)] px-3 py-2">
         <span className="text-xs font-semibold text-[var(--unilabor-ink)]">Calificación final promedio</span>
         <span className="text-lg font-black tabular-nums" style={{ color: scoreColor(averages.final_pct) }}>
           {averages.final_pct !== null ? `${averages.final_pct}%` : '—'}
@@ -191,7 +191,7 @@ const DictamenBars = ({ evaluations }: { evaluations: CompetencyDashboardEvaluat
 };
 
 export const EmptyChart = ({ text }: { text: string }) => (
-  <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] text-xs text-[var(--unilabor-neutral)]">{text}</div>
+  <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] text-xs text-[var(--unilabor-neutral)]">{text}</div>
 );
 
 interface CompetencyChartsProps extends StandingDonutProps {

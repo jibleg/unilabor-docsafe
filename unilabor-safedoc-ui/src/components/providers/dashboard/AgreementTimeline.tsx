@@ -44,7 +44,7 @@ export const AgreementTimeline = ({ items, today, activeBucket }: AgreementTimel
   const hovered = hover !== null ? dated.find((item) => keyOf(item) === hover) : null;
 
   return (
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="inline-flex items-center gap-2 text-lg font-bold text-[var(--color-brand-700)]">
@@ -59,14 +59,14 @@ export const AgreementTimeline = ({ items, today, activeBucket }: AgreementTimel
             type="button"
             onClick={() => setOffset((o) => o - WINDOW)}
             disabled={months[0] <= minMonth && months[0] <= currentMonth}
-            className="inline-flex items-center gap-1 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-40"
           >
             <ChevronLeft size={14} /> {beforeCount > 0 ? `${beforeCount} antes` : 'Anterior'}
           </button>
           <button
             type="button"
             onClick={() => setOffset(-1)}
-            className="inline-flex items-center gap-1 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+            className="inline-flex items-center gap-1 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
           >
             <MapPin size={14} /> Hoy
           </button>
@@ -74,7 +74,7 @@ export const AgreementTimeline = ({ items, today, activeBucket }: AgreementTimel
             type="button"
             onClick={() => setOffset((o) => o + WINDOW)}
             disabled={months[months.length - 1] >= maxMonth}
-            className="inline-flex items-center gap-1 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-40"
           >
             {afterCount > 0 ? `${afterCount} después` : 'Siguiente'} <ChevronRight size={14} />
           </button>
@@ -91,14 +91,14 @@ export const AgreementTimeline = ({ items, today, activeBucket }: AgreementTimel
               <div key={month} className="flex flex-col">
                 <div
                   className={`mb-2 rounded-xl px-2 py-1.5 text-center text-[11px] font-bold uppercase tracking-wide ${
-                    isCurrent ? 'bg-[var(--color-brand-700)] text-white shadow-md' : isPast ? 'bg-slate-100 text-slate-500' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)]'
+                    isCurrent ? 'bg-[var(--color-brand-700)] text-white shadow-md' : isPast ? 'bg-slate-100 text-slate-500' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)]'
                   }`}
                 >
                   {formatMonth(month)}
                   <span className="ml-1 rounded-full bg-white/70 px-1.5 text-[10px] text-[var(--color-brand-700)]">{list.length}</span>
                 </div>
-                <div className={`relative flex max-h-[460px] min-h-[150px] flex-1 flex-col gap-1.5 overflow-y-auto rounded-xl border p-1.5 ${isCurrent ? 'border-[var(--color-brand-300)] bg-[rgba(239,245,250,0.9)]' : 'border-dashed border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.6)]'}`}>
-                  {isCurrent ? <span className="absolute -top-2 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[var(--color-brand-500)] ring-4 ring-[rgba(0,105,166,0.2)]" /> : null}
+                <div className={`relative flex max-h-[460px] min-h-[150px] flex-1 flex-col gap-1.5 overflow-y-auto rounded-xl border p-1.5 ${isCurrent ? 'border-[var(--color-brand-300)] bg-[rgba(241,245,249,0.9)]' : 'border-dashed border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.6)]'}`}>
+                  {isCurrent ? <span className="absolute -top-2 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[var(--color-brand-500)] ring-4 ring-[color-mix(in_srgb,var(--color-brand-500)_20%,transparent)]" /> : null}
                   {list.map((item, index) => {
                     const meta = BUCKET_META[item.bucket];
                     return (
@@ -109,7 +109,7 @@ export const AgreementTimeline = ({ items, today, activeBucket }: AgreementTimel
                         onMouseLeave={() => setHover(null)}
                         onClick={() => navigate(item.detail_path)}
                         title={`${item.party_name} · ${item.title}`}
-                        className={`group w-full shrink-0 rounded-lg border-l-4 bg-white px-2 py-1.5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${hover === keyOf(item) ? 'ring-2 ring-[rgba(0,105,166,0.25)]' : ''}`}
+                        className={`group w-full shrink-0 rounded-lg border-l-4 bg-white px-2 py-1.5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${hover === keyOf(item) ? 'ring-2 ring-[color-mix(in_srgb,var(--color-brand-500)_25%,transparent)]' : ''}`}
                         style={{ borderLeftColor: meta.color, animation: `agr-pop .35s ease ${Math.min(index, 8) * 40}ms both` }}
                       >
                         <p className="truncate text-[11px] font-bold text-[var(--unilabor-ink)]">{item.party_name}</p>
@@ -145,7 +145,7 @@ export const AgreementTimeline = ({ items, today, activeBucket }: AgreementTimel
       </div>
 
       {hovered ? (
-        <div className="mt-3 rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] px-4 py-3 text-xs" style={{ animation: 'agr-fade .2s ease both' }}>
+        <div className="mt-3 rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] px-4 py-3 text-xs" style={{ animation: 'agr-fade .2s ease both' }}>
           <p className="font-bold text-[var(--color-brand-700)]">
             {hovered.party_name} <span className="font-normal text-[var(--unilabor-neutral)]">· {PARTY_META[hovered.party_type].label}{hovered.classification ? ` · ${hovered.classification}` : ''}</span>
           </p>

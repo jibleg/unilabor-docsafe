@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/redesign.css";
 @plugin "daisyui" {
   themes: night --default;
 }
@@ -38,12 +39,8 @@ body {
   min-height: 100vh;
   font-family: var(--font-sans);
   color: #173047;
-  background-color: #eef5fa;
-  background-image:
-    radial-gradient(circle at top right, rgba(124, 173, 211, 0.2), transparent 28%),
-    radial-gradient(circle at bottom left, rgba(191, 212, 230, 0.55), transparent 36%),
-    linear-gradient(180deg, #f8fbfd 0%, #eef5fa 52%, #dbe8f2 100%);
-  background-attachment: fixed;
+  /* Lienzo plano del rediseño (ver styles/redesign.css). */
+  background-color: var(--canvas, #f3f5f8);
 }
 
 #root {

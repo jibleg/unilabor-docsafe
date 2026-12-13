@@ -37,7 +37,7 @@ export const LivePeopleTable = ({ board }: { board: LiveBoard }) => {
         <EmptyNote>Ningún colaborador coincide con la búsqueda.</EmptyNote>
       ) : (
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[rgba(0,65,106,0.08)]">
+          <table className="min-w-full divide-y divide-[rgba(15,23,42,0.08)]">
             <thead className="bg-white">
               <tr>
                 <th className={thClass}>Colaborador</th>
@@ -48,7 +48,7 @@ export const LivePeopleTable = ({ board }: { board: LiveBoard }) => {
                 <th className={`${thClass} text-right`}>Retardo</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[rgba(0,65,106,0.06)]">
+            <tbody className="divide-y divide-[rgba(15,23,42,0.06)]">
               {visible.map((person) => {
                 const meta = LIVE_STATUS_META[person.status] ?? LIVE_STATUS_META.no_schedule;
                 return (
@@ -84,7 +84,7 @@ export const LivePeopleTable = ({ board }: { board: LiveBoard }) => {
               <select
                 value={pageSize}
                 onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
-                className="rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-2 py-1 text-xs font-semibold"
+                className="rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-2 py-1 text-xs font-semibold"
               >
                 {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
               </select>

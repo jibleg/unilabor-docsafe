@@ -55,8 +55,8 @@ export const InductionBulkReopenModal = ({ rows, onClose, onDone }: InductionBul
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.12)] bg-white/96 shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.12)] bg-white/96 shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">Acción en lote</p>
             <h2 className="mt-1 text-lg font-bold text-[var(--color-brand-700)]">Mandar a lectura a {rows.length} colaborador(es)</h2>
@@ -82,14 +82,14 @@ export const InductionBulkReopenModal = ({ rows, onClose, onDone }: InductionBul
                 max={HOURS_MAX}
                 value={hours}
                 onChange={(e) => setHours(e.target.value)}
-                className="w-28 rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm focus:outline-none"
+                className="w-28 rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm focus:outline-none"
               />
               {PRESETS.map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   onClick={() => setHours(String(preset))}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${Number(hours) === preset ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)]'}`}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${Number(hours) === preset ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)]'}`}
                 >
                   {preset} h
                 </button>
@@ -106,10 +106,10 @@ export const InductionBulkReopenModal = ({ rows, onClose, onDone }: InductionBul
             <input
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 500))}
-              className="mt-1 w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm font-normal focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm font-normal focus:outline-none"
             />
           </label>
-          <ul className="max-h-32 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-xs">
+          <ul className="max-h-32 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-xs">
             {rows.map((row) => (
               <li key={row.enrollment_id} className="flex justify-between gap-2 py-0.5">
                 <span>{row.employee_name}</span>
@@ -120,7 +120,7 @@ export const InductionBulkReopenModal = ({ rows, onClose, onDone }: InductionBul
             ))}
           </ul>
         </div>
-        <div className="flex items-center justify-between gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-3">
+        <div className="flex items-center justify-between gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-3">
           <span className="text-xs text-[var(--unilabor-neutral)]">{progress ? `Procesando ${progress.done}/${progress.total}…` : ''}</span>
           <div className="flex gap-2">
             <button type="button" onClick={onClose} disabled={progress !== null} className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] hover:bg-slate-100">

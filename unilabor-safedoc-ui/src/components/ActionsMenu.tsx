@@ -74,7 +74,7 @@ export const ActionsMenu = ({ items }: { items: ActionMenuItem[] }) => {
         type="button"
         onClick={toggle}
         aria-label="Acciones"
-        className="inline-flex items-center justify-center rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 p-1.5 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+        className="inline-flex items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 p-1.5 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
       >
         <MoreVertical size={16} />
       </button>
@@ -89,7 +89,7 @@ export const ActionsMenu = ({ items }: { items: ActionMenuItem[] }) => {
                 width: MENU_WIDTH,
                 maxHeight: `calc(100vh - ${VIEWPORT_MARGIN * 2}px)`,
               }}
-              className="z-50 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.12)] bg-white py-1 shadow-2xl shadow-[rgba(0,65,106,0.18)]"
+              className="z-50 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.12)] bg-white py-1 shadow-2xl shadow-[rgba(15,23,42,0.18)]"
             >
               {items.map((item) => (
                 <button
@@ -103,7 +103,7 @@ export const ActionsMenu = ({ items }: { items: ActionMenuItem[] }) => {
                   className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium transition disabled:opacity-50 ${
                     item.danger
                       ? 'text-[#b02a2a] hover:bg-[rgba(190,40,40,0.08)]'
-                      : 'text-[var(--unilabor-ink)] hover:bg-[rgba(191,212,230,0.28)]'
+                      : 'text-[var(--unilabor-ink)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]'
                   }`}
                 >
                   {item.icon}

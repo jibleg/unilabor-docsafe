@@ -63,7 +63,7 @@ export const AccountingPanel = ({ canManage }: { canManage: boolean }) => {
         </thead>
         <tbody>
           {reports.map((report) => (
-            <tr key={report.id} className="border-t border-[rgba(0,65,106,0.05)]">
+            <tr key={report.id} className="border-t border-[rgba(15,23,42,0.05)]">
               <td className="py-1">{fmtDate(report.period_from)} al {fmtDate(report.period_to)}</td>
               <td>{report.rows}</td>
               <td>{report.generated_by_name ?? '—'} · {fmtDate(report.generated_at)}</td>

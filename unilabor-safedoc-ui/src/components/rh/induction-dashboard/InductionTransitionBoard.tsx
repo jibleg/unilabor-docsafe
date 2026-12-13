@@ -181,7 +181,7 @@ export const InductionTransitionBoard = ({ target, refreshKey, onChanged, onOpen
               resetPaging();
             }}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-              state === tab.value ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)] hover:bg-[rgba(124,173,211,0.3)]'
+              state === tab.value ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]'
             }`}
           >
             {tab.label}
@@ -194,7 +194,7 @@ export const InductionTransitionBoard = ({ target, refreshKey, onChanged, onOpen
             setReason(e.target.value as InductionTransitionBlockReason | '');
             resetPaging();
           }}
-          className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-2 py-1.5 text-xs"
+          className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-2 py-1.5 text-xs"
         >
           <option value="">Todos los motivos</option>
           {TRANSITION_REASON_ORDER.filter((item) => (queue?.reason_counts[item] ?? 0) > 0 || item === reason).map((item) => (
@@ -212,7 +212,7 @@ export const InductionTransitionBoard = ({ target, refreshKey, onChanged, onOpen
               resetPaging();
             }}
             placeholder="Buscar por nombre, clave, puesto o sucursal"
-            className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] py-1.5 pl-9 pr-3 text-sm focus:border-[var(--color-brand-300)] focus:outline-none"
+            className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] py-1.5 pl-9 pr-3 text-sm focus:border-[var(--color-brand-300)] focus:outline-none"
           />
         </label>
         {selected.size > 0 ? (
@@ -226,9 +226,9 @@ export const InductionTransitionBoard = ({ target, refreshKey, onChanged, onOpen
         ) : null}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90">
+      <div className="overflow-x-auto rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-[rgba(248,251,253,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
+          <thead className="bg-[rgba(248,250,252,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
             <tr>
               <th className="w-8 px-3 py-2">
                 <button type="button" onClick={toggleAllReady} disabled={readyRows.length === 0} aria-label="Seleccionar los listos de la página" className="disabled:opacity-30">
@@ -243,7 +243,7 @@ export const InductionTransitionBoard = ({ target, refreshKey, onChanged, onOpen
               <th className="px-3 py-2" />
             </tr>
           </thead>
-          <tbody className={`divide-y divide-[rgba(0,65,106,0.06)] ${loading ? 'opacity-60' : ''}`}>
+          <tbody className={`divide-y divide-[rgba(15,23,42,0.06)] ${loading ? 'opacity-60' : ''}`}>
             {loading && !queue ? (
               <tr>
                 <td colSpan={7} className="px-3 py-10 text-center">

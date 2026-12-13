@@ -151,7 +151,7 @@ export const HelpdeskOrgStructurePage = () => {
         <button
           type="button"
           onClick={() => void loadStructure()}
-          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           Recargar
@@ -160,7 +160,7 @@ export const HelpdeskOrgStructurePage = () => {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {/* Áreas por unidad */}
-        <section className="space-y-4 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <section className="space-y-4 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           <div className="flex items-center gap-2">
             <Building2 size={18} className="text-[var(--color-brand-700)]" />
             <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Áreas por unidad</h2>
@@ -181,14 +181,14 @@ export const HelpdeskOrgStructurePage = () => {
 
           {selectedUnit ? (
             <>
-              <div className="max-h-72 space-y-1 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] p-2">
+              <div className="max-h-72 space-y-1 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] p-2">
                 {structure.areas.length === 0 ? (
                   <p className="p-3 text-sm text-[var(--unilabor-neutral)]">No hay áreas registradas.</p>
                 ) : (
                   structure.areas.map((area) => (
                     <label
                       key={area.id}
-                      className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition hover:bg-[rgba(191,212,230,0.28)]"
+                      className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
                       <input
                         type="checkbox"
@@ -216,14 +216,14 @@ export const HelpdeskOrgStructurePage = () => {
               </div>
             </>
           ) : (
-            <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] bg-[rgba(248,251,253,0.8)] p-4 text-sm text-[var(--unilabor-neutral)]">
+            <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] bg-[rgba(248,250,252,0.8)] p-4 text-sm text-[var(--unilabor-neutral)]">
               Selecciona una unidad para asignar sus áreas.
             </p>
           )}
         </section>
 
         {/* Responsables por área */}
-        <section className="space-y-4 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <section className="space-y-4 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           <div className="flex items-center gap-2">
             <MapPin size={18} className="text-[var(--color-brand-700)]" />
             <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Responsables por área</h2>
@@ -250,7 +250,7 @@ export const HelpdeskOrgStructurePage = () => {
 
           {selectedArea ? (
             <>
-              <div className="flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2">
+              <div className="flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2">
                 <Search size={16} className="text-[var(--color-brand-700)]" />
                 <input
                   value={userSearch}
@@ -259,7 +259,7 @@ export const HelpdeskOrgStructurePage = () => {
                   className="w-full bg-transparent text-sm text-[var(--unilabor-ink)] outline-none"
                 />
               </div>
-              <div className="max-h-72 space-y-1 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] p-2">
+              <div className="max-h-72 space-y-1 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] p-2">
                 {structure.users.length === 0 ? (
                   <p className="p-3 text-sm text-[var(--unilabor-neutral)]">No hay usuarios activos.</p>
                 ) : filteredUsers.length === 0 ? (
@@ -270,7 +270,7 @@ export const HelpdeskOrgStructurePage = () => {
                   filteredUsers.map((user) => (
                     <label
                       key={user.id}
-                      className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition hover:bg-[rgba(191,212,230,0.28)]"
+                      className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
                       <input
                         type="checkbox"
@@ -303,7 +303,7 @@ export const HelpdeskOrgStructurePage = () => {
               </div>
             </>
           ) : (
-            <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] bg-[rgba(248,251,253,0.8)] p-4 text-sm text-[var(--unilabor-neutral)]">
+            <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] bg-[rgba(248,250,252,0.8)] p-4 text-sm text-[var(--unilabor-neutral)]">
               Selecciona un área para asignar sus responsables.
             </p>
           )}

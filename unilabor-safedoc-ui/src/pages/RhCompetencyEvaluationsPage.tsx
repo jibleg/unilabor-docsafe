@@ -20,12 +20,12 @@ import { useHasPermission } from '../utils/permissions';
 import type { Employee, RhCompetencyEvaluation, RhCompetencyEvaluationType, RhPosition } from '../types/models';
 import { DateField } from '../components/DateField';
 
-const cardClass = 'rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]';
+const cardClass = 'rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]';
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 const buttonClass =
-  'inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50';
 
 const TYPE_LABELS: Record<RhCompetencyEvaluationType, string> = {
   INICIAL: 'Inicial (Fase 7 de Inducción)',
@@ -245,7 +245,7 @@ export const RhCompetencyEvaluationsPage = () => {
                   setSelected(null);
                   void load();
                 }}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                 aria-label="Volver"
               >
                 <ArrowLeft size={16} />
@@ -296,7 +296,7 @@ export const RhCompetencyEvaluationsPage = () => {
         </div>
 
         {pendingAuthorization.length > 0 ? (
-          <div className="relative mt-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[var(--color-brand-700)] to-[var(--color-brand-500)] p-5 text-white shadow-xl shadow-[rgba(0,65,106,0.25)]">
+          <div className="relative mt-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[var(--color-brand-700)] to-[var(--color-brand-500)] p-5 text-white shadow-xl shadow-[rgba(15,23,42,0.25)]">
             <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
             <div className="pointer-events-none absolute -bottom-20 right-28 h-40 w-40 rounded-full bg-white/5" />
             <div className="relative flex flex-wrap items-center justify-between gap-4">
@@ -389,13 +389,13 @@ export const RhCompetencyEvaluationsPage = () => {
             <Loader2 size={15} className="animate-spin" /> Cargando...
           </p>
         ) : evaluations.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
+          <p className="mt-4 rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
             Sin evaluaciones todavía. Crea la primera con "Nueva evaluación".
           </p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             {downloadable.length > 0 ? (
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.95)] px-3 py-2">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.95)] px-3 py-2">
                 <label className="flex items-center gap-2 text-xs font-semibold text-[var(--color-brand-700)]">
                   <SelectSwitch checked={allSelected} label="Elegir todas las cerradas" onToggle={toggleAll} />
                   Todas las cerradas ({downloadable.length})
@@ -432,7 +432,7 @@ export const RhCompetencyEvaluationsPage = () => {
                     <tr
                       key={evaluation.id}
                       onClick={() => void openDetail(evaluation.id)}
-                      className="cursor-pointer border-t border-[rgba(0,65,106,0.06)] align-top transition hover:bg-[rgba(239,245,250,0.7)]"
+                      className="cursor-pointer border-t border-[rgba(15,23,42,0.06)] align-top transition hover:bg-[rgba(241,245,249,0.7)]"
                     >
                       <td className="py-2.5 pr-2">
                         <SelectSwitch
@@ -525,7 +525,7 @@ export const RhCompetencyEvaluationsPage = () => {
 
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg space-y-4 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 p-5 shadow-2xl">
+          <div className="w-full max-w-lg space-y-4 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 p-5 shadow-2xl">
             <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Nueva evaluación de competencia</h2>
             <div>
               <label className={labelClass}>Colaborador</label>
@@ -578,7 +578,7 @@ export const RhCompetencyEvaluationsPage = () => {
               />
             </div>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setShowCreate(false)} disabled={creating} className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50">
+              <button type="button" onClick={() => setShowCreate(false)} disabled={creating} className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50">
                 Cancelar
               </button>
               <button type="button" onClick={() => void handleCreate()} disabled={creating} className={buttonClass}>

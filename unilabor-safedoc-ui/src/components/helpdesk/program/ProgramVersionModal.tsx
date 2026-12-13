@@ -25,7 +25,7 @@ interface ProgramVersionModalProps {
   onSubmit: (payload: ProgramPayload) => void;
 }
 
-const inputClass = 'mt-1 w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] focus:border-[var(--color-brand-500)] focus:outline-none';
+const inputClass = 'mt-1 w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] focus:border-[var(--color-brand-500)] focus:outline-none';
 const labelClass = 'block text-xs font-semibold text-[var(--unilabor-ink)]';
 
 export const ProgramVersionModal = ({ open, overview, assetPicker, frequencies, suppliers, employees, saving, onClose, onSubmit }: ProgramVersionModalProps) => {
@@ -159,8 +159,8 @@ export const ProgramVersionModal = ({ open, overview, assetPicker, frequencies, 
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[rgba(11,34,53,0.5)] p-3 backdrop-blur-[2px]">
-      <div className="flex max-h-[95vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-6 py-4">
+      <div className="flex max-h-[95vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-6 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">{isNewVersion ? `Nueva versión (v${(program?.version ?? 0) + 1})` : 'Crear programa de mantenimiento'}</p>
             <h3 className="text-lg font-bold text-[var(--color-brand-700)]">
@@ -174,7 +174,7 @@ export const ProgramVersionModal = ({ open, overview, assetPicker, frequencies, 
             </h3>
             <p className="text-xs text-[var(--unilabor-neutral)]">La plantilla solo pre-llena: ajusta cada rutina al plan del fabricante o del proveedor del servicio.</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]">
+          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]">
             <X size={18} />
           </button>
         </div>
@@ -183,7 +183,7 @@ export const ProgramVersionModal = ({ open, overview, assetPicker, frequencies, 
           {assetPicker}
           {/* Sin activo elegido el formulario queda visible pero deshabilitado. */}
           <fieldset disabled={!overview} className={`min-w-0 ${overview ? '' : 'opacity-50'}`}>
-          <section className="grid gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] p-3 sm:grid-cols-2">
+          <section className="grid gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] p-3 sm:grid-cols-2">
             <label className={labelClass}>
               Fuente del programa
               <select value={sourceKind} onChange={(e) => setSourceKind(e.target.value as MaintenanceProgramSourceKind)} className={inputClass}>
@@ -237,7 +237,7 @@ export const ProgramVersionModal = ({ open, overview, assetPicker, frequencies, 
             </p>
           </section>
 
-          <section className="mt-4 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] p-3">
+          <section className="mt-4 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] p-3">
             {/* Titulo y leyenda en el mismo renglon, para no alargar el modal. */}
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className={`${labelClass} inline-flex items-center gap-1`}>
@@ -251,7 +251,7 @@ export const ProgramVersionModal = ({ open, overview, assetPicker, frequencies, 
               <div className="min-w-[260px] flex-1">
                 <SearchableSelect value={templateId} options={templateOptions} onChange={setTemplateId} placeholder="Plantilla" emptyLabel="Sin plantilla" />
               </div>
-              <button type="button" onClick={() => void applyTemplate()} disabled={proposing} title="Agrega las rutinas de la plantilla con su primera ejecución en la fecha de «Vigente desde»; la plantilla no se modifica" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50">
+              <button type="button" onClick={() => void applyTemplate()} disabled={proposing} title="Agrega las rutinas de la plantilla con su primera ejecución en la fecha de «Vigente desde»; la plantilla no se modifica" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-50">
                 {proposing ? <Loader2 size={14} className="animate-spin" /> : <Wand2 size={14} />} Cargar propuesta
               </button>
               <button
@@ -270,15 +270,15 @@ export const ProgramVersionModal = ({ open, overview, assetPicker, frequencies, 
           <section className="mt-4">
             <h4 className="mb-2 text-sm font-bold text-[var(--color-brand-700)]">Rutinas del programa ({routines.length})</h4>
             {routines.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.2)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">Carga una plantilla o agrega rutinas manualmente.</p>
+              <p className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.2)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">Carga una plantilla o agrega rutinas manualmente.</p>
             ) : (
               <ul className="space-y-2">
                 {routines.map((routine) => (
-                  <li key={routine._key} className="flex items-center gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white px-3 py-2.5">
+                  <li key={routine._key} className="flex items-center gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white px-3 py-2.5">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-bold text-[var(--color-brand-700)]">{routine.title || 'Sin título'}</span>
-                        <span className="rounded-full bg-[rgba(191,212,230,0.4)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-700)]">{KIND_LABELS[routine.service_kind]}</span>
+                        <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-700)]">{KIND_LABELS[routine.service_kind]}</span>
                         {routine.plan_id ? <span className="rounded-full bg-[rgba(34,139,84,0.12)] px-2 py-0.5 text-[10px] font-bold text-[#1c7a4a]">Vigente · se conserva</span> : <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(245,196,110,0.3)] px-2 py-0.5 text-[10px] font-bold text-[#8a5a12]"><Sparkles size={10} /> Nueva</span>}
                         {routine.deviates_from_template ? <span className="rounded-full bg-[rgba(124,58,237,0.12)] px-2 py-0.5 text-[10px] font-bold text-[#4c1d95]">Se aparta de la plantilla</span> : null}
                       </div>
@@ -293,7 +293,7 @@ export const ProgramVersionModal = ({ open, overview, assetPicker, frequencies, 
                         setEditing(routine);
                         setEditorOpen(true);
                       }}
-                      className="rounded-lg p-1.5 text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]"
+                      className="rounded-lg p-1.5 text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
                       title="Editar rutina"
                     >
                       <Pencil size={15} />
@@ -309,12 +309,12 @@ export const ProgramVersionModal = ({ open, overview, assetPicker, frequencies, 
           </fieldset>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[rgba(0,65,106,0.08)] px-6 py-3">
+        <div className="flex items-center justify-between gap-3 border-t border-[rgba(15,23,42,0.08)] px-6 py-3">
           <p className="text-[11px] text-[var(--unilabor-neutral)]">
             {isNewVersion ? 'La versión vigente pasa a histórico; las órdenes ejecutadas conservan su versión.' : 'Al activar, se genera la primera orden de cada rutina y la proyección al horizonte elegido.'}
           </p>
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.25)]">
+            <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)]">
               Cancelar
             </button>
             <button type="button" onClick={submit} disabled={saving || !overview} className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-brand-700)] px-4 py-2 text-sm font-semibold text-white shadow hover:bg-[var(--color-brand-600)] disabled:opacity-60">

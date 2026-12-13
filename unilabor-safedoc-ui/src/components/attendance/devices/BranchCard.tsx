@@ -27,7 +27,7 @@ export const BranchCard = ({ branch, busy, ...actions }: BranchCardProps) => {
   const inactive = agent ? !agent.is_active : false;
 
   return (
-    <section className="rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-4 shadow-sm sm:p-5" aria-label={`Sucursal ${branch.branch_name}`}>
+    <section className="rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white/90 p-4 shadow-sm sm:p-5" aria-label={`Sucursal ${branch.branch_name}`}>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate text-base font-bold text-[var(--color-brand-700)]">{branch.branch_name}</h2>
@@ -50,7 +50,7 @@ export const BranchCard = ({ branch, busy, ...actions }: BranchCardProps) => {
       </header>
 
       {!agent ? (
-        <div className="mt-4 flex flex-col items-start gap-3 rounded-2xl border border-dashed border-[rgba(0,65,106,0.2)] p-4">
+        <div className="mt-4 flex flex-col items-start gap-3 rounded-2xl border border-dashed border-[rgba(15,23,42,0.2)] p-4">
           <p className="text-sm text-slate-600">Esta sucursal aún no tiene agente. Créalo para conectar sus relojes.</p>
           <button type="button" className={primaryButtonClass} onClick={() => actions.onCreateAgent(branch)}>
             <Plus size={16} /> Crear agente

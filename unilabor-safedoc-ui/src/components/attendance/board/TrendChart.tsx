@@ -37,7 +37,7 @@ export const StackedTrend = ({ blocks, title, tooltipLabel }: {
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={title}>
           {[0, 0.5, 1].map((f) => (
             <g key={f}>
-              <line x1={padL} x2={W} y1={padT + plotH * (1 - f)} y2={padT + plotH * (1 - f)} stroke="rgba(0,65,106,0.1)" />
+              <line x1={padL} x2={W} y1={padT + plotH * (1 - f)} y2={padT + plotH * (1 - f)} stroke="rgba(15,23,42,0.1)" />
               <text x={padL - 4} y={padT + plotH * (1 - f) + 3} textAnchor="end" fontSize="10" fill="#6b7280">{Math.round(max * f)}</text>
             </g>
           ))}

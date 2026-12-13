@@ -85,7 +85,7 @@ export const NotificationsBell = () => {
           }}
           aria-expanded={open}
           aria-label={hasUnread ? `Notificaciones: ${unread} sin leer` : 'Notificaciones'}
-          className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(0,65,106,0.1)] bg-[rgba(239,245,250,0.92)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.34)]"
+          className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[rgba(15,23,42,0.1)] bg-[rgba(241,245,249,0.92)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)]"
         >
           <Bell size={17} className={animate ? 'bell-ring' : undefined} />
           {hasUnread ? (
@@ -111,9 +111,9 @@ export const NotificationsBell = () => {
         <div
           role="dialog"
           aria-label="Notificaciones"
-          className="fixed inset-x-3 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white shadow-2xl shadow-[rgba(0,65,106,0.18)] lg:absolute lg:inset-x-auto lg:right-0 lg:top-[calc(100%+0.5rem)] lg:w-[24rem]"
+          className="fixed inset-x-3 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white shadow-2xl shadow-[rgba(15,23,42,0.18)] lg:absolute lg:inset-x-auto lg:right-0 lg:top-[calc(100%+0.5rem)] lg:w-[24rem]"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+          <div className="flex items-center justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
             <div>
               <p className="text-sm font-bold text-[var(--unilabor-ink)]">Notificaciones</p>
               <p className="text-[11px] text-[var(--unilabor-neutral)]">{unread > 0 ? `${unread} sin leer` : 'Todo al día'}</p>
@@ -135,7 +135,7 @@ export const NotificationsBell = () => {
                 {notificationsEmptyMessage(data.linked, data.available)}
               </p>
             ) : (
-              <ul className="divide-y divide-[rgba(0,65,106,0.08)]">
+              <ul className="divide-y divide-[rgba(15,23,42,0.08)]">
                 {data.rows.map((notification) => (
                   <li key={notification.id}>
                     <NotificationRow notification={notification} onOpen={(row) => void markRead(row)} />
@@ -149,7 +149,7 @@ export const NotificationsBell = () => {
             <NavLink
               to="/rh/my-notifications"
               onClick={() => setOpen(false)}
-              className="block border-t border-[rgba(0,65,106,0.08)] px-4 py-2.5 text-center text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.24)]"
+              className="block border-t border-[rgba(15,23,42,0.08)] px-4 py-2.5 text-center text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_24%,transparent)]"
             >
               Ver todas{data.total > 0 ? ` (${data.total})` : ''}
             </NavLink>

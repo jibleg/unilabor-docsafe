@@ -37,7 +37,7 @@ const yesNo = (value: boolean | null) =>
 
 /** Tabla del REH-REG-027 con las 13 columnas del formato; una fila por colaborador y puesto autorizado. */
 export const SignatureRegistryTable = ({ rows, onEdit }: SignatureRegistryTableProps) => (
-  <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white shadow-xl">
+  <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white shadow-xl">
     <table className="w-full table-fixed border-collapse text-xs">
       <colgroup>
         {COLUMNS.map((column, index) => (
@@ -65,7 +65,7 @@ export const SignatureRegistryTable = ({ rows, onEdit }: SignatureRegistryTableP
             <tr
               key={`${row.employee_id}-${row.position_id}`}
               onClick={() => onEdit(row)}
-              className={`cursor-pointer border-t border-[rgba(0,65,106,0.08)] hover:bg-[rgba(191,212,230,0.16)] ${row.retired ? 'bg-slate-50 text-slate-500' : ''}`}
+              className={`cursor-pointer border-t border-[rgba(15,23,42,0.08)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_16%,transparent)] ${row.retired ? 'bg-slate-50 text-slate-500' : ''}`}
             >
               <td className="px-1 py-1.5 text-center text-[var(--unilabor-neutral)]">{row.row_no}</td>
               <td className={`break-words px-1.5 py-1.5 font-bold leading-4 ${row.retired ? '' : 'text-[var(--color-brand-700)]'}`}>{row.full_name}</td>

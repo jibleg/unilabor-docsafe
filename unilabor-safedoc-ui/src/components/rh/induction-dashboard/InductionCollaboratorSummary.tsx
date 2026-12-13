@@ -35,7 +35,7 @@ const summarize = (detail: InductionEmployee360, track: ProgramTrackPhase[]) => 
 };
 
 const Kpi = ({ icon: Icon, label, value, hint }: { icon: typeof Award; label: string; value: string; hint?: string }) => (
-  <div className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2">
+  <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2">
     <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--unilabor-neutral)]">
       <Icon size={11} /> {label}
     </p>
@@ -90,7 +90,7 @@ export const InductionCollaboratorSummary = ({ employeeId, refreshKey, onAction,
         <button
           type="button"
           onClick={() => navigate('/rh/expedients')}
-          className="rounded-lg border border-[rgba(0,65,106,0.14)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]"
+          className="rounded-lg border border-[rgba(15,23,42,0.14)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
         >
           Ver expediente RH
         </button>
@@ -105,9 +105,9 @@ export const InductionCollaboratorSummary = ({ employeeId, refreshKey, onAction,
         <Kpi icon={Award} label="Constancias" value={String(stats.certificates)} />
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-[rgba(0,65,106,0.08)]">
+      <div className="overflow-x-auto rounded-xl border border-[rgba(15,23,42,0.08)]">
         <table className="min-w-full text-left text-xs">
-          <thead className="bg-[rgba(191,212,230,0.28)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-brand-700)]">
+          <thead className="bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-brand-700)]">
             <tr>
               <th className="px-3 py-2">Fase</th>
               <th className="px-3 py-2">Etapa</th>
@@ -119,7 +119,7 @@ export const InductionCollaboratorSummary = ({ employeeId, refreshKey, onAction,
               <th className="px-3 py-2" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-[rgba(0,65,106,0.06)] bg-white">
+          <tbody className="divide-y divide-[rgba(15,23,42,0.06)] bg-white">
             {track.map((phase) => {
               const row = phase.row;
               const selectable = Boolean(row) || Boolean(phase.competency) || phase.state === 'ready' || phase.state === 'blocked';
@@ -129,7 +129,7 @@ export const InductionCollaboratorSummary = ({ employeeId, refreshKey, onAction,
                 <tr
                   key={phase.phase_number}
                   onClick={selectable ? () => setOpenPhase(phase.phase_number) : undefined}
-                  className={`${selectable ? 'cursor-pointer hover:bg-[rgba(191,212,230,0.18)]' : ''} ${active ? 'bg-[rgba(191,212,230,0.28)]' : ''}`}
+                  className={`${selectable ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]' : ''} ${active ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]' : ''}`}
                 >
                   <td className="px-3 py-2">
                     <p className="font-bold text-[var(--color-brand-700)]">
@@ -155,8 +155,8 @@ export const InductionCollaboratorSummary = ({ employeeId, refreshKey, onAction,
                             <p className="text-[var(--unilabor-ink)]">
                               {row.reading_signed}/{row.reading_total} firmados
                             </p>
-                            <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
-                              <div className={`h-full ${readingPct === 100 ? 'bg-emerald-500' : 'bg-[#0069a6]'}`} style={{ width: `${readingPct}%` }} />
+                            <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)]">
+                              <div className={`h-full ${readingPct === 100 ? 'bg-emerald-500' : 'bg-[var(--color-brand-500)]'}`} style={{ width: `${readingPct}%` }} />
                             </div>
                           </>
                         )}

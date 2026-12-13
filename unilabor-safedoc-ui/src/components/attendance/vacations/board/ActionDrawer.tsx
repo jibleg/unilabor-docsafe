@@ -175,7 +175,7 @@ export const ActionDrawer = ({ mode, employee, semesters, initialSemesterId, inc
             columns={2}
           />
           <div className="space-y-3">
-            <div className="rounded-lg bg-[rgba(248,251,253,0.95)] px-3 py-2 text-xs">
+            <div className="rounded-lg bg-[rgba(248,250,252,0.95)] px-3 py-2 text-xs">
               {removeList.length ? <p><span className="font-semibold text-rose-700">Se quitan:</span> {describeDates(removeList)}</p> : null}
               {addList.length ? <p><span className="font-semibold text-[var(--color-brand-700)]">Se agregan:</span> {describeDates(addList)}</p> : null}
               {!addList.length && !removeList.length ? <p className="text-[var(--unilabor-neutral)]">Sin días elegidos.</p> : null}

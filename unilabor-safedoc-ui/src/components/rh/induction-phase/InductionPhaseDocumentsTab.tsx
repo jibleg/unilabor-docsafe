@@ -92,7 +92,7 @@ export const InductionPhaseDocumentsTab = ({ phase, saving, onAdd, onRemove, onC
 
   if (!institutional) {
     return (
-      <div className="rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.28)] px-3 py-2 text-xs text-[var(--color-brand-700)]">
+      <div className="rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] px-3 py-2 text-xs text-[var(--color-brand-700)]">
         {phase.phase_number === 5
           ? 'Los documentos a leer se toman automáticamente del catálogo del puesto del colaborador (Puestos → Documentos obligatorios).'
           : 'Esta fase no lleva lectura: al inscribir al colaborador queda lista para que RH capture la calificación práctica.'}
@@ -149,7 +149,7 @@ export const InductionPhaseDocumentsTab = ({ phase, saving, onAdd, onRemove, onC
                     onClick={() => void handleArchiveExisting(document)}
                     disabled={busy}
                     title="Archivar en los expedientes las firmas que ya existen de este documento (histórico)"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-white px-2 py-1.5 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-white px-2 py-1.5 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-50"
                   >
                     {busy ? <Loader2 size={12} className="animate-spin" /> : <Archive size={12} />}
                     Archivar firmas existentes
@@ -163,7 +163,7 @@ export const InductionPhaseDocumentsTab = ({ phase, saving, onAdd, onRemove, onC
           );
         })}
         {phase.documents.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+          <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
             Sin documentos obligatorios todavía.
           </p>
         ) : null}

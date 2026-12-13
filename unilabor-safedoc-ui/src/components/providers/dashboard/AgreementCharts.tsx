@@ -32,7 +32,7 @@ const StatusDonut = ({ dashboard, activeBucket, onFocusBucket }: AgreementCharts
   return (
     <div className="flex items-center gap-5">
       <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Acuerdos por estado de vigencia">
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(0,65,106,0.08)" strokeWidth="18" />
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(15,23,42,0.08)" strokeWidth="18" />
         {segments.map((entry) => {
           const dim = activeBucket && activeBucket !== entry.bucket;
           return (
@@ -65,7 +65,7 @@ const StatusDonut = ({ dashboard, activeBucket, onFocusBucket }: AgreementCharts
             <button
               type="button"
               onClick={() => onFocusBucket(activeBucket === bucket ? null : bucket)}
-              className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1 text-left transition hover:bg-[rgba(248,251,253,1)] ${activeBucket === bucket ? 'bg-[rgba(239,245,250,1)] ring-1 ring-[rgba(0,105,166,0.2)]' : ''}`}
+              className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1 text-left transition hover:bg-[rgba(248,250,252,1)] ${activeBucket === bucket ? 'bg-[rgba(241,245,249,1)] ring-1 ring-[color-mix(in_srgb,var(--color-brand-500)_20%,transparent)]' : ''}`}
             >
               <span className="inline-flex items-center gap-2 text-[var(--unilabor-ink)]">
                 <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: BUCKET_META[bucket].color }} />
@@ -98,7 +98,7 @@ const MonthlyBars = ({ dashboard }: { dashboard: AgreementDashboard }) => {
       <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Vencimientos por mes">
         {[0, 0.5, 1].map((t) => (
           <g key={t}>
-            <line x1={padL} x2={W} y1={H - padB - t * (H - padB - 10)} y2={H - padB - t * (H - padB - 10)} stroke="rgba(0,65,106,0.08)" />
+            <line x1={padL} x2={W} y1={H - padB - t * (H - padB - 10)} y2={H - padB - t * (H - padB - 10)} stroke="rgba(15,23,42,0.08)" />
             <text x={padL - 4} y={H - padB - t * (H - padB - 10) + 3} textAnchor="end" className="fill-[var(--unilabor-neutral)] text-[9px]">
               {Math.round(max * t)}
             </text>
@@ -129,7 +129,7 @@ const MonthlyBars = ({ dashboard }: { dashboard: AgreementDashboard }) => {
         })}
       </svg>
       {hover !== null ? (
-        <div className="pointer-events-none absolute right-2 top-0 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-xs shadow-lg" style={{ animation: 'agr-fade .15s ease both' }}>
+        <div className="pointer-events-none absolute right-2 top-0 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 text-xs shadow-lg" style={{ animation: 'agr-fade .15s ease both' }}>
           <p className="font-bold text-[var(--color-brand-700)]">{formatMonth(data[hover].month)}</p>
           <p className="text-[var(--unilabor-ink)]">
             Proveedores: <b>{data[hover].providers}</b> · Clientes: <b>{data[hover].clients}</b>
@@ -164,7 +164,7 @@ const CategoryBars = ({ dashboard }: { dashboard: AgreementDashboard }) => {
               {dashboard.includes.providers && dashboard.includes.clients ? ` (${c.providers} P · ${c.clients} C)` : ''}
             </span>
           </div>
-          <div className="flex h-2.5 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
+          <div className="flex h-2.5 overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)]">
             <span style={{ width: `${(c.providers / max) * 100}%`, backgroundColor: PARTY_META.provider.color, animation: `agr-wide .7s ease ${i * 60}ms both` }} />
             <span style={{ width: `${(c.clients / max) * 100}%`, backgroundColor: PARTY_META.client.color, marginLeft: c.providers && c.clients ? 2 : 0, animation: `agr-wide .7s ease ${i * 60 + 100}ms both` }} />
           </div>
@@ -176,19 +176,19 @@ const CategoryBars = ({ dashboard }: { dashboard: AgreementDashboard }) => {
 
 export const AgreementCharts = (props: AgreementChartsProps) => (
   <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
       <h2 className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
         <PieChart size={16} /> Estado de vigencia
       </h2>
       <StatusDonut {...props} />
     </section>
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
       <h2 className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
         <BarChart3 size={16} /> Vencimientos por mes
       </h2>
       <MonthlyBars dashboard={props.dashboard} />
     </section>
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
       <h2 className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
         <BarChart3 size={16} /> Por tipo de acuerdo
       </h2>

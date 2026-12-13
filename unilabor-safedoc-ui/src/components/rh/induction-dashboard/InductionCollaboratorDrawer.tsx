@@ -57,11 +57,11 @@ export const InductionCollaboratorDrawer = ({
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
         transition={{ type: 'tween', duration: 0.24, ease: 'easeOut' }}
-        className="relative flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-[rgba(248,251,253,1)] shadow-2xl"
+        className="relative flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-[rgba(248,250,252,1)] shadow-2xl"
         role="dialog"
         aria-modal="true"
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.1)] bg-white px-6 py-4">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.1)] bg-white px-6 py-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">Expediente de inducción</p>
             {detail ? (
@@ -82,7 +82,7 @@ export const InductionCollaboratorDrawer = ({
             <button
               type="button"
               onClick={() => navigate('/rh/expedients')}
-              className="rounded-lg border border-[rgba(0,65,106,0.14)] px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]"
+              className="rounded-lg border border-[rgba(15,23,42,0.14)] px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
             >
               Ver expediente RH
             </button>

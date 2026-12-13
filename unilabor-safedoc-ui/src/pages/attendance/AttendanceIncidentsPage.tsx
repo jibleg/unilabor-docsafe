@@ -192,7 +192,7 @@ export const AttendanceIncidentsPage = () => {
       </div>
       {loadError ? <p className="text-xs text-[var(--unilabor-neutral)]">{loadError}</p> : null}
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         {list.loading && list.items.length === 0 ? (
           <p className="flex items-center justify-center gap-2 p-10 text-sm text-[var(--unilabor-neutral)]">
             <Loader2 size={16} className="animate-spin" /> Cargando incidencias…

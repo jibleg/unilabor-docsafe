@@ -27,11 +27,11 @@ import type { RhPosition } from '../types/models';
 import type { ExpedientTab } from '../utils/expedientTabs';
 import { matchesSearch } from '../utils/search';
 
-const cardClass = 'rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]';
+const cardClass = 'rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]';
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const buttonClass =
-  'inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50';
 
 /** Tamaños de página del listado de puestos y de sus documentos obligatorios. */
 const POSITION_PAGE_SIZES = [10, 20, 30];
@@ -274,7 +274,7 @@ export const RhPositionsPage = () => {
             <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Puestos</h2>
           </div>
 
-          <div className="mb-4 space-y-2 rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-3">
+          <div className="mb-4 space-y-2 rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-3">
             <input value={newCode} onChange={(event) => setNewCode(event.target.value)} placeholder="Código" className={inputClass} />
             <input value={newName} onChange={(event) => setNewName(event.target.value)} placeholder="Nombre del puesto" className={inputClass} />
             <button type="button" onClick={() => void handleCreatePosition()} disabled={creating} className={`${buttonClass} w-full`}>
@@ -299,7 +299,7 @@ export const RhPositionsPage = () => {
           {loading ? (
             <p className="text-sm text-[var(--unilabor-neutral)]">Cargando...</p>
           ) : visiblePositions.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+            <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
               {positions.length === 0 ? 'Sin puestos registrados todavía.' : 'Ningún puesto coincide con la búsqueda.'}
             </p>
           ) : (
@@ -309,8 +309,8 @@ export const RhPositionsPage = () => {
                   key={position.id}
                   className={`flex items-center justify-between rounded-xl border px-3 py-2 transition ${
                     selectedId === position.id
-                      ? 'border-[rgba(0,65,106,0.16)] bg-[rgba(191,212,230,0.34)]'
-                      : 'border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] hover:bg-[rgba(191,212,230,0.2)]'
+                      ? 'border-[rgba(15,23,42,0.16)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)]'
+                      : 'border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]'
                   }`}
                 >
                   <button type="button" onClick={() => selectPosition(position.id)} className="flex-1 text-left">
@@ -351,7 +351,7 @@ export const RhPositionsPage = () => {
 
         <section className={cardClass}>
           {!selectedPosition ? (
-            <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
+            <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
               Selecciona un puesto para ver sus competencias y documentos obligatorios.
             </p>
           ) : (
@@ -389,7 +389,7 @@ export const RhPositionsPage = () => {
                     {sortedCompetencies.map((competency) => (
                       <div
                         key={competency.id}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-1.5 text-sm"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-1.5 text-sm"
                       >
                         <span className="min-w-0 text-[var(--unilabor-ink)]">
                           {competency.competency_text}
@@ -460,7 +460,7 @@ export const RhPositionsPage = () => {
                     {pagedDocuments.map((document) => (
                       <div
                         key={document.id}
-                        className="flex items-center justify-between rounded-lg border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-1.5 text-sm"
+                        className="flex items-center justify-between rounded-lg border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-1.5 text-sm"
                       >
                         <span className="inline-flex items-center gap-2 text-[var(--unilabor-ink)]">
                           <FileText size={14} className="text-[var(--color-brand-500)]" />
@@ -474,7 +474,7 @@ export const RhPositionsPage = () => {
                     ))}
                   </div>
                   {positionDocuments.length > 0 ? (
-                    <div className="mt-2 overflow-hidden rounded-xl border border-[rgba(0,65,106,0.08)]">
+                    <div className="mt-2 overflow-hidden rounded-xl border border-[rgba(15,23,42,0.08)]">
                       <CompactListPager
                         page={currentDocPage}
                         pageSize={docPageSize}

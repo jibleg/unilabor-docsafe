@@ -106,7 +106,7 @@ export const KnowledgeCourseSource = ({ evaluation, onChanged }: KnowledgeCourse
         const attempt = course.last_attempt;
         const answered = attempt && ['passed', 'failed'].includes(attempt.status);
         return (
-          <div key={course.course_id} className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] px-3 py-2.5">
+          <div key={course.course_id} className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--color-brand-700)]">
@@ -135,7 +135,7 @@ export const KnowledgeCourseSource = ({ evaluation, onChanged }: KnowledgeCourse
                     type="button"
                     onClick={() => void run(course, 'existing')}
                     disabled={busy !== null}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-50"
                   >
                     {busy === `${course.course_id}:existing` ? <Loader2 size={13} className="animate-spin" /> : <History size={13} />}
                     {answered ? 'Usar la ya presentada' : 'Ligar intento en curso'}

@@ -64,7 +64,7 @@ const deadlineClassName = (row: TraceabilityRow): string => {
 };
 
 const StatCard = ({ label, value, accent }: { label: string; value: string | number; accent?: string }) => (
-  <div className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 px-4 py-3">
+  <div className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 px-4 py-3">
     <p className={`text-2xl font-black ${accent ?? 'text-[var(--color-brand-700)]'}`}>{value}</p>
     <p className="text-xs text-[var(--unilabor-neutral)]">{label}</p>
   </div>
@@ -238,8 +238,8 @@ export const RhTrainingDashboardPage = () => {
           )}
 
           {/* Resumen por capacitación */}
-          <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90">
-            <div className="border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+          <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90">
+            <div className="border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
               <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
                 Por capacitación
               </h2>
@@ -248,7 +248,7 @@ export const RhTrainingDashboardPage = () => {
               <p className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">Sin datos aún.</p>
             ) : (
               <table className="w-full text-left text-sm">
-                <thead className="bg-[rgba(248,251,253,0.9)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
+                <thead className="bg-[rgba(248,250,252,0.9)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
                   <tr>
                     <th className="px-4 py-2.5">Capacitación</th>
                     <th className="px-4 py-2.5">Total</th>
@@ -261,7 +261,7 @@ export const RhTrainingDashboardPage = () => {
                 </thead>
                 <tbody>
                   {courses.map((course) => (
-                    <tr key={course.course_id} className="border-t border-[rgba(0,65,106,0.06)]">
+                    <tr key={course.course_id} className="border-t border-[rgba(15,23,42,0.06)]">
                       <td className="px-4 py-2.5 font-medium text-[var(--unilabor-ink)]">{course.course_title}</td>
                       <td className="px-4 py-2.5">{course.total}</td>
                       <td className="px-4 py-2.5 text-emerald-700">{course.passed}</td>
@@ -277,8 +277,8 @@ export const RhTrainingDashboardPage = () => {
           </div>
 
           {/* Trazabilidad */}
-          <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90">
-            <div className="flex flex-col gap-2 border-b border-[rgba(0,65,106,0.08)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90">
+            <div className="flex flex-col gap-2 border-b border-[rgba(15,23,42,0.08)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
                 Trazabilidad (evidencia ISO)
               </h2>
@@ -297,7 +297,7 @@ export const RhTrainingDashboardPage = () => {
                 <select
                   value={courseFilter}
                   onChange={(event) => void onCourseChange(event.target.value ? Number(event.target.value) : '')}
-                  className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm outline-none"
+                  className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm outline-none"
                 >
                   <option value="">Todas las capacitaciones</option>
                   {courses.map((course) => (
@@ -313,7 +313,7 @@ export const RhTrainingDashboardPage = () => {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-[rgba(248,251,253,0.9)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
+                  <thead className="bg-[rgba(248,250,252,0.9)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
                     <tr>
                       <th className="px-4 py-2.5">Colaborador</th>
                       <th className="px-4 py-2.5">Capacitación</th>
@@ -327,7 +327,7 @@ export const RhTrainingDashboardPage = () => {
                   </thead>
                   <tbody>
                     {rows.map((row) => (
-                      <tr key={row.assignment_id} className="border-t border-[rgba(0,65,106,0.06)]">
+                      <tr key={row.assignment_id} className="border-t border-[rgba(15,23,42,0.06)]">
                         <td className="px-4 py-2.5">
                           <span className="font-medium text-[var(--unilabor-ink)]">{row.employee_name}</span>
                           <span className="block text-xs text-[var(--unilabor-neutral)]">{row.employee_code}</span>
@@ -349,7 +349,7 @@ export const RhTrainingDashboardPage = () => {
                             <button
                               type="button"
                               onClick={() => setResponsesAssignmentId(row.assignment_id)}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.35)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                             >
                               <Eye size={13} /> Ver
                             </button>
@@ -364,7 +364,7 @@ export const RhTrainingDashboardPage = () => {
               </div>
             )}
             {total > 0 && (
-              <div className="border-t border-[rgba(0,65,106,0.06)]">
+              <div className="border-t border-[rgba(15,23,42,0.06)]">
                 <Pagination
                   page={page}
                   totalPages={totalPages}

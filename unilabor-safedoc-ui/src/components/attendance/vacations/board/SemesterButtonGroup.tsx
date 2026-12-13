@@ -26,7 +26,7 @@ export const SemesterButtonGroup = ({ semesters, value, onChange }: SemesterButt
   const ordered = [...semesters].sort((a, b) => a.start_date.localeCompare(b.start_date));
   return (
     <div
-      className="inline-flex max-w-full flex-wrap overflow-hidden rounded-xl border border-[rgba(0,65,106,0.18)] bg-white shadow-sm"
+      className="inline-flex max-w-full flex-wrap overflow-hidden rounded-xl border border-[rgba(15,23,42,0.18)] bg-white shadow-sm"
       role="radiogroup"
       aria-label="Semestre"
     >
@@ -44,7 +44,7 @@ export const SemesterButtonGroup = ({ semesters, value, onChange }: SemesterButt
             title={`${item.label} · ${windowText}`}
             onClick={() => onChange(item.id)}
             className={`inline-flex h-[34px] items-center gap-1.5 px-3 text-xs font-semibold transition hover:brightness-95 ${
-              index > 0 ? 'border-l border-[rgba(0,65,106,0.12)]' : ''
+              index > 0 ? 'border-l border-[rgba(15,23,42,0.12)]' : ''
             }`}
             style={selected ? { backgroundColor: color, color: '#fff' } : { backgroundColor: `${color}0d`, color }}
           >

@@ -41,7 +41,7 @@ export const AttachmentPicker = ({ files, onChange, max = MAX_FILES_PER_UPLOAD }
       {files.length > 0 ? (
         <ul className="space-y-1">
           {files.map((file, index) => (
-            <li key={`${file.name}-${index}`} className="flex items-center justify-between gap-2 rounded-lg bg-[rgba(239,245,250,0.7)] px-3 py-1.5 text-xs">
+            <li key={`${file.name}-${index}`} className="flex items-center justify-between gap-2 rounded-lg bg-[rgba(241,245,249,0.7)] px-3 py-1.5 text-xs">
               <span className="min-w-0 truncate">{file.name} · {formatFileSize(file.size)}</span>
               <button type="button" aria-label={`Quitar ${file.name}`} onClick={() => onChange(files.filter((_, i) => i !== index))}>
                 <X size={14} />

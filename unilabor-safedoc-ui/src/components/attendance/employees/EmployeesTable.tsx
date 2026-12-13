@@ -15,7 +15,7 @@ interface Props {
 export const EmployeesTable = ({ employees, canWrite, onToggle, onEdit }: Props) => (
   <div className="overflow-x-auto">
     <table className="w-full min-w-[820px] text-left">
-      <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+      <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
         <tr>
           <th className={thClass}>Colaborador</th>
           <th className={thClass}>Sucursal</th>
@@ -25,9 +25,9 @@ export const EmployeesTable = ({ employees, canWrite, onToggle, onEdit }: Props)
           <th className={`${thClass} text-right`}>Acciones</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+      <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
         {employees.map((employee) => (
-          <tr key={employee.id} className={`align-top hover:bg-[rgba(191,212,230,0.12)] ${employee.is_enabled ? '' : 'opacity-75'}`}>
+          <tr key={employee.id} className={`align-top hover:bg-[color-mix(in_srgb,var(--color-brand-200)_12%,transparent)] ${employee.is_enabled ? '' : 'opacity-75'}`}>
             <td className="px-4 py-3">
               <Link to={`/attendance/employees/${employee.id}`} className="text-sm font-semibold text-[var(--color-brand-700)] hover:underline">
                 {employee.full_name}

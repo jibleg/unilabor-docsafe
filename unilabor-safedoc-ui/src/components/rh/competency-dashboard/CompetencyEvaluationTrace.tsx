@@ -83,7 +83,7 @@ const Stepper = ({ evaluation }: { evaluation: RhCompetencyEvaluation }) => (
       return (
         <li key={milestone.label} className="relative flex flex-col items-center text-center">
           {i < all.length - 1 ? (
-            <span className="absolute left-1/2 top-3 h-0.5 w-full" style={{ backgroundColor: all[i + 1].done ? '#059669' : 'rgba(0,65,106,0.1)' }} />
+            <span className="absolute left-1/2 top-3 h-0.5 w-full" style={{ backgroundColor: all[i + 1].done ? '#059669' : 'rgba(15,23,42,0.1)' }} />
           ) : null}
           <span className="relative z-10 rounded-full bg-white">
             <Icon size={24} style={{ color }} />
@@ -110,8 +110,8 @@ export const EvaluationTraceCard = ({ evaluation, trace, documents, onView }: Ev
   const scored = (evaluation.items ?? []).filter((item) => item.score !== null || item.is_correct !== null).length;
   const totalItems = evaluation.items?.length ?? 0;
   return (
-    <article className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white shadow-sm" style={{ animation: 'agr-pop .4s ease both' }}>
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(0,65,106,0.06)] bg-gradient-to-r from-[rgba(239,245,250,1)] to-white px-4 py-3">
+    <article className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white shadow-sm" style={{ animation: 'agr-pop .4s ease both' }}>
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(15,23,42,0.06)] bg-gradient-to-r from-[rgba(241,245,249,1)] to-white px-4 py-3">
         <div>
           <p className="text-sm font-black text-[var(--color-brand-700)]">
             REH-REG-003 #{evaluation.id} · {EVALUATION_TYPE_LABELS[evaluation.evaluation_type] ?? evaluation.evaluation_type}
@@ -138,10 +138,10 @@ export const EvaluationTraceCard = ({ evaluation, trace, documents, onView }: Ev
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {SECTION_META.map((section) => (
-            <div key={section.key} className="rounded-xl border border-[rgba(0,65,106,0.08)] p-2.5">
+            <div key={section.key} className="rounded-xl border border-[rgba(15,23,42,0.08)] p-2.5">
               <p className="text-[10px] font-semibold text-[var(--unilabor-neutral)]">{section.label} · {section.weight}%</p>
               <p className="text-lg font-black tabular-nums" style={{ color: section.color }}>{results[section.key] !== null ? `${results[section.key]}%` : '—'}</p>
-              <div className="h-1.5 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
+              <div className="h-1.5 overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)]">
                 <span className="block h-full rounded-full" style={{ width: `${results[section.key] ?? 0}%`, backgroundColor: section.color }} />
               </div>
             </div>
@@ -154,7 +154,7 @@ export const EvaluationTraceCard = ({ evaluation, trace, documents, onView }: Ev
         </div>
 
         {evaluation.authorized_by_name || evaluation.authorization_note || evaluation.reference_course_title || (evaluation.actions?.length ?? 0) > 0 ? (
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-1 rounded-xl bg-[rgba(248,251,253,1)] p-3 text-[11px] sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-1 rounded-xl bg-[rgba(248,250,252,1)] p-3 text-[11px] sm:grid-cols-2">
             {evaluation.authorized_by_name ? (
               <div><dt className="inline font-semibold text-[var(--unilabor-neutral)]">Autorizó: </dt><dd className="inline text-[var(--unilabor-ink)]">{evaluation.authorized_by_name}</dd></div>
             ) : null}
@@ -186,7 +186,7 @@ export const EvaluationTraceCard = ({ evaluation, trace, documents, onView }: Ev
             {trace.length === 0 ? (
               <p className="text-[11px] text-[var(--unilabor-neutral)]">Sin eventos registrados en la bitácora.</p>
             ) : (
-              <ol className="relative space-y-2.5 border-l-2 border-[rgba(0,65,106,0.08)] pl-4">
+              <ol className="relative space-y-2.5 border-l-2 border-[rgba(15,23,42,0.08)] pl-4">
                 {trace.map((event) => {
                   const meta = ACTION_META[event.action] ?? { label: event.action, icon: Circle, color: '#64748b' };
                   const Icon = meta.icon;
@@ -225,7 +225,7 @@ export const EvaluationTraceCard = ({ evaluation, trace, documents, onView }: Ev
             )}
             <Link
               to={`/rh/competency-evaluations?evaluation=${evaluation.id}`}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.14)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.14)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
             >
               <ExternalLink size={12} /> Abrir evaluación completa
             </Link>
@@ -240,8 +240,8 @@ export const DocumentRow = ({ document, onView }: { document: CompetencySupportD
   const isCertificate = document.kind === 'CERTIFICATE';
   const Icon = isCertificate ? Award : FileSignature;
   return (
-    <li className={`flex items-center gap-2.5 rounded-xl border px-2.5 py-2 ${document.is_current ? 'border-[rgba(0,65,106,0.1)] bg-white' : 'border-dashed border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,1)] opacity-80'}`}>
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${isCertificate ? 'bg-emerald-50 text-emerald-700' : 'bg-[rgba(191,212,230,0.5)] text-[var(--color-brand-700)]'}`}>
+    <li className={`flex items-center gap-2.5 rounded-xl border px-2.5 py-2 ${document.is_current ? 'border-[rgba(15,23,42,0.1)] bg-white' : 'border-dashed border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,1)] opacity-80'}`}>
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${isCertificate ? 'bg-emerald-50 text-emerald-700' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_50%,transparent)] text-[var(--color-brand-700)]'}`}>
         <Icon size={15} />
       </span>
       <div className="min-w-0 flex-1">

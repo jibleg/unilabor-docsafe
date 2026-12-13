@@ -14,7 +14,7 @@ export const DayBar = ({ segments, onColor = false, showLegend = true }: DayBarP
   return (
     <div>
       <div
-        className={`flex h-3 w-full overflow-hidden rounded-full ${onColor ? 'bg-white/25' : 'bg-[rgba(191,212,230,0.35)]'}`}
+        className={`flex h-3 w-full overflow-hidden rounded-full ${onColor ? 'bg-white/25' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)]'}`}
         role="img"
         aria-label={segments.map((segment) => `${segment.label} ${fmtDays(segment.value)}`).join(', ')}
       >

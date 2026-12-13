@@ -53,7 +53,7 @@ export function CelebrationBubble({
   onIcon: (icono: string) => void;
 }) {
   return (
-    <div className='bell-bubble absolute right-0 top-[calc(100%+0.6rem)] z-50 w-max max-w-[16rem] rounded-2xl bg-[#00416a] p-2 text-white shadow-xl shadow-[rgba(0,65,106,0.28)]'>
+    <div className='bell-bubble absolute right-0 top-[calc(100%+0.6rem)] z-50 w-max max-w-[16rem] rounded-2xl bg-[var(--color-brand-700)] p-2 text-white shadow-xl shadow-[rgba(15,23,42,0.28)]'>
       <button type='button' onClick={onOpen} className='flex w-full items-center gap-2 rounded-xl px-1 py-0.5 text-left hover:bg-white/10'>
         <span aria-hidden='true' className='text-lg leading-none'>🎉</span>
         <span className='text-xs leading-4'>

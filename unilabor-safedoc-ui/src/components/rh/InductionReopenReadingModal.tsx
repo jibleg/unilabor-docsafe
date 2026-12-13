@@ -76,8 +76,8 @@ export const InductionReopenReadingModal = ({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
               {phaseConcluded ? 'Reabrir firmas pendientes' : keepsExam ? 'Reabrir lectura de estudio' : 'Reabrir lectura'}
@@ -87,14 +87,14 @@ export const InductionReopenReadingModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <X size={16} />
           </button>
         </div>
 
         <div className="space-y-4 overflow-y-auto px-5 py-4">
-          <div className="rounded-xl bg-[rgba(191,212,230,0.22)] px-4 py-3 text-sm text-[var(--unilabor-ink)]">
+          <div className="rounded-xl bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)] px-4 py-3 text-sm text-[var(--unilabor-ink)]">
             {phaseConcluded ? (
               <p>
                 Aprobó la fase con{' '}
@@ -155,7 +155,7 @@ export const InductionReopenReadingModal = ({
                 step={1}
                 value={hours}
                 onChange={(event) => setHours(event.target.value)}
-                className="w-28 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-500)]"
+                className="w-28 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-500)]"
               />
               <div className="flex gap-1.5">
                 {[24, 48, 72].map((preset) => (
@@ -166,7 +166,7 @@ export const InductionReopenReadingModal = ({
                     className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition ${
                       parsedHours === preset
                         ? 'bg-[var(--color-brand-700)] text-white ring-[var(--color-brand-700)]'
-                        : 'bg-white text-[var(--color-brand-700)] ring-[rgba(0,65,106,0.14)] hover:bg-[rgba(191,212,230,0.2)]'
+                        : 'bg-white text-[var(--color-brand-700)] ring-[rgba(15,23,42,0.14)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]'
                     }`}
                   >
                     {preset} h
@@ -191,7 +191,7 @@ export const InductionReopenReadingModal = ({
               onChange={(event) => setNote(event.target.value.slice(0, NOTE_MAX))}
               rows={2}
               placeholder="Ej. Estuvo de vacaciones la semana del vencimiento."
-              className="w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-500)]"
+              className="w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-500)]"
             />
             <p className="mt-1 text-right text-[11px] text-[var(--unilabor-neutral)]">
               {note.length}/{NOTE_MAX} · queda registrado en la auditoría
@@ -199,12 +199,12 @@ export const InductionReopenReadingModal = ({
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-xl border border-[rgba(0,65,106,0.14)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.2)] disabled:opacity-50"
+            className="rounded-xl border border-[rgba(15,23,42,0.14)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)] disabled:opacity-50"
           >
             Cancelar
           </button>

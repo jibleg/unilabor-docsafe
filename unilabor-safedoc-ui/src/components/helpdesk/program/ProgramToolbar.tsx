@@ -28,7 +28,7 @@ const VIEWS: Array<{ value: CalendarViewMode; label: string; icon: typeof Calend
 ];
 
 const iconButton =
-  'inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50';
+  'inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50';
 
 export const ProgramToolbar = ({
   title,
@@ -66,7 +66,7 @@ export const ProgramToolbar = ({
     </div>
 
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 p-0.5">
+      <div className="inline-flex rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 p-0.5">
         {VIEWS.map((view) => {
           const Icon = view.icon;
           const active = viewMode === view.value;
@@ -76,7 +76,7 @@ export const ProgramToolbar = ({
               type="button"
               onClick={() => onViewChange(view.value)}
               className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition ${
-                active ? 'bg-[var(--color-brand-700)] text-white shadow' : 'text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.28)]'
+                active ? 'bg-[var(--color-brand-700)] text-white shadow' : 'text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]'
               }`}
             >
               <Icon size={14} />
@@ -88,7 +88,7 @@ export const ProgramToolbar = ({
       <button
         type="button"
         onClick={onToggleMine}
-        className={`${iconButton} ${mine ? 'border-[rgba(0,105,166,0.4)] bg-[rgba(191,212,230,0.45)]' : ''}`}
+        className={`${iconButton} ${mine ? 'border-[color-mix(in_srgb,var(--color-brand-500)_40%,transparent)] bg-[color-mix(in_srgb,var(--color-brand-200)_45%,transparent)]' : ''}`}
         title="Solo activos donde soy operador, responsable técnico o responsable de área"
       >
         <UserRound size={14} />

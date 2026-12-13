@@ -43,8 +43,8 @@ export const InductionPracticalCaptureModal = ({ row, onClose, onDone }: Inducti
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.12)] bg-white/96 shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.12)] bg-white/96 shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">Fase {row.phase_number} · práctica supervisada</p>
             <h2 className="mt-1 text-lg font-bold text-[var(--color-brand-700)]">{isCorrection ? 'Corregir calificación' : 'Capturar evaluación práctica'}</h2>
@@ -60,7 +60,7 @@ export const InductionPracticalCaptureModal = ({ row, onClose, onDone }: Inducti
         <div className="space-y-3 px-5 py-4 text-sm text-[var(--unilabor-ink)]">
           <Link
             to={`/rh/supervision-checklists?enrollment=${row.enrollment_id}`}
-            className="flex items-start gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(238,245,250,0.9)] px-3 py-2 text-xs text-[var(--unilabor-ink)] hover:border-[var(--color-brand-300)]"
+            className="flex items-start gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[rgba(238,245,250,0.9)] px-3 py-2 text-xs text-[var(--unilabor-ink)] hover:border-[var(--color-brand-300)]"
           >
             <ClipboardPen size={14} className="mt-0.5 shrink-0 text-[var(--color-brand-500)]" />
             <span>
@@ -81,7 +81,7 @@ export const InductionPracticalCaptureModal = ({ row, onClose, onDone }: Inducti
                 step={0.1}
                 value={score}
                 onChange={(e) => setScore(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm font-normal focus:border-[var(--color-brand-300)] focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm font-normal focus:border-[var(--color-brand-300)] focus:outline-none"
               />
             </label>
             <label className="block text-xs font-semibold">
@@ -91,7 +91,7 @@ export const InductionPracticalCaptureModal = ({ row, onClose, onDone }: Inducti
                 max={todayIsoDate()}
                 onChange={(value) => setCapturedAt(value)}
                 className="mt-1"
-                inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm font-normal focus:border-[var(--color-brand-300)] focus:outline-none"
+                inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm font-normal focus:border-[var(--color-brand-300)] focus:outline-none"
               />
             </label>
           </div>
@@ -101,7 +101,7 @@ export const InductionPracticalCaptureModal = ({ row, onClose, onDone }: Inducti
             {isCorrection ? ' La captura anterior se corrige en el mismo registro.' : ''}
           </p>
         </div>
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-3">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-3">
           <button type="button" onClick={onClose} disabled={saving} className="rounded-xl px-3 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] hover:bg-slate-100">
             Cancelar
           </button>

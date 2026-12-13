@@ -41,7 +41,7 @@ export const IncidentTypesTab = () => {
       <TabStatus loading={!types && !error} error={error && !types} onRetry={() => void load()} label="Cargando tipos…" />
       {types && types.length === 0 ? <p className="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500">No hay tipos de incidencia.</p> : null}
       {types && types.length > 0 ? (
-        <ul className="divide-y divide-[rgba(0,65,106,0.08)] rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/90">
+        <ul className="divide-y divide-[rgba(15,23,42,0.08)] rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white/90">
           {types.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1 basis-64">
@@ -55,7 +55,7 @@ export const IncidentTypesTab = () => {
                 </p>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {FLAG_FIELDS.filter((field) => item[field.key]).map((field) => (
-                    <span key={field.key} className="rounded-full bg-[rgba(191,212,230,0.35)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-brand-700)]">{field.badge}</span>
+                    <span key={field.key} className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-brand-700)]">{field.badge}</span>
                   ))}
                 </div>
               </div>
@@ -63,7 +63,7 @@ export const IncidentTypesTab = () => {
                 type="button"
                 aria-label={`Editar ${item.name}`}
                 onClick={() => setModal({ type: item })}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.14)] text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.28)]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.14)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 <Pencil size={15} />
               </button>

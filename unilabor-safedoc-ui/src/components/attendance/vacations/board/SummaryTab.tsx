@@ -18,7 +18,7 @@ const Kpi = ({ label, value, hint, onClick }: { label: string; value: string | n
 );
 
 const Check = ({ ok, label, hint, onClick }: { ok: boolean | null; label: string; hint: string; onClick?: () => void }) => (
-  <button type="button" disabled={!onClick} onClick={onClick} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-[rgba(191,212,230,0.2)] disabled:hover:bg-transparent">
+  <button type="button" disabled={!onClick} onClick={onClick} className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)] disabled:hover:bg-transparent">
     {ok === null ? (
       <CircleDashed size={16} className="mt-0.5 shrink-0 text-slate-400" aria-hidden="true" />
     ) : ok ? (
@@ -96,7 +96,7 @@ export const SummaryTab = ({ summary, onOpenEmployee, onGo }: SummaryTabProps) =
           <ul className="space-y-1">
             {summary.on_leave_today.map((person) => (
               <li key={`${person.employee_id}-${person.start_date}`}>
-                <button type="button" className="w-full rounded-lg px-2 py-1 text-left hover:bg-[rgba(191,212,230,0.2)]" onClick={() => onOpenEmployee(person.employee_id)}>
+                <button type="button" className="w-full rounded-lg px-2 py-1 text-left hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]" onClick={() => onOpenEmployee(person.employee_id)}>
                   <span className="block text-sm font-semibold">{person.full_name}</span>
                   <span className="block text-xs text-[var(--unilabor-neutral)]">
                     {fmtDate(person.start_date)} al {fmtDate(person.end_date)} · {person.branch_name ?? 'Sin sucursal'}
@@ -115,7 +115,7 @@ export const SummaryTab = ({ summary, onOpenEmployee, onGo }: SummaryTabProps) =
           <ul className="max-h-48 space-y-1 overflow-y-auto">
             {summary.art81_overdue.map((row) => (
               <li key={`${row.employee_id}-${row.anniversary}`}>
-                <button type="button" className="w-full rounded-lg px-2 py-1 text-left text-xs hover:bg-[rgba(191,212,230,0.2)]" onClick={() => onOpenEmployee(row.employee_id)}>
+                <button type="button" className="w-full rounded-lg px-2 py-1 text-left text-xs hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]" onClick={() => onOpenEmployee(row.employee_id)}>
                   <span className="font-semibold">{row.full_name}</span> · aniversario {fmtDate(row.anniversary)} · {row.pending_days} día(s)
                 </button>
               </li>
@@ -127,7 +127,7 @@ export const SummaryTab = ({ summary, onOpenEmployee, onGo }: SummaryTabProps) =
           <ul className="max-h-48 space-y-1 overflow-y-auto">
             {summary.unscheduled.map((row) => (
               <li key={row.employee_id}>
-                <button type="button" className="w-full rounded-lg px-2 py-1 text-left text-xs hover:bg-[rgba(191,212,230,0.2)]" onClick={() => onOpenEmployee(row.employee_id)}>
+                <button type="button" className="w-full rounded-lg px-2 py-1 text-left text-xs hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]" onClick={() => onOpenEmployee(row.employee_id)}>
                   <span className="font-semibold">{row.full_name}</span> · {row.available_days} día(s) libres{row.has_request ? '' : ' · sin solicitud'}
                 </button>
               </li>

@@ -42,7 +42,7 @@ export const BatchSignPanel = ({ entries, onBusyChange, onSigned, onBehalfOf = n
 
   return (
     <div className="space-y-4">
-      <ul className="max-h-72 divide-y divide-[rgba(0,65,106,0.08)] overflow-y-auto rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white">
+      <ul className="max-h-72 divide-y divide-[rgba(15,23,42,0.08)] overflow-y-auto rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white">
         {entries.map((entry) => (
           <li key={`${entry.kind}:${entry.id}`} className="px-3 py-2">
             <p className="text-sm font-semibold text-[var(--unilabor-ink)]">

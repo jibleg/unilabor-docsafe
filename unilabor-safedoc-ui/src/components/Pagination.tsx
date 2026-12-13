@@ -20,7 +20,7 @@ const qualityButtonClass =
   'inline-flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-700 backdrop-blur transition hover:border-teal-300 hover:bg-teal-50/60 hover:text-teal-800 disabled:cursor-not-allowed disabled:opacity-40';
 
 const brandButtonClass =
-  'inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-40';
+  'inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-40';
 
 export const Pagination = ({
   page,
@@ -66,7 +66,7 @@ export const Pagination = ({
               value={pageSize}
               onChange={(event) => onPageSizeChange(Number(event.target.value))}
               disabled={loading}
-              className="rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-2 py-1 text-xs font-semibold disabled:opacity-40"
+              className="rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-2 py-1 text-xs font-semibold disabled:opacity-40"
             >
               {pageSizeOptions.map((size) => (
                 <option key={size} value={size}>

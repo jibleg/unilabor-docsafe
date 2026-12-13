@@ -187,7 +187,7 @@ export const HelpdeskTicketsPage = () => {
           <button
             type="button"
             onClick={() => refreshTickets()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Recargar
@@ -195,7 +195,7 @@ export const HelpdeskTicketsPage = () => {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
           >
             <Plus size={16} />
             Nueva solicitud
@@ -210,7 +210,7 @@ export const HelpdeskTicketsPage = () => {
           { label: 'Críticas', value: summary.critical },
           { label: 'Impacto resultados', value: summary.affectsResults },
         ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div key={item.label} className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <p className="text-2xl font-black text-[var(--color-brand-700)]">{item.value}</p>
             <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{item.label}</p>
           </div>
@@ -218,7 +218,7 @@ export const HelpdeskTicketsPage = () => {
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <div className="flex items-center gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           <Search size={18} className="text-[var(--color-brand-700)]" />
           <input
             value={query}
@@ -228,9 +228,9 @@ export const HelpdeskTicketsPage = () => {
           />
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           <table className="w-full text-left">
-            <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+            <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
               <tr>
                 <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Solicitud</th>
                 <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Activo</th>
@@ -238,7 +238,7 @@ export const HelpdeskTicketsPage = () => {
                 <th className="px-5 py-4 text-right text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+            <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
               {loading ? (
                 <tr>
                   <td colSpan={4} className="p-10 text-center text-sm text-[var(--unilabor-neutral)]">
@@ -253,7 +253,7 @@ export const HelpdeskTicketsPage = () => {
                 </tr>
               ) : (
                 tickets.map((ticket) => (
-                  <tr key={ticket.id} className="transition-colors hover:bg-[rgba(191,212,230,0.22)]">
+                  <tr key={ticket.id} className="transition-colors hover:bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)]">
                     <td className="px-5 py-4">
                       <p className="text-sm font-bold text-[var(--color-brand-700)]">{ticket.ticket_code}</p>
                       <p className="text-sm font-semibold text-[var(--unilabor-ink)]">{ticket.title}</p>
@@ -276,7 +276,7 @@ export const HelpdeskTicketsPage = () => {
                         <button
                           type="button"
                           onClick={() => navigate(`/helpdesk/tickets/${ticket.id}`)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                         >
                           <Eye size={14} />
                           Ver
@@ -285,7 +285,7 @@ export const HelpdeskTicketsPage = () => {
                           <button
                             type="button"
                             onClick={() => openEdit(ticket)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                           >
                             <Edit3 size={14} />
                             Editar
@@ -298,7 +298,7 @@ export const HelpdeskTicketsPage = () => {
               )}
             </tbody>
           </table>
-          <div className="border-t border-[rgba(0,65,106,0.08)]">
+          <div className="border-t border-[rgba(15,23,42,0.08)]">
             <Pagination
               page={page}
               totalPages={pagination.totalPages}

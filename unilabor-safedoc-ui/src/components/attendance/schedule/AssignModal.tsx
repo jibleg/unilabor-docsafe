@@ -191,7 +191,7 @@ export const AssignModal = ({
       {asDrawer ? (
         <DrawerShell open title={title} subtitle={subtitle} onClose={onClose} busy={saving} widthClass="max-w-2xl">
           {body}
-          <div className="mt-4 flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] pt-3">{footer}</div>
+          <div className="mt-4 flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] pt-3">{footer}</div>
         </DrawerShell>
       ) : (
         <ModalShell title={title} subtitle={subtitle} onClose={onClose} busy={saving} widthClass="max-w-2xl" footer={footer}>

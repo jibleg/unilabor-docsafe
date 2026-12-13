@@ -22,15 +22,15 @@ export const EvaluationBox = ({ evaluation, loading, error }: EvaluationBoxProps
   return (
     <div className="space-y-2 text-xs">
       <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-lg bg-[rgba(191,212,230,0.25)] px-2 py-1.5">
+        <div className="rounded-lg bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)] px-2 py-1.5">
           <p className="text-[10px] uppercase text-[var(--unilabor-neutral)]">Descuenta</p>
           <p className="text-base font-bold text-[var(--color-brand-700)]">{evaluation.net_days}</p>
         </div>
-        <div className="rounded-lg bg-[rgba(191,212,230,0.25)] px-2 py-1.5">
+        <div className="rounded-lg bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)] px-2 py-1.5">
           <p className="text-[10px] uppercase text-[var(--unilabor-neutral)]">Cupo libre</p>
           <p className="text-base font-bold text-[var(--color-brand-700)]">{allotment.available_days}</p>
         </div>
-        <div className="rounded-lg bg-[rgba(191,212,230,0.25)] px-2 py-1.5">
+        <div className="rounded-lg bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)] px-2 py-1.5">
           <p className="text-[10px] uppercase text-[var(--unilabor-neutral)]">Quedarían</p>
           <p className="text-base font-bold text-[var(--color-brand-700)]">{Math.round((allotment.available_days - evaluation.net_days) * 10) / 10}</p>
         </div>

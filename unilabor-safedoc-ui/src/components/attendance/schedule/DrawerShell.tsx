@@ -33,7 +33,7 @@ const DrawerPanel = ({ shown, title, subtitle, onClose, children, widthClass = '
         className={`flex h-full w-full ${widthClass} flex-col bg-white shadow-2xl transition-transform ease-out motion-reduce:transition-none ${shown ? 'translate-x-0' : 'translate-x-full'}`}
         style={{ transitionDuration: `${TRANSITION_MS}ms` }}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
           <div className="min-w-0">
             <h2 className="text-base font-bold text-[var(--color-brand-700)]">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-[var(--unilabor-neutral)]">{subtitle}</p>}

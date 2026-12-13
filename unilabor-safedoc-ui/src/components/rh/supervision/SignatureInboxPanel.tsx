@@ -102,7 +102,7 @@ export const SignatureInboxPanel = ({ entry, onBusyChange, onSigned, onBehalfOf 
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] p-4 text-sm md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] p-4 text-sm md:grid-cols-4">
         <div>
           <p className="text-[11px] uppercase text-[var(--unilabor-neutral)]">Cumplimiento</p>
           <p className="text-lg font-bold text-[var(--color-brand-700)]">{formatPct(summary.compliance_pct)}</p>
@@ -128,7 +128,7 @@ export const SignatureInboxPanel = ({ entry, onBusyChange, onSigned, onBehalfOf 
       </div>
 
       {checklist.supervisor_comments || checklist.sgc_follow_up_required ? (
-        <div className="space-y-1 rounded-xl border border-[rgba(0,65,106,0.1)] bg-white px-3 py-2 text-xs leading-5 text-[var(--unilabor-ink)]">
+        <div className="space-y-1 rounded-xl border border-[rgba(15,23,42,0.1)] bg-white px-3 py-2 text-xs leading-5 text-[var(--unilabor-ink)]">
           {checklist.supervisor_comments ? (
             <p>
               <span className="font-semibold">Comentarios del supervisor:</span> {checklist.supervisor_comments}
@@ -152,7 +152,7 @@ export const SignatureInboxPanel = ({ entry, onBusyChange, onSigned, onBehalfOf 
       <SupervisionSignatureProgress signers={checklist.signers} inSignature />
 
       {pendingRoles.length > 0 ? (
-        <section className="space-y-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] p-4">
+        <section className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] p-4">
           <SignaturePad
             label={`${onBehalfOf ? `Firma de ${onBehalfOf.full_name}` : 'Tu firma'} · ${describeSignerRoles(pendingRoles)}`}
             hint={onBehalfOf ? 'Carga el archivo de su firma (PNG, JPG o BMP)' : 'Firma con el dedo, lápiz o mouse, o carga una imagen de tu firma'}

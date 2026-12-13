@@ -131,7 +131,7 @@ export const AttendancePunchesPage = () => {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl border border-[rgba(0,65,106,0.1)] bg-[linear-gradient(135deg,#ffffff_0%,#eef5fa_56%,#dbe8f2_100%)] px-6 py-6 shadow-xl shadow-[rgba(0,65,106,0.1)]">
+      <div className="rounded-3xl border border-[rgba(15,23,42,0.1)] bg-[linear-gradient(135deg,#ffffff_0%,#eef5fa_56%,#dbe8f2_100%)] px-6 py-6 shadow-xl shadow-[rgba(15,23,42,0.1)]">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-500)]">Control de asistencias</p>
@@ -158,7 +158,7 @@ export const AttendancePunchesPage = () => {
 
       <PunchesFilters values={{ ...values, q: qInput }} branches={branches} rangeError={rangeError} onChange={handleFilterChange} />
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         {error ? (
           <div className="flex flex-col items-center gap-3 px-5 py-12 text-center">
             <AlertTriangle size={28} className="text-[#d03b3b]" aria-hidden />

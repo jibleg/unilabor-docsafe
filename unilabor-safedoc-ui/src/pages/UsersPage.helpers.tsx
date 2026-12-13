@@ -39,10 +39,10 @@ export const getRoleLabel = (role: string): string => {
 export const getRoleBadgeClassName = (role: string): string => {
   const normalizedRole = normalizeRole(role);
   if (normalizedRole === 'ADMIN') {
-    return 'border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] text-[var(--color-brand-700)]';
+    return 'border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] text-[var(--color-brand-700)]';
   }
   if (normalizedRole === 'EDITOR') {
-    return 'border-[rgba(124,173,211,0.28)] bg-[rgba(191,212,230,0.34)] text-[var(--color-brand-700)]';
+    return 'border-[color-mix(in_srgb,var(--color-brand-300)_28%,transparent)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] text-[var(--color-brand-700)]';
   }
   return 'border-[rgba(151,163,172,0.28)] bg-[rgba(151,163,172,0.16)] text-[var(--color-brand-700)]';
 };

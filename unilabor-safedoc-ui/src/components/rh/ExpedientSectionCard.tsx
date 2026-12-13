@@ -21,7 +21,7 @@ const getStatusLabel = (status: ExpedientItemStatus): string => {
 const getStatusClassName = (status: ExpedientItemStatus): string => {
   switch (status) {
     case 'uploaded':
-      return 'border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] text-[var(--color-brand-700)]';
+      return 'border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] text-[var(--color-brand-700)]';
     case 'valid':
       return 'border-emerald-200 bg-emerald-50 text-emerald-700';
     case 'expiring':
@@ -62,8 +62,8 @@ export const ExpedientSectionCard = ({
     : `${section.items.length} tipo${section.items.length === 1 ? '' : 's'}`;
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/92 shadow-xl shadow-[rgba(0,65,106,0.08)]">
-      <div className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.92)] px-5 py-4">
+    <div className="overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/92 shadow-xl shadow-[rgba(15,23,42,0.08)]">
+      <div className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.92)] px-5 py-4">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">
@@ -75,7 +75,7 @@ export const ExpedientSectionCard = ({
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-2">
-            <span className="rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.34)] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
+            <span className="rounded-full border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
               {countLabel}
             </span>
             {newItem ? (
@@ -92,7 +92,7 @@ export const ExpedientSectionCard = ({
         </div>
       </div>
 
-      <div className="divide-y divide-[rgba(0,65,106,0.08)]">
+      <div className="divide-y divide-[rgba(15,23,42,0.08)]">
         {isOpen && section.items.length === 0 ? (
           <div className="flex items-start gap-3 px-5 py-8 text-sm text-[var(--unilabor-neutral)]">
             <AlertTriangle size={16} className="mt-0.5 shrink-0 text-[var(--color-brand-500)]" />
@@ -113,17 +113,17 @@ export const ExpedientSectionCard = ({
                   {getStatusLabel(item.status)}
                 </span>
                 {isOpen && item.document_type.code ? (
-                  <span className="rounded-full border border-[rgba(0,65,106,0.1)] bg-white/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
+                  <span className="rounded-full border border-[rgba(15,23,42,0.1)] bg-white/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                     {item.document_type.name}
                   </span>
                 ) : null}
                 {!isOpen && item.document_type.is_required && (
-                  <span className="rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.22)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
+                  <span className="rounded-full border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
                     Obligatorio
                   </span>
                 )}
                 {item.document_type.is_sensitive && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(239,245,250,0.92)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[rgba(15,23,42,0.14)] bg-[rgba(241,245,249,0.92)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
                     <Shield size={10} />
                     Sensible
                   </span>
@@ -136,7 +136,7 @@ export const ExpedientSectionCard = ({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.82)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
+            <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.82)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
               {item.current_document ? (
                 <div className="space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
@@ -147,7 +147,7 @@ export const ExpedientSectionCard = ({
                         onClick={() => onEdit(item)}
                         title="Corregir título o descripción"
                         aria-label={`Corregir título o descripción de ${item.current_document.title}`}
-                        className="shrink-0 rounded-lg border border-transparent p-1 text-[var(--color-brand-500)] transition hover:border-[rgba(0,65,106,0.12)] hover:bg-white hover:text-[var(--color-brand-700)]"
+                        className="shrink-0 rounded-lg border border-transparent p-1 text-[var(--color-brand-500)] transition hover:border-[rgba(15,23,42,0.12)] hover:bg-white hover:text-[var(--color-brand-700)]"
                       >
                         <PencilLine size={14} />
                       </button>
@@ -171,7 +171,7 @@ export const ExpedientSectionCard = ({
                 <button
                   type="button"
                   onClick={() => onHistory?.(item)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                 >
                   <FileClock size={14} />
                   Historial
@@ -181,7 +181,7 @@ export const ExpedientSectionCard = ({
                 <button
                   type="button"
                   onClick={() => onView(item.current_document!.id)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                 >
                   <Eye size={14} />
                   Ver PDF
@@ -191,7 +191,7 @@ export const ExpedientSectionCard = ({
                 <button
                   type="button"
                   onClick={() => onUpload(item)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                 >
                   {item.current_document ? <RefreshCw size={14} /> : <FilePlus2 size={14} />}
                   {item.current_document ? 'Reemplazar' : 'Cargar'}
@@ -201,7 +201,7 @@ export const ExpedientSectionCard = ({
 
             {!isOpen && item.current_document?.description ? (
               <div className="lg:col-span-3">
-                <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/80 px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
+                <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
                   <div className="mb-1 flex items-center gap-2 font-semibold text-[var(--color-brand-700)]">
                     <FileText size={13} />
                     Descripción del documento
@@ -213,7 +213,7 @@ export const ExpedientSectionCard = ({
 
             {item.current_document?.expiry_date ? (
               <div className="lg:col-span-3">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.92)] px-3 py-1 text-[11px] font-semibold text-[var(--unilabor-neutral)]">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.92)] px-3 py-1 text-[11px] font-semibold text-[var(--unilabor-neutral)]">
                   <CalendarDays size={12} />
                   Vigencia controlada para este documento
                 </div>

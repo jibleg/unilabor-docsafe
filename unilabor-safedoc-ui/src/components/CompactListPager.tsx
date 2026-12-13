@@ -12,7 +12,7 @@ interface CompactListPagerProps {
 }
 
 const navButtonClass =
-  'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.12)] bg-white text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-40';
+  'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.12)] bg-white text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-40';
 
 /** Paginador compacto para listas en columnas angostas (selector de tamaño + anterior/siguiente). */
 export const CompactListPager = ({ page, pageSize, total, pageSizeOptions, onPageChange, onPageSizeChange, sizeLabel = 'Elementos por página' }: CompactListPagerProps) => {
@@ -22,13 +22,13 @@ export const CompactListPager = ({ page, pageSize, total, pageSizeOptions, onPag
   const to = Math.min(page * pageSize, total);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)] px-4 py-3 text-xs text-[var(--color-brand-700)]">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)] px-4 py-3 text-xs text-[var(--color-brand-700)]">
       <label className="inline-flex items-center gap-1.5">
         <span className="text-[var(--unilabor-neutral)]">Mostrar</span>
         <select
           value={pageSize}
           onChange={(event) => onPageSizeChange(Number(event.target.value))}
-          className="rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-2 py-1 font-semibold outline-none focus:border-[var(--color-brand-300)]"
+          className="rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-2 py-1 font-semibold outline-none focus:border-[var(--color-brand-300)]"
           aria-label={sizeLabel}
         >
           {pageSizeOptions.map((size) => (

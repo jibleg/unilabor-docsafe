@@ -79,7 +79,7 @@ export const IncidentFormModal = ({ types, onClose, onCreated }: Props) => {
   return (
     <div className={modalBackdropClass} role="dialog" aria-modal="true" aria-label="Nueva incidencia">
       <div className={`${modalPanelClass} max-w-2xl`}>
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">Nueva incidencia</h2>
         </div>
         <div className="space-y-4 overflow-y-auto px-5 py-5">
@@ -137,7 +137,7 @@ export const IncidentFormModal = ({ types, onClose, onCreated }: Props) => {
             <label className={labelClass}>Comprobantes</label>
             <AttachmentPicker files={files} onChange={setFiles} />
           </div>
-          <div className="space-y-2 rounded-xl border border-[rgba(0,65,106,0.1)] p-3">
+          <div className="space-y-2 rounded-xl border border-[rgba(15,23,42,0.1)] p-3">
             <label className="flex items-center gap-2 text-sm font-semibold text-[var(--unilabor-ink)]">
               <input type="checkbox" className="checkbox checkbox-sm" checked={authorize} onChange={(event) => setAuthorize(event.target.checked)} />
               Autorizar ahora
@@ -160,7 +160,7 @@ export const IncidentFormModal = ({ types, onClose, onCreated }: Props) => {
             </p>
           ) : null}
         </div>
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           <button type="button" className={secondaryButtonClass} onClick={onClose} disabled={saving}>Cancelar</button>
           <button type="button" className={primaryButtonClass} onClick={() => void handleSubmit()} disabled={saving}>
             {saving ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} aria-hidden="true" />}

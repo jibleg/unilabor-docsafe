@@ -67,7 +67,7 @@ export const VacationCalendarInboxPanel = ({ entry, onBusyChange, onSigned, onBe
         </button>
       </div>
       {pending ? (
-        <section className="space-y-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] p-4">
+        <section className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] p-4">
           <SignaturePad
             label={`${onBehalfOf ? `Firma de ${onBehalfOf.full_name}` : 'Tu firma'} · Director General`}
             hint={onBehalfOf ? 'Carga el archivo de su firma (PNG, JPG o BMP)' : 'Firma con el dedo, lápiz o mouse, o carga una imagen de tu firma'}

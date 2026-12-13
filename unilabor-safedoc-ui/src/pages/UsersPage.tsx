@@ -370,7 +370,7 @@ export const UsersPage = () => {
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
             >
               <UserPlus size={16} />
               Nuevo usuario
@@ -381,7 +381,7 @@ export const UsersPage = () => {
             type="button"
             onClick={() => void loadUsers()}
             disabled={loadingUsers}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw size={16} className={loadingUsers ? 'animate-spin' : ''} />
             Recargar
@@ -389,14 +389,14 @@ export const UsersPage = () => {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <input
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar por nombre, correo o rol..."
-            className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)] lg:max-w-md"
+            className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)] lg:max-w-md"
           />
 
           <div className="flex items-center gap-2 text-xs text-[var(--unilabor-neutral)]">
@@ -404,7 +404,7 @@ export const UsersPage = () => {
             <select
               value={pageSize}
               onChange={(event) => { setPageSize(Number(event.target.value)); setCurrentPage(1); }}
-              className="rounded-lg border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-2.5 py-1.5 text-xs text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+              className="rounded-lg border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-2.5 py-1.5 text-xs text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
             >
               {PAGE_SIZE_OPTIONS.map((option) => (
                 <option key={option} value={option}>
@@ -416,9 +416,9 @@ export const UsersPage = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         <table className="w-full text-left">
-          <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+          <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
             <tr>
               <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Nombre</th>
               <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Email</th>
@@ -430,7 +430,7 @@ export const UsersPage = () => {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+          <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
             {loadingUsers ? (
               <tr>
                 <td colSpan={6} className="p-10 text-center text-[var(--unilabor-neutral)]">
@@ -453,7 +453,7 @@ export const UsersPage = () => {
                 const isResetting = resettingId === user.id;
 
                 return (
-                  <tr key={user.id} className="transition-colors hover:bg-[rgba(191,212,230,0.22)]">
+                  <tr key={user.id} className="transition-colors hover:bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)]">
                     <td className="px-6 py-4 text-sm font-semibold text-[var(--color-brand-700)]">{user.full_name}</td>
                     <td className="px-6 py-4 text-sm text-[var(--unilabor-ink)]">{user.email}</td>
                     <td className="px-6 py-4">
@@ -471,7 +471,7 @@ export const UsersPage = () => {
                           (user.modules ?? []).map((moduleAccess) => (
                             <span
                               key={`${user.id}-${moduleAccess.code}`}
-                              className="rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.34)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]"
+                              className="rounded-full border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]"
                             >
                               {moduleAccess.code}
                             </span>
@@ -483,7 +483,7 @@ export const UsersPage = () => {
                     </td>
                     <td className="px-6 py-4 text-xs text-[var(--unilabor-ink)]">
                       {user.is_active ? (
-                        <span className="rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-2.5 py-1 font-semibold uppercase tracking-wide text-[var(--color-brand-700)]">
+                        <span className="rounded-full border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-2.5 py-1 font-semibold uppercase tracking-wide text-[var(--color-brand-700)]">
                           Activo
                         </span>
                       ) : (
@@ -499,7 +499,7 @@ export const UsersPage = () => {
                           type="button"
                           onClick={() => void openEditModal(user)}
                           disabled={isDeleting || isResetting}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {canManageUsers ? <Edit3 size={14} /> : <Tags size={14} />}
                           {canManageUsers ? 'Editar' : 'Categorías'}
@@ -512,7 +512,7 @@ export const UsersPage = () => {
                           type="button"
                           onClick={() => void triggerPasswordReset(user)}
                           disabled={isCurrentUser || isDeleting || isResetting}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(124,173,211,0.28)] bg-[rgba(191,212,230,0.34)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[color-mix(in_srgb,var(--color-brand-300)_28%,transparent)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
                           title={isCurrentUser ? 'No puedes resetear tu propia clave desde aquí' : ''}
                         >
                           <KeyRound size={14} />
@@ -541,7 +541,7 @@ export const UsersPage = () => {
         </table>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 px-4 py-3 text-sm text-[var(--unilabor-neutral)] shadow-xl shadow-[rgba(0,65,106,0.08)] sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 px-4 py-3 text-sm text-[var(--unilabor-neutral)] shadow-xl shadow-[rgba(15,23,42,0.08)] sm:flex-row sm:items-center sm:justify-between">
         <span>
           Mostrando {startRecord} - {endRecord} de {total}
         </span>
@@ -550,7 +550,7 @@ export const UsersPage = () => {
             type="button"
             onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
             disabled={currentPage <= 1}
-            className="rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Anterior
           </button>
@@ -561,7 +561,7 @@ export const UsersPage = () => {
             type="button"
             onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
             disabled={currentPage >= totalPages}
-            className="rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Siguiente
           </button>

@@ -92,13 +92,13 @@ export const RhMySupervisionsPage = () => {
         </div>
       </header>
 
-      <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(0,65,106,0.14)] bg-white">
+      <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(15,23,42,0.14)] bg-white">
         {TABS.map(([key, label]) => (
           <button
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`px-4 py-2 text-sm font-semibold ${tab === key ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]'}`}
+            className={`px-4 py-2 text-sm font-semibold ${tab === key ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'}`}
           >
             {label} ({overview[key].length})
           </button>
@@ -112,7 +112,7 @@ export const RhMySupervisionsPage = () => {
             <Loader2 size={14} className="animate-spin" /> Cargando…
           </p>
         ) : rows.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">Nada pendiente aquí.</p>
+          <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">Nada pendiente aquí.</p>
         ) : (
           <div className="space-y-2">
             {rows.map((row) => (
@@ -121,7 +121,7 @@ export const RhMySupervisionsPage = () => {
                 type="button"
                 onClick={() => void open(row)}
                 disabled={opening !== null}
-                className="flex w-full flex-wrap items-center justify-between gap-2 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white px-4 py-3 text-left hover:border-[var(--color-brand-300)] disabled:opacity-60"
+                className="flex w-full flex-wrap items-center justify-between gap-2 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white px-4 py-3 text-left hover:border-[var(--color-brand-300)] disabled:opacity-60"
               >
                 <div>
                   <p className="text-sm font-semibold text-[var(--unilabor-ink)]">

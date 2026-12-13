@@ -121,13 +121,13 @@ export const InductionPositionReadinessTable = ({ refreshKey }: InductionPositio
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar puesto"
-            className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] py-1.5 pl-9 pr-3 text-sm focus:border-[var(--color-brand-300)] focus:outline-none"
+            className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] py-1.5 pl-9 pr-3 text-sm focus:border-[var(--color-brand-300)] focus:outline-none"
           />
         </label>
       </div>
-      <div className="overflow-x-auto rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90">
+      <div className="overflow-x-auto rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-[rgba(248,251,253,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
+          <thead className="bg-[rgba(248,250,252,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
             <tr>
               <th className="px-3 py-2">Puesto</th>
               <th className="px-3 py-2">Colab.</th>
@@ -137,7 +137,7 @@ export const InductionPositionReadinessTable = ({ refreshKey }: InductionPositio
               <th className="px-3 py-2">Fase 7 · competencias</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[rgba(0,65,106,0.06)]">
+          <tbody className="divide-y divide-[rgba(15,23,42,0.06)]">
             {visible.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-3 py-8 text-center text-xs text-[var(--unilabor-neutral)]">

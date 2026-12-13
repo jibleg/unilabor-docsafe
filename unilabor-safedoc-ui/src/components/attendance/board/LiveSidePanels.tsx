@@ -15,7 +15,7 @@ export const DevicesPanel = ({ board }: { board: LiveBoard }) => (
           const noAgent = device.agent === null;
           const color = online ? GOOD_COLOR : BAD_COLOR;
           return (
-            <li key={device.branch_id} className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2">
+            <li key={device.branch_id} className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2">
               <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-sm font-semibold text-[var(--color-brand-700)]">{device.branch_name}</p>
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold" style={{ color }}>

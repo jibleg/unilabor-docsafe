@@ -40,7 +40,7 @@ const ModuleCard = ({
       transition={{ duration: 0.5, delay: reduce ? 0 : 0.12 + index * 0.08, ease: [0.22, 1, 0.36, 1] }}
       whileHover={reduce ? undefined : { y: -6 }}
       whileTap={{ scale: 0.98 }}
-      className="group relative flex min-h-[15.5rem] w-full flex-col overflow-hidden rounded-3xl border border-white/70 bg-white/75 p-6 text-left shadow-[0_18px_50px_-20px_rgba(0,65,106,0.35)] backdrop-blur-xl transition-shadow duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(30,115,180,0.35)]"
+      className="group relative flex min-h-[15.5rem] w-full flex-col overflow-hidden rounded-3xl border border-white/70 bg-white/75 p-6 text-left shadow-[0_18px_50px_-20px_rgba(15,23,42,0.35)] backdrop-blur-xl transition-shadow duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(30,115,180,0.35)]"
       style={{ ['--glow' as string]: visual.glow }}
       aria-label={`Entrar a ${visual.name ?? moduleAccess.name}`}
     >
@@ -76,7 +76,7 @@ const ModuleCard = ({
         </motion.span>
         <div className="flex flex-col items-end gap-1.5">
           {lastUsed ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(0,65,106,0.08)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-700)]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(15,23,42,0.08)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-700)]">
               <Sparkles size={11} aria-hidden="true" /> Último usado
             </span>
           ) : null}

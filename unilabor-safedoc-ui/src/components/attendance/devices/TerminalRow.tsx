@@ -38,7 +38,7 @@ export const TerminalRow = ({ terminal, agentOnline, onRename }: TerminalRowProp
   };
 
   return (
-    <li className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/80 p-3">
+    <li className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/80 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <Fingerprint size={16} className="text-[var(--color-brand-500)]" aria-hidden />
         {editing ? (

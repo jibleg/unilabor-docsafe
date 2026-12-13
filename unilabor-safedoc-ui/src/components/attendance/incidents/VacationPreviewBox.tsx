@@ -70,7 +70,7 @@ export const VacationPreviewBox = ({ employeeId, typeId, startDate, endDate, onP
   return (
     <div
       className={`rounded-xl border px-3 py-2 text-xs ${
-        warning ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-[rgba(0,65,106,0.12)] bg-[rgba(239,245,250,0.7)] text-[var(--unilabor-ink)]'
+        warning ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-[rgba(15,23,42,0.12)] bg-[rgba(241,245,249,0.7)] text-[var(--unilabor-ink)]'
       }`}
       role="status"
     >

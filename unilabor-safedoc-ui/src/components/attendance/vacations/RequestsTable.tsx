@@ -18,7 +18,7 @@ interface RequestsTableProps {
 export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCancel, empty = 'Sin solicitudes.', compact = false }: RequestsTableProps) => (
   <div className="overflow-x-auto">
     <table className="w-full text-left text-sm">
-      <thead className="border-b border-[rgba(0,65,106,0.08)]">
+      <thead className="border-b border-[rgba(15,23,42,0.08)]">
         <tr>
           <th className={thClass}>Folio</th>
           {showEmployee ? <th className={thClass}>Colaborador</th> : null}
@@ -39,7 +39,7 @@ export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCa
           </tr>
         ) : null}
         {items.map((item) => (
-          <tr key={item.id} className="border-b border-[rgba(0,65,106,0.05)] align-top">
+          <tr key={item.id} className="border-b border-[rgba(15,23,42,0.05)] align-top">
             <td className="whitespace-nowrap px-4 py-2 font-mono text-xs">{item.folio ?? '—'}</td>
             {showEmployee ? (
               <td className="px-4 py-2">

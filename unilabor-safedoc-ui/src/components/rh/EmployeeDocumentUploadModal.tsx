@@ -62,8 +62,8 @@ export const EmployeeDocumentUploadModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-6 py-5">
+      <div className="w-full max-w-2xl rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-6 py-5">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
             Expediente RH
           </p>
@@ -84,7 +84,7 @@ export const EmployeeDocumentUploadModal = ({
               <input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                className="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                 placeholder="Título visible en el expediente"
               />
             </div>
@@ -92,7 +92,7 @@ export const EmployeeDocumentUploadModal = ({
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                 Archivo PDF
               </label>
-              <label className="flex min-h-[52px] cursor-pointer items-center justify-between rounded-2xl border border-dashed border-[rgba(0,65,106,0.14)] bg-[rgba(239,245,250,0.72)] px-4 py-3 text-sm text-[var(--unilabor-ink)] transition hover:border-[var(--color-brand-300)]">
+              <label className="flex min-h-[52px] cursor-pointer items-center justify-between rounded-2xl border border-dashed border-[rgba(15,23,42,0.14)] bg-[rgba(241,245,249,0.72)] px-4 py-3 text-sm text-[var(--unilabor-ink)] transition hover:border-[var(--color-brand-300)]">
                 <span className="truncate pr-3">
                   {file ? file.name : 'Selecciona el PDF del expediente'}
                 </span>
@@ -115,7 +115,7 @@ export const EmployeeDocumentUploadModal = ({
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows={3}
-              className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-3 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+              className="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-3 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
               placeholder="Notas internas del documento RH"
             />
           </div>
@@ -128,7 +128,7 @@ export const EmployeeDocumentUploadModal = ({
               <DateField
                 value={issueDate}
                 onChange={(value) => setIssueDate(value)}
-                inputClassName="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                inputClassName="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
               />
             </div>
             <div>
@@ -139,24 +139,24 @@ export const EmployeeDocumentUploadModal = ({
                 value={expiryDate}
                 onChange={(value) => setExpiryDate(value)}
                 disabled={!documentType.has_expiry}
-                inputClassName="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)] disabled:cursor-not-allowed disabled:opacity-60"
+                inputClassName="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.88)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
+          <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.88)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
             {documentType.has_expiry
               ? 'Este tipo documental controla vigencia. Debes capturar fecha de emisión y fecha de vencimiento. Si cargas una nueva versión, la anterior quedará marcada como derogada dentro del expediente.'
               : 'La nueva carga sustituye la versión vigente anterior y conserva el historial dentro del expediente RH.'}
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 border-t border-[rgba(0,65,106,0.08)] px-6 py-4">
+        <div className="flex justify-end gap-3 border-t border-[rgba(15,23,42,0.08)] px-6 py-4">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-2xl border border-[rgba(0,65,106,0.12)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-60"
+            className="rounded-2xl border border-[rgba(15,23,42,0.12)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-60"
           >
             Cancelar
           </button>
@@ -172,7 +172,7 @@ export const EmployeeDocumentUploadModal = ({
                 file,
               })
             }
-            className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-60"
           >
             {saving ? (
               <>

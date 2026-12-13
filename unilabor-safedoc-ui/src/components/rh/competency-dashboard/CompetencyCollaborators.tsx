@@ -26,7 +26,7 @@ const ScoreRing = ({ value, size = 52 }: { value: number | null; size?: number }
   const c = 2 * Math.PI * r;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-label={value !== null ? `Final ${value}%` : 'Sin calificación'}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(0,65,106,0.08)" strokeWidth="5" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(15,23,42,0.08)" strokeWidth="5" />
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -88,7 +88,7 @@ const CollaboratorCard = ({ employee, evaluation, onOpen, delay }: { employee: C
     <button
       type="button"
       onClick={onOpen}
-      className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 p-4 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[rgba(0,65,106,0.12)]"
+      className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 p-4 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[rgba(15,23,42,0.12)]"
       style={{ animation: `agr-pop .4s ease ${delay}ms both` }}
     >
       <span className="absolute inset-y-0 left-0 w-1" style={{ backgroundColor: meta.color }} />
@@ -119,7 +119,7 @@ const CollaboratorCard = ({ employee, evaluation, onOpen, delay }: { employee: C
         <div className="grid grid-cols-3 gap-2">
           {SECTION_META.map((section) => (
             <div key={section.key} title={`${section.label}: ${evaluation[section.key] ?? '—'}%`}>
-              <div className="h-1.5 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
+              <div className="h-1.5 overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)]">
                 <span className="block h-full rounded-full" style={{ width: `${evaluation[section.key] ?? 0}%`, backgroundColor: section.color }} />
               </div>
               <p className="mt-0.5 truncate text-[10px] text-[var(--unilabor-neutral)]">{section.label.split(' ')[0]}</p>
@@ -132,15 +132,15 @@ const CollaboratorCard = ({ employee, evaluation, onOpen, delay }: { employee: C
             <span>Avance de captura</span>
             <span className="font-bold">{progress}%</span>
           </div>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)]">
             <span className="block h-full rounded-full bg-sky-500" style={{ width: `${progress}%` }} />
           </div>
         </div>
       ) : (
         <div className="h-[26px]" />
       )}
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-[rgba(0,65,106,0.06)] pt-2 text-[10px] font-semibold">
-        <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(191,212,230,0.4)] px-2 py-0.5 text-[var(--color-brand-700)]">
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-[rgba(15,23,42,0.06)] pt-2 text-[10px] font-semibold">
+        <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-2 py-0.5 text-[var(--color-brand-700)]">
           <FileText size={11} /> {employee.evaluations_count} eval.
         </span>
         {evaluation?.certificate_document_id ? (
@@ -191,11 +191,11 @@ export const CompetencyCollaborators = ({ employees, evaluationsById, onOpen }: 
   const visible = sorted.slice((page - 1) * pageSize, page * pageSize);
 
   return (
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
           <Users size={16} /> Colaboradores
-          <span className="rounded-full bg-[rgba(191,212,230,0.5)] px-2 py-0.5 text-[11px] tabular-nums">{employees.length}</span>
+          <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_50%,transparent)] px-2 py-0.5 text-[11px] tabular-nums">{employees.length}</span>
           <span className="text-[11px] font-normal text-[var(--unilabor-neutral)]">· clic para ver trazabilidad y documentos</span>
         </h2>
         <div className="flex items-center gap-2">
@@ -204,7 +204,7 @@ export const CompetencyCollaborators = ({ employees, evaluationsById, onOpen }: 
             <select value={sort} onChange={(event) => {
                 setSort(event.target.value as SortKey);
                 setPage(1);
-              }} className="rounded-lg border border-[rgba(0,65,106,0.14)] bg-white px-2 py-1.5 text-xs text-[var(--unilabor-ink)]">
+              }} className="rounded-lg border border-[rgba(15,23,42,0.14)] bg-white px-2 py-1.5 text-xs text-[var(--unilabor-ink)]">
               {Object.entries(SORTS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -212,7 +212,7 @@ export const CompetencyCollaborators = ({ employees, evaluationsById, onOpen }: 
               ))}
             </select>
           </label>
-          <div className="inline-flex rounded-lg border border-[rgba(0,65,106,0.14)] bg-white p-0.5">
+          <div className="inline-flex rounded-lg border border-[rgba(15,23,42,0.14)] bg-white p-0.5">
             {([['cards', LayoutGrid, 'Tarjetas'], ['table', Rows3, 'Tabla']] as const).map(([mode, Icon, label]) => (
               <button
                 key={mode}
@@ -220,7 +220,7 @@ export const CompetencyCollaborators = ({ employees, evaluationsById, onOpen }: 
                 onClick={() => setView(mode)}
                 aria-pressed={view === mode}
                 title={label}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${view === mode ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]'}`}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${view === mode ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'}`}
               >
                 <Icon size={13} /> {label}
               </button>
@@ -230,7 +230,7 @@ export const CompetencyCollaborators = ({ employees, evaluationsById, onOpen }: 
       </div>
 
       {employees.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] py-12 text-center text-sm text-[var(--unilabor-neutral)]">
+        <div className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] py-12 text-center text-sm text-[var(--unilabor-neutral)]">
           Ningún colaborador coincide con los filtros.
         </div>
       ) : view === 'cards' ? (
@@ -243,7 +243,7 @@ export const CompetencyCollaborators = ({ employees, evaluationsById, onOpen }: 
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-xs">
             <thead className="text-[11px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
-              <tr className="border-b border-[rgba(0,65,106,0.08)]">
+              <tr className="border-b border-[rgba(15,23,42,0.08)]">
                 <th className="px-3 py-2">Colaborador</th>
                 <th className="px-3 py-2">Puesto(s)</th>
                 <th className="px-3 py-2">Estado</th>
@@ -259,7 +259,7 @@ export const CompetencyCollaborators = ({ employees, evaluationsById, onOpen }: 
               {visible.map((employee) => {
                 const evaluation = current(employee);
                 return (
-                  <tr key={employee.employee_id} onClick={() => onOpen(employee)} className="cursor-pointer border-b border-[rgba(0,65,106,0.05)] transition hover:bg-[rgba(239,245,250,0.8)]">
+                  <tr key={employee.employee_id} onClick={() => onOpen(employee)} className="cursor-pointer border-b border-[rgba(15,23,42,0.05)] transition hover:bg-[rgba(241,245,249,0.8)]">
                     <td className="px-3 py-2">
                       <p className="font-bold text-[var(--color-brand-700)]">{employee.full_name}</p>
                       <p className="inline-flex items-center gap-1 text-[10px] text-[var(--unilabor-neutral)]">

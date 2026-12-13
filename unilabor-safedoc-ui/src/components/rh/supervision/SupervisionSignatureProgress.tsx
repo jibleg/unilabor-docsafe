@@ -17,7 +17,7 @@ export const SupervisionSignatureProgress = ({ signers, inSignature }: Supervisi
     {signers.map((signer) => {
       const issue = signerIssue(signer);
       return (
-        <li key={signer.role} className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-white px-3 py-2">
+        <li key={signer.role} className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-white px-3 py-2">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">{SIGNER_ROLE_LABELS[signer.role]}</p>
           <p className="truncate text-sm font-semibold text-[var(--unilabor-ink)]" title={signer.name || undefined}>
             {signer.name || '—'}

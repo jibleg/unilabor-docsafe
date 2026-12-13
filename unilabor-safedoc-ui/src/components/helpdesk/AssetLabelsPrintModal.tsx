@@ -56,15 +56,15 @@ export const AssetLabelsPrintModal = ({ assets, onClose }: AssetLabelsPrintModal
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+      <div className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
           <div className="text-sm font-bold text-[var(--color-brand-700)]">
             Etiquetas en lote ({printable.length})
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <X size={18} />
           </button>
@@ -79,7 +79,7 @@ export const AssetLabelsPrintModal = ({ assets, onClose }: AssetLabelsPrintModal
               {failed} activo(s) sin código válido no se incluirán.
             </p>
           ) : null}
-          <ul className="divide-y divide-[rgba(0,65,106,0.08)] rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)]">
+          <ul className="divide-y divide-[rgba(15,23,42,0.08)] rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)]">
             {labels.map((label) => (
               <li key={label.assetCode} className="flex items-center justify-between gap-3 px-3 py-2">
                 <div className="min-w-0">
@@ -94,11 +94,11 @@ export const AssetLabelsPrintModal = ({ assets, onClose }: AssetLabelsPrintModal
           </ul>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             Cerrar
           </button>

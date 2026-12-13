@@ -138,7 +138,7 @@ export const AnnualSummaryCard = ({ years, currentYear }: { years: YearSummary[]
                 type="button"
                 onClick={() => setChoice(item.year)}
                 className={`rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${
-                  selected.year === item.year ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.35)] text-[var(--color-brand-700)]'
+                  selected.year === item.year ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)] text-[var(--color-brand-700)]'
                 }`}
               >
                 {item.year}
@@ -154,7 +154,7 @@ export const AnnualSummaryCard = ({ years, currentYear }: { years: YearSummary[]
           {SEGMENTS.map((segment) => (
             <li
               key={segment.key}
-              className={`rounded-lg px-2 py-1.5 text-center transition ${hover === segment.key ? 'bg-[rgba(191,212,230,0.35)]' : 'bg-[rgba(248,251,253,0.95)]'}`}
+              className={`rounded-lg px-2 py-1.5 text-center transition ${hover === segment.key ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)]' : 'bg-[rgba(248,250,252,0.95)]'}`}
               title={segment.hint}
               onMouseEnter={() => setHover(segment.key)}
               onMouseLeave={() => setHover(null)}

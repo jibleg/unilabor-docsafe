@@ -77,7 +77,7 @@ export const DocumentsPanel = ({ semester, canManage, onChanged }: { semester: S
         </thead>
         <tbody>
           {docs.map((doc) => (
-            <tr key={doc.id} className="border-t border-[rgba(0,65,106,0.05)]">
+            <tr key={doc.id} className="border-t border-[rgba(15,23,42,0.05)]">
               <td className="py-1 font-mono">{doc.folio}</td>
               <td>{doc.doc_type === 'calendar' ? `Calendarización (${doc.vacations} personas)` : `Adenda ${doc.sequence} (${doc.changes} cambios)`}</td>
               <td>{STATUS[doc.status]}{doc.cancel_reason ? ` · ${doc.cancel_reason}` : ''}</td>

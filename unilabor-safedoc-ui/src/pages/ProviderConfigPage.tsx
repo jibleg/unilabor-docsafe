@@ -104,14 +104,14 @@ export const ProviderConfigPage = () => {
           type="button"
           onClick={() => void loadData()}
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           Recargar
         </button>
       </div>
 
-      <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="flex-1">
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
@@ -129,7 +129,7 @@ export const ProviderConfigPage = () => {
             type="button"
             onClick={() => void handleAdd()}
             disabled={adding || !selectedUserId}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Plus size={16} />
             {adding ? 'Agregando...' : 'Agregar'}
@@ -137,7 +137,7 @@ export const ProviderConfigPage = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         {loading ? (
           <div className="p-10 text-center text-sm text-[var(--unilabor-neutral)]">Cargando destinatarios...</div>
         ) : recipients.length === 0 ? (
@@ -145,11 +145,11 @@ export const ProviderConfigPage = () => {
             No hay destinatarios configurados. Nadie recibirá alertas de vencimiento hasta que agregues al menos uno.
           </div>
         ) : (
-          <div className="divide-y divide-[rgba(0,65,106,0.08)]">
+          <div className="divide-y divide-[rgba(15,23,42,0.08)]">
             {recipients.map((recipient) => (
               <div key={recipient.id} className="flex items-center justify-between gap-4 px-6 py-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(191,212,230,0.26)] text-[var(--color-brand-700)]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.08)] bg-[color-mix(in_srgb,var(--color-brand-200)_26%,transparent)] text-[var(--color-brand-700)]">
                     <Bell size={16} />
                   </span>
                   <div>

@@ -28,7 +28,7 @@ export const IncidentNotesModal = ({ title, confirmLabel, description, onSubmit,
   return (
     <div className={modalBackdropClass} role="dialog" aria-modal="true" aria-label={title}>
       <div className={`${modalPanelClass} max-w-md`}>
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">{title}</h2>
         </div>
         <div className="space-y-3 px-5 py-5">
@@ -41,7 +41,7 @@ export const IncidentNotesModal = ({ title, confirmLabel, description, onSubmit,
             </p>
           ) : null}
         </div>
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           <button type="button" className={secondaryButtonClass} onClick={onClose} disabled={busy}>Cancelar</button>
           <button type="button" className={primaryButtonClass} onClick={() => void handleSubmit()} disabled={busy}>
             {busy ? <Loader2 size={15} className="animate-spin" /> : null} {confirmLabel}

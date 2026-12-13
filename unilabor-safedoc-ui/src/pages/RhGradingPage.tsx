@@ -46,7 +46,7 @@ export const RhGradingPage = () => {
           <Loader2 className="mr-2 animate-spin" size={18} /> Cargando bandeja...
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.18)] bg-[rgba(248,251,253,0.7)] py-16 text-center text-sm text-[var(--unilabor-neutral)]">
+        <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.18)] bg-[rgba(248,250,252,0.7)] py-16 text-center text-sm text-[var(--unilabor-neutral)]">
           No hay evaluaciones pendientes de calificar.
         </div>
       ) : (
@@ -54,7 +54,7 @@ export const RhGradingPage = () => {
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 px-4 py-3"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 px-4 py-3"
             >
               <div>
                 <p className="font-semibold text-[var(--color-brand-700)]">{item.employee_name}</p>
@@ -65,7 +65,7 @@ export const RhGradingPage = () => {
               <button
                 type="button"
                 onClick={() => setGradingId(item.id)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
               >
                 <ClipboardCheck size={15} /> Calificar
               </button>

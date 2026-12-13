@@ -131,7 +131,7 @@ export const SupervisionPendingTable = ({ rows, loading, openingEnrollmentId, on
   }
   if (rows.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
+      <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
         Nadie tiene la Fase 6 en curso sin lista final. Los colaboradores entran a la Fase 6 al acreditar la Fase 5 de todos sus puestos.
       </p>
     );
@@ -150,7 +150,7 @@ export const SupervisionPendingTable = ({ rows, loading, openingEnrollmentId, on
             aria-pressed={!activeState}
             onClick={() => changeState('')}
             className={`rounded-full border px-3 py-1 text-xs font-bold transition ${
-              activeState ? 'border-[rgba(0,65,106,0.14)] bg-white text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]' : 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white'
+              activeState ? 'border-[rgba(15,23,42,0.14)] bg-white text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]' : 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white'
             }`}
           >
             Todos · {unitRows.length}
@@ -199,7 +199,7 @@ export const SupervisionPendingTable = ({ rows, loading, openingEnrollmentId, on
         </div>
       ) : null}
       {groups.map(([area, items]) => (
-        <section key={area} className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)]">
+        <section key={area} className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)]">
           <header className="flex items-center justify-between bg-[rgba(238,245,250,0.9)] px-4 py-2">
             <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-brand-700)]">{area}</p>
             <span className="text-[11px] font-semibold text-[var(--unilabor-neutral)]">{items.length} pendiente(s)</span>
@@ -224,12 +224,12 @@ export const SupervisionPendingTable = ({ rows, loading, openingEnrollmentId, on
                 <th className="px-3 py-2 text-right">Acción</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+            <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
               {items.map((row) => {
                 const opening = openingEnrollmentId === row.enrollment_id;
                 const state = pendingRowState(row);
                 return (
-                  <tr key={row.enrollment_id} className="hover:bg-[rgba(248,251,253,0.9)]">
+                  <tr key={row.enrollment_id} className="hover:bg-[rgba(248,250,252,0.9)]">
                     <td className="pl-4 py-2">
                       <input type="checkbox" aria-label={`Seleccionar ${row.employee_name}`} checked={selectedIds.has(row.enrollment_id)} onChange={() => toggle(row.enrollment_id)} />
                     </td>

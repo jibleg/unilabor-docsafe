@@ -21,7 +21,7 @@ export const SemesterTile = ({ semester, allotment, delay }: SemesterTileProps) 
   const WindowIcon = WINDOW_ICON[semester.window_status];
   return (
     <div
-      className="myv-rise relative overflow-hidden rounded-3xl bg-white text-left shadow-xl ring-1 ring-[rgba(0,65,106,0.06)]"
+      className="myv-rise relative overflow-hidden rounded-3xl bg-white text-left shadow-xl ring-1 ring-[rgba(15,23,42,0.06)]"
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className="relative overflow-hidden px-5 pb-4 pt-5 text-white" style={{ background: `linear-gradient(130deg, ${from}, ${to})` }}>

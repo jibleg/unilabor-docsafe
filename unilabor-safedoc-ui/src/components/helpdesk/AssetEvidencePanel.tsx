@@ -16,7 +16,7 @@ interface AssetEvidencePanelProps {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
 const labelClass = 'mb-1 block text-xs font-semibold text-[var(--unilabor-neutral)]';
 
 export const AssetEvidencePanel = ({
@@ -68,7 +68,7 @@ export const AssetEvidencePanel = ({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] p-4">
+      <div className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] p-4">
         <p className="mb-3 text-sm font-bold text-[var(--color-brand-700)]">Cargar evidencia (PDF)</p>
         <div className="space-y-3">
           <div>
@@ -102,7 +102,7 @@ export const AssetEvidencePanel = ({
             type="file"
             accept="application/pdf"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className="block w-full text-sm text-[var(--unilabor-neutral)] file:mr-3 file:rounded-lg file:border-0 file:bg-[rgba(191,212,230,0.5)] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[var(--color-brand-700)]"
+            className="block w-full text-sm text-[var(--unilabor-neutral)] file:mr-3 file:rounded-lg file:border-0 file:bg-[color-mix(in_srgb,var(--color-brand-200)_50%,transparent)] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[var(--color-brand-700)]"
           />
           <button
             type="button"
@@ -119,12 +119,12 @@ export const AssetEvidencePanel = ({
       <div className="space-y-2">
         <p className="text-sm font-bold text-[var(--color-brand-700)]">Evidencias del equipo ({documents.length})</p>
         {documents.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+          <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
             Sin evidencias cargadas todavia.
           </p>
         ) : (
           documents.map((doc) => (
-            <div key={doc.id} className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-white px-3 py-2.5">
+            <div key={doc.id} className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white px-3 py-2.5">
               <div className="flex min-w-0 items-center gap-2">
                 <FileText size={18} className="shrink-0 text-[var(--color-brand-700)]" />
                 <div className="min-w-0">
@@ -138,7 +138,7 @@ export const AssetEvidencePanel = ({
                 <button
                   type="button"
                   onClick={() => onView(doc.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.14)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.14)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]"
                 >
                   <Eye size={14} /> Ver
                 </button>
@@ -159,7 +159,7 @@ export const AssetEvidencePanel = ({
                           onClick={() => onEdit(doc)}
                           title="Editar datos de la evidencia"
                           aria-label={`Editar evidencia ${doc.title}`}
-                          className="rounded-lg border border-transparent p-1.5 text-[var(--color-brand-500)] transition hover:border-[rgba(0,65,106,0.12)] hover:text-[var(--color-brand-700)]"
+                          className="rounded-lg border border-transparent p-1.5 text-[var(--color-brand-500)] transition hover:border-[rgba(15,23,42,0.12)] hover:text-[var(--color-brand-700)]"
                         >
                           <PencilLine size={14} />
                         </button>

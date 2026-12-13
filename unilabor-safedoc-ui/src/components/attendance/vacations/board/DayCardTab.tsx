@@ -162,10 +162,10 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
         <table className="border-separate border-spacing-0 text-left text-xs">
           <thead className="sticky top-0 z-20 bg-white">
             <tr>
-              <th rowSpan={2} className="sticky left-0 z-30 w-[15rem] min-w-[15rem] max-w-[15rem] border-b border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 font-semibold text-[var(--color-brand-700)]">
+              <th rowSpan={2} className="sticky left-0 z-30 w-[15rem] min-w-[15rem] max-w-[15rem] border-b border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 font-semibold text-[var(--color-brand-700)]">
                 Colaborador
               </th>
-              <th colSpan={2} className="sticky left-[15rem] z-30 border-r border-[rgba(0,65,106,0.12)] bg-white px-2 py-1 text-center font-semibold text-[var(--color-brand-700)]">Año {year}</th>
+              <th colSpan={2} className="sticky left-[15rem] z-30 border-r border-[rgba(15,23,42,0.12)] bg-white px-2 py-1 text-center font-semibold text-[var(--color-brand-700)]">Año {year}</th>
               {HALVES.map((half) => (
                 <th key={half} colSpan={columns[half]} className="px-2 py-1 text-center font-semibold text-white" style={{ backgroundColor: HALF[half].color }}>
                   {HALF[half].name} {year}
@@ -176,7 +176,7 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
               {YEAR_COLUMNS.map(([label, offset], index) => (
                 <th
                   key={label}
-                  className={`sticky z-30 w-14 min-w-14 max-w-14 border-b border-[rgba(0,65,106,0.12)] bg-white px-2 py-1 text-center text-[10px] font-semibold text-[var(--color-brand-700)] ${offset} ${index === 1 ? 'border-r' : ''}`}
+                  className={`sticky z-30 w-14 min-w-14 max-w-14 border-b border-[rgba(15,23,42,0.12)] bg-white px-2 py-1 text-center text-[10px] font-semibold text-[var(--color-brand-700)] ${offset} ${index === 1 ? 'border-r' : ''}`}
                 >
                   {label}
                 </th>
@@ -185,7 +185,7 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
                 Array.from({ length: columns[half] }, (_, index) => (
                   <th
                     key={`${half}-${index}`}
-                    className="border-b border-[rgba(0,65,106,0.12)] py-1 text-center text-[10px] font-semibold"
+                    className="border-b border-[rgba(15,23,42,0.12)] py-1 text-center text-[10px] font-semibold"
                     style={{ backgroundColor: HALF[half].tint, color: HALF[half].color, borderLeft: index === 0 ? `3px solid ${HALF[half].color}` : undefined }}
                   >
                     {index + 1}
@@ -197,7 +197,7 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
           <tbody>
             {rows.map((row) => (
               <tr key={row.employee_id} className="group">
-                <td className="sticky left-0 z-10 w-[15rem] min-w-[15rem] max-w-[15rem] border-b border-[rgba(0,65,106,0.06)] bg-white px-3 py-1 group-hover:bg-[#eff4f8]">
+                <td className="sticky left-0 z-10 w-[15rem] min-w-[15rem] max-w-[15rem] border-b border-[rgba(15,23,42,0.06)] bg-white px-3 py-1 group-hover:bg-[#eff4f8]">
                   <button type="button" className="text-left font-semibold text-[var(--color-brand-700)] hover:underline" onClick={() => onOpenEmployee(row.employee_id)}>
                     {row.full_name}
                   </button>
@@ -205,10 +205,10 @@ export const DayCardTab = ({ semesterId, year, branchId, reloadKey, onOpenEmploy
                     {row.hire_date ? `Ingreso ${fmtDate(row.hire_date)}` : <span className="text-amber-700">Sin fecha de ingreso</span>}
                   </p>
                 </td>
-                <td className="sticky left-[15rem] z-10 w-14 min-w-14 max-w-14 border-b border-[rgba(0,65,106,0.06)] bg-white px-2 text-center group-hover:bg-[#eff4f8]">
+                <td className="sticky left-[15rem] z-10 w-14 min-w-14 max-w-14 border-b border-[rgba(15,23,42,0.06)] bg-white px-2 text-center group-hover:bg-[#eff4f8]">
                   {row.year_used}
                 </td>
-                <td className="sticky left-[18.5rem] z-10 w-14 min-w-14 max-w-14 border-b border-r border-[rgba(0,65,106,0.12)] bg-white px-2 text-center font-bold text-[var(--color-brand-700)] group-hover:bg-[#eff4f8]">
+                <td className="sticky left-[18.5rem] z-10 w-14 min-w-14 max-w-14 border-b border-r border-[rgba(15,23,42,0.12)] bg-white px-2 text-center font-bold text-[var(--color-brand-700)] group-hover:bg-[#eff4f8]">
                   {row.year_available}
                 </td>
                 {HALVES.map((half) => (

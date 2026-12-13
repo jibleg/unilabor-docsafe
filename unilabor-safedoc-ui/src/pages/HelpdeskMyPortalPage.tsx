@@ -312,7 +312,7 @@ export const HelpdeskMyPortalPage = () => {
             void loadData();
             void loadTickets(ticketsPage);
           }}
-          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
         >
           <RefreshCw size={16} className={(loading || ticketsLoading) ? 'animate-spin' : ''} />
           Recargar
@@ -326,7 +326,7 @@ export const HelpdeskMyPortalPage = () => {
           ['Abiertas', summary.open],
           ['Con solución', summary.solved],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div key={label} className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <p className="text-2xl font-black text-[var(--color-brand-700)]">{value}</p>
             <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{label}</p>
           </div>
@@ -335,14 +335,14 @@ export const HelpdeskMyPortalPage = () => {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(380px,0.9fr)]">
         <section className="space-y-4">
-          <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <div className="mb-4 flex items-center gap-3">
               <Laptop size={22} className="text-[var(--color-brand-700)]" />
               <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Mis equipos</h2>
             </div>
             <div className="grid gap-3">
               {assets.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+                <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
                   No tienes equipos asignados.
                 </p>
               ) : assets.map((asset) => (
@@ -352,8 +352,8 @@ export const HelpdeskMyPortalPage = () => {
                   onClick={() => openReportFromAsset(asset)}
                   className={`rounded-xl border px-4 py-3 text-left transition ${
                     selectedAsset?.id === asset.id
-                      ? 'border-[rgba(0,65,106,0.16)] bg-[rgba(191,212,230,0.34)]'
-                      : 'border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] hover:bg-[rgba(191,212,230,0.2)]'
+                      ? 'border-[rgba(15,23,42,0.16)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)]'
+                      : 'border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]'
                   }`}
                 >
                   <p className="font-bold text-[var(--color-brand-700)]">{asset.asset_code}</p>
@@ -366,7 +366,7 @@ export const HelpdeskMyPortalPage = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <div className="mb-4 flex items-center gap-3">
               <Plus size={22} className="text-[var(--color-brand-700)]" />
               <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Reportar falla o solicitud</h2>
@@ -375,7 +375,7 @@ export const HelpdeskMyPortalPage = () => {
               <select
                 value={form.asset_id}
                 onChange={(event) => setForm((current) => ({ ...current, asset_id: event.target.value }))}
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
               >
                 <option value="">Solicitud general</option>
                 {assets.map((asset) => (
@@ -385,7 +385,7 @@ export const HelpdeskMyPortalPage = () => {
               <select
                 value={form.request_type_id}
                 onChange={(event) => setForm((current) => ({ ...current, request_type_id: event.target.value }))}
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
               >
                 <option value="">Tipo de solicitud</option>
                 {catalogs.request_types.map((item) => (
@@ -395,7 +395,7 @@ export const HelpdeskMyPortalPage = () => {
               <select
                 value={form.priority_id}
                 onChange={(event) => setForm((current) => ({ ...current, priority_id: event.target.value }))}
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
               >
                 <option value="">Prioridad</option>
                 {catalogs.ticket_priorities.map((item) => (
@@ -406,28 +406,28 @@ export const HelpdeskMyPortalPage = () => {
                 value={form.title}
                 onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
                 placeholder="Título"
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
               />
               <textarea
                 value={form.description}
                 onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
                 rows={3}
                 placeholder="Descripción de la falla o solicitud"
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none md:col-span-2"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none md:col-span-2"
               />
               <textarea
                 value={form.operational_impact}
                 onChange={(event) => setForm((current) => ({ ...current, operational_impact: event.target.value }))}
                 rows={2}
                 placeholder="Impacto operativo observado"
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none md:col-span-2"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none md:col-span-2"
               />
-              <label className="flex items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2.5">
+              <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5">
                 <input
                   type="checkbox"
                   checked={form.affects_results}
                   onChange={(event) => setForm((current) => ({ ...current, affects_results: event.target.checked }))}
-                  className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] text-[var(--color-brand-500)]"
+                  className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
                 />
                 <span className="text-sm font-semibold text-[var(--color-brand-700)]">Puede afectar resultados</span>
               </label>
@@ -435,7 +435,7 @@ export const HelpdeskMyPortalPage = () => {
                 type="button"
                 onClick={() => void handleCreateTicket()}
                 disabled={saving}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
               >
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
                 Enviar solicitud
@@ -445,14 +445,14 @@ export const HelpdeskMyPortalPage = () => {
         </section>
 
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <div className="mb-4 flex items-center gap-3">
               <LifeBuoy size={22} className="text-[var(--color-brand-700)]" />
               <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Mis solicitudes</h2>
             </div>
             <div className="space-y-3">
               {tickets.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+                <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
                   No tienes solicitudes registradas.
                 </p>
               ) : tickets.map((ticket) => (
@@ -462,8 +462,8 @@ export const HelpdeskMyPortalPage = () => {
                   onClick={() => void selectTicket(ticket)}
                   className={`w-full rounded-xl border px-4 py-3 text-left transition ${
                     selectedTicket?.id === ticket.id
-                      ? 'border-[rgba(0,65,106,0.16)] bg-[rgba(191,212,230,0.34)]'
-                      : 'border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] hover:bg-[rgba(191,212,230,0.2)]'
+                      ? 'border-[rgba(15,23,42,0.16)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)]'
+                      : 'border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]'
                   }`}
                 >
                   <p className="font-bold text-[var(--color-brand-700)]">{ticket.ticket_code}</p>
@@ -485,18 +485,18 @@ export const HelpdeskMyPortalPage = () => {
           </div>
 
           {selectedTicket ? (
-            <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+            <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
               <h2 className="text-lg font-bold text-[var(--color-brand-700)]">{selectedTicket.ticket_code}</h2>
               <p className="mt-1 text-sm font-semibold text-[var(--unilabor-ink)]">{selectedTicket.title}</p>
               <p className="mt-2 text-sm leading-6 text-[var(--unilabor-neutral)]">{selectedTicket.description}</p>
               {selectedTicket.solution_summary ? (
-                <div className="mt-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] p-3 text-sm">
+                <div className="mt-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] p-3 text-sm">
                   <p className="font-bold text-[var(--color-brand-700)]">Solución registrada</p>
                   <p className="mt-1 leading-6 text-[var(--unilabor-ink)]">{selectedTicket.solution_summary}</p>
                 </div>
               ) : null}
 
-              <div className="mt-4 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.72)] p-3">
+              <div className="mt-4 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.72)] p-3">
                 <p className="text-sm font-bold text-[var(--color-brand-700)]">Evidencia</p>
                 <div className="mt-2 space-y-1.5">
                   {ticketDocuments.length === 0 ? (
@@ -506,7 +506,7 @@ export const HelpdeskMyPortalPage = () => {
                       type="button"
                       key={document.id}
                       onClick={() => void handleViewDocument(document.id)}
-                      className="flex w-full items-center justify-between rounded-lg border border-[rgba(0,65,106,0.08)] bg-white/90 px-3 py-1.5 text-left text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.2)]"
+                      className="flex w-full items-center justify-between rounded-lg border border-[rgba(15,23,42,0.08)] bg-white/90 px-3 py-1.5 text-left text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]"
                     >
                       {document.title}
                     </button>
@@ -517,7 +517,7 @@ export const HelpdeskMyPortalPage = () => {
                     value={documentTitle}
                     onChange={(event) => setDocumentTitle(event.target.value)}
                     placeholder="Título de la evidencia (ej. Foto del equipo dañado)"
-                    className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/95 px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none"
+                    className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/95 px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none"
                   />
                   <input
                     type="file"
@@ -529,7 +529,7 @@ export const HelpdeskMyPortalPage = () => {
                     type="button"
                     onClick={() => void handleUploadDocument()}
                     disabled={savingDocument}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
                   >
                     {savingDocument ? <Loader2 size={14} className="animate-spin" /> : <FileUp size={14} />}
                     Adjuntar evidencia
@@ -539,7 +539,7 @@ export const HelpdeskMyPortalPage = () => {
 
               <div className="mt-4 space-y-2">
                 {(selectedTicket.comments ?? []).map((item) => (
-                  <div key={item.id} className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-sm">
+                  <div key={item.id} className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-sm">
                     <p className="text-xs font-semibold text-[var(--color-brand-700)]">{formatDateTime(item.created_at)}</p>
                     <p className="mt-1 leading-6 text-[var(--unilabor-ink)]">{item.comment}</p>
                   </div>
@@ -549,19 +549,19 @@ export const HelpdeskMyPortalPage = () => {
                   onChange={(event) => setComment(event.target.value)}
                   rows={3}
                   placeholder="Agregar comentario"
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => void handleAddComment()}
                   disabled={saving}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
                 >
                   {saving ? <Loader2 size={14} className="animate-spin" /> : <MessageSquarePlus size={14} />}
                   Agregar comentario
                 </button>
                 {selectedTicket.solved_at && !selectedTicket.return_to_operation_at ? (
-                  <div className="space-y-2 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.72)] p-3">
+                  <div className="space-y-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.72)] p-3">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                       Confirma que el equipo quedó funcionando y firma tu conformidad
                     </p>
@@ -574,7 +574,7 @@ export const HelpdeskMyPortalPage = () => {
                       type="button"
                       onClick={() => void handleConfirmFunctionality()}
                       disabled={saving || !confirmSignature}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
                     >
                       {saving ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
                       Confirmar funcionamiento

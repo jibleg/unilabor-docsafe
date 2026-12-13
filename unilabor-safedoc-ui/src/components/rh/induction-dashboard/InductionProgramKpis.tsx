@@ -36,7 +36,7 @@ const Tile = ({
     </>
   );
   const className =
-    'flex items-center gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/90 px-4 py-3 text-left shadow-sm shadow-[rgba(0,65,106,0.05)]';
+    'flex items-center gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/90 px-4 py-3 text-left shadow-sm shadow-[rgba(15,23,42,0.05)]';
   return onClick ? (
     <button type="button" onClick={onClick} className={`${className} transition hover:border-[var(--color-brand-300)] hover:shadow-md`}>
       {content}
@@ -61,7 +61,7 @@ export const InductionProgramKpis = ({ overview, onFocusAttention, onOpenTransit
         value={overview.employees_in_program}
         hint={`${coverage} % de ${overview.employees_active} activos`}
         icon={Users}
-        accent="bg-[rgba(191,212,230,0.5)] text-[var(--color-brand-700)]"
+        accent="bg-[color-mix(in_srgb,var(--color-brand-200)_50%,transparent)] text-[var(--color-brand-700)]"
       />
       <Tile
         label="Completaron Fases 1-4"
@@ -75,7 +75,7 @@ export const InductionProgramKpis = ({ overview, onFocusAttention, onOpenTransit
         value={waiting}
         hint={waiting > 0 ? `Fases 5-7 por puesto · ${blocked} bloqueados` : 'Nadie detenido entre fases'}
         icon={Hourglass}
-        accent={blocked > 0 ? 'bg-rose-50 text-rose-700' : 'bg-[rgba(191,212,230,0.5)] text-[var(--color-brand-700)]'}
+        accent={blocked > 0 ? 'bg-rose-50 text-rose-700' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_50%,transparent)] text-[var(--color-brand-700)]'}
         onClick={onOpenTransitions}
       />
       <Tile

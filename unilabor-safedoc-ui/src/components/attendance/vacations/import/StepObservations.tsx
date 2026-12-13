@@ -108,11 +108,11 @@ export const StepObservations = ({ rows, decisions, onDecide, onReload }: StepOb
                       <span className={`rounded-full px-2 py-0.5 font-bold ${LEVEL_STYLE.review.chip}`}>{(row.difference ?? 0) > 0 ? '+' : ''}{fmtDays(row.difference)} día(s)</span>
                     </div>
                   </div>
-                  <div className="inline-flex shrink-0 overflow-hidden rounded-lg border border-[rgba(0,65,106,0.12)] text-xs font-semibold">
+                  <div className="inline-flex shrink-0 overflow-hidden rounded-lg border border-[rgba(15,23,42,0.12)] text-xs font-semibold">
                     <button type="button" onClick={() => onDecide(row.row_number, accepted ? null : { action: 'accept', reason: '' })} className={`inline-flex items-center gap-1 px-2.5 py-1 ${accepted ? 'bg-emerald-500 text-white' : 'bg-white text-emerald-700 hover:bg-emerald-50'}`}>
                       <BadgeCheck size={13} aria-hidden="true" /> Criterio especial
                     </button>
-                    <button type="button" onClick={() => onDecide(row.row_number, excluded ? null : { action: 'exclude' })} className={`inline-flex items-center gap-1 border-l border-[rgba(0,65,106,0.12)] px-2.5 py-1 ${excluded ? 'bg-slate-500 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}>
+                    <button type="button" onClick={() => onDecide(row.row_number, excluded ? null : { action: 'exclude' })} className={`inline-flex items-center gap-1 border-l border-[rgba(15,23,42,0.12)] px-2.5 py-1 ${excluded ? 'bg-slate-500 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}>
                       <Ban size={13} aria-hidden="true" /> Excluir
                     </button>
                   </div>

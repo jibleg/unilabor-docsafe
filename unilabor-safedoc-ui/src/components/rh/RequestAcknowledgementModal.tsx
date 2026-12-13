@@ -125,8 +125,8 @@ export const RequestAcknowledgementModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/97 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-        <div className="flex items-start justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/97 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+        <div className="flex items-start justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 font-bold text-[var(--color-brand-700)]">
               <Signature size={18} />
@@ -139,13 +139,13 @@ export const RequestAcknowledgementModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="rounded-full p-1.5 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="grid gap-3 border-b border-[rgba(0,65,106,0.08)] px-5 py-4 sm:grid-cols-2">
+        <div className="grid gap-3 border-b border-[rgba(15,23,42,0.08)] px-5 py-4 sm:grid-cols-2">
           <label className="text-xs font-semibold text-[var(--unilabor-neutral)]">
             Plazo para firmar (horas)
             <input
@@ -154,7 +154,7 @@ export const RequestAcknowledgementModal = ({
               max={2160}
               value={deadlineHours}
               onChange={(event) => setDeadlineHours(Number(event.target.value))}
-              className="mt-1 w-full rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm text-[var(--color-brand-700)]"
+              className="mt-1 w-full rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm text-[var(--color-brand-700)]"
             />
           </label>
           <label className="text-xs font-semibold text-[var(--unilabor-neutral)]">
@@ -165,12 +165,12 @@ export const RequestAcknowledgementModal = ({
               max={120}
               value={minSeconds}
               onChange={(event) => setMinSeconds(Number(event.target.value))}
-              className="mt-1 w-full rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm text-[var(--color-brand-700)]"
+              className="mt-1 w-full rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm text-[var(--color-brand-700)]"
             />
           </label>
         </div>
 
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-3">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-3">
           <div className="relative">
             <Search
               size={15}
@@ -181,7 +181,7 @@ export const RequestAcknowledgementModal = ({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Buscar por nombre, código o área…"
-              className="w-full rounded-lg border border-[rgba(0,65,106,0.12)] py-2 pl-9 pr-3 text-sm"
+              className="w-full rounded-lg border border-[rgba(15,23,42,0.12)] py-2 pl-9 pr-3 text-sm"
             />
           </div>
           {filtered.length > 0 && (
@@ -207,7 +207,7 @@ export const RequestAcknowledgementModal = ({
           <ul className="space-y-1">
             {filtered.map((employee) => (
               <li key={employee.id}>
-                <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-[rgba(191,212,230,0.2)]">
+                <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]">
                   <input
                     type="checkbox"
                     checked={selected.has(employee.id)}
@@ -234,7 +234,7 @@ export const RequestAcknowledgementModal = ({
           </ul>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           <span className="text-xs text-[var(--unilabor-neutral)]">
             {selected.size} seleccionado(s)
           </span>
@@ -243,7 +243,7 @@ export const RequestAcknowledgementModal = ({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-lg border border-[rgba(0,65,106,0.12)] px-4 py-2 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+              className="rounded-lg border border-[rgba(15,23,42,0.12)] px-4 py-2 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
             >
               Cancelar
             </button>

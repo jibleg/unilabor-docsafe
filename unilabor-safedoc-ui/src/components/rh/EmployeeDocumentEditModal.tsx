@@ -54,8 +54,8 @@ export const EmployeeDocumentEditModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="w-full max-w-xl rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-6 py-5">
+      <div className="w-full max-w-xl rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-6 py-5">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
             Expediente RH
           </p>
@@ -84,7 +84,7 @@ export const EmployeeDocumentEditModal = ({
               onChange={(event) => setTitle(event.target.value)}
               maxLength={255}
               autoFocus
-              className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+              className="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
               placeholder="Título visible en el expediente"
             />
           </div>
@@ -99,29 +99,29 @@ export const EmployeeDocumentEditModal = ({
               onChange={(event) => setDescription(event.target.value)}
               rows={3}
               maxLength={2000}
-              className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-3 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+              className="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-3 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
               placeholder="Notas internas del documento RH"
             />
           </div>
 
-          <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.88)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
+          <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.88)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
             Solo se corrige el texto. El PDF, la versión, las fechas de emisión y vencimiento y el estado del
             documento no cambian. El ajuste queda registrado en la trazabilidad del expediente.
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-[rgba(0,65,106,0.08)] pt-4">
+          <div className="flex justify-end gap-3 border-t border-[rgba(15,23,42,0.08)] pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-2xl border border-[rgba(0,65,106,0.12)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-60"
+              className="rounded-2xl border border-[rgba(15,23,42,0.12)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-60"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={!canSave}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-60"
             >
               {saving ? (
                 <>

@@ -39,17 +39,17 @@ export const AssetLabelModal = ({ assetCode, name, brand, model, onClose }: Asse
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+      <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
           <div className="text-sm font-bold text-[var(--color-brand-700)]">Etiqueta del equipo</div>
-          <button type="button" onClick={onClose} className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]">
+          <button type="button" onClick={onClose} className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]">
             <X size={18} />
           </button>
         </div>
         <div className="space-y-4 p-5">
           {/* La vista previa respeta la jerarquia de la impresion: el codigo
               manda, el nombre acompana. */}
-          <div className="flex flex-col items-center rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] p-4 text-center">
+          <div className="flex flex-col items-center rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] p-4 text-center">
             <p
               className="font-extrabold leading-none tracking-tight text-[var(--unilabor-ink)]"
               style={{ fontSize: `${codeFontSizePt(assetCode) * 1.6}px` }}

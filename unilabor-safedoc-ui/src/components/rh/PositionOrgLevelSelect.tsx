@@ -50,7 +50,7 @@ export const PositionOrgLevelSelect = ({ position, onSaved }: PositionOrgLevelSe
         value={position.organizational_level_id ?? ''}
         onChange={(event) => void change(event.target.value)}
         disabled={saving}
-        className="rounded-full border border-[rgba(0,65,106,0.16)] bg-[rgba(191,212,230,0.34)] px-2.5 py-1 text-xs font-bold text-[var(--color-brand-700)] outline-none disabled:opacity-60"
+        className="rounded-full border border-[rgba(15,23,42,0.16)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] px-2.5 py-1 text-xs font-bold text-[var(--color-brand-700)] outline-none disabled:opacity-60"
         aria-label="Nivel organizacional del puesto"
       >
         {position.organizational_level_id ? null : <option value="">Sin nivel</option>}

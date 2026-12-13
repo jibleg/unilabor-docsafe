@@ -18,7 +18,7 @@ interface TrainingCourseCardProps {
 }
 
 const iconButtonClass =
-  'inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.4)]';
+  'inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]';
 
 /** Tarjeta del catalogo: icono + titulo como protagonistas, metadatos en chips con icono. */
 export const TrainingCourseCard = ({ course, onOpen, onDesignCertificate, onEdit, onDelete }: TrainingCourseCardProps) => {
@@ -39,7 +39,7 @@ export const TrainingCourseCard = ({ course, onOpen, onDesignCertificate, onEdit
           onOpen(course);
         }
       }}
-      className="group relative flex cursor-pointer flex-col gap-3 overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 p-4 shadow-[0_1px_2px_rgba(0,65,106,0.06)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand-300)] hover:shadow-[0_14px_30px_rgba(0,65,106,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-300)]"
+      className="group relative flex cursor-pointer flex-col gap-3 overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 p-4 shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--color-brand-300)] hover:shadow-[0_14px_30px_rgba(15,23,42,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-300)]"
     >
       <span
         className={`absolute inset-x-0 top-0 h-1 ${
@@ -51,7 +51,7 @@ export const TrainingCourseCard = ({ course, onOpen, onDesignCertificate, onEdit
 
       <div className="flex items-start justify-between gap-2">
         <span
-          className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_6px_14px_rgba(0,65,106,0.2)] ${
+          className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_6px_14px_rgba(15,23,42,0.2)] ${
             induction
               ? 'bg-[linear-gradient(135deg,var(--color-brand-500),var(--color-brand-700))]'
               : 'bg-[linear-gradient(135deg,#4fae7c,#2f7a4d)]'
@@ -90,18 +90,18 @@ export const TrainingCourseCard = ({ course, onOpen, onDesignCertificate, onEdit
 
       <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
         {phase !== null && (
-          <span className="rounded-full bg-[rgba(191,212,230,0.45)] px-2 py-0.5 text-[var(--color-brand-700)]" title="Programa de Inducción">
+          <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_45%,transparent)] px-2 py-0.5 text-[var(--color-brand-700)]" title="Programa de Inducción">
             Fase {phase}
           </span>
         )}
         <span
-          className="inline-flex items-center gap-1 rounded-full bg-[rgba(0,65,106,0.06)] px-2 py-0.5 text-[var(--color-brand-700)]"
+          className="inline-flex items-center gap-1 rounded-full bg-[rgba(15,23,42,0.06)] px-2 py-0.5 text-[var(--color-brand-700)]"
           title={`${templates} evaluación(es)`}
         >
           <ListChecks size={12} /> {templates}
         </span>
         <span
-          className="inline-flex items-center gap-1 rounded-full bg-[rgba(0,65,106,0.06)] px-2 py-0.5 text-[var(--color-brand-700)]"
+          className="inline-flex items-center gap-1 rounded-full bg-[rgba(15,23,42,0.06)] px-2 py-0.5 text-[var(--color-brand-700)]"
           title={validityLongLabel(course.certificate_validity_months)}
         >
           <CalendarClock size={12} /> {validityShortLabel(course.certificate_validity_months)}
@@ -124,10 +124,10 @@ export const TrainingCourseCard = ({ course, onOpen, onDesignCertificate, onEdit
 
 /** Esqueleto de carga con la misma huella que la tarjeta. */
 export const TrainingCourseCardSkeleton = () => (
-  <div className="flex animate-pulse flex-col gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/80 p-4">
-    <span className="h-11 w-11 rounded-xl bg-[rgba(0,65,106,0.08)]" />
-    <span className="h-4 w-4/5 rounded bg-[rgba(0,65,106,0.08)]" />
-    <span className="h-3 w-1/3 rounded bg-[rgba(0,65,106,0.06)]" />
-    <span className="h-5 w-1/2 rounded-full bg-[rgba(0,65,106,0.06)]" />
+  <div className="flex animate-pulse flex-col gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/80 p-4">
+    <span className="h-11 w-11 rounded-xl bg-[rgba(15,23,42,0.08)]" />
+    <span className="h-4 w-4/5 rounded bg-[rgba(15,23,42,0.08)]" />
+    <span className="h-3 w-1/3 rounded bg-[rgba(15,23,42,0.06)]" />
+    <span className="h-5 w-1/2 rounded-full bg-[rgba(15,23,42,0.06)]" />
   </div>
 );

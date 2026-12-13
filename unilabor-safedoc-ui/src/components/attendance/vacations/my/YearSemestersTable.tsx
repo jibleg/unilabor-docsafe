@@ -26,7 +26,7 @@ export const YearSemestersTable = ({ years, currentYear }: { years: YearSummary[
               type="button"
               onClick={() => setChoice(item.year)}
               className={`rounded-full px-2 py-0.5 text-[11px] font-semibold transition ${
-                selected.year === item.year ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.35)] text-[var(--color-brand-700)]'
+                selected.year === item.year ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)] text-[var(--color-brand-700)]'
               }`}
             >
               {item.year}
@@ -36,7 +36,7 @@ export const YearSemestersTable = ({ years, currentYear }: { years: YearSummary[
       ) : null}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-[rgba(0,65,106,0.08)]">
+          <thead className="border-b border-[rgba(15,23,42,0.08)]">
             <tr>
               <th className={thClass}>Semestre</th>
               <th className={`${thClass} text-right`} title="Años cumplidos al inicio del semestre">Antig.</th>
@@ -51,7 +51,7 @@ export const YearSemestersTable = ({ years, currentYear }: { years: YearSummary[
           </thead>
           <tbody>
             {selected.semesters.map((semester) => (
-              <tr key={semester.half} className="border-b border-[rgba(0,65,106,0.05)]">
+              <tr key={semester.half} className="border-b border-[rgba(15,23,42,0.05)]">
                 <td className="px-4 py-2 text-xs">
                   <span className="whitespace-nowrap font-semibold text-[var(--color-brand-700)]">{semester.half === 1 ? 'Ene–Jun' : 'Jul–Dic'} {selected.year}</span>
                   <span className="block text-[10px] text-[var(--unilabor-neutral)]">

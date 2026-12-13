@@ -50,7 +50,7 @@ export const ScheduleCard = ({ employeeId }: { employeeId: number }) => {
       ) : data ? (
         <ul className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
           {data.days.map((day) => (
-            <li key={day.date} className="flex items-start gap-3 border-b border-[rgba(0,65,106,0.06)] py-1.5 text-sm">
+            <li key={day.date} className="flex items-start gap-3 border-b border-[rgba(15,23,42,0.06)] py-1.5 text-sm">
               <span className="w-24 shrink-0 text-xs font-semibold capitalize text-[var(--unilabor-neutral)]">{formatDateShort(day.date)}</span>
               <span className="flex flex-wrap gap-1">
                 {day.chips.length === 0 ? <span className="text-xs text-[var(--unilabor-neutral)]">Sin horario</span> : null}

@@ -117,7 +117,7 @@ export const RhInstitutionalDocumentsPage = () => {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/92 px-3 py-2 text-sm text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/92 px-3 py-2 text-sm text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <RefreshCw size={15} />
             Actualizar
@@ -134,7 +134,7 @@ export const RhInstitutionalDocumentsPage = () => {
       </header>
 
       {showUpload && (
-        <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/95 p-5 shadow-sm">
+        <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/95 p-5 shadow-sm">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-xs font-semibold text-[var(--unilabor-neutral)]">
               Título
@@ -142,7 +142,7 @@ export const RhInstitutionalDocumentsPage = () => {
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 placeholder="Reglamento interno de trabajo"
-                className="mt-1 w-full rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm"
               />
             </label>
             <label className="text-xs font-semibold text-[var(--unilabor-neutral)]">
@@ -150,7 +150,7 @@ export const RhInstitutionalDocumentsPage = () => {
               <select
                 value={typeId}
                 onChange={(event) => setTypeId(event.target.value)}
-                className="mt-1 w-full rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm"
               >
                 <option value="">Selecciona…</option>
                 {types.map((type) => (
@@ -165,7 +165,7 @@ export const RhInstitutionalDocumentsPage = () => {
               <input
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
-                className="mt-1 w-full rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm"
               />
             </label>
             <label className="text-xs font-semibold text-[var(--unilabor-neutral)] sm:col-span-2">
@@ -175,7 +175,7 @@ export const RhInstitutionalDocumentsPage = () => {
                   type="file"
                   accept="application/pdf"
                   onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-                  className="block w-full text-sm text-[var(--unilabor-neutral)] file:mr-3 file:rounded-lg file:border-0 file:bg-[rgba(191,212,230,0.4)] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[var(--color-brand-700)]"
+                  className="block w-full text-sm text-[var(--unilabor-neutral)] file:mr-3 file:rounded-lg file:border-0 file:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[var(--color-brand-700)]"
                 />
               </div>
             </label>
@@ -189,7 +189,7 @@ export const RhInstitutionalDocumentsPage = () => {
               type="button"
               onClick={resetForm}
               disabled={uploading}
-              className="rounded-lg border border-[rgba(0,65,106,0.12)] px-4 py-2 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+              className="rounded-lg border border-[rgba(15,23,42,0.12)] px-4 py-2 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
             >
               Cancelar
             </button>
@@ -209,7 +209,7 @@ export const RhInstitutionalDocumentsPage = () => {
       {loading && <p className="text-sm text-[var(--unilabor-neutral)]">Cargando…</p>}
 
       {!loading && documents.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-[rgba(0,65,106,0.14)] bg-white/88 px-5 py-10 text-center">
+        <div className="rounded-2xl border border-dashed border-[rgba(15,23,42,0.14)] bg-white/88 px-5 py-10 text-center">
           <FileText className="mx-auto text-[var(--color-brand-500)]" size={28} />
           <p className="mt-2 text-sm text-[var(--unilabor-neutral)]">
             Aún no hay documentos institucionales. Carga el primero para solicitar acuses.
@@ -221,7 +221,7 @@ export const RhInstitutionalDocumentsPage = () => {
         {documents.map((document) => (
           <article
             key={document.id}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 px-5 py-4 shadow-sm"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 px-5 py-4 shadow-sm"
           >
             <div className="min-w-0 flex-1">
               <h2 className="truncate font-semibold text-[var(--color-brand-700)]">
@@ -244,7 +244,7 @@ export const RhInstitutionalDocumentsPage = () => {
               <button
                 type="button"
                 onClick={() => setAssignTarget(document)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 <Signature size={14} />
                 Solicitar acuse

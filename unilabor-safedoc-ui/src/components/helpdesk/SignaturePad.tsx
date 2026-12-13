@@ -183,7 +183,7 @@ export const SignaturePad = ({ label, hint, onChange, allowUpload = false, uploa
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 title={uploadOnly ? 'Cargar la firma desde un archivo PNG, JPG o BMP' : 'Cargar tu firma desde una imagen PNG, JPG o BMP (reemplaza lo trazado)'}
-                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 <ImageUp size={12} /> {uploadOnly ? 'Cargar archivo' : 'Imagen'}
               </button>
@@ -191,7 +191,7 @@ export const SignaturePad = ({ label, hint, onChange, allowUpload = false, uploa
                 type="button"
                 onClick={() => void handlePasteClick()}
                 title="Pegar la imagen copiada en el portapapeles (o Ctrl+V sobre el recuadro)"
-                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 <ClipboardPaste size={12} /> Pegar
               </button>
@@ -200,7 +200,7 @@ export const SignaturePad = ({ label, hint, onChange, allowUpload = false, uploa
           <button
             type="button"
             onClick={handleClear}
-            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <Eraser size={12} /> Limpiar
           </button>
@@ -208,7 +208,7 @@ export const SignaturePad = ({ label, hint, onChange, allowUpload = false, uploa
       </div>
       <div
         className={`relative rounded-xl border-2 ${
-          hasContent ? 'border-[var(--color-brand-500)]' : 'border-dashed border-[rgba(0,65,106,0.2)]'
+          hasContent ? 'border-[var(--color-brand-500)]' : 'border-dashed border-[rgba(15,23,42,0.2)]'
         } bg-white`}
       >
         <canvas

@@ -14,7 +14,7 @@ interface EmployeeDetailDrawerProps {
   onXlabLinkChange: (linked: boolean) => void;
 }
 
-const cardClass = 'rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4';
+const cardClass = 'rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4';
 const labelClass = 'text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 
 /** Ficha del colaborador en RH → Colaboradores: datos base, usuario vinculado y XLab. */
@@ -35,14 +35,14 @@ export const EmployeeDetailDrawer = ({ open, loading, employee, onClose, onEdit,
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'tween', duration: 0.24, ease: 'easeOut' }}
-          className="relative flex h-full w-full max-w-lg flex-col bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(239,245,250,0.98))] shadow-2xl"
+          className="relative flex h-full w-full max-w-lg flex-col bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(241,245,249,0.98))] shadow-2xl"
           role="dialog"
           aria-modal="true"
           aria-labelledby="employee-detail-title"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-[rgba(0,65,106,0.1)] px-6 py-5">
+          <div className="flex items-center justify-between gap-3 border-b border-[rgba(15,23,42,0.1)] px-6 py-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[rgba(191,212,230,0.32)] text-[var(--color-brand-700)]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--color-brand-200)_32%,transparent)] text-[var(--color-brand-700)]">
                 <UserCog size={22} />
               </div>
               <div>
@@ -105,7 +105,7 @@ export const EmployeeDetailDrawer = ({ open, loading, employee, onClose, onEdit,
                         {employee.linked_user.modules.map((moduleAccess) => (
                           <span
                             key={`${employee.linked_user?.id}-${moduleAccess.code}`}
-                            className="rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.34)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]"
+                            className="rounded-full border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]"
                           >
                             {moduleAccess.code}
                           </span>
@@ -122,7 +122,7 @@ export const EmployeeDetailDrawer = ({ open, loading, employee, onClose, onEdit,
                 <button
                   type="button"
                   onClick={() => onEdit(employee)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.34)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                 >
                   <Edit3 size={16} />
                   Editar colaborador
@@ -131,7 +131,7 @@ export const EmployeeDetailDrawer = ({ open, loading, employee, onClose, onEdit,
                 <button
                   type="button"
                   onClick={() => onConfigureAccess(employee)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.34)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                 >
                   <FileCog size={16} />
                   Configurar expediente documental

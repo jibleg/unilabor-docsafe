@@ -16,7 +16,7 @@ const heat = (count: number, overdue: number): string => {
   if (count >= 4) return 'bg-[var(--color-brand-700)] text-white';
   if (count === 3) return 'bg-[var(--color-brand-500)] text-white';
   if (count === 2) return 'bg-[var(--color-brand-300)] text-white';
-  if (count === 1) return 'bg-[rgba(191,212,230,0.9)] text-[var(--color-brand-700)]';
+  if (count === 1) return 'bg-[color-mix(in_srgb,var(--color-brand-200)_90%,transparent)] text-[var(--color-brand-700)]';
   return 'text-[var(--unilabor-ink)]';
 };
 
@@ -47,7 +47,7 @@ export const ProgramYearView = ({ year, events, onOpenMonth, onOpenDay }: Progra
         const gridStart = startOfWeek(monthStart);
         const month = stats.byMonth.get(monthIndex);
         return (
-          <div key={label} className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/95 p-3 shadow-sm">
+          <div key={label} className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/95 p-3 shadow-sm">
             <button type="button" onClick={() => onOpenMonth(monthStart)} className="mb-2 flex w-full items-center justify-between text-left">
               <span className="text-sm font-bold text-[var(--color-brand-700)]">
                 {label} {year}

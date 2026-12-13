@@ -18,7 +18,7 @@ interface CertificateDesignerModalProps {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 
 const PLACEHOLDERS = ['{{nombre}}', '{{capacitacion}}', '{{fecha}}', '{{calificacion}}', '{{vigencia}}'];
@@ -169,8 +169,8 @@ export const CertificateDesignerModal = ({ courseId, courseTitle, onClose }: Cer
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/96 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/96 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
               Diseñador de constancia
@@ -180,7 +180,7 @@ export const CertificateDesignerModal = ({ courseId, courseTitle, onClose }: Cer
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             aria-label="Cerrar"
           >
             <X size={18} />
@@ -194,7 +194,7 @@ export const CertificateDesignerModal = ({ courseId, courseTitle, onClose }: Cer
         ) : (
           <div className="grid flex-1 grid-cols-1 gap-0 overflow-hidden lg:grid-cols-2">
             {/* Editor */}
-            <div className="space-y-4 overflow-y-auto border-b border-[rgba(0,65,106,0.08)] p-5 lg:border-b-0 lg:border-r">
+            <div className="space-y-4 overflow-y-auto border-b border-[rgba(15,23,42,0.08)] p-5 lg:border-b-0 lg:border-r">
               <div>
                 <label className={labelClass}>Título</label>
                 <input value={template.title_text} onChange={(e) => patch({ title_text: e.target.value })} className={inputClass} />
@@ -225,7 +225,7 @@ export const CertificateDesignerModal = ({ courseId, courseTitle, onClose }: Cer
                 </div>
                 <div>
                   <label className={labelClass}>Logo</label>
-                  <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/80 px-3 py-2.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]">
+                  <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/80 px-3 py-2.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]">
                     <ImageIcon size={14} />
                     {template.logo_path ? 'Cambiar logo' : 'Subir logo'}
                     <input
@@ -249,7 +249,7 @@ export const CertificateDesignerModal = ({ courseId, courseTitle, onClose }: Cer
                   type="checkbox"
                   checked={template.show_folio}
                   onChange={(e) => patch({ show_folio: e.target.checked })}
-                  className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] text-[var(--color-brand-500)]"
+                  className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
                 />
                 Mostrar folio en la constancia
               </label>
@@ -269,7 +269,7 @@ export const CertificateDesignerModal = ({ courseId, courseTitle, onClose }: Cer
                 </div>
                 <div className="space-y-2">
                   {template.signatures.map((signature, index) => (
-                    <div key={index} className="space-y-2 rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.6)] p-3">
+                    <div key={index} className="space-y-2 rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.6)] p-3">
                       <div className="flex items-center gap-2">
                         <input
                           value={signature.signatory_name}
@@ -303,20 +303,20 @@ export const CertificateDesignerModal = ({ courseId, courseTitle, onClose }: Cer
             </div>
 
             {/* Preliminar */}
-            <div className="flex flex-col bg-[rgba(248,251,253,0.6)] p-5">
+            <div className="flex flex-col bg-[rgba(248,250,252,0.6)] p-5">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--color-brand-700)]">Preliminar</h3>
                 <button
                   type="button"
                   onClick={() => void handlePreview()}
                   disabled={previewing}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
                 >
                   {previewing ? <Loader2 size={13} className="animate-spin" /> : <Eye size={13} />}
                   Generar preliminar
                 </button>
               </div>
-              <div className="flex-1 overflow-hidden rounded-xl border border-[rgba(0,65,106,0.12)] bg-white">
+              <div className="flex-1 overflow-hidden rounded-xl border border-[rgba(15,23,42,0.12)] bg-white">
                 {previewUrl ? (
                   <iframe title="Preliminar de constancia" src={previewUrl} className="h-full min-h-[360px] w-full" />
                 ) : (
@@ -329,12 +329,12 @@ export const CertificateDesignerModal = ({ courseId, courseTitle, onClose }: Cer
           </div>
         )}
 
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+            className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
           >
             Cerrar
           </button>
@@ -342,7 +342,7 @@ export const CertificateDesignerModal = ({ courseId, courseTitle, onClose }: Cer
             type="button"
             onClick={() => void handleSave()}
             disabled={saving || loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
           >
             {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
             Guardar plantilla

@@ -44,7 +44,7 @@ export const STATUS_LABELS: Record<string, string> = {
 
 /** Paleta por tipo: fondo, borde, texto y punto (Tailwind arbitrary values sobre tokens de marca). */
 export const KIND_STYLES: Record<CalendarEventKind, { chip: string; dot: string; bar: string }> = {
-  PREVENTIVE: { chip: 'border-[rgba(0,105,166,0.28)] bg-[rgba(191,212,230,0.5)] text-[var(--color-brand-700)]', dot: 'bg-[var(--color-brand-500)]', bar: 'bg-[rgba(0,105,166,0.18)]' },
+  PREVENTIVE: { chip: 'border-[color-mix(in_srgb,var(--color-brand-500)_28%,transparent)] bg-[color-mix(in_srgb,var(--color-brand-200)_50%,transparent)] text-[var(--color-brand-700)]', dot: 'bg-[var(--color-brand-500)]', bar: 'bg-[color-mix(in_srgb,var(--color-brand-500)_18%,transparent)]' },
   VERIFICATION: { chip: 'border-[rgba(13,148,136,0.3)] bg-[rgba(153,246,228,0.35)] text-[#0f5f58]', dot: 'bg-[#0d9488]', bar: 'bg-[rgba(13,148,136,0.16)]' },
   ELECTRICAL_SAFETY: { chip: 'border-[rgba(124,58,237,0.3)] bg-[rgba(221,214,254,0.5)] text-[#4c1d95]', dot: 'bg-[#7c3aed]', bar: 'bg-[rgba(124,58,237,0.15)]' },
   OTHER: { chip: 'border-[rgba(100,116,139,0.3)] bg-[rgba(226,232,240,0.6)] text-[#334155]', dot: 'bg-[#64748b]', bar: 'bg-[rgba(100,116,139,0.15)]' },

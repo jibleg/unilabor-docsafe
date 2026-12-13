@@ -52,8 +52,8 @@ export const ClientDocumentHistoryModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="w-full max-w-4xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-        <div className="flex items-start justify-between gap-4 border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)] px-5 py-4">
+      <div className="w-full max-w-4xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+        <div className="flex items-start justify-between gap-4 border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)] px-5 py-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">
               Trazabilidad documental
@@ -63,7 +63,7 @@ export const ClientDocumentHistoryModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.08)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.08)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             aria-label="Cerrar historial"
           >
             <X size={16} />
@@ -78,7 +78,7 @@ export const ClientDocumentHistoryModal = ({
               No hay versiones registradas para esta categoría.
             </div>
           ) : (
-            <div className="divide-y divide-[rgba(0,65,106,0.08)]">
+            <div className="divide-y divide-[rgba(15,23,42,0.08)]">
               {documents.map((document) => (
                 <div key={document.id} className="grid gap-4 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_220px]">
                   <div>
@@ -113,7 +113,7 @@ export const ClientDocumentHistoryModal = ({
                     <button
                       type="button"
                       onClick={() => onView(document)}
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                     >
                       <Eye size={14} />
                       Ver documento
@@ -130,7 +130,7 @@ export const ClientDocumentHistoryModal = ({
                     ) : null}
                   </div>
 
-                  <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.82)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
+                  <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.82)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
                     <div className="flex items-center gap-2 font-semibold text-[var(--color-brand-700)]">
                       <Clock3 size={14} />
                       Cadena de vigencia

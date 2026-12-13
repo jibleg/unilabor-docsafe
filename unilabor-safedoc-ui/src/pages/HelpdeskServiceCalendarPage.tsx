@@ -102,7 +102,7 @@ export const HelpdeskServiceCalendarPage = () => {
           <button
             type="button"
             onClick={() => void loadData()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Recargar
@@ -110,10 +110,10 @@ export const HelpdeskServiceCalendarPage = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 px-4 py-3 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 px-4 py-3 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[var(--unilabor-neutral)]">
           <span className="inline-flex items-center gap-2">
-            <span className="inline-block h-3 w-3 rounded-md border border-[rgba(0,65,106,0.2)] bg-[rgba(191,212,230,0.45)]" />
+            <span className="inline-block h-3 w-3 rounded-md border border-[rgba(15,23,42,0.2)] bg-[color-mix(in_srgb,var(--color-brand-200)_45%,transparent)]" />
             Mantenimiento
           </span>
           <span className="inline-flex items-center gap-2">
@@ -130,8 +130,8 @@ export const HelpdeskServiceCalendarPage = () => {
               onClick={() => setKindFilter(button.value)}
               className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                 kindFilter === button.value
-                  ? 'border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)]'
-                  : 'border-[rgba(0,65,106,0.12)] bg-white/90 text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.28)]'
+                  ? 'border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)]'
+                  : 'border-[rgba(15,23,42,0.12)] bg-white/90 text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]'
               }`}
             >
               {button.label}

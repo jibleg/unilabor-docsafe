@@ -85,7 +85,7 @@ const StandingTile = ({
       onClick={onClick}
       title={meta.description}
       className={`group relative overflow-hidden rounded-2xl border bg-white/95 p-3.5 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
-        active ? 'border-[var(--color-brand-500)] ring-2 ring-[rgba(0,105,166,0.2)]' : 'border-[rgba(0,65,106,0.1)]'
+        active ? 'border-[var(--color-brand-500)] ring-2 ring-[color-mix(in_srgb,var(--color-brand-500)_20%,transparent)]' : 'border-[rgba(15,23,42,0.1)]'
       }`}
       style={{ animation: `agr-pop .45s ease ${delay}ms both` }}
     >
@@ -98,7 +98,7 @@ const StandingTile = ({
       </div>
       <p className="mt-2 text-2xl font-black tabular-nums text-[var(--color-brand-700)]">{shown}</p>
       <p className="text-xs font-semibold text-[var(--unilabor-ink)]">{meta.label}</p>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)]">
         <span className="block h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: meta.color, animation: 'agr-wide .8s ease both' }} />
       </div>
     </button>
@@ -116,7 +116,7 @@ const PositionBreakdownCard = ({ employees, positionId }: { employees: Competenc
   const pct = Math.round((breakdown.competent / breakdown.total) * 100);
   const present = STANDING_ORDER.filter((standing) => breakdown.counts[standing] > 0);
   return (
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 px-5 py-4 shadow-sm" style={{ animation: 'agr-fade .5s ease both' }}>
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 px-5 py-4 shadow-sm" style={{ animation: 'agr-fade .5s ease both' }}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
           <Briefcase size={16} /> Desglose por puesto
@@ -126,7 +126,7 @@ const PositionBreakdownCard = ({ employees, positionId }: { employees: Competenc
           competencia vigente <span className="font-bold tabular-nums text-[var(--color-brand-700)]">({pct}%)</span>
         </p>
       </div>
-      <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-[rgba(0,65,106,0.06)]" role="img" aria-label="Puestos asignados por estado de competencia">
+      <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-[rgba(15,23,42,0.06)]" role="img" aria-label="Puestos asignados por estado de competencia">
         {present.map((standing, i) => (
           <span
             key={standing}
@@ -171,7 +171,7 @@ export const CompetencyHero = ({ employees, evaluations, activeStandings, onFocu
   return (
     <div className="space-y-3">
       <section
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b2235] via-[var(--color-brand-700)] to-[var(--color-brand-500)] p-6 text-white shadow-xl shadow-[rgba(0,65,106,0.25)]"
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b2235] via-[var(--color-brand-700)] to-[var(--color-brand-500)] p-6 text-white shadow-xl shadow-[rgba(15,23,42,0.25)]"
         style={{ animation: 'agr-fade .5s ease both' }}
       >
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-2xl" />

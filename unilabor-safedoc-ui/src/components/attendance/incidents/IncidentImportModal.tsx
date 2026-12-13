@@ -35,9 +35,9 @@ const RowStatus = ({ row, done }: { row: ImportRow; done: boolean }) => {
 };
 
 const RowsTable = ({ rows, done }: { rows: ImportRow[]; done: boolean }) => (
-  <div className="max-h-72 overflow-auto rounded-xl border border-[rgba(0,65,106,0.1)]">
+  <div className="max-h-72 overflow-auto rounded-xl border border-[rgba(15,23,42,0.1)]">
     <table className="w-full text-left text-xs">
-      <thead className="sticky top-0 bg-[rgba(239,245,250,0.96)]">
+      <thead className="sticky top-0 bg-[rgba(241,245,249,0.96)]">
         <tr>
           <th className="px-3 py-2">Fila</th>
           <th className="px-3 py-2">Colaborador / tipo</th>
@@ -46,7 +46,7 @@ const RowsTable = ({ rows, done }: { rows: ImportRow[]; done: boolean }) => (
           <th className="px-3 py-2">Detalle</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+      <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
         {rows.map((row) => (
           <tr key={row.row}>
             <td className="px-3 py-2 font-semibold">{row.row}</td>
@@ -127,11 +127,11 @@ export const IncidentImportModal = ({ onClose, onImported }: Props) => {
   return (
     <div className={modalBackdropClass} role="dialog" aria-modal="true" aria-label="Importar incidencias desde Excel">
       <div className={`${modalPanelClass} max-w-4xl`}>
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">Importar desde Excel</h2>
           <ol className="mt-2 flex gap-2 text-xs">
             {STEPS.map((label, index) => (
-              <li key={label} className={`rounded-full px-3 py-1 font-semibold ${index === step ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[rgba(191,212,230,0.35)] text-[var(--color-brand-700)]'}`}>
+              <li key={label} className={`rounded-full px-3 py-1 font-semibold ${index === step ? 'bg-[var(--color-brand-700)] text-white' : 'bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)] text-[var(--color-brand-700)]'}`}>
                 {index + 1}. {label}
               </li>
             ))}
@@ -193,7 +193,7 @@ export const IncidentImportModal = ({ onClose, onImported }: Props) => {
             </p>
           ) : null}
         </div>
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           {step === 2 ? (
             <button type="button" className={primaryButtonClass} onClick={onClose}>Cerrar</button>
           ) : (

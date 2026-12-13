@@ -26,7 +26,7 @@ const CompetencySummary = ({ detail }: { detail: DocumentInboxDetail }) => {
   const dictamen = results.dictamen ? DICTAMEN_UI[results.dictamen] : null;
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] p-4 text-sm md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] p-4 text-sm md:grid-cols-4">
         {(
           [
             ['Competencia (50%)', results.competency_pct],
@@ -61,7 +61,7 @@ const LetterSummary = ({ detail }: { detail: DocumentInboxDetail }) => {
   const letter = detail.letter!;
   const authorized = letter.items.filter((item) => item.authorized);
   return (
-    <div className="space-y-2 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] p-4 text-sm">
+    <div className="space-y-2 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] p-4 text-sm">
       <p className="font-semibold text-[var(--unilabor-ink)]">
         {authorized.length} autorizaciones en Sí de {letter.items.length} · carta del {formatDateOnly(letter.letter_date)}
       </p>
@@ -162,7 +162,7 @@ export const DocumentInboxPanel = ({ entry, onBusyChange, onSigned, onBehalfOf =
       <DocumentSignatureProgress signers={detail.signers} />
 
       {detail.has_pending ? (
-        <section className="space-y-3 rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.9)] p-4">
+        <section className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)] p-4">
           <SignaturePad
             label={`${onBehalfOf ? `Firma de ${onBehalfOf.full_name}` : 'Tu firma'} · ${detail.pending_roles_label}`}
             hint={onBehalfOf ? 'Carga el archivo de su firma (PNG, JPG o BMP)' : 'Firma con el dedo, lápiz o mouse, o carga una imagen de tu firma'}

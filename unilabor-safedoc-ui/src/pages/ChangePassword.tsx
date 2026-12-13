@@ -69,8 +69,8 @@ export const ChangePasswordPage = () => {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[linear-gradient(180deg,#f8fbfd_0%,#eef5fa_52%,#dbe8f2_100%)] px-6 py-10 text-[var(--unilabor-ink)] sm:px-10">
-      <div className="w-full max-w-md rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/94 p-8 shadow-2xl shadow-[rgba(0,65,106,0.12)] backdrop-blur-xl sm:p-10">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(0,65,106,0.1)] bg-[rgba(191,212,230,0.32)] px-3 py-1 text-xs text-[var(--color-brand-700)]">
+      <div className="w-full max-w-md rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white/94 p-8 shadow-2xl shadow-[rgba(15,23,42,0.12)] backdrop-blur-xl sm:p-10">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(15,23,42,0.1)] bg-[color-mix(in_srgb,var(--color-brand-200)_32%,transparent)] px-3 py-1 text-xs text-[var(--color-brand-700)]">
           <ShieldCheck size={14} /> Cambio obligatorio
         </div>
 
@@ -120,7 +120,7 @@ export const ChangePasswordPage = () => {
                 className={`w-full rounded-2xl border pl-11 pr-4 py-3.5 text-sm outline-none transition ${
                   newPasswordError
                     ? 'border-rose-300 bg-rose-50 text-[var(--unilabor-ink)] placeholder:text-rose-300 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] text-[var(--unilabor-ink)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]'
+                    : 'border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] text-[var(--unilabor-ink)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]'
                 }`}
               />
             </div>
@@ -150,7 +150,7 @@ export const ChangePasswordPage = () => {
                 className={`w-full rounded-2xl border pl-11 pr-4 py-3.5 text-sm outline-none transition ${
                   confirmPasswordError
                     ? 'border-rose-300 bg-rose-50 text-[var(--unilabor-ink)] placeholder:text-rose-300 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20'
-                    : 'border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] text-[var(--unilabor-ink)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]'
+                    : 'border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] text-[var(--unilabor-ink)] focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]'
                 }`}
               />
             </div>
@@ -160,7 +160,7 @@ export const ChangePasswordPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-2xl bg-[linear-gradient(135deg,#00416a_0%,#0069a6_58%,#7cadd3_100%)] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[rgba(0,65,106,0.24)] transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
+            className="w-full rounded-2xl bg-[linear-gradient(135deg,#00416a_0%,#0069a6_58%,#7cadd3_100%)] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[rgba(15,23,42,0.24)] transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {loading ? (
               <span className="inline-flex items-center gap-2">

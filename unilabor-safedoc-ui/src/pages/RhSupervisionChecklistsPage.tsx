@@ -41,7 +41,7 @@ const RECORD_STATUS_FILTERS: Array<{ value: SupervisionChecklistStatus | ''; lab
   {
     value: '',
     label: 'Todas',
-    chip: 'border-[rgba(0,65,106,0.14)] bg-white text-[var(--color-brand-700)]',
+    chip: 'border-[rgba(15,23,42,0.14)] bg-white text-[var(--color-brand-700)]',
     active: 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white',
   },
   { value: 'PENDING_SIGNATURES', label: 'En firma', chip: 'border-sky-200 bg-sky-50 text-sky-700', active: 'border-sky-600 bg-sky-600 text-white' },
@@ -301,7 +301,7 @@ export const RhSupervisionChecklistsPage = () => {
         </section>
       ) : null}
 
-      <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(0,65,106,0.14)] bg-white">
+      <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(15,23,42,0.14)] bg-white">
         {(
           [
             ['pending', `Pendientes Fase 6 (${pending.length})`],
@@ -313,7 +313,7 @@ export const RhSupervisionChecklistsPage = () => {
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`px-4 py-2 text-sm font-semibold ${tab === key ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]'}`}
+            className={`px-4 py-2 text-sm font-semibold ${tab === key ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'}`}
           >
             {label}
           </button>
@@ -381,7 +381,7 @@ export const RhSupervisionChecklistsPage = () => {
               <Loader2 size={14} className="animate-spin" /> Cargando…
             </p>
           ) : rows.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">Sin listas registradas.</p>
+            <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">Sin listas registradas.</p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead className="text-[11px] uppercase text-[var(--unilabor-neutral)]">
@@ -394,11 +394,11 @@ export const RhSupervisionChecklistsPage = () => {
                   <th className="px-3 py-2">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+              <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
                 {rows.map((row) => {
                   const conclusion = row.conclusion ? CONCLUSION_UI[row.conclusion] : null;
                   return (
-                    <tr key={row.id} onClick={() => void openDetail(row.id)} className="cursor-pointer hover:bg-[rgba(248,251,253,0.9)]">
+                    <tr key={row.id} onClick={() => void openDetail(row.id)} className="cursor-pointer hover:bg-[rgba(248,250,252,0.9)]">
                       <td className="px-3 py-2 font-semibold text-[var(--color-brand-700)]">
                         {row.folio}
                         {row.enrollment_id ? <span className="ml-1 text-[10px] font-semibold text-[var(--unilabor-neutral)]">F6{row.is_final ? ' · final' : ''}</span> : null}

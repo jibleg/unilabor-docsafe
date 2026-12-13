@@ -68,14 +68,14 @@ export const ServiceCalendarView = ({ events, month, onPrevMonth, onNextMonth }:
   }, [events]);
 
   return (
-    <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+    <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)]">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold capitalize text-[var(--color-brand-700)]">{monthTitle}</h2>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={onPrevMonth}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             aria-label="Mes anterior"
           >
             <ChevronLeft size={18} />
@@ -83,7 +83,7 @@ export const ServiceCalendarView = ({ events, month, onPrevMonth, onNextMonth }:
           <button
             type="button"
             onClick={onNextMonth}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             aria-label="Mes siguiente"
           >
             <ChevronRight size={18} />
@@ -112,8 +112,8 @@ export const ServiceCalendarView = ({ events, month, onPrevMonth, onNextMonth }:
                   key={cell.key}
                   className={`flex min-h-[92px] flex-col gap-1 rounded-xl border p-1.5 ${
                     cell.inMonth
-                      ? 'border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)]'
-                      : 'border-transparent bg-[rgba(239,245,250,0.5)]'
+                      ? 'border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)]'
+                      : 'border-transparent bg-[rgba(241,245,249,0.5)]'
                   }`}
                 >
                   <span
@@ -129,7 +129,7 @@ export const ServiceCalendarView = ({ events, month, onPrevMonth, onNextMonth }:
                       const palette =
                         event.kind === 'calibration'
                           ? 'border-[rgba(180,120,20,0.35)] bg-[rgba(245,196,110,0.28)] text-[#8a5a12]'
-                          : 'border-[rgba(0,65,106,0.2)] bg-[rgba(191,212,230,0.45)] text-[var(--color-brand-700)]';
+                          : 'border-[rgba(15,23,42,0.2)] bg-[color-mix(in_srgb,var(--color-brand-200)_45%,transparent)] text-[var(--color-brand-700)]';
                       return (
                         <span
                           key={event.id}

@@ -64,7 +64,7 @@ const buildResultMessage = (result: EvaluationSubmitResult): CongratsMessage => 
 };
 
 const cardClass =
-  'rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/92 p-5 shadow-[0_10px_28px_rgba(0,65,106,0.06)] md:p-7';
+  'rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/92 p-5 shadow-[0_10px_28px_rgba(15,23,42,0.06)] md:p-7';
 
 /**
  * Muchos títulos del SGC ya empiezan con el código ("SGC-PRC-001 Procedimiento…");
@@ -277,7 +277,7 @@ export const TakeEvaluationPage = () => {
             <button
               type="button"
               onClick={() => navigate('/rh/my-evaluations')}
-              className="mt-2 inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+              className="mt-2 inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
             >
               <ArrowLeft size={15} /> Volver a mis evaluaciones
             </button>
@@ -333,7 +333,7 @@ export const TakeEvaluationPage = () => {
             <button
               type="button"
               onClick={() => navigate('/rh/my-evaluations')}
-              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+              className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
             >
               <ArrowLeft size={15} /> Volver a mis evaluaciones
             </button>
@@ -369,7 +369,7 @@ export const TakeEvaluationPage = () => {
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold tabular-nums ${
                 remainingMs <= 60_000
                   ? 'bg-rose-50 text-rose-600'
-                  : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)]'
+                  : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)]'
               }`}
               title="Tiempo restante del intento"
             >
@@ -394,7 +394,7 @@ export const TakeEvaluationPage = () => {
           </span>
           <span>{answeredCount} respondida(s)</span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[rgba(0,65,106,0.08)]">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-[rgba(15,23,42,0.08)]">
           <motion.div
             className="h-full rounded-full bg-[var(--color-brand-500)]"
             animate={{ width: `${progress}%` }}
@@ -424,7 +424,7 @@ export const TakeEvaluationPage = () => {
                   type="button"
                   onClick={() => setOpenSourceDocument(current.source_document)}
                   title="Abrir el documento en el visor seguro"
-                  className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--color-brand-300)] bg-[var(--color-brand-500)] py-1 pl-1.5 pr-3 text-left text-xs font-semibold text-white shadow-[0_4px_12px_rgba(0,65,106,0.18)] transition hover:bg-[var(--color-brand-700)] focus:outline-none focus:ring-2 focus:ring-[rgba(124,173,211,0.5)]"
+                  className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--color-brand-300)] bg-[var(--color-brand-500)] py-1 pl-1.5 pr-3 text-left text-xs font-semibold text-white shadow-[0_4px_12px_rgba(15,23,42,0.18)] transition hover:bg-[var(--color-brand-700)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_50%,transparent)]"
                 >
                   <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20">
                     <BookOpen size={13} />
@@ -446,7 +446,7 @@ export const TakeEvaluationPage = () => {
                 onChange={(event) => setText(current.id, event.target.value)}
                 rows={5}
                 placeholder="Escribe tu respuesta..."
-                className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
               />
             ) : (
               <div className="space-y-2">
@@ -460,14 +460,14 @@ export const TakeEvaluationPage = () => {
                       onClick={() => setSelected(current, option.id)}
                       className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
                         selected
-                          ? 'border-[var(--color-brand-400)] bg-[rgba(124,173,211,0.18)] text-[var(--color-brand-700)]'
-                          : 'border-[rgba(0,65,106,0.12)] bg-white/80 text-[var(--unilabor-ink)] hover:bg-[rgba(191,212,230,0.18)]'
+                          ? 'border-[var(--color-brand-400)] bg-[color-mix(in_srgb,var(--color-brand-300)_18%,transparent)] text-[var(--color-brand-700)]'
+                          : 'border-[rgba(15,23,42,0.12)] bg-white/80 text-[var(--unilabor-ink)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]'
                       }`}
                     >
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center border text-[10px] ${
                           current.type === 'multiple' ? 'rounded-md' : 'rounded-full'
-                        } ${selected ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-500)] text-white' : 'border-[rgba(0,65,106,0.25)]'}`}
+                        } ${selected ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-500)] text-white' : 'border-[rgba(15,23,42,0.25)]'}`}
                       >
                         {selected ? '✓' : ''}
                       </span>
@@ -493,7 +493,7 @@ export const TakeEvaluationPage = () => {
           type="button"
           onClick={() => goTo(index - 1)}
           disabled={index === 0}
-          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-40"
+          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-40"
         >
           <ArrowLeft size={15} /> Anterior
         </button>
@@ -503,7 +503,7 @@ export const TakeEvaluationPage = () => {
             type="button"
             onClick={() => void handleSubmit()}
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[var(--color-brand-500)] px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[var(--color-brand-500)] px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
           >
             {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
             Enviar evaluación
@@ -512,7 +512,7 @@ export const TakeEvaluationPage = () => {
           <button
             type="button"
             onClick={() => goTo(index + 1)}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
           >
             Siguiente <ArrowRight size={15} />
           </button>
@@ -522,8 +522,8 @@ export const TakeEvaluationPage = () => {
       {/* Evaluación guiada: visor protegido del documento de apoyo */}
       {openSourceDocument && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="my-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] bg-white/96 px-4 py-3">
+          <div className="my-auto w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] bg-white/96 px-4 py-3">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-500)]">
                   Documento de apoyo
@@ -539,7 +539,7 @@ export const TakeEvaluationPage = () => {
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold tabular-nums ${
                       remainingMs <= 60_000
                         ? 'bg-rose-50 text-rose-600'
-                        : 'bg-[rgba(191,212,230,0.4)] text-[var(--color-brand-700)]'
+                        : 'bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] text-[var(--color-brand-700)]'
                     }`}
                     title="Tiempo restante del intento"
                   >
@@ -550,7 +550,7 @@ export const TakeEvaluationPage = () => {
                 <button
                   type="button"
                   onClick={() => setOpenSourceDocument(null)}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)] hover:text-[var(--color-brand-700)]"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] hover:text-[var(--color-brand-700)]"
                 >
                   <ArrowLeft size={15} />
                   Volver a la pregunta

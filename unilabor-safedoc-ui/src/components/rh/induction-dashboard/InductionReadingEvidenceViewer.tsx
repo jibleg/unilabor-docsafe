@@ -77,13 +77,13 @@ export const InductionReadingEvidenceViewer = ({
 
   const tabClass = (value: ReadingEvidenceTab) =>
     `inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
-      tab === value ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.4)]'
+      tab === value ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]'
     }`;
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/95 shadow-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-[var(--color-brand-700)]">
               {documentCode ? <span className="mr-1.5 rounded bg-slate-100 px-1 font-mono text-[11px]">{documentCode}</span> : null}
@@ -94,7 +94,7 @@ export const InductionReadingEvidenceViewer = ({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex rounded-full bg-[rgba(191,212,230,0.25)] p-0.5">
+            <div className="flex rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)] p-0.5">
               <button type="button" className={tabClass('document')} onClick={() => changeTab('document')}>
                 <FileText size={13} /> Documento
               </button>

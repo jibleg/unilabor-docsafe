@@ -328,7 +328,7 @@ export const ClientDetailPage = () => {
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Recargar
@@ -337,7 +337,7 @@ export const ClientDetailPage = () => {
             <button
               type="button"
               onClick={() => openUpload(null)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
             >
               <Plus size={16} />
               Agregar documento
@@ -346,7 +346,7 @@ export const ClientDetailPage = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 px-5 py-3 shadow-sm shadow-[rgba(0,65,106,0.06)]">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 px-5 py-3 shadow-sm shadow-[rgba(15,23,42,0.06)]">
         <div className="flex items-center gap-2">
           <label className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
             Categoría
@@ -356,7 +356,7 @@ export const ClientDetailPage = () => {
             onChange={(event) =>
               setCategoryFilter(event.target.value === 'all' ? 'all' : Number(event.target.value))
             }
-            className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-1.5 text-sm text-[var(--unilabor-ink)] outline-none"
+            className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-1.5 text-sm text-[var(--unilabor-ink)] outline-none"
           >
             <option value="all">Todas</option>
             {categories.map((category) => (
@@ -373,7 +373,7 @@ export const ClientDetailPage = () => {
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
-            className="rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-1.5 text-sm text-[var(--unilabor-ink)] outline-none"
+            className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-1.5 text-sm text-[var(--unilabor-ink)] outline-none"
           >
             <option value="all">Todos</option>
             <option value="active">Vigente</option>
@@ -383,7 +383,7 @@ export const ClientDetailPage = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         {loading ? (
           <div className="p-10 text-center text-sm text-[var(--unilabor-neutral)]">Cargando documentos...</div>
         ) : filteredDocuments.length === 0 ? (
@@ -393,7 +393,7 @@ export const ClientDetailPage = () => {
               : 'No hay documentos que coincidan con los filtros seleccionados.'}
           </div>
         ) : (
-          <div className="divide-y divide-[rgba(0,65,106,0.08)]">
+          <div className="divide-y divide-[rgba(15,23,42,0.08)]">
             {filteredDocuments.map((document) => {
               const remaining = document.status === 'active' ? daysUntil(document.expiry_date) : null;
               const isExpired = remaining !== null && remaining < 0;
@@ -411,7 +411,7 @@ export const ClientDetailPage = () => {
                       >
                         {STATUS_LABEL[document.status] ?? document.status}
                       </span>
-                      <span className="rounded-full border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.28)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
+                      <span className="rounded-full border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
                         {document.category_name ?? 'Sin categoría'}
                       </span>
                       {isExpired ? (
@@ -438,7 +438,7 @@ export const ClientDetailPage = () => {
                     <button
                       type="button"
                       onClick={() => void handleView(document)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
                       <Eye size={14} />
                       Ver
@@ -446,7 +446,7 @@ export const ClientDetailPage = () => {
                     <button
                       type="button"
                       onClick={() => void openHistory(document)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
                       <Clock3 size={14} />
                       Histórico
@@ -457,7 +457,7 @@ export const ClientDetailPage = () => {
                           type="button"
                           onClick={() => openUpload(document, 'edit')}
                           title="Corregir título, categoría, descripción o fechas sin cambiar el PDF"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                         >
                           <PencilLine size={14} />
                           Editar
@@ -465,7 +465,7 @@ export const ClientDetailPage = () => {
                         <button
                           type="button"
                           onClick={() => openUpload(document, 'replace')}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
                         >
                           <UploadCloud size={14} />
                           Reemplazar

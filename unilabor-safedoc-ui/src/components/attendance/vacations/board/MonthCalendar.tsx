@@ -46,7 +46,7 @@ export const MonthButtonGroup = ({ months, value, peopleByMonth, periodPeople, o
   ];
   return (
     <div
-      className="inline-flex max-w-full flex-wrap overflow-hidden rounded-xl border border-[rgba(0,65,106,0.18)] bg-white shadow-sm"
+      className="inline-flex max-w-full flex-wrap overflow-hidden rounded-xl border border-[rgba(15,23,42,0.18)] bg-white shadow-sm"
       role="radiogroup"
       aria-label="Mes"
     >
@@ -61,7 +61,7 @@ export const MonthButtonGroup = ({ months, value, peopleByMonth, periodPeople, o
             onClick={() => onChange(option.key)}
             title={`${option.title} · ${option.people} persona(s) con vacaciones`}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition hover:brightness-95 ${
-              index > 0 ? 'border-l border-[rgba(0,65,106,0.12)]' : ''
+              index > 0 ? 'border-l border-[rgba(15,23,42,0.12)]' : ''
             }`}
             style={selected ? { backgroundColor: option.color, color: '#fff' } : { backgroundColor: `${option.color}0d`, color: option.color }}
           >
@@ -133,7 +133,7 @@ export const MonthCalendar = ({ days, people, overQuota, focused, accent, onDayC
               className={`flex min-h-[104px] flex-col gap-0.5 rounded-lg border p-1 text-left transition hover:brightness-95 ${
                 tone ? TONE_CLASSES[tone] : 'bg-white'
               }`}
-              style={{ borderColor: focused === day.date ? accent : 'rgba(0,65,106,0.08)', ...(focused === day.date ? { boxShadow: `0 0 0 2px ${accent}` } : {}) }}
+              style={{ borderColor: focused === day.date ? accent : 'rgba(15,23,42,0.08)', ...(focused === day.date ? { boxShadow: `0 0 0 2px ${accent}` } : {}) }}
             >
               <span className="flex items-center justify-between">
                 <span className={`text-sm font-bold ${sunday ? 'text-rose-600' : 'text-[var(--unilabor-ink)]'}`}>{Number(day.date.slice(8, 10))}</span>

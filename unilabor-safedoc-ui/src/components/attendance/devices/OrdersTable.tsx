@@ -38,7 +38,7 @@ export const OrdersTable = ({ orders, loading, error, page, total, limit, onPage
     <>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="bg-[rgba(191,212,230,0.2)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
+          <thead className="bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
             <tr>
               <th className="px-3 py-2">Tipo</th>
               <th className="px-3 py-2">Colaborador</th>
@@ -53,7 +53,7 @@ export const OrdersTable = ({ orders, loading, error, page, total, limit, onPage
               const detail = orderDetail(order);
               const retries = retriesLabel(order);
               return (
-                <tr key={order.id} className="border-t border-[rgba(0,65,106,0.08)] align-top">
+                <tr key={order.id} className="border-t border-[rgba(15,23,42,0.08)] align-top">
                   <td className="px-3 py-2 font-medium text-[var(--color-brand-700)]">{orderTypeLabel(order.order_type)}</td>
                   <td className="px-3 py-2">{order.employee_name ?? '—'}</td>
                   <td className={`max-w-[280px] px-3 py-2 text-xs ${detail.isError ? 'font-medium text-red-700' : 'text-slate-600'}`}>{detail.text || '—'}</td>

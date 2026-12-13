@@ -48,14 +48,14 @@ const TYPE_LABELS: Record<EvaluationQuestionType, string> = {
 };
 
 const TYPE_BADGE_CLASS: Record<EvaluationQuestionType, string> = {
-  single: 'bg-[rgba(124,173,211,0.22)] text-[var(--color-brand-700)]',
+  single: 'bg-[color-mix(in_srgb,var(--color-brand-300)_22%,transparent)] text-[var(--color-brand-700)]',
   multiple: 'bg-[rgba(157,124,211,0.2)] text-[#5b3fa6]',
   boolean: 'bg-[rgba(56,161,105,0.16)] text-[#2f7a4d]',
   open: 'bg-[rgba(217,158,52,0.18)] text-[#8a5f10]',
 };
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 
 /** Tope del backend por tipo de pregunta en cada generacion (rh-question-bank.schema). */
@@ -327,7 +327,7 @@ export const QuestionBankPanel = ({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.18 }}
-                    className="space-y-3 rounded-xl border border-[rgba(0,65,106,0.1)] bg-white p-3"
+                    className="space-y-3 rounded-xl border border-[rgba(15,23,42,0.1)] bg-white p-3"
                   >
                     <div>
                       <div className="mb-1 flex items-center justify-between gap-2">
@@ -445,7 +445,7 @@ export const QuestionBankPanel = ({
                         type="button"
                         onClick={() => setShowGenerateForm(false)}
                         disabled={generating}
-                        className="rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                        className="rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
                       >
                         Cancelar
                       </button>
@@ -543,7 +543,7 @@ const QuestionBankCard = ({
   const [draftOptions, setDraftOptions] = useState(item.options);
 
   return (
-    <div className="space-y-2 rounded-xl border border-[rgba(0,65,106,0.1)] bg-white p-3">
+    <div className="space-y-2 rounded-xl border border-[rgba(15,23,42,0.1)] bg-white p-3">
       <div className="flex items-start justify-between gap-2">
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TYPE_BADGE_CLASS[item.type]}`}>
           {TYPE_LABELS[item.type]}
@@ -593,14 +593,14 @@ const QuestionBankCard = ({
             <button
               type="button"
               onClick={onCancelEdit}
-              className="rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+              className="rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             >
               Cancelar
             </button>
             <button
               type="button"
               onClick={() => onSaveEdit(draftText, draftOptions)}
-              className="rounded-lg border border-[var(--color-brand-300)] bg-[rgba(191,212,230,0.4)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+              className="rounded-lg border border-[var(--color-brand-300)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
             >
               Guardar cambios
             </button>
@@ -617,7 +617,7 @@ const QuestionBankCard = ({
                   className={`rounded-lg px-2 py-1 text-xs ${
                     option.is_correct
                       ? 'bg-[rgba(56,161,105,0.14)] font-semibold text-[#2f7a4d]'
-                      : 'bg-[rgba(0,65,106,0.04)] text-[var(--unilabor-neutral)]'
+                      : 'bg-[rgba(15,23,42,0.04)] text-[var(--unilabor-neutral)]'
                   }`}
                 >
                   {option.text}
@@ -636,7 +636,7 @@ const QuestionBankCard = ({
             <button
               type="button"
               onClick={onStartEdit}
-              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             >
               <Pencil size={13} /> Editar
             </button>

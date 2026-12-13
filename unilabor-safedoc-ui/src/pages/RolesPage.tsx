@@ -28,10 +28,10 @@ import { matchesSearch } from '../utils/search';
 type Tab = 'roles' | 'users';
 
 const cardClass =
-  'rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4 shadow-[0_10px_24px_rgba(0,65,106,0.06)]';
+  'rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4 shadow-[0_10px_24px_rgba(15,23,42,0.06)]';
 
 const inputClass =
-  'w-full rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-2 py-1.5 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
+  'w-full rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-2 py-1.5 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 
 // Etiquetas en espanol para los codigos de modulo.
@@ -100,19 +100,19 @@ export const RolesPage = () => {
         <button
           type="button"
           onClick={() => void loadBase()}
-          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.34)]"
+          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)]"
         >
           <RefreshCw size={16} /> Actualizar
         </button>
       </header>
 
-      <div className="inline-flex rounded-xl border border-[rgba(0,65,106,0.1)] bg-white/80 p-1">
+      <div className="inline-flex rounded-xl border border-[rgba(15,23,42,0.1)] bg-white/80 p-1">
         <button
           type="button"
           onClick={() => setTab('roles')}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
             tab === 'roles'
-              ? 'bg-[rgba(191,212,230,0.5)] text-[var(--color-brand-700)]'
+              ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_50%,transparent)] text-[var(--color-brand-700)]'
               : 'text-[var(--unilabor-neutral)] hover:text-[var(--color-brand-700)]'
           }`}
         >
@@ -123,7 +123,7 @@ export const RolesPage = () => {
           onClick={() => setTab('users')}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
             tab === 'users'
-              ? 'bg-[rgba(191,212,230,0.5)] text-[var(--color-brand-700)]'
+              ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_50%,transparent)] text-[var(--color-brand-700)]'
               : 'text-[var(--unilabor-neutral)] hover:text-[var(--color-brand-700)]'
           }`}
         >
@@ -236,7 +236,7 @@ const RolesTab = ({
           <button
             type="button"
             onClick={() => setModal({ mode: 'create' })}
-            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-2 py-1 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.34)]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-2 py-1 text-xs font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)]"
           >
             <Plus size={14} /> Nuevo
           </button>
@@ -250,8 +250,8 @@ const RolesTab = ({
                 onClick={() => void selectRole(role.id)}
                 className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
                   selected?.id === role.id
-                    ? 'border-[rgba(0,65,106,0.18)] bg-[rgba(191,212,230,0.4)]'
-                    : 'border-transparent hover:bg-[rgba(191,212,230,0.28)]'
+                    ? 'border-[rgba(15,23,42,0.18)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]'
+                    : 'border-transparent hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]'
                 }`}
               >
                 <span className="min-w-0">
@@ -274,7 +274,7 @@ const RolesTab = ({
                     <Users size={15} />
                   </span>
                   {role.is_system ? (
-                    <span className="rounded-full bg-[rgba(124,173,211,0.28)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--color-brand-700)]">
+                    <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand-300)_28%,transparent)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--color-brand-700)]">
                       Sistema
                     </span>
                   ) : (
@@ -320,7 +320,7 @@ const RolesTab = ({
                 <button
                   type="button"
                   onClick={() => setModal({ mode: 'edit', role: selected })}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.34)]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)]"
                 >
                   <Pencil size={15} /> Editar
                 </button>
@@ -337,7 +337,7 @@ const RolesTab = ({
 
             <div className="grid gap-4 md:grid-cols-2">
               {permissionGroups.map(([moduleCode, perms]) => (
-                <div key={moduleCode} className="rounded-xl border border-[rgba(0,65,106,0.08)] p-3">
+                <div key={moduleCode} className="rounded-xl border border-[rgba(15,23,42,0.08)] p-3">
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
                     {moduleLabel(moduleCode)}
                   </h3>
@@ -468,8 +468,8 @@ const RoleUsersModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-        <div className="flex shrink-0 items-start justify-between gap-2 border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+        <div className="flex shrink-0 items-start justify-between gap-2 border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold text-[var(--color-brand-700)]">
               Usuarios del rol: {role.name}
@@ -508,7 +508,7 @@ const RoleUsersModal = ({
                     type="button"
                     disabled={savingId !== null}
                     onClick={() => void toggle(user.id)}
-                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] px-3 py-2 text-left transition hover:bg-[rgba(191,212,230,0.22)] disabled:opacity-60"
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] px-3 py-2 text-left transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)] disabled:opacity-60"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-[var(--unilabor-ink)]">
@@ -519,7 +519,7 @@ const RoleUsersModal = ({
                     <span
                       aria-hidden
                       className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
-                        on ? 'bg-[var(--color-brand-600,#00416a)]' : 'bg-[rgba(0,65,106,0.2)]'
+                        on ? 'bg-[var(--color-brand-600,#00416a)]' : 'bg-[rgba(15,23,42,0.2)]'
                       }`}
                     >
                       <span
@@ -537,7 +537,7 @@ const RoleUsersModal = ({
           )}
         </ul>
 
-        <div className="flex shrink-0 justify-end border-t border-[rgba(0,65,106,0.08)] px-4 py-3">
+        <div className="flex shrink-0 justify-end border-t border-[rgba(15,23,42,0.08)] px-4 py-3">
           <button
             type="button"
             onClick={close}
@@ -618,8 +618,8 @@ const RoleFormModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-md flex-col rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-        <div className="flex shrink-0 items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+      <div className="flex max-h-[90vh] w-full max-w-md flex-col rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+        <div className="flex shrink-0 items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">
             {isEdit ? 'Editar rol' : 'Nuevo rol'}
           </h2>
@@ -696,7 +696,7 @@ const RoleFormModal = ({
           )}
         </div>
 
-        <div className="flex shrink-0 justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-4 py-3">
+        <div className="flex shrink-0 justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-4 py-3">
           <button
             type="button"
             onClick={onClose}
@@ -780,7 +780,7 @@ const UsersTab = ({ roles }: { roles: RbacRoleSummary[] }) => {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Buscar usuario…"
-          className="mb-3 w-full rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-2 py-1.5 text-sm"
+          className="mb-3 w-full rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-2 py-1.5 text-sm"
         />
         <ul className="max-h-[60vh] space-y-1 overflow-y-auto">
           {filtered.map((user) => (
@@ -790,8 +790,8 @@ const UsersTab = ({ roles }: { roles: RbacRoleSummary[] }) => {
                 onClick={() => void selectUser(user)}
                 className={`w-full rounded-xl border px-3 py-2 text-left transition ${
                   selected?.id === user.id
-                    ? 'border-[rgba(0,65,106,0.18)] bg-[rgba(191,212,230,0.4)]'
-                    : 'border-transparent hover:bg-[rgba(191,212,230,0.28)]'
+                    ? 'border-[rgba(15,23,42,0.18)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]'
+                    : 'border-transparent hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]'
                 }`}
               >
                 <span className="block truncate text-sm font-semibold text-[var(--unilabor-ink)]">
@@ -831,7 +831,7 @@ const UsersTab = ({ roles }: { roles: RbacRoleSummary[] }) => {
             <ul className="grid gap-1.5 sm:grid-cols-2">
               {roles.map((role) => (
                 <li key={role.id}>
-                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[rgba(0,65,106,0.08)] px-3 py-2 text-sm">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[rgba(15,23,42,0.08)] px-3 py-2 text-sm">
                     <input
                       type="checkbox"
                       checked={draft.has(role.id)}

@@ -223,7 +223,7 @@ const ModalShell = ({
   onClose: () => void;
 }) => (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(15,23,42,0.4)] px-4 py-6">
-    <div className="w-full max-w-2xl rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white p-6 shadow-2xl shadow-[rgba(0,65,106,0.18)]">
+    <div className="w-full max-w-2xl rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white p-6 shadow-2xl shadow-[rgba(15,23,42,0.18)]">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
@@ -234,7 +234,7 @@ const ModalShell = ({
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-[rgba(0,65,106,0.1)] text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-[rgba(15,23,42,0.1)] text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           aria-label="Cerrar modal"
         >
           <X size={18} />
@@ -476,14 +476,14 @@ export const HelpdeskCatalogsPage = () => {
         <button
           type="button"
           onClick={() => void loadCatalogs()}
-          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           Recargar
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.16)] bg-[linear-gradient(180deg,rgba(0,65,106,0.98)_0%,rgba(0,84,136,0.96)_100%)] shadow-xl shadow-[rgba(0,65,106,0.18)]">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.16)] bg-[linear-gradient(180deg,rgba(15,23,42,0.98)_0%,rgba(0,84,136,0.96)_100%)] shadow-xl shadow-[rgba(15,23,42,0.18)]">
         <div className="grid grid-cols-1 md:grid-cols-3">
           {tabOptions.map((tab) => {
             const isActive = tab.id === activeTab;
@@ -500,22 +500,22 @@ export const HelpdeskCatalogsPage = () => {
                     [tab.id]: current[tab.id] ?? catalogGroups.find((group) => group.tab === tab.id)?.key ?? current[tab.id],
                   }));
                 }}
-                className={`relative border-r border-[rgba(191,212,230,0.18)] px-6 py-5 text-center transition last:border-r-0 ${
+                className={`relative border-r border-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)] px-6 py-5 text-center transition last:border-r-0 ${
                   isActive
-                    ? 'bg-[rgba(191,212,230,0.16)] text-white'
-                    : 'bg-transparent text-[rgba(239,245,250,0.84)] hover:bg-[rgba(191,212,230,0.12)] hover:text-white'
+                    ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_16%,transparent)] text-white'
+                    : 'bg-transparent text-[rgba(241,245,249,0.84)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_12%,transparent)] hover:text-white'
                 }`}
               >
                 <div className="flex items-center justify-center gap-3">
                   <div>
-                    <p className={`font-bold ${isActive ? 'text-white' : 'text-[rgba(239,245,250,0.9)]'}`}>{tab.label}</p>
-                    <p className={`text-xs ${isActive ? 'text-[rgba(239,245,250,0.78)]' : 'text-[rgba(191,212,230,0.8)]'}`}>{tab.helper}</p>
+                    <p className={`font-bold ${isActive ? 'text-white' : 'text-[rgba(241,245,249,0.9)]'}`}>{tab.label}</p>
+                    <p className={`text-xs ${isActive ? 'text-[rgba(241,245,249,0.78)]' : 'text-[color-mix(in_srgb,var(--color-brand-200)_80%,transparent)]'}`}>{tab.helper}</p>
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                       isActive
                         ? 'bg-[rgba(255,255,255,0.16)] text-white'
-                        : 'bg-[rgba(0,46,76,0.42)] text-[rgba(239,245,250,0.9)]'
+                        : 'bg-[rgba(0,46,76,0.42)] text-[rgba(241,245,249,0.9)]'
                     }`}
                   >
                     {badgeValue}
@@ -533,7 +533,7 @@ export const HelpdeskCatalogsPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-6 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+        <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-6 shadow-xl shadow-[rgba(15,23,42,0.08)]">
           <div className="flex items-center gap-3 text-sm font-semibold text-[var(--color-brand-700)]">
             <Loader2 size={18} className="animate-spin" />
             Cargando catálogos de Helpdesk...
@@ -541,7 +541,7 @@ export const HelpdeskCatalogsPage = () => {
         </div>
       ) : (
         selectedGroup ? (
-          <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+          <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-end">
               <div>
                 <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Catálogo seleccionado</h2>
@@ -568,7 +568,7 @@ export const HelpdeskCatalogsPage = () => {
                       }));
                     }
                   }
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
                 >
                   {activeGroups.map((group) => (
                     <option key={group.key} value={group.key}>
@@ -590,13 +590,13 @@ export const HelpdeskCatalogsPage = () => {
                       <p className="mt-1 text-sm text-[var(--unilabor-neutral)]">{group.helper}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.95)] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
+                      <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.95)] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
                         {selectedItems.length}
                       </div>
                       <button
                         type="button"
                         onClick={() => openCreateModal(group)}
-                        className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.34)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.28)]"
+                        className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_34%,transparent)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_28%,transparent)]"
                       >
                         <Plus size={14} />
                         Nuevo
@@ -604,7 +604,7 @@ export const HelpdeskCatalogsPage = () => {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.9)] p-4 lg:flex-row lg:items-end lg:justify-between">
+                  <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.9)] p-4 lg:flex-row lg:items-end lg:justify-between">
                     <div>
                       <p className="text-sm font-semibold text-[var(--color-brand-700)]">
                         {selectedItems.length} registro(s) en total
@@ -624,7 +624,7 @@ export const HelpdeskCatalogsPage = () => {
                           setPageSize(nextPageSize);
                           updateCurrentPage(1);
                         }}
-                        className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none lg:w-40"
+                        className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none lg:w-40"
                       >
                         {[5, 10, 20, 30].map((size) => (
                           <option key={size} value={size}>
@@ -637,14 +637,14 @@ export const HelpdeskCatalogsPage = () => {
 
                   <div className="mt-4 space-y-3">
                     {selectedItems.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
+                      <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-sm text-[var(--unilabor-neutral)]">
                         No hay registros disponibles en este catálogo.
                       </p>
                     ) : (
                       paginatedItems.map((item) => (
                         <article
                           key={`${group.key}-${item.id}`}
-                          className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-4 py-3"
+                          className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-4 py-3"
                         >
                           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                             <div className="min-w-0">
@@ -653,7 +653,7 @@ export const HelpdeskCatalogsPage = () => {
                                 <span
                                   className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${
                                     item.is_active
-                                      ? 'bg-[rgba(191,212,230,0.42)] text-[var(--color-brand-700)]'
+                                      ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_42%,transparent)] text-[var(--color-brand-700)]'
                                       : 'bg-[rgba(229,231,235,0.9)] text-slate-500'
                                   }`}
                                 >
@@ -677,7 +677,7 @@ export const HelpdeskCatalogsPage = () => {
                               <button
                                 type="button"
                                 onClick={() => openEditModal(group, item)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                               >
                                 <Edit3 size={14} />
                                 Editar
@@ -709,7 +709,7 @@ export const HelpdeskCatalogsPage = () => {
                   </div>
 
                   {selectedItems.length > 0 ? (
-                    <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4 lg:flex-row lg:items-center lg:justify-between">
                       <p className="text-sm text-[var(--unilabor-neutral)]">
                         Mostrando {Math.min((normalizedPage - 1) * pageSize + 1, selectedItems.length)} a{' '}
                         {Math.min(normalizedPage * pageSize, selectedItems.length)} de {selectedItems.length} registros
@@ -719,7 +719,7 @@ export const HelpdeskCatalogsPage = () => {
                           type="button"
                           onClick={() => updateCurrentPage(1)}
                           disabled={normalizedPage === 1}
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.12)] bg-white text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-40"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.12)] bg-white text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-40"
                           aria-label="Primera página"
                         >
                           <ChevronsLeft size={16} />
@@ -728,19 +728,19 @@ export const HelpdeskCatalogsPage = () => {
                           type="button"
                           onClick={() => updateCurrentPage(normalizedPage - 1)}
                           disabled={normalizedPage === 1}
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.12)] bg-white text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-40"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.12)] bg-white text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-40"
                           aria-label="Página anterior"
                         >
                           <ChevronLeft size={16} />
                         </button>
-                        <div className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.95)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)]">
+                        <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.95)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)]">
                           {normalizedPage} / {totalPages}
                         </div>
                         <button
                           type="button"
                           onClick={() => updateCurrentPage(normalizedPage + 1)}
                           disabled={normalizedPage === totalPages}
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.12)] bg-white text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-40"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.12)] bg-white text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-40"
                           aria-label="Página siguiente"
                         >
                           <ChevronRight size={16} />
@@ -749,7 +749,7 @@ export const HelpdeskCatalogsPage = () => {
                           type="button"
                           onClick={() => updateCurrentPage(totalPages)}
                           disabled={normalizedPage === totalPages}
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.12)] bg-white text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-40"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.12)] bg-white text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-40"
                           aria-label="Última página"
                         >
                           <ChevronsRight size={16} />
@@ -778,7 +778,7 @@ export const HelpdeskCatalogsPage = () => {
                 <input
                   value={form.code}
                   onChange={(event) => setForm((current) => ({ ...current, code: event.target.value }))}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
                 />
               </label>
             ) : null}
@@ -790,7 +790,7 @@ export const HelpdeskCatalogsPage = () => {
               <input
                 value={form.name}
                 onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-                className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
               />
             </label>
 
@@ -804,7 +804,7 @@ export const HelpdeskCatalogsPage = () => {
                   min="0"
                   value={form.sort_order}
                   onChange={(event) => setForm((current) => ({ ...current, sort_order: event.target.value }))}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
                 />
               </label>
             ) : null}
@@ -819,7 +819,7 @@ export const HelpdeskCatalogsPage = () => {
                   min="0"
                   value={form.response_hours}
                   onChange={(event) => setForm((current) => ({ ...current, response_hours: event.target.value }))}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
                 />
               </label>
             ) : null}
@@ -834,18 +834,18 @@ export const HelpdeskCatalogsPage = () => {
                   min="1"
                   value={form.interval_months}
                   onChange={(event) => setForm((current) => ({ ...current, interval_months: event.target.value }))}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
                 />
               </label>
             ) : null}
 
             {modalState.group.supportsIsClosed ? (
-              <label className="flex items-center gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2.5 md:col-span-2">
+              <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5 md:col-span-2">
                 <input
                   type="checkbox"
                   checked={form.is_closed}
                   onChange={(event) => setForm((current) => ({ ...current, is_closed: event.target.checked }))}
-                  className="h-4 w-4 rounded border-[rgba(0,65,106,0.18)] text-[var(--color-brand-500)]"
+                  className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
                 />
                 <span className="text-sm font-semibold text-[var(--color-brand-700)]">Este estado cierra la solicitud</span>
               </label>
@@ -860,7 +860,7 @@ export const HelpdeskCatalogsPage = () => {
                   value={form.description}
                   onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
                   rows={4}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
                 />
               </label>
             ) : null}
@@ -870,7 +870,7 @@ export const HelpdeskCatalogsPage = () => {
             <button
               type="button"
               onClick={closeModal}
-              className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--unilabor-ink)] transition hover:bg-[rgba(239,245,250,0.95)]"
+              className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--unilabor-ink)] transition hover:bg-[rgba(241,245,249,0.95)]"
             >
               Cancelar
             </button>
@@ -878,7 +878,7 @@ export const HelpdeskCatalogsPage = () => {
               type="button"
               onClick={() => void handleSave()}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50"
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
               {modalState.mode === 'create' ? 'Crear registro' : 'Guardar cambios'}
@@ -901,7 +901,7 @@ export const HelpdeskCatalogsPage = () => {
             <button
               type="button"
               onClick={closeModal}
-              className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--unilabor-ink)] transition hover:bg-[rgba(239,245,250,0.95)]"
+              className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--unilabor-ink)] transition hover:bg-[rgba(241,245,249,0.95)]"
             >
               Cancelar
             </button>

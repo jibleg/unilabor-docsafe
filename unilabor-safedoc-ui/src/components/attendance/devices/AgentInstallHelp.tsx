@@ -4,7 +4,7 @@ import { ChevronDown, CircleHelp } from 'lucide-react';
 export const AgentInstallHelp = () => {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/70">
+    <div className="rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/70">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}

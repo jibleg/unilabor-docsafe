@@ -46,14 +46,14 @@ export const ProgramMonthGrid = ({ anchorDate, events, selectedId, onSelectEvent
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="grid grid-cols-7 border-b border-[rgba(0,65,106,0.08)]">
+      <div className="grid grid-cols-7 border-b border-[rgba(15,23,42,0.08)]">
         {WEEKDAYS.map((label) => (
           <div key={label} className="px-2 py-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">
             {label}
           </div>
         ))}
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6 gap-px bg-[rgba(0,65,106,0.06)]">
+      <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6 gap-px bg-[rgba(15,23,42,0.06)]">
         {cells.map((date) => {
           const dayEvents = eventsByDay.get(date) ?? [];
           const inMonth = parseIsoDate(date).getMonth() === monthIndex;
@@ -71,13 +71,13 @@ export const ProgramMonthGrid = ({ anchorDate, events, selectedId, onSelectEvent
               onDrop={(dragEvent) => handleDrop(dragEvent, date)}
               className={`flex min-h-0 flex-col gap-1 overflow-hidden p-1.5 transition ${
                 inMonth ? 'bg-[rgba(252,253,254,0.98)]' : 'bg-[rgba(243,247,250,0.9)]'
-              } ${dragOver === date ? 'bg-[rgba(191,212,230,0.45)] ring-2 ring-inset ring-[var(--color-brand-400)]' : ''}`}
+              } ${dragOver === date ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_45%,transparent)] ring-2 ring-inset ring-[var(--color-brand-400)]' : ''}`}
             >
               <div className="flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => onOpenDay(date)}
-                  className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-bold transition hover:bg-[rgba(191,212,230,0.4)] ${
+                  className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-bold transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] ${
                     isToday ? 'bg-[var(--color-brand-700)] text-white' : inMonth ? 'text-[var(--color-brand-700)]' : 'text-[var(--unilabor-neutral)] opacity-60'
                   }`}
                   title="Ver agenda del día"
@@ -100,7 +100,7 @@ export const ProgramMonthGrid = ({ anchorDate, events, selectedId, onSelectEvent
                   <button
                     type="button"
                     onClick={() => onOpenDay(date)}
-                    className="rounded-md px-1.5 py-0.5 text-left text-[11px] font-bold text-[var(--color-brand-500)] hover:bg-[rgba(191,212,230,0.35)]"
+                    className="rounded-md px-1.5 py-0.5 text-left text-[11px] font-bold text-[var(--color-brand-500)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)]"
                   >
                     +{overflow} más
                   </button>

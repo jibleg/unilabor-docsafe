@@ -76,7 +76,7 @@ export const DocumentSearchPicker = ({
             if (event.key === 'Escape') setOpen(false);
           }}
           placeholder={placeholder}
-          className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] py-2 pl-9 pr-9 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+          className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] py-2 pl-9 pr-9 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
         />
         {searching || picking ? (
           <Loader2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-[var(--unilabor-neutral)]" />
@@ -84,7 +84,7 @@ export const DocumentSearchPicker = ({
       </div>
 
       {open ? (
-        <div className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.14)] bg-white shadow-xl shadow-[rgba(0,65,106,0.12)]">
+        <div className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.14)] bg-white shadow-xl shadow-[rgba(15,23,42,0.12)]">
           {visible.length === 0 ? (
             <p className="px-3 py-3 text-xs text-[var(--unilabor-neutral)]">
               {searching ? 'Buscando...' : 'Sin documentos vigentes que coincidan.'}
@@ -97,7 +97,7 @@ export const DocumentSearchPicker = ({
                 disabled={picking}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => void handlePick(document)}
-                className="flex w-full items-start gap-2 px-3 py-2 text-left text-sm transition hover:bg-[rgba(191,212,230,0.25)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-start gap-2 px-3 py-2 text-left text-sm transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_25%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <FileText size={14} className="mt-0.5 shrink-0 text-[var(--color-brand-500)]" />
                 <span className="min-w-0">

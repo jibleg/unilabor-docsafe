@@ -22,7 +22,7 @@ interface SpecimenFieldProps {
 const KIND_LABEL: Record<SignatureSpecimenKind, string> = { FIRMA: 'Firma', RUBRICA: 'Rúbrica' };
 
 const ACTION =
-  'inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50';
+  'inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] bg-white px-2 py-1 text-[11px] font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50';
 
 /**
  * Espécimen de firma o de rúbrica del colaborador: se carga desde archivo, del
@@ -127,7 +127,7 @@ export const SpecimenField = ({ employeeId, kind, specimen, readOnly, onChanged 
           </span>
         )}
       </div>
-      <div className={`flex h-24 items-center justify-center rounded-xl border-2 bg-white ${specimen ? 'border-[var(--color-brand-300)]' : 'border-dashed border-[rgba(0,65,106,0.2)]'}`}>
+      <div className={`flex h-24 items-center justify-center rounded-xl border-2 bg-white ${specimen ? 'border-[var(--color-brand-300)]' : 'border-dashed border-[rgba(15,23,42,0.2)]'}`}>
         {busy ? (
           <Loader2 size={18} className="animate-spin text-[var(--unilabor-neutral)]" />
         ) : specimen ? (

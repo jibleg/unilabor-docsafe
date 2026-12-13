@@ -93,8 +93,8 @@ export const InductionTransitionModal = ({ target, candidates, onClose, onDone }
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.12)] bg-white/96 shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.12)] bg-white/96 shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">{meta.label}</p>
             <h2 className="mt-1 text-lg font-bold text-[var(--color-brand-700)]">{meta.action}</h2>
@@ -155,12 +155,12 @@ export const InductionTransitionModal = ({ target, candidates, onClose, onDone }
                       value={evaluationDate}
                       onChange={(value) => setEvaluationDate(value)}
                       className="mt-1"
-                      inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm font-normal focus:border-[var(--color-brand-300)] focus:outline-none"
+                      inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm font-normal focus:border-[var(--color-brand-300)] focus:outline-none"
                     />
                   </label>
                 </div>
               ) : null}
-              <ul className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] p-2 text-xs">
+              <ul className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] p-2 text-xs">
                 {candidates.map((candidate) => (
                   <li key={candidate.employee_id} className="flex justify-between gap-2 px-1">
                     <span className="truncate">{candidate.employee_name}</span>
@@ -172,7 +172,7 @@ export const InductionTransitionModal = ({ target, candidates, onClose, onDone }
           )}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-5 py-3">
+        <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-5 py-3">
           {results && !saving ? (
             <button type="button" onClick={onClose} className="rounded-xl bg-[var(--color-brand-700)] px-4 py-2 text-sm font-bold text-white hover:opacity-90">
               Cerrar

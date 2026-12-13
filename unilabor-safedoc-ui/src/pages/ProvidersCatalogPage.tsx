@@ -74,7 +74,7 @@ const TABS: { key: ProviderModalTab; label: string }[] = [
 ];
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 
 export const ProvidersCatalogPage = () => {
@@ -346,7 +346,7 @@ export const ProvidersCatalogPage = () => {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]"
           >
             <Plus size={16} />
             Nuevo proveedor
@@ -355,7 +355,7 @@ export const ProvidersCatalogPage = () => {
             type="button"
             onClick={() => loadProviders()}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Recargar
@@ -363,13 +363,13 @@ export const ProvidersCatalogPage = () => {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 p-4 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl lg:flex-row lg:items-center">
         <input
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Buscar por nombre o RFC..."
-          className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)] lg:max-w-md"
+          className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)] lg:max-w-md"
         />
         <div className="lg:w-64">
           <SearchableSelect
@@ -386,9 +386,9 @@ export const ProvidersCatalogPage = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/88 shadow-xl shadow-[rgba(0,65,106,0.08)] backdrop-blur-xl">
+      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)] backdrop-blur-xl">
         <table className="w-full text-left">
-          <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+          <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
             <tr>
               <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Proveedor</th>
               <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">RFC</th>
@@ -397,7 +397,7 @@ export const ProvidersCatalogPage = () => {
               <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[rgba(0,65,106,0.08)]">
+          <tbody className="divide-y divide-[rgba(15,23,42,0.08)]">
             {loading ? (
               <tr>
                 <td colSpan={5} className="p-10 text-center text-[var(--unilabor-neutral)]">Cargando proveedores...</td>
@@ -410,7 +410,7 @@ export const ProvidersCatalogPage = () => {
               providers.map((provider) => {
                 const isBusy = busyId === provider.id;
                 return (
-                  <tr key={provider.id} className="transition-colors hover:bg-[rgba(191,212,230,0.22)]">
+                  <tr key={provider.id} className="transition-colors hover:bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)]">
                     <td className="px-6 py-4">
                       <p className="text-sm font-semibold text-[var(--color-brand-700)]">{provider.name}</p>
                       {provider.description ? (
@@ -436,7 +436,7 @@ export const ProvidersCatalogPage = () => {
                           type="button"
                           onClick={() => openEditModal(provider)}
                           disabled={isBusy}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <Edit3 size={14} />
                           Editar
@@ -446,7 +446,7 @@ export const ProvidersCatalogPage = () => {
                             type="button"
                             onClick={() => void handleDeactivate(provider)}
                             disabled={isBusy}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             <EyeOff size={14} />
                             {isBusy ? 'Procesando...' : 'Desactivar'}
@@ -472,14 +472,14 @@ export const ProvidersCatalogPage = () => {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-            <div className="border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+            <div className="border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
               <h2 className="text-base font-bold text-[var(--color-brand-700)]">
                 {editingProvider ? 'Editar proveedor' : 'Nuevo proveedor'}
               </h2>
             </div>
 
-            <div className="flex gap-1 border-b border-[rgba(0,65,106,0.08)] px-4 pt-2">
+            <div className="flex gap-1 border-b border-[rgba(15,23,42,0.08)] px-4 pt-2">
               {TABS.map((tab) => {
                 const disabled = tab.key === 'contacts' && !editingProvider;
                 return (
@@ -642,7 +642,7 @@ export const ProvidersCatalogPage = () => {
 
               {activeTab === 'contacts' && editingProvider ? (
                 <div className="space-y-4">
-                  <div className="overflow-hidden rounded-xl border border-[rgba(0,65,106,0.08)]">
+                  <div className="overflow-hidden rounded-xl border border-[rgba(15,23,42,0.08)]">
                     {loadingContacts ? (
                       <div className="p-6 text-center text-sm text-[var(--unilabor-neutral)]">Cargando contactos...</div>
                     ) : contacts.length === 0 ? (
@@ -650,7 +650,7 @@ export const ProvidersCatalogPage = () => {
                         Sin contactos registrados.
                       </div>
                     ) : (
-                      <div className="divide-y divide-[rgba(0,65,106,0.08)]">
+                      <div className="divide-y divide-[rgba(15,23,42,0.08)]">
                         {contacts.map((contact) => (
                           <div key={contact.id} className="flex items-center justify-between gap-3 px-4 py-3">
                             <div>
@@ -672,7 +672,7 @@ export const ProvidersCatalogPage = () => {
                                 type="button"
                                 onClick={() => openEditContact(contact)}
                                 disabled={busyContactId === contact.id}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.36)] px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-60"
+                                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_36%,transparent)] px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-60"
                               >
                                 <Edit3 size={12} />
                               </button>
@@ -691,7 +691,7 @@ export const ProvidersCatalogPage = () => {
                     )}
                   </div>
 
-                  <div className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.5)] p-4">
+                  <div className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.5)] p-4">
                     <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
                       {editingContactId ? 'Editar contacto' : 'Agregar contacto'}
                     </p>
@@ -741,7 +741,7 @@ export const ProvidersCatalogPage = () => {
                             type="button"
                             onClick={openAddContact}
                             disabled={savingContact}
-                            className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             Cancelar
                           </button>
@@ -750,7 +750,7 @@ export const ProvidersCatalogPage = () => {
                           type="button"
                           onClick={() => void submitContactForm()}
                           disabled={savingContact}
-                          className="rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+                          className="rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {savingContact ? 'Guardando...' : editingContactId ? 'Guardar contacto' : 'Agregar contacto'}
                         </button>
@@ -761,12 +761,12 @@ export const ProvidersCatalogPage = () => {
               ) : null}
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-[rgba(0,65,106,0.08)] px-4 py-3">
+            <div className="flex justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-4 py-3">
               <button
                 type="button"
                 onClick={closeModal}
                 disabled={saving}
-                className="rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {editingProvider ? 'Cerrar' : 'Cancelar'}
               </button>
@@ -774,7 +774,7 @@ export const ProvidersCatalogPage = () => {
                 type="button"
                 onClick={() => void submitForm()}
                 disabled={saving}
-                className="rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? 'Guardando...' : 'Guardar proveedor'}
               </button>

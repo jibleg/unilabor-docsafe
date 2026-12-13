@@ -6,9 +6,9 @@ import { getMyInductionOverview } from '../api/service.api-rh-induction';
 import { getApiErrorMessage } from '../api/service.parsers';
 import type { InductionTrackPhase, RhInductionProgressItem } from '../types/models';
 
-const cardClass = 'rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]';
+const cardClass = 'rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]';
 const buttonClass =
-  'rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)]';
+  'rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)]';
 
 const pendingSignButtonClass =
   'rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100';
@@ -72,7 +72,7 @@ const TrackStep = ({ phase, item, isLast }: { phase: InductionTrackPhase; item: 
         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${tone}`}>
           {done ? <CheckCircle2 size={16} /> : phase.access === 'LOCKED' ? <Lock size={14} /> : phase.phase_number}
         </span>
-        {!isLast ? <span className={`mx-1 h-0.5 flex-1 ${done ? 'bg-emerald-400' : 'bg-[rgba(0,65,106,0.12)]'}`} /> : null}
+        {!isLast ? <span className={`mx-1 h-0.5 flex-1 ${done ? 'bg-emerald-400' : 'bg-[rgba(15,23,42,0.12)]'}`} /> : null}
       </div>
       <p className="mt-2 text-xs font-bold text-[var(--color-brand-700)]">Fase {phase.phase_number}</p>
       <p className="text-[11px] leading-4 text-[var(--unilabor-neutral)]">{phase.phase_name}</p>
@@ -154,7 +154,7 @@ export const RhMyInductionPage = () => {
                 ))}
               </ol>
               {nextPhase && (nextPhase.reading_time_limit_hours || nextPhase.evaluation_window_hours || nextPhase.attempt_time_limit_minutes) ? (
-                <p className="mt-4 inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-[rgba(248,251,253,0.96)] px-3 py-2 text-[11px] text-[var(--unilabor-ink)]">
+                <p className="mt-4 inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-[rgba(248,250,252,0.96)] px-3 py-2 text-[11px] text-[var(--unilabor-ink)]">
                   <Sparkles size={12} className="text-[var(--color-brand-500)]" />
                   Reglas de la Fase {nextPhase.phase_number}:
                   {nextPhase.advance_grace_hours ? <span>{nextPhase.advance_grace_hours} h de descanso al llegar ·</span> : null}
@@ -182,7 +182,7 @@ export const RhMyInductionPage = () => {
           <div className={cardClass}>
             <h2 className="mb-3 text-base font-bold text-[var(--color-brand-700)]">Mis fases</h2>
             {progress.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
+              <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-6 text-center text-sm text-[var(--unilabor-neutral)]">
                 Todavía no tienes fases de inducción asignadas.
               </p>
             ) : (
@@ -193,7 +193,7 @@ export const RhMyInductionPage = () => {
                   return (
                     <div
                       key={item.enrollment_id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-4 py-3"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-4 py-3"
                     >
                       <div className="flex items-center gap-3">
                         <Icon size={20} className={step.done ? 'text-emerald-600' : 'text-[var(--color-brand-500)]'} />

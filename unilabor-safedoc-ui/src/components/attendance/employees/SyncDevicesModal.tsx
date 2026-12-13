@@ -56,7 +56,7 @@ export const SyncDevicesModal = ({ onClose, onSynced }: Props) => {
   return (
     <div className={modalBackdropClass} role="dialog" aria-modal="true" aria-label="Sincronizar con relojes">
       <div className={`${modalPanelClass} max-w-2xl`}>
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <h2 className="text-base font-bold text-[var(--color-brand-700)]">Sincronizar con relojes</h2>
           <p className="text-xs text-[var(--unilabor-neutral)]">
             Se envían a cada reloj los colaboradores por sincronizar o con error; el agente de la sucursal los aplica en unos minutos.
@@ -76,7 +76,7 @@ export const SyncDevicesModal = ({ onClose, onSynced }: Props) => {
             branches.map((branch) => {
               const result = results[branch.branch_id];
               return (
-                <div key={branch.branch_id} className="rounded-xl border border-[rgba(0,65,106,0.1)] p-3">
+                <div key={branch.branch_id} className="rounded-xl border border-[rgba(15,23,42,0.1)] p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="text-sm font-semibold text-[var(--unilabor-ink)]">{branch.branch_name}</p>
@@ -113,7 +113,7 @@ export const SyncDevicesModal = ({ onClose, onSynced }: Props) => {
             })
           )}
         </div>
-        <div className="flex justify-end border-t border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex justify-end border-t border-[rgba(15,23,42,0.08)] px-5 py-4">
           <button type="button" className={secondaryButtonClass} onClick={onClose}>Cerrar</button>
         </div>
       </div>

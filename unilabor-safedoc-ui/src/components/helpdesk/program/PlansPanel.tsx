@@ -98,26 +98,26 @@ export const PlansPanel = ({ open, onClose, onShowInCalendar }: PlansPanelProps)
     { label: 'Vencidos', value: rows.filter((row) => row.state === 'overdue').length, tone: 'text-[#b02a2a]' },
     { label: `Próximos ${SOON_DAYS} días`, value: rows.filter((row) => row.state === 'soon').length, tone: 'text-[#8a5a00]' },
   ];
-  const actionClass = 'inline-flex items-center gap-1 rounded-lg border border-[rgba(0,65,106,0.14)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]';
+  const actionClass = 'inline-flex items-center gap-1 rounded-lg border border-[rgba(15,23,42,0.14)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]';
 
   return (
     <div className="fixed inset-0 z-[60] flex justify-end bg-[rgba(11,34,53,0.35)] backdrop-blur-[1px]" onClick={onClose}>
       <aside className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Planes de mantenimiento</p>
             <h3 className="text-lg font-bold text-[var(--color-brand-700)]">Rutinas de todos los activos</h3>
             <p className="text-xs text-[var(--unilabor-neutral)]">Solo consulta: los planes se crean y modifican en el programa de cada activo.</p>
           </div>
-          <button type="button" onClick={onClose} title="Cerrar" className="rounded-lg p-1 text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]">
+          <button type="button" onClick={onClose} title="Cerrar" className="rounded-lg p-1 text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]">
             <X size={18} />
           </button>
         </div>
 
-        <div className="space-y-3 border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="space-y-3 border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div className="grid grid-cols-3 gap-2">
             {counters.map((counter) => (
-              <div key={counter.label} className="rounded-xl bg-[rgba(248,251,253,0.9)] px-3 py-2">
+              <div key={counter.label} className="rounded-xl bg-[rgba(248,250,252,0.9)] px-3 py-2">
                 <p className={`text-xl font-bold ${counter.tone}`}>{counter.value}</p>
                 <p className="text-[11px] text-[var(--unilabor-neutral)]">{counter.label}</p>
               </div>
@@ -132,7 +132,7 @@ export const PlansPanel = ({ open, onClose, onShowInCalendar }: PlansPanelProps)
                 setPage(1);
               }}
               placeholder="Buscar por plan, activo, frecuencia, responsable o proveedor"
-              className="h-9 w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white pl-8 pr-3 text-sm text-[var(--unilabor-ink)]"
+              className="h-9 w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white pl-8 pr-3 text-sm text-[var(--unilabor-ink)]"
             />
           </label>
         </div>
@@ -147,7 +147,7 @@ export const PlansPanel = ({ open, onClose, onShowInCalendar }: PlansPanelProps)
               {rows.length === 0 ? 'No hay planes de mantenimiento registrados.' : 'Ningún plan coincide con la búsqueda.'}
             </p>
           ) : (
-            <ul className="divide-y divide-[rgba(0,65,106,0.06)]">
+            <ul className="divide-y divide-[rgba(15,23,42,0.06)]">
               {pageRows.map(({ plan, state }) => (
                 <li key={plan.id} className="space-y-2 py-3">
                   <div className="flex items-start justify-between gap-3">
@@ -181,7 +181,7 @@ export const PlansPanel = ({ open, onClose, onShowInCalendar }: PlansPanelProps)
         </div>
 
         {loading ? null : (
-          <div className="border-t border-[rgba(0,65,106,0.08)] px-1">
+          <div className="border-t border-[rgba(15,23,42,0.08)] px-1">
             <Pagination page={currentPage} totalPages={totalPages} total={filtered.length} pageSize={PAGE_SIZE} onPageChange={changePage} />
           </div>
         )}

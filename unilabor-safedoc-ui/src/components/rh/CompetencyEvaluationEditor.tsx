@@ -38,10 +38,10 @@ interface CompetencyEvaluationEditorProps {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]';
 const buttonClass =
-  'inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50';
 
 const CRITICALITY_LABELS: Record<RhCompetencyCriticality, string> = {
   A: 'A — Alta (5)',
@@ -181,7 +181,7 @@ const SectionEditor = ({
   ).length;
 
   return (
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 p-4">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-[var(--color-brand-700)]">
@@ -204,7 +204,7 @@ const SectionEditor = ({
 
       <div className="mt-3 space-y-2">
         {items.length === 0 && (
-          <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-4 text-center text-xs text-[var(--unilabor-neutral)]">
+          <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-4 text-center text-xs text-[var(--unilabor-neutral)]">
             Sin items todavía.
           </p>
         )}
@@ -212,7 +212,7 @@ const SectionEditor = ({
           if (index < pageStart || index >= pageEnd) return null;
           const vetoHit = section === 'COMPETENCIA' && item.criticality === 'A' && item.score !== null && item.score < 3;
           return (
-            <div key={index} className={`rounded-xl border p-3 ${vetoHit ? 'border-rose-300 bg-rose-50/60' : 'border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.8)]'}`}>
+            <div key={index} className={`rounded-xl border p-3 ${vetoHit ? 'border-rose-300 bg-rose-50/60' : 'border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.8)]'}`}>
               <div className="flex items-start gap-2">
                 <span className="mt-2 text-xs font-bold text-[var(--color-brand-500)]">#{index + 1}</span>
                 <textarea
@@ -378,7 +378,7 @@ const ActionsEditor = ({
   };
 
   return (
-    <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 p-4">
+    <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-[var(--color-brand-700)]">Plan de acciones</h3>
@@ -407,10 +407,10 @@ const ActionsEditor = ({
       </div>
       <div className="mt-3 space-y-2">
         {actions.length === 0 && (
-          <p className="rounded-xl border border-dashed border-[rgba(0,65,106,0.14)] p-3 text-center text-xs text-[var(--unilabor-neutral)]">Sin acciones registradas.</p>
+          <p className="rounded-xl border border-dashed border-[rgba(15,23,42,0.14)] p-3 text-center text-xs text-[var(--unilabor-neutral)]">Sin acciones registradas.</p>
         )}
         {actions.map((action, index) => (
-          <div key={index} className="grid gap-2 rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.8)] p-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div key={index} className="grid gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.8)] p-3 sm:grid-cols-2 lg:grid-cols-5">
             <input value={action.improvement_area} onChange={(event) => patch(index, { improvement_area: event.target.value })} disabled={readOnly} placeholder="Oportunidad de mejora" className={inputClass} />
             <input value={action.required_action} onChange={(event) => patch(index, { required_action: event.target.value })} disabled={readOnly} placeholder="Acción requerida" className={inputClass} />
             <input value={action.responsible ?? ''} onChange={(event) => patch(index, { responsible: event.target.value || null })} disabled={readOnly} placeholder="Responsable" className={inputClass} />
@@ -531,7 +531,7 @@ export const CompetencyEvaluationEditor = ({ evaluation, onChanged, autoOpenAuth
   return (
     <div className="space-y-4">
       {/* Resultados en vivo */}
-      <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/92 p-4">
+      <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="grid grid-cols-2 gap-4 text-xs sm:grid-cols-4">
             <div>
@@ -661,7 +661,7 @@ export const CompetencyEvaluationEditor = ({ evaluation, onChanged, autoOpenAuth
                 className={`flex items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-left transition ${
                   active
                     ? 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white shadow-md'
-                    : 'border-[rgba(0,65,106,0.12)] bg-white text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.3)]'
+                    : 'border-[rgba(15,23,42,0.12)] bg-white text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]'
                 }`}
               >
                 <span className="min-w-0">
@@ -704,15 +704,15 @@ export const CompetencyEvaluationEditor = ({ evaluation, onChanged, autoOpenAuth
 
       {viewer && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/95 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-4 py-3">
+          <div className="w-full max-w-5xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/95 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-4 py-3">
               <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-brand-700)]">
                 <Eye size={16} /> {viewer.title}
               </div>
               <button
                 type="button"
                 onClick={() => setViewer(null)}
-                className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                className="rounded-full px-3 py-1.5 text-sm text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
               >
                 Cerrar
               </button>

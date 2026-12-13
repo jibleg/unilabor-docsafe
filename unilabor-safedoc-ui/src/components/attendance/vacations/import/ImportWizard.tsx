@@ -196,7 +196,7 @@ export const ImportWizard = ({ defaultYear, currentYear, onImported, onSeeEmploy
       </div>
 
       {step < 4 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(0,65,106,0.06)] pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(15,23,42,0.06)] pt-4">
           <button type="button" disabled={step === 0} onClick={() => go(step - 1)} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] transition hover:bg-slate-100 disabled:invisible">
             <ArrowLeft size={16} aria-hidden="true" /> Atrás
           </button>
@@ -206,7 +206,7 @@ export const ImportWizard = ({ defaultYear, currentYear, onImported, onSeeEmploy
           </button>
         </div>
       ) : run.status === 'idle' || run.status === 'failed' ? (
-        <div className="border-t border-[rgba(0,65,106,0.06)] pt-4">
+        <div className="border-t border-[rgba(15,23,42,0.06)] pt-4">
           <button type="button" onClick={() => go(3)} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--unilabor-neutral)] hover:bg-slate-100">
             <ArrowLeft size={16} aria-hidden="true" /> Atrás
           </button>

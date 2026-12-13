@@ -16,9 +16,9 @@ import { hasPermission } from '../../utils/permissions';
 import { SearchableSelect } from '../SearchableSelect';
 
 const secondaryButton =
-  'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.12)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50';
+  'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.12)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50';
 const primaryButton =
-  'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50';
+  'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50';
 
 /**
  * Vínculo 1 a 1 del usuario de DocSafe del colaborador con su usuario de XLab: con él,
@@ -115,7 +115,7 @@ export const EmployeeXlabLinkCard = ({ employeeId, onChange }: { employeeId: num
   const linked = link?.cve_usuario != null;
 
   return (
-    <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 p-4">
+    <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-4">
       <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Usuario de XLab</p>
 
       {loadError ? (

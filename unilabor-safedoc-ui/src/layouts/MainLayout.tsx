@@ -4,6 +4,8 @@ import { AppNavbar } from '../components/AppNavbar';
 import { AppSidebar } from '../components/AppSidebar';
 import { PendingEvaluationsBanner } from '../components/PendingEvaluationsBanner';
 import { NotificationsBell } from '../components/NotificationsBell';
+import { BackToTop } from '../components/layout/BackToTop';
+import { RouteTransition } from '../components/layout/RouteTransition';
 import { UserMenu } from '../components/UserMenu';
 import { ModuleSwitcher } from '../components/ModuleSwitcher';
 import { ModuleSwitchOverlay } from '../components/ModuleSwitchOverlay';
@@ -47,6 +49,16 @@ export const MainLayout = ({ moduleCode }: { moduleCode: ModuleCode }) => {
   useEffect(() => {
     setActiveModule(moduleCode);
   }, [moduleCode, setActiveModule]);
+
+  // Color del modulo para todo el documento (tambien modales y menus en portal):
+  // lo usan styles/redesign.css y el azul de marca (--color-brand-*).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.module = moduleCode;
+    return () => {
+      if (root.dataset.module === moduleCode) delete root.dataset.module;
+    };
+  }, [moduleCode]);
 
   // El modulo destino ya se monto: termina el aviso de cambio de modulo.
   useEffect(() => {
@@ -124,12 +136,11 @@ export const MainLayout = ({ moduleCode }: { moduleCode: ModuleCode }) => {
 
   return (
     <div className="relative min-h-screen text-[var(--unilabor-ink)]">
-      <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_right,rgba(124,173,211,0.18),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(191,212,230,0.42),transparent_32%)]" />
       <AppSidebar moduleCode={moduleCode} mode={sidebarMode} onToggleMode={toggleSidebarMode} />
       <AppNavbar moduleCode={moduleCode} />
       <ModuleSwitchOverlay moduleCode={moduleCode} />
       <main className={`transition-[margin] duration-300 ease-out ${CONTENT_MARGIN[sidebarMode]}`}>
-        <header className="sticky top-0 z-30 hidden items-center justify-end border-b border-[rgba(0,65,106,0.08)] bg-white/80 px-6 py-2.5 backdrop-blur-xl lg:flex lg:gap-2">
+        <header className="sticky top-0 z-30 hidden items-center justify-end border-b border-[var(--line)] bg-white px-6 py-2.5 lg:flex lg:gap-2">
           <ModuleSwitcher moduleCode={moduleCode} />
           <NotificationsBell />
           <UserMenu moduleCode={moduleCode} />
@@ -147,11 +158,14 @@ export const MainLayout = ({ moduleCode }: { moduleCode: ModuleCode }) => {
                 </div>
               }
             >
-              <Outlet />
+              <RouteTransition>
+                <Outlet />
+              </RouteTransition>
             </Suspense>
           </div>
         </div>
       </main>
+      <BackToTop />
     </div>
   );
 };

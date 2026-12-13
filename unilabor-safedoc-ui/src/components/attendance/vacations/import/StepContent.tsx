@@ -59,7 +59,7 @@ export const StepContent = ({ preview }: { preview: VacationImportPreview }) => 
         <label className="relative ml-auto">
           <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" aria-hidden="true" />
           <input
-            className="w-56 rounded-xl border border-[rgba(0,65,106,0.12)] bg-white py-1.5 pl-8 pr-3 text-sm outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-100"
+            className="w-56 rounded-xl border border-[rgba(15,23,42,0.12)] bg-white py-1.5 pl-8 pr-3 text-sm outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-100"
             placeholder="Buscar colaborador"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -70,7 +70,7 @@ export const StepContent = ({ preview }: { preview: VacationImportPreview }) => 
         Hoja «{preview.sheet_name}» · encabezados en la fila {preview.sheet_header_row} · pasa el cursor sobre una celda marcada para ver la observación.
       </p>
 
-      <div className="max-h-[calc(100vh-24rem)] min-h-[16rem] overflow-auto rounded-2xl border border-[rgba(0,65,106,0.08)]">
+      <div className="max-h-[calc(100vh-24rem)] min-h-[16rem] overflow-auto rounded-2xl border border-[rgba(15,23,42,0.08)]">
         <table className="w-full text-xs">
           <thead className="sticky top-0 z-10 bg-white text-left text-[10px] uppercase text-[var(--unilabor-neutral)] shadow-sm">
             <tr>
@@ -91,7 +91,7 @@ export const StepContent = ({ preview }: { preview: VacationImportPreview }) => 
               const hire = cellLook(row, 'hire_date');
               const diff = cellLook(row, 'row');
               return (
-                <tr key={row.row_number} className="border-t border-[rgba(0,65,106,0.05)] hover:bg-pink-50/40">
+                <tr key={row.row_number} className="border-t border-[rgba(15,23,42,0.05)] hover:bg-pink-50/40">
                   <td className="px-2 py-1.5 text-[var(--unilabor-neutral)]">{row.row_number}</td>
                   <td className="px-2"><span className={`px-1 ${name.className}`} title={name.title}>{row.name || '—'}</span></td>
                   <td className="px-2"><span className={`px-1 ${email.className}`} title={email.title}>{row.email || '—'}</span></td>

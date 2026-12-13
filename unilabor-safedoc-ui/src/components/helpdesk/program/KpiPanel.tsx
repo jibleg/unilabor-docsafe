@@ -20,7 +20,7 @@ const CRIT_BAR: Record<string, string> = { CRITICAL: 'bg-[#b02a2a]', HIGH: 'bg-[
 const Bar = ({ label, value, max, tone }: { label: string; value: number; max: number; tone: string }) => (
   <div className="flex items-center gap-2 text-xs">
     <span className="w-28 shrink-0 text-[var(--unilabor-ink)]">{label}</span>
-    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[rgba(191,212,230,0.35)]">
+    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)]">
       <div className={`h-full rounded-full ${tone}`} style={{ width: `${max > 0 ? Math.round((value / max) * 100) : 0}%` }} />
     </div>
     <span className="w-8 text-right font-bold text-[var(--color-brand-700)]">{value}</span>
@@ -55,7 +55,7 @@ export const KpiPanel = ({ open, from, to, filters, onClose }: KpiPanelProps) =>
   return (
     <div className="fixed inset-0 z-[60] flex justify-end bg-[rgba(11,34,53,0.35)] backdrop-blur-[1px]" onClick={onClose}>
       <aside className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.08)] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">Indicadores del programa</p>
             <h3 className="flex items-center gap-2 text-lg font-bold text-[var(--color-brand-700)]">
@@ -63,7 +63,7 @@ export const KpiPanel = ({ open, from, to, filters, onClose }: KpiPanelProps) =>
             </h3>
             <p className="text-xs text-[var(--unilabor-neutral)]">Respetan los filtros del calendario. Base para la revisión por la dirección (ISO 15189 8.6).</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[var(--unilabor-neutral)] hover:bg-[rgba(191,212,230,0.3)]">
+          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[var(--unilabor-neutral)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]">
             <X size={18} />
           </button>
         </div>
@@ -74,12 +74,12 @@ export const KpiPanel = ({ open, from, to, filters, onClose }: KpiPanelProps) =>
             </p>
           ) : (
             <>
-              <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] p-4">
+              <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] p-4">
                 <div className="flex items-baseline justify-between">
                   <h4 className="text-sm font-bold text-[var(--color-brand-700)]">Cumplimiento en ventana</h4>
                   <span className={`text-2xl font-bold ${pct === null ? 'text-[var(--unilabor-neutral)]' : pct >= 90 ? 'text-[#1c7a4a]' : pct >= 70 ? 'text-[#d0952a]' : 'text-[#b02a2a]'}`}>{pct === null ? '—' : `${pct}%`}</span>
                 </div>
-                <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[rgba(191,212,230,0.35)]">
+                <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-brand-200)_35%,transparent)]">
                   <div className={`h-full rounded-full ${pct !== null && pct >= 90 ? 'bg-[#1c7a4a]' : pct !== null && pct >= 70 ? 'bg-[#d0952a]' : 'bg-[#b02a2a]'}`} style={{ width: `${pct ?? 0}%` }} />
                 </div>
                 <div className="mt-2 grid grid-cols-4 gap-2 text-center text-xs">
@@ -90,7 +90,7 @@ export const KpiPanel = ({ open, from, to, filters, onClose }: KpiPanelProps) =>
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] p-4">
+              <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] p-4">
                 <h4 className="mb-2 text-sm font-bold text-[var(--color-brand-700)]">Vencidas abiertas por criticidad</h4>
                 <div className="space-y-1.5">
                   {kpis.overdue_by_criticality.map((c) => (
@@ -99,7 +99,7 @@ export const KpiPanel = ({ open, from, to, filters, onClose }: KpiPanelProps) =>
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] p-4">
+              <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] p-4">
                 <h4 className="mb-2 text-sm font-bold text-[var(--color-brand-700)]">Servicios por tipo</h4>
                 <div className="space-y-1.5">
                   {kpis.by_kind.length === 0 ? <p className="text-xs text-[var(--unilabor-neutral)]">Sin servicios en el periodo.</p> : null}
@@ -113,12 +113,12 @@ export const KpiPanel = ({ open, from, to, filters, onClose }: KpiPanelProps) =>
               </section>
 
               <section className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] p-4">
+                <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] p-4">
                   <h4 className="text-sm font-bold text-[var(--color-brand-700)]">Tiempo fuera de servicio</h4>
                   <p className="mt-1 text-xs text-[var(--unilabor-ink)]">Mantenimientos: <strong>{kpis.downtime.orders_avg_minutes ?? '—'}</strong> min promedio</p>
                   <p className="text-xs text-[var(--unilabor-ink)]">Correctivos: <strong>{kpis.downtime.tickets_avg_minutes ?? '—'}</strong> min promedio · {kpis.downtime.tickets_total_minutes} min totales</p>
                 </div>
-                <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] p-4">
+                <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] p-4">
                   <h4 className="text-sm font-bold text-[var(--color-brand-700)]">Servicios externos</h4>
                   <p className="mt-1 text-xs text-[var(--unilabor-ink)]">{kpis.external_services.closed} de {kpis.external_services.scheduled} ejecutados</p>
                   <p className={`text-xs ${kpis.external_services.without_evidence > 0 ? 'font-semibold text-[#b02a2a]' : 'text-[var(--unilabor-ink)]'}`}>{kpis.external_services.without_evidence} cerrados sin evidencia adjunta</p>
@@ -126,13 +126,13 @@ export const KpiPanel = ({ open, from, to, filters, onClose }: KpiPanelProps) =>
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-[rgba(0,65,106,0.08)] p-4">
+              <section className="rounded-2xl border border-[rgba(15,23,42,0.08)] p-4">
                 <h4 className="mb-1 text-sm font-bold text-[var(--color-brand-700)]">Correctivos repetidos (≥3 en 6 meses)</h4>
                 <p className="mb-2 text-[11px] text-[var(--unilabor-neutral)]">Candidatos a revisión del programa, reemplazo o baja.</p>
                 {kpis.repeated_correctives.length === 0 ? (
                   <p className="text-xs text-[var(--unilabor-neutral)]">Ningún activo con correctivos repetidos.</p>
                 ) : (
-                  <ul className="divide-y divide-[rgba(0,65,106,0.06)]">
+                  <ul className="divide-y divide-[rgba(15,23,42,0.06)]">
                     {kpis.repeated_correctives.map((a) => (
                       <li key={a.asset_id} className="flex items-center justify-between gap-2 py-1.5 text-xs">
                         <span className="min-w-0 truncate">

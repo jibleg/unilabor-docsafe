@@ -76,8 +76,8 @@ export const ClientDocumentUploadModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/95 shadow-2xl shadow-[rgba(0,65,106,0.16)]">
-        <div className="border-b border-[rgba(0,65,106,0.08)] px-6 py-5">
+      <div className="w-full max-w-2xl rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white/95 shadow-2xl shadow-[rgba(15,23,42,0.16)]">
+        <div className="border-b border-[rgba(15,23,42,0.08)] px-6 py-5">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
             Acuerdos
           </p>
@@ -97,14 +97,14 @@ export const ClientDocumentUploadModal = ({
                 Categoría
               </label>
               {isReplace ? (
-                <div className="flex min-h-[44px] items-center rounded-2xl border border-[rgba(0,65,106,0.1)] bg-[rgba(239,245,250,0.72)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)]">
+                <div className="flex min-h-[44px] items-center rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(241,245,249,0.72)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)]">
                   {currentDocument?.category_name ?? 'Sin categoría'}
                 </div>
               ) : (
                 <select
                   value={categoryId}
                   onChange={(event) => setCategoryId(event.target.value ? Number(event.target.value) : '')}
-                  className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                  className="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                 >
                   <option value="">Selecciona una categoría</option>
                   {categories.map((item) => (
@@ -122,7 +122,7 @@ export const ClientDocumentUploadModal = ({
               <input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                className="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
                 placeholder="Título del documento"
               />
             </div>
@@ -144,7 +144,7 @@ export const ClientDocumentUploadModal = ({
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
               Archivo PDF
             </label>
-            <label className="flex min-h-[52px] cursor-pointer items-center justify-between rounded-2xl border border-dashed border-[rgba(0,65,106,0.14)] bg-[rgba(239,245,250,0.72)] px-4 py-3 text-sm text-[var(--unilabor-ink)] transition hover:border-[var(--color-brand-300)]">
+            <label className="flex min-h-[52px] cursor-pointer items-center justify-between rounded-2xl border border-dashed border-[rgba(15,23,42,0.14)] bg-[rgba(241,245,249,0.72)] px-4 py-3 text-sm text-[var(--unilabor-ink)] transition hover:border-[var(--color-brand-300)]">
               <span className="truncate pr-3">{file ? file.name : 'Selecciona el PDF del documento (máx. 50 MB)'}</span>
               <UploadCloud size={18} className="text-[var(--color-brand-500)]" />
               <input
@@ -164,7 +164,7 @@ export const ClientDocumentUploadModal = ({
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows={3}
-              className="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-3 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+              className="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-3 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
               placeholder="Notas internas del documento"
             />
           </div>
@@ -177,7 +177,7 @@ export const ClientDocumentUploadModal = ({
               <DateField
                 value={documentDate}
                 onChange={(value) => setDocumentDate(value)}
-                inputClassName="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                inputClassName="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
               />
             </div>
             <div>
@@ -187,7 +187,7 @@ export const ClientDocumentUploadModal = ({
               <DateField
                 value={effectiveFrom}
                 onChange={(value) => setEffectiveFrom(value)}
-                inputClassName="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                inputClassName="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
               />
             </div>
             <div>
@@ -197,12 +197,12 @@ export const ClientDocumentUploadModal = ({
               <DateField
                 value={expiryDate}
                 onChange={(value) => setExpiryDate(value)}
-                inputClassName="w-full rounded-2xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]"
+                inputClassName="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
               />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.88)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
+          <div className="rounded-2xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.88)] px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
             {isEdit
               ? 'El cambio queda registrado en la auditoría con los valores anterior y nuevo.'
               : isReplace
@@ -211,12 +211,12 @@ export const ClientDocumentUploadModal = ({
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 border-t border-[rgba(0,65,106,0.08)] px-6 py-4">
+        <div className="flex justify-end gap-3 border-t border-[rgba(15,23,42,0.08)] px-6 py-4">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-2xl border border-[rgba(0,65,106,0.12)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-60"
+            className="rounded-2xl border border-[rgba(15,23,42,0.12)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-60"
           >
             Cancelar
           </button>
@@ -234,7 +234,7 @@ export const ClientDocumentUploadModal = ({
                 file,
               })
             }
-            className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-60"
           >
             {saving ? (
               <>

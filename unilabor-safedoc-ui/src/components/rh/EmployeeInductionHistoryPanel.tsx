@@ -142,7 +142,7 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
 
   if (loading) {
     return (
-      <div className="rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/92 p-5 shadow-xl shadow-[rgba(0,65,106,0.08)]">
+      <div className="rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/92 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         <p className="text-sm text-[var(--unilabor-neutral)]">Cargando formato de inducción...</p>
       </div>
     );
@@ -153,8 +153,8 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
   }
 
   return (
-    <div className="rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white/92 shadow-xl shadow-[rgba(0,65,106,0.08)]">
-      <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)] px-5 py-4">
+    <div className="rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white/92 shadow-xl shadow-[rgba(15,23,42,0.08)]">
+      <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)] px-5 py-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">
             Inducción por puesto — REH-REG-005
@@ -169,7 +169,7 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
             <button
               type="button"
               onClick={() => setClosureModal('open')}
-              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
             >
               <FileCheck2 size={14} />
               Cerrar Formato de Inducción
@@ -179,7 +179,7 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
             type="button"
             onClick={() => void handleExportPdf()}
             disabled={exporting}
-            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
             Exportar PDF
@@ -233,7 +233,7 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
           </div>
         </div>
 
-        <div className="rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]">
+        <div className="rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]">
           <p>
             <span className="font-bold text-[var(--color-brand-700)]">Dictamen:</span> {VERDICT_LABEL[record.summary.verdict]}
           </p>
@@ -255,7 +255,7 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
             <tbody>
               {record.phases.map((phase, index) => (
                 // Fases por puesto (5-7): una fila por puesto, mismo numero de fase.
-                <tr key={`${phase.phase_number}-${index}`} className="border-t border-[rgba(0,65,106,0.06)] align-top">
+                <tr key={`${phase.phase_number}-${index}`} className="border-t border-[rgba(15,23,42,0.06)] align-top">
                   <td className="py-2 pr-2">
                     <p className="font-bold text-[var(--color-brand-700)]">Fase {phase.phase_number}</p>
                     <p className="text-[var(--unilabor-neutral)]">{phase.name}</p>
@@ -292,7 +292,7 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
               {record.position_closures.map((position) => (
                 <div
                   key={position.position_id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]"
                 >
                   <div>
                     <p className="font-bold text-[var(--color-brand-700)]">{position.position_name}</p>
@@ -311,7 +311,7 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
                         aria-label="Ver formato cerrado (PDF)"
                         onClick={() => void handleExportPositionPdf(position.position_id)}
                         disabled={exportingPositionId === position.position_id}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.14)] bg-white text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)] disabled:opacity-50"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.14)] bg-white text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:opacity-50"
                       >
                         {exportingPositionId === position.position_id ? (
                           <Loader2 size={14} className="animate-spin" />
@@ -325,7 +325,7 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
                           title="Corregir cierre"
                           aria-label="Corregir cierre"
                           onClick={() => openPositionClosure(position)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(0,65,106,0.14)] bg-white text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(15,23,42,0.14)] bg-white text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                         >
                           <Pencil size={14} />
                         </button>
@@ -339,7 +339,7 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
                     <button
                       type="button"
                       onClick={() => openPositionClosure(position)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-1.5 font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.28)]"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-1.5 font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
                       <FileCheck2 size={14} />
                       Cerrar formato
@@ -369,30 +369,30 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
           </div>
 
           {showEffectivenessForm ? (
-            <div className="mt-2 space-y-2 rounded-xl border border-[rgba(0,65,106,0.1)] bg-[rgba(248,251,253,0.96)] p-3">
+            <div className="mt-2 space-y-2 rounded-xl border border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] p-3">
               <div className="grid gap-2 sm:grid-cols-2">
                 <DateField
                   value={reviewDate}
                   onChange={(value) => setReviewDate(value)}
-                  inputClassName="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-sm outline-none"
+                  inputClassName="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 text-sm outline-none"
                 />
                 <input
                   value={method}
                   onChange={(event) => setMethod(event.target.value)}
                   placeholder="Método de evaluación de la eficacia"
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-sm outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 text-sm outline-none"
                 />
                 <input
                   type="number"
                   value={resultPercentage}
                   onChange={(event) => setResultPercentage(event.target.value)}
                   placeholder="Resultado obtenido (%)"
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-sm outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 text-sm outline-none"
                 />
                 <select
                   value={performsAsExpected}
                   onChange={(event) => setPerformsAsExpected(event.target.value)}
-                  className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-sm outline-none"
+                  className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 text-sm outline-none"
                 >
                   <option value="">¿Desempeña conforme a lo esperado?</option>
                   <option value="true">Sí</option>
@@ -404,13 +404,13 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
                 onChange={(event) => setEvidenceNotes(event.target.value)}
                 placeholder="Evidencia objetiva"
                 rows={2}
-                className="w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-white px-3 py-2 text-sm outline-none"
+                className="w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-white px-3 py-2 text-sm outline-none"
               />
               <button
                 type="button"
                 onClick={() => void handleSaveReview()}
                 disabled={savingReview}
-                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {savingReview ? <Loader2 size={14} className="animate-spin" /> : 'Guardar seguimiento'}
               </button>
@@ -422,7 +422,7 @@ export const EmployeeInductionHistoryPanel = ({ employeeId, readOnly = false }: 
               {record.effectiveness_reviews.map((review) => (
                 <div
                   key={review.id}
-                  className="rounded-lg border border-[rgba(0,65,106,0.08)] bg-[rgba(248,251,253,0.96)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]"
+                  className="rounded-lg border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]"
                 >
                   <p>
                     <span className="font-semibold text-[var(--color-brand-700)]">{formatDate(review.review_date)}</span> —{' '}

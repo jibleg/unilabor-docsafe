@@ -42,9 +42,9 @@ export const RulesTab = () => {
     <div className="space-y-4">
       <TabStatus loading={!settings && !error} error={error && !settings} onRetry={() => void load()} label="Cargando reglas…" />
       {groups.map(({ group, items }) => (
-        <section key={group} className="rounded-3xl border border-[rgba(0,65,106,0.1)] bg-white/90 p-4 shadow-sm">
+        <section key={group} className="rounded-3xl border border-[rgba(15,23,42,0.1)] bg-white/90 p-4 shadow-sm">
           <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-[var(--color-brand-700)]">{groupLabel(group)}</h2>
-          <ul className="divide-y divide-[rgba(0,65,106,0.08)]">
+          <ul className="divide-y divide-[rgba(15,23,42,0.08)]">
             {items.map((item) => (
               <li key={item.key} className="flex flex-wrap items-center gap-3 py-3">
                 <div className="min-w-0 flex-1 basis-64">
@@ -64,7 +64,7 @@ export const RulesTab = () => {
                   type="button"
                   onClick={() => setEditing(item)}
                   aria-label={`Editar ${item.label}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(0,65,106,0.14)] text-[var(--color-brand-700)] hover:bg-[rgba(191,212,230,0.28)]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(15,23,42,0.14)] text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                 >
                   <Pencil size={15} />
                 </button>

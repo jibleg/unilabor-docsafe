@@ -11,7 +11,7 @@ interface EmployeeAreaSelectProps {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.12)] bg-[rgba(248,251,253,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[rgba(124,173,211,0.2)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
 
 /**
  * Campo "Seccion / Departamento" del colaborador (employees.area): solo se
@@ -92,7 +92,7 @@ export const EmployeeAreaSelect = ({ value, onChange }: EmployeeAreaSelectProps)
       <div className="min-w-0 flex-1">
         <SearchableSelect value={value} options={options} onChange={onChange} placeholder="Elige la sección" emptyLabel="Sin sección" searchPlaceholder="Buscar sección..." />
       </div>
-      <button type="button" onClick={() => setAdding(true)} title="Agregar una sección nueva al catálogo" className="rounded-lg p-2 text-[var(--color-brand-500)] hover:bg-[rgba(0,65,106,0.06)]">
+      <button type="button" onClick={() => setAdding(true)} title="Agregar una sección nueva al catálogo" className="rounded-lg p-2 text-[var(--color-brand-500)] hover:bg-[rgba(15,23,42,0.06)]">
         <Plus size={16} />
       </button>
     </div>

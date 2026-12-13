@@ -49,7 +49,7 @@ export const DaysTable = ({ days, canAuthorize, onJustify, onManualPunch }: Days
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full text-sm">
-        <thead className="border-b border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.96)]">
+        <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
           <tr>
             <th className={thClass}>Día</th>
             <th className={thClass}>Colaborador</th>
@@ -62,7 +62,7 @@ export const DaysTable = ({ days, canAuthorize, onJustify, onManualPunch }: Days
             {canAuthorize ? <th className={`${thClass} text-center`}>Acciones</th> : null}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[rgba(0,65,106,0.06)]">
+        <tbody className="divide-y divide-[rgba(15,23,42,0.06)]">
           {days.map((day) => {
             const tone = dayRowTone(day);
             const lines = toLines(day);
@@ -109,7 +109,7 @@ export const DaysTable = ({ days, canAuthorize, onJustify, onManualPunch }: Days
                     <div className="inline-flex items-center gap-1">
                       {justifiable ? (
                         <button type="button" title="Justificar" aria-label={`Justificar ${day.employee.full_name} ${day.work_date}`} onClick={() => onJustify(day)}
-                          className="rounded-lg p-1.5 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.4)]">
+                          className="rounded-lg p-1.5 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]">
                           <ShieldCheck size={17} />
                         </button>
                       ) : (
@@ -117,7 +117,7 @@ export const DaysTable = ({ days, canAuthorize, onJustify, onManualPunch }: Days
                       )}
                       {manualAllowed ? (
                         <button type="button" title="Checada manual" aria-label={`Checada manual ${day.employee.full_name} ${day.work_date}`} onClick={() => onManualPunch(day)}
-                          className="rounded-lg p-1.5 text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.4)]">
+                          className="rounded-lg p-1.5 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]">
                           <PenLine size={17} />
                         </button>
                       ) : (

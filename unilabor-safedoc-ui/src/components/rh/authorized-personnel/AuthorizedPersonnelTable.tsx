@@ -42,7 +42,7 @@ export const AuthorizedPersonnelTable = ({ rows, levels, canEditLevel, onChanged
   };
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-[rgba(0,65,106,0.1)] bg-white shadow-xl">
+    <div className="overflow-x-auto rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white shadow-xl">
       <table className="w-full min-w-[1180px] border-collapse text-xs">
         <thead className="bg-[var(--color-brand-700)] text-white">
           <tr>
@@ -62,7 +62,7 @@ export const AuthorizedPersonnelTable = ({ rows, levels, canEditLevel, onChanged
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={`${row.employee_id}-${row.position_id ?? 0}`} className="border-t border-[rgba(0,65,106,0.08)] hover:bg-[rgba(191,212,230,0.16)]">
+              <tr key={`${row.employee_id}-${row.position_id ?? 0}`} className="border-t border-[rgba(15,23,42,0.08)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_16%,transparent)]">
                 <td className="px-2 py-1.5 text-center text-[var(--unilabor-neutral)]">{row.row_no}</td>
                 <td className="px-2 py-1.5 text-center">{row.branch_name ?? '—'}</td>
                 <td className="px-2 py-1.5 font-bold text-[var(--color-brand-700)]">{row.full_name}</td>
@@ -91,7 +91,7 @@ export const AuthorizedPersonnelTable = ({ rows, levels, canEditLevel, onChanged
                         title={row.authorization_level_name ?? 'Elige el nivel de autorización'}
                         aria-label={`Nivel de autorización de ${row.full_name} en ${row.position_name ?? ''}`}
                         className={`rounded-lg border px-1.5 py-0.5 text-xs font-bold outline-none ${
-                          row.authorization_level_id ? 'border-[rgba(0,65,106,0.16)] bg-white' : 'border-amber-300 bg-amber-50 text-amber-800'
+                          row.authorization_level_id ? 'border-[rgba(15,23,42,0.16)] bg-white' : 'border-amber-300 bg-amber-50 text-amber-800'
                         }`}
                       >
                         {row.authorization_level_id ? null : <option value="">—</option>}

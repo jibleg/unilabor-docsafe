@@ -150,7 +150,7 @@ export const EditAssignmentModal = ({ target, shifts, weekdayOrder, onClose, onC
           <input id="edit-notes" className={inputClass} value={notes} maxLength={200} placeholder="Sin cambios" onChange={(e) => { setNotes(e.target.value); setNotesTouched(true); }} />
         </div>
 
-        <div className="rounded-xl border border-[rgba(0,65,106,0.12)] p-3">
+        <div className="rounded-xl border border-[rgba(15,23,42,0.12)] p-3">
           <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--color-brand-700)]">
             <input type="checkbox" checked={changeValidity} onChange={(e) => setChangeValidity(e.target.checked)} />
             Cambiar vigencia y repetición

@@ -31,7 +31,7 @@ export const AuthorizationGroups = ({ items, isChecked, onToggle, onToggleGroup,
         const active = ids.filter((id) => isChecked(id)).length;
         const allOn = active === ids.length;
         return (
-          <section key={group.label} className="overflow-hidden rounded-2xl border border-[rgba(0,65,106,0.1)]">
+          <section key={group.label} className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)]">
             <header className="flex flex-wrap items-center justify-between gap-2 bg-[rgba(238,245,250,0.9)] px-3 py-2">
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-brand-700)]">
                 {group.label}

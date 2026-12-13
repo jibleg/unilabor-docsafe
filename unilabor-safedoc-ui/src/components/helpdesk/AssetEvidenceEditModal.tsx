@@ -19,7 +19,7 @@ interface AssetEvidenceEditModalProps {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
+  'w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
 const labelClass = 'mb-1 block text-xs font-semibold text-[var(--unilabor-neutral)]';
 
 /**
@@ -57,14 +57,14 @@ export const AssetEvidenceEditModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(11,34,53,0.28)] p-4 backdrop-blur-sm">
-      <div className="my-6 w-full max-w-xl overflow-hidden rounded-3xl border border-[rgba(0,65,106,0.08)] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[rgba(0,65,106,0.08)] px-5 py-3">
+      <div className="my-6 w-full max-w-xl overflow-hidden rounded-3xl border border-[rgba(15,23,42,0.08)] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[rgba(15,23,42,0.08)] px-5 py-3">
           <div className="text-sm font-bold text-[var(--color-brand-700)]">Editar evidencia</div>
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[rgba(191,212,230,0.28)]"
+            className="rounded-full p-1 text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
           >
             <X size={18} />
           </button>
@@ -121,7 +121,7 @@ export const AssetEvidenceEditModal = ({
               <DateField id="hd-evidence-expires" inputClassName={inputClass} value={expiresOn} onChange={(value) => setExpiresOn(value)} />
             </div>
           </div>
-          <p className="rounded-xl border border-[rgba(0,65,106,0.08)] bg-[rgba(239,245,250,0.88)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]">
+          <p className="rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.88)] px-3 py-2 text-xs text-[var(--unilabor-neutral)]">
             El archivo PDF no cambia{document.version > 1 ? ` (version ${document.version})` : ''}. Para sustituirlo, carga una
             evidencia nueva y da de baja esta. El cambio queda en la auditoria del equipo.
           </p>
@@ -130,7 +130,7 @@ export const AssetEvidenceEditModal = ({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-xl border border-[rgba(0,65,106,0.14)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(191,212,230,0.3)] disabled:opacity-60"
+              className="rounded-xl border border-[rgba(15,23,42,0.14)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] disabled:opacity-60"
             >
               Cancelar
             </button>

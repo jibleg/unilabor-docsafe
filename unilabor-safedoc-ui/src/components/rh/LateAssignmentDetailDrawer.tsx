@@ -12,7 +12,7 @@ const formatDateTime = (iso: string | null | undefined): string =>
   iso ? new Date(iso).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 
 const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <div className="flex items-start justify-between gap-4 border-b border-[rgba(0,65,106,0.08)] py-2 last:border-0">
+  <div className="flex items-start justify-between gap-4 border-b border-[rgba(15,23,42,0.08)] py-2 last:border-0">
     <span className="text-xs font-medium text-[var(--unilabor-neutral)]">{label}</span>
     <span className="text-right text-sm font-semibold text-[var(--color-brand-700)]">{value}</span>
   </div>
@@ -47,7 +47,7 @@ export const LateAssignmentDetailDrawer = ({ assignment, onClose }: LateAssignme
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,65,106,0.1)] px-6 py-5">
+        <div className="flex items-start justify-between gap-3 border-b border-[rgba(15,23,42,0.1)] px-6 py-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-500)]">
               Evaluación vencida
@@ -109,11 +109,11 @@ export const LateAssignmentDetailDrawer = ({ assignment, onClose }: LateAssignme
           </section>
         </div>
 
-        <div className="border-t border-[rgba(0,65,106,0.1)] px-6 py-4">
+        <div className="border-t border-[rgba(15,23,42,0.1)] px-6 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-slate-50"
+            className="w-full rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-4 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-slate-50"
           >
             Cerrar
           </button>

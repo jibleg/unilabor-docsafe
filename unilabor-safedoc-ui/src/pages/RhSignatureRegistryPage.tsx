@@ -28,8 +28,8 @@ import {
   type SignatureRegistryFilters,
 } from '../utils/signatureRegistry';
 
-const SELECT = 'rounded-xl border border-[rgba(0,65,106,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
-const BUTTON = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(0,65,106,0.14)] bg-[rgba(191,212,230,0.4)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[rgba(124,173,211,0.3)] disabled:opacity-50';
+const SELECT = 'rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
+const BUTTON = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50';
 // Puestos de firma del pie del REH-REG-027 (encabezados del formato).
 const SIGNER_SLOTS: FormSignerSlotSpec[] = [
   { slot: 'ELABORO', label: 'Responsable de elaboración', hint: 'Coordinación de Recursos Humanos' },
@@ -168,7 +168,7 @@ export const RhSignatureRegistryPage = () => {
       </div>
 
       {loading && !listing ? (
-        <div className="flex items-center justify-center rounded-2xl border border-[rgba(0,65,106,0.08)] bg-white/90 py-20 shadow-xl">
+        <div className="flex items-center justify-center rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 py-20 shadow-xl">
           <Loader2 size={22} className="animate-spin text-[var(--unilabor-neutral)]" />
         </div>
       ) : listing ? (
