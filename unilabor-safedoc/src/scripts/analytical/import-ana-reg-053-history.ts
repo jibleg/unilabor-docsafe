@@ -9,6 +9,8 @@
  *   npx ts-node src/scripts/analytical/import-ana-reg-053-history.ts --user <correo>            # prueba
  *   npx ts-node src/scripts/analytical/import-ana-reg-053-history.ts --user <correo> --apply    # escribe
  *   --file <ruta.json> usa otro archivo con el mismo formato (por omision, el de assets).
+ *     Hematologia de CIDE (jun, jul, ago y nov 2026; sep y oct sin datos por equipo fuera de servicio):
+ *     --file dist/assets/analytical/ana-reg-053-cide-hematologia-2026.json
  *   (en produccion: node dist/scripts/analytical/import-ana-reg-053-history.js ...)
  *
  * Al aplicar, tambien crea los seguimientos (etapa 4) de las alertas de esos meses.
@@ -156,7 +158,7 @@ const ensureLimit = async (
   const { rows } = await client.query<LimitRow>(LIMIT_AT_MONTH, [branchAnalyteId, validFrom]);
   if (rows.length) {
     if (!limitMatches(rows[0]!, analyte)) {
-      abort(`«${analyte.name}» ya tiene en CIDE un límite distinto vigente en ${history.limits_valid_from}.`);
+      abort(`«${analyte.name}» ya tiene en ${history.branch_name} un límite distinto vigente en ${history.limits_valid_from}.`);
     }
     return rows[0]!;
   }
@@ -310,7 +312,7 @@ const main = async () => {
         const policy =
           (await findPolicyForMonth(monthToDate(month.month), client)) ??
           abort(`Sin versión de reglas para ${month.month}.`);
-        const evaluation = evaluateMonth(month, analyte, tiersFor(policy, history.level_count));
+        const evaluation = evaluateMonth(month, analyte, tiersFor(policy, history.level_count), history.origin_note);
         evaluations.push(evaluation);
         await insertLevels(
           client,

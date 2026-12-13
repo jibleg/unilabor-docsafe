@@ -46,5 +46,7 @@ describe('historico ANA-REG-053 CIDE «Corregido» (jun-nov 2026)', () => {
   it('mayusculas y espacios no cuentan como diferencia de regla', () => {
     expect(sameRules('13S / 22S / R4S', '13s / 22s / R4s')).toBe(true);
     expect(sameRules('13S / 22S / R4S / 81s', '13s / 22s / R4s / 41s')).toBe(false);
+    expect(sameRules('13S / 2-32S / R4S', '13s / 2de32s / R4s')).toBe(true);
+    expect(sameRules('13S / 22S / R4S / 31S', '13s / 2de32s / R4s / 31s')).toBe(false);
   });
 });

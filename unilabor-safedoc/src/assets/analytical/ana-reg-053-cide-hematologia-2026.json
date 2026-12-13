@@ -1,0 +1,808 @@
+{
+  "description": "ANA-REG-053 Registro de indicadores de desempeño analítico CIDE Hematología (2026-06 a 2026-11). Datos por nivel tal como están en el Excel; lo demás lo recalcula el sistema.",
+  "source_file": "ANA-REG-053 Registro de indicadores de desempeño analítico CIDE HEMATOLOGÍA.xlsx",
+  "branch_name": "UNILABOR CIDE",
+  "area_name": "Hematología",
+  "level_count": 3,
+  "limits_valid_from": "2026-06",
+  "origin_note": "Importado del ANA-REG-053 CIDE «HEMATOLOGÍA». Origen de la media: grupo par de Unity del mes, o acumulado de 6 meses si el mes tuvo menos de 100 datos (Procedimientos Analíticos, 11-dic-2026); el Excel no registra cuál aplicó.",
+  "analytes": [
+    {
+      "excel_name": "HEMOGLOBINA",
+      "name": "Hemoglobina",
+      "excel_source": "EFML VB Mínima",
+      "source": "EFLM VB Mínima",
+      "allowable_cv": 2,
+      "allowable_bias": 2.5,
+      "allowable_te": 5.8
+    },
+    {
+      "excel_name": "HEMATOCRITO",
+      "name": "Hematocrito",
+      "excel_source": "EFML VB Mínima",
+      "source": "EFLM VB Mínima",
+      "allowable_cv": 2.1,
+      "allowable_bias": 2.3,
+      "allowable_te": 5.8
+    },
+    {
+      "excel_name": "ERITROCITOS",
+      "name": "Eritrocitos",
+      "excel_source": "EFML VB Mínima",
+      "source": "EFLM VB Mínima",
+      "allowable_cv": 2,
+      "allowable_bias": 2.8,
+      "allowable_te": 6
+    },
+    {
+      "excel_name": "VCM",
+      "name": "VCM",
+      "excel_source": "EFML VB Mínima",
+      "source": "EFLM VB Mínima",
+      "allowable_cv": 0.6,
+      "allowable_bias": 1.5,
+      "allowable_te": 2.5
+    },
+    {
+      "excel_name": "RDW",
+      "name": "RDW",
+      "excel_source": "EFML VB Mínima",
+      "source": "EFLM VB Mínima",
+      "allowable_cv": 1.2,
+      "allowable_bias": 1.9,
+      "allowable_te": 3.9
+    },
+    {
+      "excel_name": "PLAQUETAS",
+      "name": "Plaquetas",
+      "excel_source": "EFML VB Mínima",
+      "source": "EFLM VB Mínima",
+      "allowable_cv": 5.5,
+      "allowable_bias": 7.5,
+      "allowable_te": 16.5
+    },
+    {
+      "excel_name": "LEUCOCITOS",
+      "name": "Leucocitos",
+      "excel_source": "EFML VB Mínima",
+      "source": "EFLM VB Mínima",
+      "allowable_cv": 8.3,
+      "allowable_bias": 7.3,
+      "allowable_te": 21.3
+    }
+  ],
+  "months": [
+    {
+      "month": "2026-06",
+      "excel_sheet": "JUNIO 2026 CIDE",
+      "levels": [
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 1,
+          "cv": 0.93,
+          "mean": 5.52,
+          "group_mean": 5.5
+        },
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 2,
+          "cv": 0.85,
+          "mean": 11.84,
+          "group_mean": 11.7
+        },
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 3,
+          "cv": 0.49,
+          "mean": 16.98,
+          "group_mean": 16.9
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 1,
+          "cv": 0.77,
+          "mean": 15.95,
+          "group_mean": 16.1
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 2,
+          "cv": 0.89,
+          "mean": 34.15,
+          "group_mean": 34
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 3,
+          "cv": 1.1,
+          "mean": 48.64,
+          "group_mean": 48.2
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 1,
+          "cv": 0.61,
+          "mean": 2.3,
+          "group_mean": 2.3
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 2,
+          "cv": 0.88,
+          "mean": 4.27,
+          "group_mean": 4.26
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 3,
+          "cv": 0.92,
+          "mean": 5.32,
+          "group_mean": 5.3
+        },
+        {
+          "analyte": "VCM",
+          "level": 1,
+          "cv": 0.58,
+          "mean": 69.51,
+          "group_mean": 70.1
+        },
+        {
+          "analyte": "VCM",
+          "level": 2,
+          "cv": 0.46,
+          "mean": 79.91,
+          "group_mean": 79.7
+        },
+        {
+          "analyte": "VCM",
+          "level": 3,
+          "cv": 0.34,
+          "mean": 91.33,
+          "group_mean": 90.9
+        },
+        {
+          "analyte": "RDW",
+          "level": 1,
+          "cv": 0.65,
+          "mean": 17.38,
+          "group_mean": 17.5
+        },
+        {
+          "analyte": "RDW",
+          "level": 2,
+          "cv": 0.61,
+          "mean": 14.82,
+          "group_mean": 14.8
+        },
+        {
+          "analyte": "RDW",
+          "level": 3,
+          "cv": 0.46,
+          "mean": 13.56,
+          "group_mean": 13.8
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 1,
+          "cv": 2.89,
+          "mean": 79.41,
+          "group_mean": 79
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 2,
+          "cv": 1.69,
+          "mean": 226.71,
+          "group_mean": 224
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 3,
+          "cv": 1.88,
+          "mean": 491,
+          "group_mean": 491
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 1,
+          "cv": 2.13,
+          "mean": 3.37,
+          "group_mean": 3.37
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 2,
+          "cv": 1.68,
+          "mean": 6.64,
+          "group_mean": 6.67
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 3,
+          "cv": 1.06,
+          "mean": 16.28,
+          "group_mean": 16.29
+        }
+      ],
+      "recorded": {
+        "HEMOGLOBINA": {
+          "sigma": 6.442,
+          "rules": "13s"
+        },
+        "HEMATOCRITO": {
+          "sigma": 5.3814,
+          "rules": "13S / 2-32S / R4S"
+        },
+        "ERITROCITOS": {
+          "sigma": 7.0467,
+          "rules": "13S"
+        },
+        "VCM": {
+          "sigma": 4.087,
+          "rules": "13S / 2-32S / R4S / 31S"
+        },
+        "RDW": {
+          "sigma": 4.8656,
+          "rules": "13S / 22S / R4S / 31S"
+        },
+        "PLAQUETAS": {
+          "sigma": 7.1003,
+          "rules": "13S"
+        },
+        "LEUCOCITOS": {
+          "sigma": 12.511,
+          "rules": "13S"
+        }
+      }
+    },
+    {
+      "month": "2026-07",
+      "excel_sheet": "JULIO 2026 CIDE",
+      "levels": [
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 1,
+          "cv": 1.17,
+          "mean": 5.48,
+          "group_mean": 5.6
+        },
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 2,
+          "cv": 0.83,
+          "mean": 11.6,
+          "group_mean": 11.4
+        },
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 3,
+          "cv": 0.67,
+          "mean": 16.53,
+          "group_mean": 16.5
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 1,
+          "cv": 0.73,
+          "mean": 15.78,
+          "group_mean": 16
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 2,
+          "cv": 0.8,
+          "mean": 33.23,
+          "group_mean": 33.1
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 3,
+          "cv": 0.77,
+          "mean": 46.97,
+          "group_mean": 46.4
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 1,
+          "cv": 0.75,
+          "mean": 2.26,
+          "group_mean": 2.29
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 2,
+          "cv": 0.72,
+          "mean": 4.29,
+          "group_mean": 4.29
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 3,
+          "cv": 0.69,
+          "mean": 5.2,
+          "group_mean": 5.18
+        },
+        {
+          "analyte": "VCM",
+          "level": 1,
+          "cv": 0.44,
+          "mean": 69.65,
+          "group_mean": 69.7
+        },
+        {
+          "analyte": "VCM",
+          "level": 2,
+          "cv": 0.37,
+          "mean": 77.45,
+          "group_mean": 77.1
+        },
+        {
+          "analyte": "VCM",
+          "level": 3,
+          "cv": 0.42,
+          "mean": 90.35,
+          "group_mean": 89.6
+        },
+        {
+          "analyte": "RDW",
+          "level": 1,
+          "cv": 0.7,
+          "mean": 16.96,
+          "group_mean": 17.2
+        },
+        {
+          "analyte": "RDW",
+          "level": 2,
+          "cv": 0.64,
+          "mean": 16.29,
+          "group_mean": 16.1
+        },
+        {
+          "analyte": "RDW",
+          "level": 3,
+          "cv": 0.53,
+          "mean": 13.79,
+          "group_mean": 13.9
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 1,
+          "cv": 2.97,
+          "mean": 76.15,
+          "group_mean": 79
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 2,
+          "cv": 2.18,
+          "mean": 223.7,
+          "group_mean": 226
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 3,
+          "cv": 1.53,
+          "mean": 467,
+          "group_mean": 476
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 1,
+          "cv": 2,
+          "mean": 3.39,
+          "group_mean": 3.37
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 2,
+          "cv": 1.93,
+          "mean": 6.78,
+          "group_mean": 6.7
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 3,
+          "cv": 1.43,
+          "mean": 15.7,
+          "group_mean": 15.19
+        }
+      ],
+      "recorded": {
+        "HEMOGLOBINA": {
+          "sigma": 4.5921,
+          "rules": "13S / 2-32S / R4S / 31S"
+        },
+        "HEMATOCRITO": {
+          "sigma": 6.1412,
+          "rules": "13S"
+        },
+        "ERITROCITOS": {
+          "sigma": 7.234,
+          "rules": "13S"
+        },
+        "VCM": {
+          "sigma": 4.7407,
+          "rules": "13S / 2-32S / R4S / 31S"
+        },
+        "RDW": {
+          "sigma": 4.3843,
+          "rules": "13S / 2-32S / R4S / 31S"
+        },
+        "PLAQUETAS": {
+          "sigma": 6.1116,
+          "rules": "13S"
+        },
+        "LEUCOCITOS": {
+          "sigma": 10.6474,
+          "rules": "13S"
+        }
+      }
+    },
+    {
+      "month": "2026-08",
+      "excel_sheet": "AGOSTO 2026 CIDE",
+      "levels": [
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 1,
+          "cv": 1.05,
+          "mean": 5.48,
+          "group_mean": 5.6
+        },
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 2,
+          "cv": 0.54,
+          "mean": 11.58,
+          "group_mean": 11.4
+        },
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 3,
+          "cv": 0.79,
+          "mean": 16.57,
+          "group_mean": 16.5
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 1,
+          "cv": 0.68,
+          "mean": 15.77,
+          "group_mean": 16
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 2,
+          "cv": 0.81,
+          "mean": 33.18,
+          "group_mean": 33.1
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 3,
+          "cv": 0.71,
+          "mean": 47.13,
+          "group_mean": 46.4
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 1,
+          "cv": 0.61,
+          "mean": 2.26,
+          "group_mean": 2.29
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 2,
+          "cv": 0.81,
+          "mean": 4.28,
+          "group_mean": 4.29
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 3,
+          "cv": 0.93,
+          "mean": 5.21,
+          "group_mean": 5.18
+        },
+        {
+          "analyte": "VCM",
+          "level": 1,
+          "cv": 0.6,
+          "mean": 69.73,
+          "group_mean": 69.7
+        },
+        {
+          "analyte": "VCM",
+          "level": 2,
+          "cv": 0.45,
+          "mean": 77.54,
+          "group_mean": 77.1
+        },
+        {
+          "analyte": "VCM",
+          "level": 3,
+          "cv": 0.49,
+          "mean": 90.48,
+          "group_mean": 89.6
+        },
+        {
+          "analyte": "RDW",
+          "level": 1,
+          "cv": 0.81,
+          "mean": 16.83,
+          "group_mean": 17.1
+        },
+        {
+          "analyte": "RDW",
+          "level": 2,
+          "cv": 0.32,
+          "mean": 16.24,
+          "group_mean": 16.1
+        },
+        {
+          "analyte": "RDW",
+          "level": 3,
+          "cv": 0.63,
+          "mean": 13.83,
+          "group_mean": 13.9
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 1,
+          "cv": 3.03,
+          "mean": 75.08,
+          "group_mean": 79
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 2,
+          "cv": 2.21,
+          "mean": 221.58,
+          "group_mean": 226
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 3,
+          "cv": 1.61,
+          "mean": 463.92,
+          "group_mean": 476
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 1,
+          "cv": 2.2,
+          "mean": 3.4,
+          "group_mean": 3.37
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 2,
+          "cv": 1.99,
+          "mean": 6.71,
+          "group_mean": 6.7
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 3,
+          "cv": 1.67,
+          "mean": 15.59,
+          "group_mean": 15.19
+        }
+      ],
+      "recorded": {
+        "HEMOGLOBINA": {
+          "sigma": 5.1741,
+          "rules": "13S / 2-32S / R4S"
+        },
+        "HEMATOCRITO": {
+          "sigma": 6.2027,
+          "rules": "13S"
+        },
+        "ERITROCITOS": {
+          "sigma": 6.4984,
+          "rules": "13S"
+        },
+        "VCM": {
+          "sigma": 3.5645,
+          "rules": "13S / 2-32S / R4S / 31S"
+        },
+        "RDW": {
+          "sigma": 4.5432,
+          "rules": "13S / 2-32S / R4S / 31S"
+        },
+        "PLAQUETAS": {
+          "sigma": 5.5552,
+          "rules": "13S / 22S / R4S"
+        },
+        "LEUCOCITOS": {
+          "sigma": 10.0195,
+          "rules": "13S"
+        }
+      }
+    },
+    {
+      "month": "2026-11",
+      "excel_sheet": "NOVIEMBRE 2026 CIDE",
+      "levels": [
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 1,
+          "cv": 0.94,
+          "mean": 5.45,
+          "group_mean": 5.5
+        },
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 2,
+          "cv": 0.81,
+          "mean": 11.8,
+          "group_mean": 11.7
+        },
+        {
+          "analyte": "HEMOGLOBINA",
+          "level": 3,
+          "cv": 0.73,
+          "mean": 16.83,
+          "group_mean": 16.8
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 1,
+          "cv": 0.8,
+          "mean": 15.6,
+          "group_mean": 15.8
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 2,
+          "cv": 0.96,
+          "mean": 34.5,
+          "group_mean": 34.4
+        },
+        {
+          "analyte": "HEMATOCRITO",
+          "level": 3,
+          "cv": 1.19,
+          "mean": 48.28,
+          "group_mean": 47.9
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 1,
+          "cv": 0.74,
+          "mean": 2.3,
+          "group_mean": 2.3
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 2,
+          "cv": 0.8,
+          "mean": 4.37,
+          "group_mean": 4.36
+        },
+        {
+          "analyte": "ERITROCITOS",
+          "level": 3,
+          "cv": 0.82,
+          "mean": 5.35,
+          "group_mean": 5.33
+        },
+        {
+          "analyte": "VCM",
+          "level": 1,
+          "cv": 0.51,
+          "mean": 67.74,
+          "group_mean": 68.5
+        },
+        {
+          "analyte": "VCM",
+          "level": 2,
+          "cv": 0.42,
+          "mean": 78.88,
+          "group_mean": 79
+        },
+        {
+          "analyte": "VCM",
+          "level": 3,
+          "cv": 0.59,
+          "mean": 90.23,
+          "group_mean": 89.8
+        },
+        {
+          "analyte": "RDW",
+          "level": 1,
+          "cv": 0.7,
+          "mean": 16.5,
+          "group_mean": 16.6
+        },
+        {
+          "analyte": "RDW",
+          "level": 2,
+          "cv": 0.81,
+          "mean": 15.35,
+          "group_mean": 15.2
+        },
+        {
+          "analyte": "RDW",
+          "level": 3,
+          "cv": 0.44,
+          "mean": 13.55,
+          "group_mean": 13.6
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 1,
+          "cv": 3.16,
+          "mean": 77.28,
+          "group_mean": 77
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 2,
+          "cv": 2.21,
+          "mean": 232,
+          "group_mean": 227
+        },
+        {
+          "analyte": "PLAQUETAS",
+          "level": 3,
+          "cv": 1.81,
+          "mean": 477,
+          "group_mean": 478
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 1,
+          "cv": 1.98,
+          "mean": 3.29,
+          "group_mean": 3.34
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 2,
+          "cv": 1.66,
+          "mean": 6.75,
+          "group_mean": 6.8
+        },
+        {
+          "analyte": "LEUCOCITOS",
+          "level": 3,
+          "cv": 1.68,
+          "mean": 16.18,
+          "group_mean": 16.01
+        }
+      ],
+      "recorded": {
+        "HEMOGLOBINA": {
+          "sigma": 6.1024,
+          "rules": "13s"
+        },
+        "HEMATOCRITO": {
+          "sigma": 4.9397,
+          "rules": "13S / 2-32S / R4S / 31S"
+        },
+        "ERITROCITOS": {
+          "sigma": 7.2975,
+          "rules": "13S"
+        },
+        "VCM": {
+          "sigma": 3.5135,
+          "rules": "13S / 2-32S / R4S / 31S"
+        },
+        "RDW": {
+          "sigma": 4.7879,
+          "rules": "13S / 2-32S / R4S / 31S"
+        },
+        "PLAQUETAS": {
+          "sigma": 6.1826,
+          "rules": "13S"
+        },
+        "LEUCOCITOS": {
+          "sigma": 11.329,
+          "rules": "13S"
+        }
+      }
+    }
+  ]
+}
