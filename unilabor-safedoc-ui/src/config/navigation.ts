@@ -273,6 +273,7 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
         { icon: BarChart3, label: 'Resultados', path: '/analytical/results', permission: 'ANALYTICAL.RECORDS.READ' },
         { icon: ClipboardPen, label: 'Captura', path: '/analytical/capture', permission: 'ANALYTICAL.RESULTS.CAPTURE' },
         { icon: ListChecks, label: 'Seguimiento', path: '/analytical/followups', permission: 'ANALYTICAL.RECORDS.READ' },
+        { icon: FileSignature, label: 'Cierre mensual', path: '/analytical/closures', permission: 'ANALYTICAL.RECORDS.READ' },
       ],
     },
     {

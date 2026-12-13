@@ -23,6 +23,7 @@ const AnalyticalAnalystsPage = lazy(() => import('./pages/analytical/AnalyticalA
 const AnalyticalCapturePage = lazy(() => import('./pages/analytical/AnalyticalCapturePage'));
 const AnalyticalResultsPage = lazy(() => import('./pages/analytical/AnalyticalResultsPage'));
 const AnalyticalFollowupsPage = lazy(() => import('./pages/analytical/AnalyticalFollowupsPage'));
+const AnalyticalClosuresPage = lazy(() => import('./pages/analytical/AnalyticalClosuresPage'));
 const AttendanceDashboardPage = lazy(() =>
   import('./pages/attendance/AttendanceDashboardPage').then((module) => ({ default: module.AttendanceDashboardPage })),
 );
@@ -851,6 +852,7 @@ function App() {
         <Route path="results" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalResultsPage /></PermissionGate>} />
         <Route path="capture" element={<PermissionGate permission="ANALYTICAL.RESULTS.CAPTURE" redirectTo="/analytical/results"><AnalyticalCapturePage /></PermissionGate>} />
         <Route path="followups" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalFollowupsPage /></PermissionGate>} />
+        <Route path="closures" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalClosuresPage /></PermissionGate>} />
         <Route path="branches" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalBranchesPage /></PermissionGate>} />
         <Route path="analytes" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalAnalytesPage /></PermissionGate>} />
         <Route path="analysts" element={<PermissionGate permission="ANALYTICAL.CATALOG.MANAGE" redirectTo="/analytical/branches"><AnalyticalAnalystsPage /></PermissionGate>} />

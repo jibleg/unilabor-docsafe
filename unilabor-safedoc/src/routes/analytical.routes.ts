@@ -27,6 +27,13 @@ import {
   saveCaptureController,
 } from '../controllers/analytical/capture.controller';
 import {
+  getClosurePdfController,
+  listClosuresController,
+  previewClosurePdfController,
+  reopenClosureController,
+  signClosureController,
+} from '../controllers/analytical/closure.controller';
+import {
   addActionController,
   addAttachmentController,
   closeFollowupController,
@@ -131,5 +138,12 @@ router.patch('/followups/:id/actions/:childId', READ, updateActionController);
 router.post('/followups/:id/attachments', READ, uploadAnalyticalEvidence.single('file'), addAttachmentController);
 router.get('/followups/:id/attachments/:childId', READ, viewAttachmentController);
 router.post('/followups/:id/attachments/:childId/void', READ, voidAttachmentController);
+
+// Cierre mensual del ANA-REG-053 (etapa 5). El permiso de cada firma lo valida el servicio.
+router.get('/closures', READ, listClosuresController);
+router.get('/closures/preview', READ, previewClosurePdfController);
+router.post('/closures/sign', READ, signClosureController);
+router.post('/closures/:id/reopen', READ, reopenClosureController);
+router.get('/closures/:id/pdf', READ, getClosurePdfController);
 
 export default router;

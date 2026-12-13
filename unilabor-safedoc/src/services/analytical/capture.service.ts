@@ -2,7 +2,7 @@ import type { PoolClient } from 'pg';
 import pool from '../../config/db';
 import type { LevelCaptureInput, MeanSource, SaveCaptureInput } from '../../schemas/analytical/capture.schema';
 import { getUserAccessSnapshot } from '../permission.service';
-import { invalid, notFound } from './analytical-errors';
+import { conflict, invalid, notFound } from './analytical-errors';
 import { auditAnalytical, monthNameEs, monthToDate, shiftMonth } from './analytical-shared';
 import { computeAnalyte, computeLevel, formatRule, type AnalytePerformance, type LimitValues, type WestgardRule } from './performance-calc';
 import { trendAlerts, type MonthLevels, type TrendSettings } from './performance-trend';
@@ -77,6 +77,8 @@ export interface SheetItem {
   control: ControlRuleContext | null;
   warnings: string[];
   followups: FollowupBrief[];
+  /** El ANA-REG-053 de su area ese mes esta en firma o cerrado: no se captura. */
+  locked: boolean;
 }
 
 export interface CaptureBranch {
@@ -240,6 +242,7 @@ interface SheetContext {
   policies: Map<number, WestgardPolicy>;
   trend: TrendSettings;
   followups: FollowupBrief[];
+  locked: boolean;
 }
 
 /** Niveles evaluados de cada mes anterior con el limite que se guardo ese mes. */
@@ -310,6 +313,7 @@ const buildSheetItem = (base: BaseRow, ctx: SheetContext): SheetItem => {
     control,
     warnings,
     followups: ctx.followups,
+    locked: ctx.locked,
   };
 };
 
@@ -328,7 +332,11 @@ const loadFollowupBriefs = async (ids: number[], monthDate: string) => {
 /** Evalua el mes de cada analito con los meses previos que piden la regla anterior y la tendencia. */
 export const buildSheet = async (bases: BaseRow[], month: string): Promise<SheetItem[]> => {
   const ids = bases.map((b) => b.branch_analyte_id);
-  const [trend, followups] = await Promise.all([getTrendSettings(), loadFollowupBriefs(ids, monthToDate(month))]);
+  const [trend, followups, locked] = await Promise.all([
+    getTrendSettings(),
+    loadFollowupBriefs(ids, monthToDate(month)),
+    loadLockedIds(ids, monthToDate(month)),
+  ]);
   const lookback = Math.max(trend.consecutive_months - 1, 1);
   const months = Array.from({ length: lookback + 1 }, (_, i) => monthToDate(shiftMonth(month, -i)));
   const results = await loadResults(ids, months);
@@ -344,6 +352,7 @@ export const buildSheet = async (bases: BaseRow[], month: string): Promise<Sheet
       followups: followups
         .filter((f) => f.branch_analyte_id === base.branch_analyte_id)
         .map(({ branch_analyte_id: _b, ...brief }) => brief),
+      locked: locked.has(base.branch_analyte_id),
     });
   });
 };
@@ -376,6 +385,21 @@ export const getCaptureSheet = async (userId: string, branchId: number, month: s
 export const getMonthResults = async (branchId: number, month: string): Promise<SheetItem[]> => {
   const monthDate = monthToDate(month);
   return buildSheet(await loadBaseRows(branchId, monthDate, {}), month);
+};
+
+/** Analitos cuyo ANA-REG-053 (sede, area, mes) esta en firma o cerrado (etapa 5). */
+const loadLockedIds = async (ids: number[], monthDate: string): Promise<Set<number>> => {
+  if (!ids.length) return new Set();
+  const { rows } = await pool.query<{ id: number }>(
+    `SELECT ba.id::int AS id
+       FROM analytical.branch_analytes ba
+       JOIN analytical.analytes a ON a.id = ba.analyte_id
+       JOIN analytical.monthly_closures c
+         ON c.branch_id = ba.branch_id AND c.area_id = a.area_id AND c.period_month = $2::date AND c.status <> 'REOPENED'
+      WHERE ba.id = ANY($1::bigint[])`,
+    [ids, monthDate],
+  );
+  return new Set(rows.map((r) => r.id));
 };
 
 const INPUT_KEYS = ['cv', 'mean', 'group_mean', 'mean_source', 'group_n', 'lot', 'notes'] as const;
@@ -479,6 +503,9 @@ export const saveCapture = async (
   if (!limit) invalid('El analito no tiene limite vigente para ese mes; registrelo antes de capturar.');
   const outOfRange = input.levels.find((level) => level.level > base!.level_count);
   if (outOfRange) invalid(`El analito tiene ${base!.level_count} niveles; no existe el nivel ${outOfRange.level}.`);
+  if ((await loadLockedIds([branchAnalyteId], monthDate)).size) {
+    conflict('El registro de este mes y área está en firma o cerrado; pida a quien autoriza que lo reabra.');
+  }
   const policy = await findPolicyForMonth(monthDate);
   if (!policy) invalid('No hay version de reglas de control vigente para ese mes; registrela antes de capturar.');
 

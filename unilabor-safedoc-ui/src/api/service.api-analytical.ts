@@ -285,6 +285,8 @@ export interface SheetItem {
   control: ControlRuleContext | null;
   warnings: string[];
   followups: FollowupBrief[];
+  /** El ANA-REG-053 de su área ese mes está en firma o cerrado: no se captura. */
+  locked: boolean;
 }
 
 export interface LevelCapturePayload {
@@ -574,3 +576,80 @@ export const getTrendSettings = async (): Promise<TrendSettings> =>
 
 export const updateTrendSettings = async (payload: TrendSettings): Promise<TrendSettings> =>
   (await api.put(`${BASE}/trend-settings`, payload)).data?.settings;
+
+// ── Cierre mensual del ANA-REG-053 (etapa 5) ─────────────────────────────────
+
+export type ClosureSlot = 'ELABORATED' | 'REVIEWED' | 'APPROVED';
+export type ClosureStatus = 'SIGNING' | 'CLOSED' | 'REOPENED';
+
+export const CLOSURE_SLOTS: ClosureSlot[] = ['ELABORATED', 'REVIEWED', 'APPROVED'];
+export const CLOSURE_SLOT_LABELS: Record<ClosureSlot, string> = {
+  ELABORATED: 'Elaboró',
+  REVIEWED: 'Revisó',
+  APPROVED: 'Aprobó',
+};
+
+export interface ClosureSignature {
+  slot: ClosureSlot;
+  signer_name: string;
+  signer_title: string;
+  signed_at: string;
+  user_id: string;
+}
+
+export interface ClosureVersion {
+  id: number;
+  version: number;
+  status: ClosureStatus;
+  closed_at: string | null;
+  reopened_at: string | null;
+  reopened_by_name: string | null;
+  reopen_reason: string | null;
+  has_pdf: boolean;
+  signatures: ClosureSignature[];
+}
+
+export interface AreaClosure {
+  area_id: number;
+  area_name: string;
+  analytes_total: number;
+  analytes_complete: number;
+  followups: { open: number; submitted: number; closed: number };
+  live: ClosureVersion | null;
+  history: ClosureVersion[];
+  next_slot: ClosureSlot | null;
+  can_sign: boolean;
+  can_reopen: boolean;
+  blockers: string[];
+  suggested_title: string;
+}
+
+export interface SignClosurePayload {
+  branch_id: number;
+  area_id: number;
+  month: string;
+  slot: ClosureSlot;
+  signer_title: string;
+  signature: string;
+}
+
+export const listClosures = async (branchId: number, month: string): Promise<AreaClosure[]> =>
+  (await api.get(`${BASE}/closures`, { params: { branch_id: branchId, month } })).data?.areas ?? [];
+
+export const signClosure = async (payload: SignClosurePayload): Promise<AreaClosure[]> =>
+  (await api.post(`${BASE}/closures/sign`, payload)).data?.areas ?? [];
+
+export const reopenClosure = async (id: number, reason: string): Promise<AreaClosure[]> =>
+  (await api.post(`${BASE}/closures/${id}/reopen`, { reason })).data?.areas ?? [];
+
+const pdfUrl = async (url: string, params?: Record<string, string | number>) => {
+  const response = await api.get(url, { params, responseType: 'blob' });
+  return URL.createObjectURL(response.data as Blob);
+};
+
+/** PDF archivado (con firmas) de una version cerrada. */
+export const getClosurePdfUrl = (id: number) => pdfUrl(`${BASE}/closures/${id}/pdf`);
+
+/** Vista previa sin validez, con las firmas que ya tenga. */
+export const getClosurePreviewUrl = (branchId: number, areaId: number, month: string) =>
+  pdfUrl(`${BASE}/closures/preview`, { branch_id: branchId, area_id: areaId, month });

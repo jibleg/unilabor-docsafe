@@ -1,4 +1,4 @@
-import { ClipboardPaste, Save } from 'lucide-react';
+import { ClipboardPaste, Lock, Save } from 'lucide-react';
 import { useState, type ClipboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -142,6 +142,7 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
   };
 
   const status = STATUS_LABEL[item.status];
+  const editable = Boolean(item.limit) && !item.locked;
 
   return (
     <article className={`${qCard} space-y-4 p-5`}>
@@ -194,7 +195,7 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
                       className={cell}
                       inputMode="decimal"
                       value={row[key]}
-                      disabled={!item.limit}
+                      disabled={!editable}
                       aria-label={`${key} nivel ${index + 1}`}
                       onChange={(e) => set(index, key, e.target.value)}
                       onPaste={(e) => onPaste(e, index, key)}
@@ -205,7 +206,7 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
                   <select
                     className={`${aInput} px-2.5 py-1.5`}
                     value={row.mean_source}
-                    disabled={!item.limit}
+                    disabled={!editable}
                     aria-label={`Origen de la media nivel ${index + 1}`}
                     onChange={(e) => set(index, 'mean_source', e.target.value)}
                   >
@@ -219,7 +220,7 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
                     className={cell}
                     inputMode="numeric"
                     value={row.group_n}
-                    disabled={!item.limit}
+                    disabled={!editable}
                     placeholder={row.mean_source === 'PEER_MONTH' ? 'Oblig.' : undefined}
                     aria-required={row.mean_source === 'PEER_MONTH'}
                     aria-label={`n del grupo nivel ${index + 1}`}
@@ -232,7 +233,7 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
                     className={`${aInput} px-2.5 py-1.5`}
                     value={row.lot}
                     maxLength={60}
-                    disabled={!item.limit}
+                    disabled={!editable}
                     aria-label={`Lote nivel ${index + 1}`}
                     onChange={(e) => set(index, 'lot', e.target.value)}
                   />
@@ -244,9 +245,15 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-1.5 text-[11px] text-slate-400">
-          <ClipboardPaste size={13} /> Puede pegar un bloque copiado de Excel (CV, media, media grupo, n, lote).
-        </p>
+        {item.locked ? (
+          <p className="flex items-center gap-1.5 text-xs text-slate-500">
+            <Lock size={13} /> El registro de este mes está en firma o cerrado; para corregir, quien autoriza debe reabrirlo en «Cierre mensual».
+          </p>
+        ) : (
+          <p className="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <ClipboardPaste size={13} /> Puede pegar un bloque copiado de Excel (CV, media, media grupo, n, lote).
+          </p>
+        )}
         {dirty && (
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
             {hasSaved && (
