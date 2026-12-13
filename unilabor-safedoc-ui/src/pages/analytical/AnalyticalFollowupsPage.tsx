@@ -13,7 +13,14 @@ import { getApiErrorMessage } from '../../api/service.parsers';
 import { FollowupDrawer } from '../../components/analytical/followup/FollowupDrawer';
 import { FollowupKindPill, FollowupStatusPill } from '../../components/analytical/followup/FollowupParts';
 import { AnalyticalPageHeader, EmptyState } from '../../components/analytical/ui/analyticalUi';
-import { ANALYTICAL, aInput, alertLabel, monthLabel, shortBranch } from '../../components/analytical/ui/analyticalStyles';
+import {
+  ANALYTICAL,
+  aInput,
+  alertLabel,
+  branchButtonLabel,
+  monthLabel,
+  shortBranch,
+} from '../../components/analytical/ui/analyticalStyles';
 import { Pagination } from '../../components/Pagination';
 import { QualitySegmented } from '../../components/quality/ui/QualitySegmented';
 import { QualityStatTile } from '../../components/quality/ui/QualityStatTile';
@@ -125,7 +132,7 @@ const AnalyticalFollowupsPage = () => {
                 }}
                 options={[
                   { value: 'all', label: 'Todas' },
-                  ...branches.map((b) => ({ value: String(b.id), label: shortBranch(b.name), title: b.name })),
+                  ...branches.map((b) => ({ value: String(b.id), label: branchButtonLabel(b.name), title: b.name })),
                 ]}
               />
             </div>

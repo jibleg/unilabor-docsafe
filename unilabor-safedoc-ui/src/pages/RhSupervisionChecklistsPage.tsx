@@ -404,7 +404,7 @@ export const RhSupervisionChecklistsPage = () => {
                         {row.enrollment_id ? <span className="ml-1 text-[10px] font-semibold text-[var(--unilabor-neutral)]">F6{row.is_final ? ' · final' : ''}</span> : null}
                       </td>
                       <td className="px-3 py-2">
-                        <p className="font-semibold text-[var(--unilabor-ink)]">{row.employee_name}</p>
+                        <p className="max-w-[13rem] truncate whitespace-nowrap font-semibold text-[var(--unilabor-ink)]" title={row.employee_name}>{row.employee_name}</p>
                         <p className="text-[11px] text-[var(--unilabor-neutral)]">{row.area_name ?? '—'}</p>
                       </td>
                       <td className="px-3 py-2 text-xs">

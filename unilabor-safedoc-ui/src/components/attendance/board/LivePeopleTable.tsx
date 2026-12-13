@@ -54,7 +54,7 @@ export const LivePeopleTable = ({ board }: { board: LiveBoard }) => {
                 return (
                   <tr key={person.employee_id}>
                     <td className={tdClass}>
-                      <span className="block font-semibold text-[var(--color-brand-700)]">{person.full_name}</span>
+                      <span className="block max-w-[13rem] truncate whitespace-nowrap font-semibold text-[var(--color-brand-700)]" title={person.full_name}>{person.full_name}</span>
                       <span className="block text-xs text-[var(--unilabor-neutral)]">
                         {person.code}{person.area ? ` · ${person.area}` : ''}{person.branch_name ? ` · ${person.branch_name}` : ''}
                       </span>

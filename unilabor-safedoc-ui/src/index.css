@@ -8,7 +8,7 @@
    ya no necesitas el tailwind.config.js para lo básico 
 */
 @theme {
-  --font-sans: "Aptos", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Roboto Variable", "Roboto", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --color-brand-50: #eef5fa;
   --color-brand-100: #dbe8f2;
   --color-brand-200: #bfd4e6;

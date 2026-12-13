@@ -440,17 +440,17 @@ export const RhAcknowledgementsPage = () => {
 
       {!loading && visibleItems.length > 0 && (
         <div className="overflow-x-auto rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/92 shadow-sm">
-          <table className="w-full min-w-[1120px] text-sm">
+          <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-[rgba(15,23,42,0.08)] text-left text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
-                <th className="px-4 py-3 font-semibold">Colaborador</th>
-                <th className="px-4 py-3 font-semibold">Documento</th>
-                <th className="px-4 py-3 font-semibold">Origen</th>
-                <th className="px-4 py-3 font-semibold">Estado</th>
-                <th className="px-4 py-3 font-semibold">Avance</th>
-                <th className="px-4 py-3 font-semibold">Plazo</th>
-                <th className="px-4 py-3 font-semibold">Firmado</th>
-                <th className="px-4 py-3" />
+                <th className="px-3 py-3 font-semibold">Colaborador</th>
+                <th className="px-3 py-3 font-semibold">Documento</th>
+                <th className="px-3 py-3 font-semibold">Origen</th>
+                <th className="px-3 py-3 font-semibold">Estado</th>
+                <th className="px-3 py-3 font-semibold">Avance</th>
+                <th className="px-3 py-3 font-semibold">Plazo</th>
+                <th className="px-3 py-3 font-semibold">Firmado</th>
+                <th className="px-3 py-3" />
               </tr>
             </thead>
             <tbody>
@@ -465,8 +465,11 @@ export const RhAcknowledgementsPage = () => {
                     key={rowKey}
                     className="border-b border-[rgba(15,23,42,0.05)] last:border-0"
                   >
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-[var(--color-brand-700)]">
+                    <td className="px-3 py-3">
+                      <p
+                        className="max-w-[12rem] truncate whitespace-nowrap font-semibold text-[var(--color-brand-700)]"
+                        title={item.employee_name || undefined}
+                      >
                         {item.employee_name || `#${item.employee_id ?? '—'}`}
                       </p>
                       {item.employee_code && (
@@ -476,15 +479,15 @@ export const RhAcknowledgementsPage = () => {
                       )}
                     </td>
                     <td
-                      className="max-w-[200px] truncate px-4 py-3 text-[var(--unilabor-neutral)]"
+                      className="max-w-[200px] truncate px-3 py-3 text-[var(--unilabor-neutral)]"
                       title={item.document_title}
                     >
                       {item.document_title || '—'}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <SourceBadge item={item} />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           STATUS_STYLE[item.status]
@@ -493,7 +496,7 @@ export const RhAcknowledgementsPage = () => {
                         {STATUS_LABEL[item.status]}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <div className="flex items-center gap-2">
                         <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200">
                           <div
@@ -506,7 +509,7 @@ export const RhAcknowledgementsPage = () => {
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
+                    <td className="px-3 py-3 text-xs text-[var(--unilabor-neutral)]">
                       <span className="inline-flex items-center gap-1">
                         {item.status === 'expired' ? (
                           <AlertTriangle size={12} className="text-rose-500" />
@@ -516,10 +519,10 @@ export const RhAcknowledgementsPage = () => {
                         {formatStamp(item.deadline_at)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[var(--unilabor-neutral)]">
+                    <td className="px-3 py-3 text-xs text-[var(--unilabor-neutral)]">
                       {formatStamp(item.signed_at)}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-3 py-3 text-right">
                       <div className="inline-flex items-center gap-1">
                         {item.status === 'signed' && item.signed_copy_available && (
                           <button

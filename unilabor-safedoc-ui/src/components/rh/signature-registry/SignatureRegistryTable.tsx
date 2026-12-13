@@ -12,12 +12,12 @@ interface SignatureRegistryTableProps {
 // Encabezado y ancho (%) de cada columna: la tabla ocupa el ancho disponible sin scroll horizontal.
 const COLUMNS: Array<{ header: string; width: number }> = [
   { header: 'No.', width: 3 },
-  { header: 'Nombre', width: 12 },
+  { header: 'Nombre', width: 14 },
   { header: 'Puesto', width: 11 },
   { header: 'Sucursal', width: 6 },
   { header: 'Disciplina', width: 9 },
   { header: 'Resp.', width: 4 },
-  { header: 'Autorizada a firmar', width: 14 },
+  { header: 'Autorizada a firmar', width: 12 },
   { header: 'Firma', width: 7 },
   { header: 'Rúbrica', width: 7 },
   { header: 'Alta', width: 6 },
@@ -68,7 +68,9 @@ export const SignatureRegistryTable = ({ rows, onEdit }: SignatureRegistryTableP
               className={`cursor-pointer border-t border-[rgba(15,23,42,0.08)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_16%,transparent)] ${row.retired ? 'bg-slate-50 text-slate-500' : ''}`}
             >
               <td className="px-1 py-1.5 text-center text-[var(--unilabor-neutral)]">{row.row_no}</td>
-              <td className={`break-words px-1.5 py-1.5 font-bold leading-4 ${row.retired ? '' : 'text-[var(--color-brand-700)]'}`}>{row.full_name}</td>
+              <td className={`truncate whitespace-nowrap px-1.5 py-1.5 font-bold leading-4 ${row.retired ? '' : 'text-[var(--color-brand-700)]'}`} title={row.full_name}>
+                {row.full_name}
+              </td>
               <td className="break-words px-1.5 py-1.5 text-center leading-4">{row.position_name}</td>
               <td className="px-1 py-1.5 text-center">{row.branch_name ?? '—'}</td>
               <td className="break-words px-1.5 py-1.5 text-center leading-4">{row.discipline_name ?? <span className="text-slate-300">—</span>}</td>

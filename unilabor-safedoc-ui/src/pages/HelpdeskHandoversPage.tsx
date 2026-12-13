@@ -226,7 +226,7 @@ export const HelpdeskHandoversPage = () => {
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="border-b border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.96)] text-[11px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Folio</th>
+                  <th className="whitespace-nowrap px-4 py-3 font-semibold">Folio</th>
                   <th className="px-4 py-3 font-semibold">Unidad / Área</th>
                   <th className="px-4 py-3 font-semibold">Recibe</th>
                   <th className="px-4 py-3 font-semibold">Activos</th>
@@ -240,7 +240,7 @@ export const HelpdeskHandoversPage = () => {
                   const badge = STATUS_BADGE[handover.status] ?? STATUS_BADGE.DRAFT;
                   return (
                     <tr key={handover.id} className="transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_16%,transparent)]">
-                      <td className="px-4 py-3 font-bold text-[var(--color-brand-700)]">{handover.folio}</td>
+                      <td className="whitespace-nowrap px-4 py-3 font-bold tabular-nums text-[var(--color-brand-700)]">{handover.folio}</td>
                       <td className="px-4 py-3">
                         <span className="block font-semibold text-[var(--unilabor-ink)]">{handover.area_name ?? '—'}</span>
                         <span className="block text-xs text-[var(--unilabor-neutral)]">{handover.unit_name ?? '—'}</span>

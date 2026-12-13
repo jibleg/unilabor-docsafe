@@ -443,7 +443,7 @@ export const RhCompetencyEvaluationsPage = () => {
                         />
                       </td>
                       <td className="py-2 pr-2">
-                        <p className="font-bold text-[var(--color-brand-700)]">{evaluation.employee_name}</p>
+                        <p className="max-w-[13rem] truncate whitespace-nowrap font-bold text-[var(--color-brand-700)]" title={evaluation.employee_name}>{evaluation.employee_name}</p>
                         <p className="text-[var(--unilabor-neutral)]">{evaluation.employee_code}</p>
                       </td>
                       <td className="py-2 pr-2 text-[var(--unilabor-neutral)]">{evaluation.position_name}</td>

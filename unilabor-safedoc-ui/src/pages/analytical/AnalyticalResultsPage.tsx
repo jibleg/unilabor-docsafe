@@ -24,12 +24,12 @@ import {
   ANALYTICAL,
   STATUS_LABEL,
   aInput,
+  branchButtonLabel,
   monthLabel,
   num,
   pct,
   previousMonth,
   ruleText,
-  shortBranch,
   thisMonth,
 } from '../../components/analytical/ui/analyticalStyles';
 import { QualitySegmented } from '../../components/quality/ui/QualitySegmented';
@@ -95,7 +95,7 @@ const AnalyticalResultsPage = () => {
                   setBranchId(value);
                   setOpenId(null);
                 }}
-                options={branches.map((b) => ({ value: String(b.id), label: shortBranch(b.name), title: b.name }))}
+                options={branches.map((b) => ({ value: String(b.id), label: branchButtonLabel(b.name), title: b.name }))}
               />
             </div>
           )}

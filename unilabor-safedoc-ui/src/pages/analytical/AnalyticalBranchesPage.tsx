@@ -12,7 +12,13 @@ import { getApiErrorMessage } from '../../api/service.parsers';
 import { AssignAnalytesModal } from '../../components/analytical/AssignAnalytesModal';
 import { BranchAnalyteDrawer } from '../../components/analytical/BranchAnalyteDrawer';
 import { AnalyticalPageHeader, AnalyticalPrimaryButton, EmptyState } from '../../components/analytical/ui/analyticalUi';
-import { ANALYTICAL, aInput, pct, shortBranch } from '../../components/analytical/ui/analyticalStyles';
+import {
+  ANALYTICAL,
+  aInput,
+  branchButtonLabel,
+  pct,
+  shortBranch,
+} from '../../components/analytical/ui/analyticalStyles';
 import { QualitySegmented } from '../../components/quality/ui/QualitySegmented';
 import { qCard } from '../../components/quality/ui/qualityStyles';
 import { notifyError } from '../../utils/notify';
@@ -106,7 +112,7 @@ const AnalyticalBranchesPage = () => {
                 setBranchId(value);
                 setOpenId(null);
               }}
-              options={catalogs.branches.map((b) => ({ value: String(b.id), label: shortBranch(b.name), title: b.name }))}
+              options={catalogs.branches.map((b) => ({ value: String(b.id), label: branchButtonLabel(b.name), title: b.name }))}
             />
           </div>
         )}

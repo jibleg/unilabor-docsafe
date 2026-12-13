@@ -234,7 +234,7 @@ export const SupervisionPendingTable = ({ rows, loading, openingEnrollmentId, on
                       <input type="checkbox" aria-label={`Seleccionar ${row.employee_name}`} checked={selectedIds.has(row.enrollment_id)} onChange={() => toggle(row.enrollment_id)} />
                     </td>
                     <td className="px-3 py-2">
-                      <p className="font-semibold text-[var(--unilabor-ink)]">{row.employee_name}</p>
+                      <p className="max-w-[13rem] truncate whitespace-nowrap font-semibold text-[var(--unilabor-ink)]" title={row.employee_name}>{row.employee_name}</p>
                       <p className="text-[11px] text-[var(--unilabor-neutral)]">{row.employee_code}{row.section ? ` · ${row.section}` : ''}</p>
                     </td>
                     <td className="px-3 py-2">

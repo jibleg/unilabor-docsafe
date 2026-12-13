@@ -454,7 +454,11 @@ export const UsersPage = () => {
 
                 return (
                   <tr key={user.id} className="transition-colors hover:bg-[color-mix(in_srgb,var(--color-brand-200)_22%,transparent)]">
-                    <td className="px-6 py-4 text-sm font-semibold text-[var(--color-brand-700)]">{user.full_name}</td>
+                    <td className="px-6 py-4 text-sm font-semibold text-[var(--color-brand-700)]">
+                      <span className="block max-w-[14rem] truncate whitespace-nowrap" title={user.full_name}>
+                        {user.full_name}
+                      </span>
+                    </td>
                     <td className="px-6 py-4 text-sm text-[var(--unilabor-ink)]">{user.email}</td>
                     <td className="px-6 py-4">
                       <span

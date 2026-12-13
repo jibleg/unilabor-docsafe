@@ -63,6 +63,9 @@ export const shortBranch = (name: string) =>
     .toLowerCase()
     .replace(/(^|\s)\S/g, (c) => c.toUpperCase());
 
+/** Etiqueta de la sucursal en los selectores (botones): «UNILABOR CIDE» -> «CIDE». */
+export const branchButtonLabel = (name: string) => shortBranch(name).toLocaleUpperCase('es-MX');
+
 /** «13s / 22s / R4s · N2 R1». */
 export const ruleText = (rule: WestgardRule) => `${rule.rules} · N${rule.n} R${rule.r}`;
 

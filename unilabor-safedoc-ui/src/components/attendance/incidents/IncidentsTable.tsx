@@ -40,7 +40,7 @@ export const IncidentsTable = ({ incidents, canAuthorize, onOpen, onAuthorize, o
           return (
             <tr key={incident.id} className={`align-top hover:bg-[color-mix(in_srgb,var(--color-brand-200)_12%,transparent)] ${dim}`}>
               <td className="px-4 py-3">
-                <p className="text-sm font-semibold text-[var(--unilabor-ink)]">{incident.employee.full_name}</p>
+                <p className="max-w-[13rem] truncate whitespace-nowrap text-sm font-semibold text-[var(--unilabor-ink)]" title={incident.employee.full_name}>{incident.employee.full_name}</p>
                 <p className="text-xs text-[var(--unilabor-neutral)]">
                   {[incident.employee.employee_code, incident.employee.branch_name].filter(Boolean).join(' · ')}
                 </p>

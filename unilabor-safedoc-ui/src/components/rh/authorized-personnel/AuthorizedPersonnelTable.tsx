@@ -43,11 +43,11 @@ export const AuthorizedPersonnelTable = ({ rows, levels, canEditLevel, onChanged
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white shadow-xl">
-      <table className="w-full min-w-[1180px] border-collapse text-xs">
+      <table className="w-full border-collapse text-xs">
         <thead className="bg-[var(--color-brand-700)] text-white">
           <tr>
             {HEADERS.map((header) => (
-              <th key={header} className="px-2 py-2 text-center text-[10px] font-bold uppercase tracking-wide">
+              <th key={header} className="px-1.5 py-2 text-center text-[10px] font-bold uppercase">
                 {header}
               </th>
             ))}
@@ -63,25 +63,30 @@ export const AuthorizedPersonnelTable = ({ rows, levels, canEditLevel, onChanged
           ) : (
             rows.map((row) => (
               <tr key={`${row.employee_id}-${row.position_id ?? 0}`} className="border-t border-[rgba(15,23,42,0.08)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_16%,transparent)]">
-                <td className="px-2 py-1.5 text-center text-[var(--unilabor-neutral)]">{row.row_no}</td>
-                <td className="px-2 py-1.5 text-center">{row.branch_name ?? '—'}</td>
-                <td className="px-2 py-1.5 font-bold text-[var(--color-brand-700)]">{row.full_name}</td>
-                <td className="px-2 py-1.5 text-center">{row.position_name ?? '—'}</td>
-                <td className="px-2 py-1.5 text-center capitalize">{row.area_name?.toLowerCase() ?? '—'}</td>
-                <td className="px-2 py-1.5 text-center" title={row.organizational_level_name ?? undefined}>
+                <td className="px-1.5 py-1.5 text-center text-[var(--unilabor-neutral)]">{row.row_no}</td>
+                <td className="px-1.5 py-1.5 text-center">{row.branch_name ?? '—'}</td>
+                <td className="px-1.5 py-1.5 font-bold text-[var(--color-brand-700)]">
+                  {/* Un solo renglón: si no cabe se corta con «…» y el nombre completo queda en el tooltip. */}
+                  <span className="block max-w-[12rem] truncate whitespace-nowrap" title={row.full_name}>
+                    {row.full_name}
+                  </span>
+                </td>
+                <td className="px-1.5 py-1.5 text-center">{row.position_name ?? '—'}</td>
+                <td className="px-1.5 py-1.5 text-center capitalize">{row.area_name?.toLowerCase() ?? '—'}</td>
+                <td className="px-1.5 py-1.5 text-center" title={row.organizational_level_name ?? undefined}>
                   {row.organizational_level_code ?? '—'}
                 </td>
-                <td className="px-2 py-1.5 text-center">{row.status_label}</td>
-                <td className="px-2 py-1.5 text-center">{yesNo(row.competent)}</td>
-                <td className={`px-2 py-1.5 text-center ${row.last_evaluation_date ? '' : 'bg-amber-50'}`}>
+                <td className="px-1.5 py-1.5 text-center">{row.status_label}</td>
+                <td className="px-1.5 py-1.5 text-center">{yesNo(row.competent)}</td>
+                <td className={`px-1.5 py-1.5 text-center ${row.last_evaluation_date ? '' : 'bg-amber-50'}`}>
                   {row.last_evaluation_date ? formatDateOnly(row.last_evaluation_date) : ''}
                 </td>
-                <td className="px-2 py-1.5 text-center">{row.valid_until ? formatDateOnly(row.valid_until) : ''}</td>
-                <td className={`px-2 py-1.5 text-center font-bold ${row.days_remaining !== null && row.days_remaining < 0 ? 'text-rose-700' : ''}`}>
+                <td className="px-1.5 py-1.5 text-center">{row.valid_until ? formatDateOnly(row.valid_until) : ''}</td>
+                <td className={`px-1.5 py-1.5 text-center font-bold ${row.days_remaining !== null && row.days_remaining < 0 ? 'text-rose-700' : ''}`}>
                   {row.days_remaining ?? ''}
                 </td>
-                <td className="px-2 py-1.5 text-center">{yesNo(row.authorized)}</td>
-                <td className="px-2 py-1.5 text-center font-bold">
+                <td className="px-1.5 py-1.5 text-center">{yesNo(row.authorized)}</td>
+                <td className="px-1.5 py-1.5 text-center font-bold">
                   {row.authorized && canEditLevel ? (
                     <span className="inline-flex items-center gap-1">
                       <select
@@ -90,7 +95,7 @@ export const AuthorizedPersonnelTable = ({ rows, levels, canEditLevel, onChanged
                         disabled={savingId === row.evaluation_id}
                         title={row.authorization_level_name ?? 'Elige el nivel de autorización'}
                         aria-label={`Nivel de autorización de ${row.full_name} en ${row.position_name ?? ''}`}
-                        className={`rounded-lg border px-1.5 py-0.5 text-xs font-bold outline-none ${
+                        className={`max-w-[7.5rem] truncate rounded-lg border px-1 py-0.5 text-[11px] font-bold outline-none ${
                           row.authorization_level_id ? 'border-[rgba(15,23,42,0.16)] bg-white' : 'border-amber-300 bg-amber-50 text-amber-800'
                         }`}
                       >
@@ -109,7 +114,7 @@ export const AuthorizedPersonnelTable = ({ rows, levels, canEditLevel, onChanged
                     <span title={row.authorization_level_name ?? undefined}>{row.authorization_level_no ?? ''}</span>
                   )}
                 </td>
-                <td className="px-2 py-1.5">
+                <td className="px-1.5 py-1.5">
                   {row.alert_text ? (
                     <span className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${ALERT_TONE_CLASS[row.alert_tone]}`}>{row.alert_text}</span>
                   ) : (

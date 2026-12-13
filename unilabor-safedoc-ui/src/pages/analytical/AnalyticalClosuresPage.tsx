@@ -12,7 +12,7 @@ import { getApiErrorMessage } from '../../api/service.parsers';
 import { ClosureActionDrawer, type ClosureAction } from '../../components/analytical/closure/ClosureActionDrawer';
 import { ClosureAreaCard } from '../../components/analytical/closure/ClosureAreaCard';
 import { AnalyticalPageHeader, EmptyState } from '../../components/analytical/ui/analyticalUi';
-import { ANALYTICAL, aInput, previousMonth, shortBranch } from '../../components/analytical/ui/analyticalStyles';
+import { ANALYTICAL, aInput, branchButtonLabel, previousMonth } from '../../components/analytical/ui/analyticalStyles';
 import { QualitySegmented } from '../../components/quality/ui/QualitySegmented';
 import { qCard } from '../../components/quality/ui/qualityStyles';
 import { notifyError } from '../../utils/notify';
@@ -81,7 +81,7 @@ const AnalyticalClosuresPage = () => {
                 ariaLabel="Sucursal"
                 value={branchId}
                 onChange={setBranchId}
-                options={branches.map((b) => ({ value: String(b.id), label: shortBranch(b.name), title: b.name }))}
+                options={branches.map((b) => ({ value: String(b.id), label: branchButtonLabel(b.name), title: b.name }))}
               />
             </div>
           )}

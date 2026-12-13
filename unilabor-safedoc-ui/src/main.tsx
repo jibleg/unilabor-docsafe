@@ -1,5 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// Roboto (variable, OFL) servida desde la propia app: misma letra en todos los equipos.
+import '@fontsource-variable/roboto'
 import './index.css'
 import App from './App.tsx'
 import { reloadForFreshBundle } from './utils/chunkReload'

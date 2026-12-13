@@ -9,7 +9,13 @@ import {
 import { getApiErrorMessage } from '../../api/service.parsers';
 import { CaptureCard } from '../../components/analytical/CaptureCard';
 import { AnalyticalPageHeader, EmptyState } from '../../components/analytical/ui/analyticalUi';
-import { ANALYTICAL, aInput, previousMonth, shortBranch, thisMonth } from '../../components/analytical/ui/analyticalStyles';
+import {
+  ANALYTICAL,
+  aInput,
+  branchButtonLabel,
+  previousMonth,
+  thisMonth,
+} from '../../components/analytical/ui/analyticalStyles';
 import { QualitySegmented } from '../../components/quality/ui/QualitySegmented';
 import { qCard } from '../../components/quality/ui/qualityStyles';
 import { notifyError } from '../../utils/notify';
@@ -80,7 +86,7 @@ const AnalyticalCapturePage = () => {
               ariaLabel="Sucursal"
               value={branchId}
               onChange={setBranchId}
-              options={branches.map((b) => ({ value: String(b.id), label: shortBranch(b.name), title: b.name }))}
+              options={branches.map((b) => ({ value: String(b.id), label: branchButtonLabel(b.name), title: b.name }))}
             />
           )}
           {branches && branches.length === 1 && (

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CalendarClock, CircleAlert, RefreshCw, SearchCheck } from 'lucide-react';
 import { getApiErrorMessage, listEmployees, listRhAlerts } from '../api/service';
 import type { Employee, EmployeeAlert, EmployeeAlertState, EmployeeAlertsSummary } from '../types/models';
+import { Pagination } from '../components/Pagination';
 import { notifyError } from '../utils/notify';
 
 const EMPTY_SUMMARY: EmployeeAlertsSummary = {
@@ -10,6 +11,9 @@ const EMPTY_SUMMARY: EmployeeAlertsSummary = {
   expired: 0,
   total: 0,
 };
+
+const PAGE_SIZES = [30, 50, 100];
+const DEFAULT_PAGE_SIZE = 50;
 
 const getStateLabel = (state: EmployeeAlertState): string => {
   switch (state) {
@@ -43,6 +47,13 @@ export const RhAlertsPage = () => {
   const [employeeId, setEmployeeId] = useState('');
   const [area, setArea] = useState('');
   const [stateFilter, setStateFilter] = useState<'all' | EmployeeAlertState>('all');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const listRef = useRef<HTMLDivElement>(null);
+  const goToPage = (next: number) => {
+    setPage(next);
+    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const loadAlerts = useCallback(async () => {
     setLoading(true);
@@ -59,6 +70,7 @@ export const RhAlertsPage = () => {
       setSummary(alertsResponse.summary);
       setAlerts(alertsResponse.alerts);
       setEmployees(employeesResponse);
+      setPage(1);
     } catch (error) {
       notifyError(getApiErrorMessage(error, 'No se pudieron cargar las alertas RH.'));
     } finally {
@@ -69,6 +81,10 @@ export const RhAlertsPage = () => {
   useEffect(() => {
     void loadAlerts();
   }, [loadAlerts]);
+
+  const totalPages = Math.max(1, Math.ceil(alerts.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const visibleAlerts = alerts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const summaryCards = useMemo(
     () => [
@@ -169,7 +185,7 @@ export const RhAlertsPage = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)]">
+      <div ref={listRef} className="scroll-mt-20 overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/88 shadow-xl shadow-[rgba(15,23,42,0.08)]">
         <div className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)] px-5 py-4">
           <p className="text-xs font-bold uppercase tracking-wide text-[var(--unilabor-neutral)]">
             Alertas documentales RH
@@ -184,7 +200,7 @@ export const RhAlertsPage = () => {
               No hay alertas para los filtros seleccionados.
             </div>
           ) : (
-            alerts.map((alert, index) => (
+            visibleAlerts.map((alert, index) => (
               <div key={`${alert.state}-${alert.employee_id}-${alert.document_type_id}-${index}`} className="grid gap-4 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_220px_auto] lg:items-center">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -223,6 +239,21 @@ export const RhAlertsPage = () => {
             ))
           )}
         </div>
+        {/* Controles solo si hay mas alertas que el tamaño de pagina mas chico. */}
+        {!loading && alerts.length > PAGE_SIZES[0]! ? (
+          <Pagination
+            page={currentPage}
+            totalPages={totalPages}
+            total={alerts.length}
+            pageSize={pageSize}
+            onPageChange={goToPage}
+            pageSizeOptions={PAGE_SIZES}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              goToPage(1);
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ import { AnalyteYearDetail } from '../../components/analytical/dashboard/Analyte
 import { AnnualMatrix } from '../../components/analytical/dashboard/AnnualMatrix';
 import { METRIC_OPTIONS, type DashboardMetric } from '../../components/analytical/dashboard/dashboardStyles';
 import { AnalyticalPageHeader, EmptyState } from '../../components/analytical/ui/analyticalUi';
-import { ANALYTICAL, aGhostButton, aInput, shortBranch } from '../../components/analytical/ui/analyticalStyles';
+import { ANALYTICAL, aGhostButton, aInput, branchButtonLabel } from '../../components/analytical/ui/analyticalStyles';
 import { QualitySegmented } from '../../components/quality/ui/QualitySegmented';
 import { QualityStatTile } from '../../components/quality/ui/QualityStatTile';
 import { qCard } from '../../components/quality/ui/qualityStyles';
@@ -100,7 +100,7 @@ const AnalyticalDashboardPage = () => {
                 ariaLabel="Sucursal"
                 value={branchId}
                 onChange={setBranchId}
-                options={branches.map((b) => ({ value: String(b.id), label: shortBranch(b.name), title: b.name }))}
+                options={branches.map((b) => ({ value: String(b.id), label: branchButtonLabel(b.name), title: b.name }))}
               />
             </div>
           )}
