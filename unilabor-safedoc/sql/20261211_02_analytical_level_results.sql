@@ -58,10 +58,10 @@ END $$;
 
 DROP TRIGGER IF EXISTS trg_analytical_level_results_no_delete ON analytical.level_results;
 CREATE TRIGGER trg_analytical_level_results_no_delete
-  BEFORE DELETE ON analytical.level_results FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.level_results FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 
 DROP TRIGGER IF EXISTS trg_analytical_level_result_changes_no_delete ON analytical.level_result_changes;
 CREATE TRIGGER trg_analytical_level_result_changes_no_delete
-  BEFORE DELETE ON analytical.level_result_changes FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.level_result_changes FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 
 COMMIT;

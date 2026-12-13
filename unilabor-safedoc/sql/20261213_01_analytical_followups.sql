@@ -117,18 +117,18 @@ CREATE INDEX IF NOT EXISTS ix_analytical_followup_events ON analytical.followup_
 -- Evidencia: sin borrado.
 DROP TRIGGER IF EXISTS trg_analytical_followups_no_delete ON analytical.followups;
 CREATE TRIGGER trg_analytical_followups_no_delete
-  BEFORE DELETE ON analytical.followups FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.followups FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 DROP TRIGGER IF EXISTS trg_analytical_followup_actions_no_delete ON analytical.followup_actions;
 CREATE TRIGGER trg_analytical_followup_actions_no_delete
-  BEFORE DELETE ON analytical.followup_actions FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.followup_actions FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 DROP TRIGGER IF EXISTS trg_analytical_followup_attachments_no_delete ON analytical.followup_attachments;
 CREATE TRIGGER trg_analytical_followup_attachments_no_delete
-  BEFORE DELETE ON analytical.followup_attachments FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.followup_attachments FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 DROP TRIGGER IF EXISTS trg_analytical_followup_events_no_delete ON analytical.followup_events;
 CREATE TRIGGER trg_analytical_followup_events_no_delete
-  BEFORE DELETE ON analytical.followup_events FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.followup_events FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 DROP TRIGGER IF EXISTS trg_analytical_followup_events_no_update ON analytical.followup_events;
 CREATE TRIGGER trg_analytical_followup_events_no_update
-  BEFORE UPDATE ON analytical.followup_events FOR EACH ROW EXECUTE FUNCTION analytical.forbid_update();
+  BEFORE UPDATE ON analytical.followup_events FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_update();
 
 COMMIT;

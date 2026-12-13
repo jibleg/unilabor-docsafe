@@ -26,6 +26,6 @@ CREATE TABLE IF NOT EXISTS analytical.reminder_log (
 -- Evidencia de envio: sin borrado fisico.
 DROP TRIGGER IF EXISTS trg_analytical_reminder_log_no_delete ON analytical.reminder_log;
 CREATE TRIGGER trg_analytical_reminder_log_no_delete
-  BEFORE DELETE ON analytical.reminder_log FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.reminder_log FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 
 COMMIT;

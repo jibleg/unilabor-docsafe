@@ -54,9 +54,9 @@ CREATE TABLE IF NOT EXISTS analytical.closure_signatures (
 
 DROP TRIGGER IF EXISTS trg_analytical_monthly_closures_no_delete ON analytical.monthly_closures;
 CREATE TRIGGER trg_analytical_monthly_closures_no_delete
-  BEFORE DELETE ON analytical.monthly_closures FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.monthly_closures FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 DROP TRIGGER IF EXISTS trg_analytical_closure_signatures_no_delete ON analytical.closure_signatures;
 CREATE TRIGGER trg_analytical_closure_signatures_no_delete
-  BEFORE DELETE ON analytical.closure_signatures FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.closure_signatures FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 
 COMMIT;

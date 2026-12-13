@@ -71,7 +71,7 @@ ALTER TABLE analytical.level_results ALTER COLUMN westgard_policy_id SET NOT NUL
 -- Evidencia: sin borrado; las reglas de una version no cambian.
 DROP TRIGGER IF EXISTS trg_analytical_westgard_policies_no_delete ON analytical.westgard_policies;
 CREATE TRIGGER trg_analytical_westgard_policies_no_delete
-  BEFORE DELETE ON analytical.westgard_policies FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.westgard_policies FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 
 CREATE OR REPLACE FUNCTION analytical.forbid_update() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -80,9 +80,9 @@ END $$;
 
 DROP TRIGGER IF EXISTS trg_analytical_westgard_policy_rules_no_delete ON analytical.westgard_policy_rules;
 CREATE TRIGGER trg_analytical_westgard_policy_rules_no_delete
-  BEFORE DELETE ON analytical.westgard_policy_rules FOR EACH ROW EXECUTE FUNCTION analytical.forbid_delete();
+  BEFORE DELETE ON analytical.westgard_policy_rules FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_delete();
 DROP TRIGGER IF EXISTS trg_analytical_westgard_policy_rules_no_update ON analytical.westgard_policy_rules;
 CREATE TRIGGER trg_analytical_westgard_policy_rules_no_update
-  BEFORE UPDATE ON analytical.westgard_policy_rules FOR EACH ROW EXECUTE FUNCTION analytical.forbid_update();
+  BEFORE UPDATE ON analytical.westgard_policy_rules FOR EACH ROW EXECUTE PROCEDURE analytical.forbid_update();
 
 COMMIT;
