@@ -20,6 +20,7 @@ import { QualitySegmented } from '../../components/quality/ui/QualitySegmented';
 import { qCard } from '../../components/quality/ui/qualityStyles';
 import { notifyError } from '../../utils/notify';
 import { matchesSearch } from '../../utils/search';
+import { MonthField } from '../../components/MonthField';
 
 type StatusFilter = 'pending' | 'all';
 
@@ -83,6 +84,7 @@ const AnalyticalCapturePage = () => {
           {branches && branches.length > 1 && (
             <QualitySegmented
               accent={ANALYTICAL}
+              size="field"
               ariaLabel="Sucursal"
               value={branchId}
               onChange={setBranchId}
@@ -92,13 +94,12 @@ const AnalyticalCapturePage = () => {
           {branches && branches.length === 1 && (
             <span className="rounded-xl bg-white/70 px-3 py-1.5 text-sm font-medium text-slate-700">{branches[0]!.name}</span>
           )}
-          <input
-            type="month"
-            className={aInput.replace('w-full', 'w-auto')}
+          <MonthField
+            inputClassName={aInput.replace('w-full', 'w-auto')}
             value={month}
             max={thisMonth()}
             aria-label="Mes"
-            onChange={(e) => e.target.value && setMonth(e.target.value)}
+            onChange={(value) => value && setMonth(value)}
           />
           {items.length > 0 && (
             <span className="text-sm text-slate-600">
@@ -125,6 +126,7 @@ const AnalyticalCapturePage = () => {
             </div>
             <QualitySegmented
               accent={ANALYTICAL}
+              size="field"
               ariaLabel="Estado"
               value={filter}
               onChange={setFilter}

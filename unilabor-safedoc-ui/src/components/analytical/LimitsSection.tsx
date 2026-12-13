@@ -12,6 +12,7 @@ import { notifyError, notifySuccess } from '../../utils/notify';
 import { qLabel } from '../quality/ui/qualityStyles';
 import { AnalyticalPrimaryButton } from './ui/analyticalUi';
 import { aGhostButton, aIconButton, aInput, monthLabel, pct } from './ui/analyticalStyles';
+import { MonthField } from '../MonthField';
 
 interface Props {
   branchAnalyteId: number;
@@ -135,13 +136,12 @@ export const LimitsSection = ({ branchAnalyteId, sources, canManage, onChanged }
             </div>
             <div>
               <label className={qLabel} htmlFor="limit-from">Vigente desde</label>
-              <input
+              <MonthField
                 id="limit-from"
-                type="month"
-                className={aInput}
+                inputClassName={aInput}
                 value={form.valid_from}
                 disabled={form.editingId !== null}
-                onChange={(e) => set('valid_from', e.target.value)}
+                onChange={(value) => set('valid_from', value)}
               />
             </div>
           </div>

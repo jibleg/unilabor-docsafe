@@ -16,6 +16,7 @@ import { ANALYTICAL, aInput, branchButtonLabel, previousMonth } from '../../comp
 import { QualitySegmented } from '../../components/quality/ui/QualitySegmented';
 import { qCard } from '../../components/quality/ui/qualityStyles';
 import { notifyError } from '../../utils/notify';
+import { MonthField } from '../../components/MonthField';
 
 /**
  * Cierre mensual del ANA-REG-053 por sede y area: Elaboró, Revisó y Aprobó,
@@ -75,9 +76,10 @@ const AnalyticalClosuresPage = () => {
       >
         <div className="flex flex-wrap items-center gap-3">
           {branches.length > 0 && (
-            <div className="overflow-x-auto pb-1">
+            <div className="overflow-x-auto">
               <QualitySegmented
                 accent={ANALYTICAL}
+                size="field"
                 ariaLabel="Sucursal"
                 value={branchId}
                 onChange={setBranchId}
@@ -85,13 +87,12 @@ const AnalyticalClosuresPage = () => {
               />
             </div>
           )}
-          <input
-            type="month"
-            className={aInput.replace('w-full', 'w-auto')}
+          <MonthField
+            inputClassName={aInput.replace('w-full', 'w-auto')}
             value={month}
             max={previousMonth()}
             aria-label="Mes"
-            onChange={(e) => e.target.value && setMonth(e.target.value)}
+            onChange={(value) => value && setMonth(value)}
           />
         </div>
       </AnalyticalPageHeader>

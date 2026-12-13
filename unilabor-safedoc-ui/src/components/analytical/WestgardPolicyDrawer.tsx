@@ -12,6 +12,7 @@ import { QualityDrawer } from '../quality/ui/QualityDrawer';
 import { qLabel } from '../quality/ui/qualityStyles';
 import { AnalyticalPrimaryButton } from './ui/analyticalUi';
 import { ANALYTICAL, EYEBROW, aGhostButton, aIconButton, aInput, monthLabel, thisMonth } from './ui/analyticalStyles';
+import { MonthField } from '../MonthField';
 
 interface Props {
   open: boolean;
@@ -251,7 +252,7 @@ export const WestgardPolicyDrawer = ({ open, editing, base, onClose, onSaved }: 
           </div>
           <div>
             <label className={qLabel} htmlFor="wg-from">Vigente desde</label>
-            <input id="wg-from" type="month" className={aInput} value={form.valid_from} disabled={Boolean(editing)} onChange={(e) => set('valid_from', e.target.value)} />
+            <MonthField id="wg-from" inputClassName={aInput} value={form.valid_from} disabled={Boolean(editing)} onChange={(value) => set('valid_from', value)} />
           </div>
         </div>
         {tierTable(2)}

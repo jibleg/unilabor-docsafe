@@ -121,9 +121,10 @@ const AnalyticalFollowupsPage = () => {
       >
         <div className="flex flex-wrap items-center gap-3">
           {branches.length > 0 && (
-            <div className="overflow-x-auto pb-1">
+            <div className="overflow-x-auto">
               <QualitySegmented
                 accent={ANALYTICAL}
+                size="field"
                 ariaLabel="Sucursal"
                 value={branchId}
                 onChange={(value) => {
@@ -152,6 +153,7 @@ const AnalyticalFollowupsPage = () => {
           <div className="overflow-x-auto">
             <QualitySegmented
               accent={ANALYTICAL}
+              size="field"
               ariaLabel="Estado"
               value={status}
               onChange={(value) => {
@@ -162,7 +164,7 @@ const AnalyticalFollowupsPage = () => {
             />
           </div>
           <select
-            className={aInput.replace('w-full', 'w-auto')}
+            className={aInput.replace('w-full', 'h-[42px] w-auto')}
             aria-label="Tipo"
             value={kind}
             onChange={(e) => {

@@ -103,9 +103,10 @@ const AnalyticalBranchesPage = () => {
         }
       >
         {catalogs.branches.length > 0 && (
-          <div className="overflow-x-auto pb-1">
+          <div className="overflow-x-auto">
             <QualitySegmented
               accent={ANALYTICAL}
+              size="field"
               ariaLabel="Sucursal"
               value={branchId}
               onChange={(value) => {
@@ -140,6 +141,7 @@ const AnalyticalBranchesPage = () => {
         </div>
         <QualitySegmented
           accent={ANALYTICAL}
+          size="field"
           ariaLabel="Estado"
           value={showInactive}
           onChange={setShowInactive}

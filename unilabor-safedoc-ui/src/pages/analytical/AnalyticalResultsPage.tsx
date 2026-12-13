@@ -36,6 +36,7 @@ import { QualitySegmented } from '../../components/quality/ui/QualitySegmented';
 import { QualityStatTile } from '../../components/quality/ui/QualityStatTile';
 import { qCard } from '../../components/quality/ui/qualityStyles';
 import { notifyError } from '../../utils/notify';
+import { MonthField } from '../../components/MonthField';
 
 /** Resultados del mes por sucursal: el ANA-REG-053 calculado. */
 const AnalyticalResultsPage = () => {
@@ -86,9 +87,10 @@ const AnalyticalResultsPage = () => {
       >
         <div className="flex flex-wrap items-center gap-3">
           {branches.length > 0 && (
-            <div className="overflow-x-auto pb-1">
+            <div className="overflow-x-auto">
               <QualitySegmented
                 accent={ANALYTICAL}
+                size="field"
                 ariaLabel="Sucursal"
                 value={branchId}
                 onChange={(value) => {
@@ -99,13 +101,12 @@ const AnalyticalResultsPage = () => {
               />
             </div>
           )}
-          <input
-            type="month"
-            className={aInput.replace('w-full', 'w-auto')}
+          <MonthField
+            inputClassName={aInput.replace('w-full', 'w-auto')}
             value={month}
             max={thisMonth()}
             aria-label="Mes"
-            onChange={(e) => e.target.value && setMonth(e.target.value)}
+            onChange={(value) => value && setMonth(value)}
           />
         </div>
       </AnalyticalPageHeader>

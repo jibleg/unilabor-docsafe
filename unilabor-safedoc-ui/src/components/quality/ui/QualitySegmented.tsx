@@ -16,15 +16,17 @@ interface QualitySegmentedProps<T extends string> {
   ariaLabel: string;
   /** Color de otro módulo (por defecto, Calidad). */
   accent?: QualityAccent;
+  /** 'field': misma altura que los campos de formulario (42 px) para alinearse con ellos. */
+  size?: 'sm' | 'field';
 }
 
 /** Selector segmentado de Calidad: la pastilla teal se desliza hasta la opción elegida. */
-export const QualitySegmented = <T extends string>({ options, value, onChange, ariaLabel, accent = QUALITY }: QualitySegmentedProps<T>) => {
+export const QualitySegmented = <T extends string>({ options, value, onChange, ariaLabel, accent = QUALITY, size = 'sm' }: QualitySegmentedProps<T>) => {
   const { containerRef, indicatorRef, itemRef } = useSlidingIndicator(value);
   return (
     <div
       ref={containerRef}
-      className="relative flex rounded-xl border border-slate-200/80 bg-white/70 p-0.5 backdrop-blur"
+      className={`relative flex rounded-xl border border-slate-200/80 bg-white/70 p-0.5 backdrop-blur ${size === 'field' ? 'h-[42px] items-stretch' : ''}`}
       role="group"
       aria-label={ariaLabel}
     >

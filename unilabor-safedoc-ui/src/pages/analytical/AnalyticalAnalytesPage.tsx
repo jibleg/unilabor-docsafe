@@ -122,7 +122,7 @@ const AnalyticalAnalytesPage = () => {
               />
             </div>
             <select
-              className={aInput.replace('w-full', 'w-auto')}
+              className={aInput.replace('w-full', 'h-[42px] w-auto')}
               value={areaFilter}
               aria-label="Área"
               onChange={(e) => {
@@ -137,6 +137,7 @@ const AnalyticalAnalytesPage = () => {
             </select>
             <QualitySegmented
               accent={ANALYTICAL}
+              size="field"
               ariaLabel="Estado"
               value={status}
               onChange={(value) => {

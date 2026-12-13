@@ -94,9 +94,10 @@ const AnalyticalDashboardPage = () => {
       >
         <div className="flex flex-wrap items-center gap-3">
           {branches.length > 0 && (
-            <div className="overflow-x-auto pb-1">
+            <div className="overflow-x-auto">
               <QualitySegmented
                 accent={ANALYTICAL}
+                size="field"
                 ariaLabel="Sucursal"
                 value={branchId}
                 onChange={setBranchId}
@@ -104,7 +105,7 @@ const AnalyticalDashboardPage = () => {
               />
             </div>
           )}
-          <select className={aInput.replace('w-full', 'w-auto')} aria-label="Año" value={year} onChange={(e) => setYear(Number(e.target.value))}>
+          <select className={aInput.replace('w-full', 'h-[42px] w-auto')} aria-label="Año" value={year} onChange={(e) => setYear(Number(e.target.value))}>
             {years.map((y) => (
               <option key={y} value={y}>{y}</option>
             ))}
@@ -149,7 +150,7 @@ const AnalyticalDashboardPage = () => {
 
       <div className={`${qCard} overflow-hidden`}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-          <QualitySegmented accent={ANALYTICAL} ariaLabel="Indicador" value={metric} onChange={setMetric} options={METRIC_OPTIONS} />
+          <QualitySegmented accent={ANALYTICAL} size="field" ariaLabel="Indicador" value={metric} onChange={setMetric} options={METRIC_OPTIONS} />
           {data && <span className="text-xs text-slate-500">{data.branch.name} · {data.year}</span>}
         </div>
         {loading && !data ? (
