@@ -5,7 +5,7 @@ import { getApiErrorMessage } from '../../api/service.parsers';
 import { notifyError, notifySuccess } from '../../utils/notify';
 import { QualityModal } from '../quality/ui/QualityModal';
 import { AnalyticalPrimaryButton } from './ui/analyticalUi';
-import { ANALYTICAL, EYEBROW, aGhostButton, aInput, monthLabel } from './ui/analyticalStyles';
+import { ANALYTICAL, EYEBROW, MODAL_HEIGHT_SMALL, aGhostButton, aInput, monthLabel } from './ui/analyticalStyles';
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString('es-MX', { dateStyle: 'medium' });
 
@@ -92,6 +92,7 @@ const VoidNoDataModal = ({ record, analyteName, month, onClose, onVoided }: Void
       onClose={onClose}
       busy={saving}
       widthClass="max-w-lg"
+      heightClass={MODAL_HEIGHT_SMALL}
       footer={
         <>
           <button type="button" className={aGhostButton} onClick={onClose} disabled={saving}>Cancelar</button>

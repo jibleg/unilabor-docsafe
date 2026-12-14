@@ -16,6 +16,8 @@ interface QualityModalProps {
   /** Botones del pie (alineados a la derecha). */
   footer?: ReactNode;
   widthClass?: string;
+  /** Alto fijo del panel (p. ej. «h-[min(720px,88vh)]»): el modal no cambia de tamaño al filtrar o cargar. */
+  heightClass?: string;
   /** Impide cerrar (Escape, fondo, X) mientras se guarda. */
   busy?: boolean;
   /** Tono del encabezado: teal del módulo o rosa para acciones delicadas. */
@@ -43,6 +45,7 @@ export const QualityModal = ({
   children,
   footer,
   widthClass = 'max-w-lg',
+  heightClass = '',
   busy = false,
   tone = 'quality',
   closeOnBackdrop = false,
@@ -61,7 +64,7 @@ export const QualityModal = ({
       onClick={() => closeOnBackdrop && !busy && onClose()}
     >
       <div
-        className={`myv-rise flex max-h-[92vh] w-full ${widthClass} flex-col overflow-hidden rounded-3xl bg-white/95 ring-1 ring-white/60 backdrop-blur-xl`}
+        className={`myv-rise flex max-h-[92vh] w-full ${widthClass} ${heightClass} flex-col overflow-hidden rounded-3xl bg-white/95 ring-1 ring-white/60 backdrop-blur-xl`}
         style={{ boxShadow: `0 40px 80px -30px ${glow}` }}
         onClick={(event) => event.stopPropagation()}
       >

@@ -14,7 +14,8 @@ import { QualityDrawer } from '../quality/ui/QualityDrawer';
 import { AnalystsSection } from './AnalystsSection';
 import { LimitsSection } from './LimitsSection';
 import { AnalyticalToggle } from './ui/analyticalUi';
-import { ANALYTICAL, EYEBROW, aGhostButton, aInput } from './ui/analyticalStyles';
+import { ANALYTICAL, EYEBROW, aGhostButton } from './ui/analyticalStyles';
+import { AssetSelect } from './AssetSelect';
 
 interface Props {
   branchAnalyte: BranchAnalyte | null;
@@ -102,12 +103,9 @@ export const BranchAnalyteDrawer = ({ branchAnalyte: selected, sources, canManag
             </h3>
             {canManage ? (
               <div className="flex gap-2">
-                <select className={aInput} value={assetId} onChange={(e) => setAssetId(e.target.value)} aria-label="Equipo">
-                  <option value="">Sin equipo especificado</option>
-                  {assets.map((asset) => (
-                    <option key={asset.id} value={asset.id}>{asset.label}</option>
-                  ))}
-                </select>
+                <div className="min-w-0 flex-1">
+                  <AssetSelect assets={assets} value={assetId} onChange={setAssetId} />
+                </div>
                 {assetChanged && (
                   <button
                     type="button"

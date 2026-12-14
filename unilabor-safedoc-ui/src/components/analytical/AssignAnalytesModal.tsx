@@ -13,7 +13,8 @@ import { matchesSearch } from '../../utils/search';
 import { QualityModal } from '../quality/ui/QualityModal';
 import { qLabel } from '../quality/ui/qualityStyles';
 import { AnalyticalPrimaryButton } from './ui/analyticalUi';
-import { ANALYTICAL, EYEBROW, aGhostButton, aInput } from './ui/analyticalStyles';
+import { ANALYTICAL, EYEBROW, MODAL_HEIGHT, aGhostButton, aInput } from './ui/analyticalStyles';
+import { AssetSelect } from './AssetSelect';
 
 interface Props {
   branch: AnalyticalBranch;
@@ -89,6 +90,7 @@ export const AssignAnalytesModal = ({ branch, analytes, assignedWithoutAsset, on
       onClose={onClose}
       busy={saving}
       widthClass="max-w-2xl"
+      heightClass={MODAL_HEIGHT}
       footer={
         <>
           <button type="button" className={aGhostButton} onClick={onClose} disabled={saving}>Cancelar</button>
@@ -104,12 +106,7 @@ export const AssignAnalytesModal = ({ branch, analytes, assignedWithoutAsset, on
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input className={`${aInput} pl-9`} placeholder="Buscar analito" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <select className={aInput} value={assetId} onChange={(e) => setAssetId(e.target.value)} aria-label="Equipo">
-            <option value="">Sin equipo especificado</option>
-            {assets.map((asset) => (
-              <option key={asset.id} value={asset.id}>{asset.label}</option>
-            ))}
-          </select>
+          <AssetSelect assets={assets} value={assetId} onChange={setAssetId} />
         </div>
         {!byArea.size ? (
           <p className="py-6 text-center text-sm text-slate-500">

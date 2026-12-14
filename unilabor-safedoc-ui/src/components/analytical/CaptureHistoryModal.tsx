@@ -10,7 +10,7 @@ import {
 } from '../../api/service.api-analytical';
 import { getApiErrorMessage } from '../../api/service.parsers';
 import { QualityModal } from '../quality/ui/QualityModal';
-import { ANALYTICAL, EYEBROW, aGhostButton, monthLabel } from './ui/analyticalStyles';
+import { ANALYTICAL, EYEBROW, MODAL_HEIGHT, aGhostButton, monthLabel } from './ui/analyticalStyles';
 
 const FIELD_LABEL: Record<CaptureChangeField, string> = {
   cv: 'CV %',
@@ -68,6 +68,7 @@ export const CaptureHistoryModal = ({ branchAnalyteId, analyteName, month, onClo
       onClose={onClose}
       closeOnBackdrop
       widthClass="max-w-2xl"
+      heightClass={MODAL_HEIGHT}
       footer={<button type="button" className={aGhostButton} onClick={onClose}>Cerrar</button>}
     >
       {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}

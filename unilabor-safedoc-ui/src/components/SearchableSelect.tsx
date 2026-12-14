@@ -34,6 +34,14 @@ const TONE_CLASSES = {
     option: 'hover:bg-violet-50',
     check: 'text-violet-600',
   },
+  analytical: {
+    trigger:
+      'border-slate-200/80 bg-white/80 text-slate-800 hover:border-slate-300 focus:border-lime-600 focus:ring-4 focus:ring-lime-600/10',
+    panel: 'border-slate-200/80 shadow-slate-900/15',
+    divider: 'border-slate-100',
+    option: 'hover:bg-lime-50/70',
+    check: 'text-lime-700',
+  },
 } as const;
 
 interface SearchableSelectProps {
@@ -46,8 +54,8 @@ interface SearchableSelectProps {
   disabled?: boolean;
   // false oculta la opcion vacia: para campos obligatorios que siempre tienen valor.
   clearable?: boolean;
-  /** Paleta: institucional (por defecto), Calidad (teal) o RH (violeta). */
-  tone?: 'brand' | 'quality' | 'rh';
+  /** Paleta: institucional (por defecto), Calidad (teal), RH (violeta) o Analítico (lima). */
+  tone?: keyof typeof TONE_CLASSES;
   /** Muestra la etiqueta completa de cada opción (hasta 2 líneas) en vez de cortarla. */
   wrapOptions?: boolean;
   /** compact: 36 px de alto, para alinearlo con otros controles en una misma fila. */

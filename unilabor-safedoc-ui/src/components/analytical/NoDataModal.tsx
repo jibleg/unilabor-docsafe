@@ -13,7 +13,8 @@ import { notifyError, notifySuccess } from '../../utils/notify';
 import { QualityModal } from '../quality/ui/QualityModal';
 import { qLabel } from '../quality/ui/qualityStyles';
 import { AnalyticalPrimaryButton } from './ui/analyticalUi';
-import { ANALYTICAL, EYEBROW, aGhostButton, aInput, monthLabel } from './ui/analyticalStyles';
+import { ANALYTICAL, EYEBROW, MODAL_HEIGHT, aGhostButton, aInput, monthLabel } from './ui/analyticalStyles';
+import { AssetSelect } from './AssetSelect';
 
 interface Props {
   branchId: number;
@@ -100,6 +101,7 @@ export const NoDataModal = ({ branchId, branchName, month, candidates, onClose, 
       onClose={onClose}
       busy={saving}
       widthClass="max-w-2xl"
+      heightClass={MODAL_HEIGHT}
       footer={
         <>
           <button type="button" className={aGhostButton} onClick={onClose} disabled={saving}>Cancelar</button>
@@ -151,15 +153,10 @@ export const NoDataModal = ({ branchId, branchName, month, candidates, onClose, 
               ))}
             </select>
           </label>
-          <label className="space-y-1">
+          <div className="space-y-1">
             <span className={qLabel}>Equipo (opcional)</span>
-            <select className={aInput} value={assetId} onChange={(e) => setAssetId(e.target.value)}>
-              <option value="">Sin equipo especificado</option>
-              {assets.map((asset) => (
-                <option key={asset.id} value={asset.id}>{asset.label}</option>
-              ))}
-            </select>
-          </label>
+            <AssetSelect assets={assets} value={assetId} onChange={setAssetId} />
+          </div>
         </div>
         <label className="block space-y-1">
           <span className={qLabel}>Explicación</span>

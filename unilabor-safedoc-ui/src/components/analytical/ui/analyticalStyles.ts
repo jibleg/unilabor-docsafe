@@ -8,6 +8,10 @@ import { qualityGradient } from '../../quality/ui/qualityStyles';
  */
 export const ANALYTICAL = moduleVisuals.ANALYTICAL;
 export const EYEBROW = 'Desempeño analítico';
+/** Alto fijo de los modales del módulo: no crecen ni se encogen al filtrar, cargar o validar. */
+export const MODAL_HEIGHT = 'h-[min(720px,88vh)]';
+/** Alto fijo de los modales cortos (un motivo y confirmar). */
+export const MODAL_HEIGHT_SMALL = 'h-[min(440px,88vh)]';
 export const analyticalGradient = (angle = 135) => qualityGradient(angle, ANALYTICAL);
 
 export const aInput =
