@@ -786,20 +786,17 @@ export const RhInductionPage = () => {
                         ))}
                       </div>
                       <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_auto]">
-                        <select
+                        <SearchableSelect
+                          tone="rh"
                           value={enablePositionId}
-                          onChange={(event) => setEnablePositionId(event.target.value)}
-                          className={inputClass}
-                        >
-                          <option value="">Habilitar un puesto...</option>
-                          {allPositions
+                          onChange={setEnablePositionId}
+                          options={allPositions
                             .filter((position) => !phasePositions.some((entry) => entry.position_id === position.id))
-                            .map((position) => (
-                              <option key={position.id} value={position.id}>
-                                {position.name}
-                              </option>
-                            ))}
-                        </select>
+                            .map((position) => ({ value: String(position.id), label: position.name }))}
+                          placeholder="Habilitar un puesto..."
+                          emptyLabel="Ninguno"
+                          searchPlaceholder="Buscar puesto"
+                        />
                         <button type="button" onClick={() => void handleEnablePosition()} disabled={enablingPosition} className={buttonClass}>
                           {enablingPosition ? <Loader2 size={14} className="animate-spin" /> : 'Habilitar'}
                         </button>

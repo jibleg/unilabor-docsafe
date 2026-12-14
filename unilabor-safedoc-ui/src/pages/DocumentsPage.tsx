@@ -19,6 +19,7 @@ import type { ListDocumentsOptions } from '../api/service';
 import { fetchDocumentCategories, getApiErrorMessage, updateDocumentStatusById } from '../api/service';
 import { notifyError, notifySuccess } from '../utils/notify';
 import { DateField } from '../components/DateField';
+import { SearchableSelect } from '../components/SearchableSelect';
 
 interface DocumentFilterFormState {
   category_id: string;
@@ -276,14 +277,16 @@ export const DocumentsPage = () => {
           </div>
           <div>
             <label className={qLabel} htmlFor="doc-filter-category">Categoría</label>
-            <select id="doc-filter-category" value={filterForm.category_id} onChange={fieldUpdater('category_id')} className={qInput}>
-              <option value="">Todas las categorías</option>
-              {filterCategories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
+            <SearchableSelect
+              tone="quality"
+              id="doc-filter-category"
+              value={filterForm.category_id}
+              onChange={(value) => setFilterForm((current) => ({ ...current, category_id: value }))}
+              options={filterCategories.map((category) => ({ value: String(category.id), label: category.name }))}
+              placeholder="Todas las categorías"
+              emptyLabel="Todas las categorías"
+              searchPlaceholder="Buscar categoría"
+            />
           </div>
           <div>
             <label className={qLabel} htmlFor="doc-filter-date">Publicación</label>

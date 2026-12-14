@@ -8,6 +8,7 @@ import { notifyError, notifyInfo, notifySuccess, notifyWarning } from '../../../
 import { STATUS_TONE_CLASS } from '../../../utils/signatureRegistry';
 import { DrawerShell } from '../../attendance/schedule/DrawerShell';
 import { SpecimenField } from './SpecimenField';
+import { SearchableSelect } from '../../SearchableSelect';
 
 interface SignatureRegistryDrawerProps {
   row: SignatureRegistryRow | null;
@@ -126,21 +127,18 @@ export const SignatureRegistryDrawer = ({ row, disciplines, onClose, onChanged }
             <div className="grid grid-cols-[1fr_auto] items-end gap-3">
               <label>
                 <span className={LABEL}>Disciplina o área</span>
-                <select
-                  value={draft.discipline_id ?? ''}
-                  onChange={(event) => setDraft({ ...draft, discipline_id: event.target.value ? Number(event.target.value) : null })}
+                <SearchableSelect
+                  tone="rh"
+                  value={draft.discipline_id ? String(draft.discipline_id) : ''}
+                  onChange={(value) => setDraft({ ...draft, discipline_id: value ? Number(value) : null })}
                   disabled={readOnly}
-                  className={INPUT}
-                >
-                  <option value="">— Sin asignar —</option>
-                  {disciplines
+                  options={disciplines
                     .filter((discipline) => discipline.is_active || discipline.id === draft.discipline_id)
-                    .map((discipline) => (
-                      <option key={discipline.id} value={discipline.id}>
-                        {discipline.name}
-                      </option>
-                    ))}
-                </select>
+                    .map((discipline) => ({ value: String(discipline.id), label: discipline.name }))}
+                  placeholder="— Sin asignar —"
+                  emptyLabel="— Sin asignar —"
+                  searchPlaceholder="Buscar disciplina o área"
+                />
               </label>
               <label className={`inline-flex items-center gap-2 pb-2 text-sm font-semibold text-[var(--color-brand-700)] ${readOnly ? 'opacity-60' : 'cursor-pointer'}`} title="¿Es responsable de la disciplina?">
                 <span className={`relative h-5 w-9 rounded-full transition ${draft.is_discipline_responsible ? 'bg-emerald-500' : 'bg-slate-300'}`}>

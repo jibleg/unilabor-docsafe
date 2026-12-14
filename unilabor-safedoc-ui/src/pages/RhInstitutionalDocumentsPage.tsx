@@ -11,6 +11,7 @@ import { getApiErrorMessage } from '../api/service.parsers';
 import { confirmAction } from '../utils/confirm';
 import { RequestAcknowledgementModal } from '../components/rh/RequestAcknowledgementModal';
 import type { DocumentType, InstitutionalDocument } from '../types/models';
+import { SearchableSelect } from '../components/SearchableSelect';
 
 export const RhInstitutionalDocumentsPage = () => {
   const [documents, setDocuments] = useState<InstitutionalDocument[]>([]);
@@ -147,18 +148,18 @@ export const RhInstitutionalDocumentsPage = () => {
             </label>
             <label className="text-xs font-semibold text-[var(--unilabor-neutral)]">
               Tipo documental destino
-              <select
+              <SearchableSelect
+                tone="rh"
                 value={typeId}
-                onChange={(event) => setTypeId(event.target.value)}
-                className="mt-1 w-full rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-2 text-sm"
-              >
-                <option value="">Selecciona…</option>
-                {types.map((type) => (
-                  <option key={type.id} value={type.id}>
-                    {type.section?.name ? `${type.section.name} · ${type.name}` : type.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setTypeId}
+                options={types.map((type) => ({
+                  value: String(type.id),
+                  label: type.section?.name ? `${type.section.name} · ${type.name}` : type.name,
+                }))}
+                placeholder="Selecciona…"
+                clearable={false}
+                searchPlaceholder="Buscar tipo documental"
+              />
             </label>
             <label className="text-xs font-semibold text-[var(--unilabor-neutral)] sm:col-span-2">
               Descripción (opcional)

@@ -4,6 +4,7 @@ import { getApiErrorMessage, listEmployees, listRhAlerts } from '../api/service'
 import type { Employee, EmployeeAlert, EmployeeAlertState, EmployeeAlertsSummary } from '../types/models';
 import { Pagination } from '../components/Pagination';
 import { notifyError } from '../utils/notify';
+import { SearchableSelect } from '../components/SearchableSelect';
 
 const EMPTY_SUMMARY: EmployeeAlertsSummary = {
   missing: 0,
@@ -141,18 +142,15 @@ export const RhAlertsPage = () => {
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--unilabor-neutral)]">
               Colaborador
             </label>
-            <select
+            <SearchableSelect
+              tone="rh"
               value={employeeId}
-              onChange={(event) => setEmployeeId(event.target.value)}
-              className="w-full rounded-2xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-4 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]"
-            >
-              <option value="">Todos los colaboradores</option>
-              {employees.map((employee) => (
-                <option key={employee.id} value={employee.id}>
-                  {employee.full_name}
-                </option>
-              ))}
-            </select>
+              onChange={setEmployeeId}
+              options={employees.map((employee) => ({ value: String(employee.id), label: employee.full_name }))}
+              placeholder="Todos los colaboradores"
+              emptyLabel="Todos los colaboradores"
+              searchPlaceholder="Buscar colaborador"
+            />
           </div>
 
           <div>

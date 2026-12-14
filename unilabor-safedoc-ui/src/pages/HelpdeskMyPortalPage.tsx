@@ -29,6 +29,7 @@ import type { Employee, HelpdeskAsset, HelpdeskTicket, HelpdeskTicketCatalogs, H
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
 import { SignaturePad } from '../components/helpdesk/SignaturePad';
 import { Pagination } from '../components/Pagination';
+import { SearchableSelect } from '../components/SearchableSelect';
 
 const TICKETS_PAGE_SIZE = 10;
 
@@ -372,16 +373,14 @@ export const HelpdeskMyPortalPage = () => {
               <h2 className="text-lg font-bold text-[var(--color-brand-700)]">Reportar falla o solicitud</h2>
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <select
+              <SearchableSelect
                 value={form.asset_id}
-                onChange={(event) => setForm((current) => ({ ...current, asset_id: event.target.value }))}
-                className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none"
-              >
-                <option value="">Solicitud general</option>
-                {assets.map((asset) => (
-                  <option key={asset.id} value={asset.id}>{asset.asset_code} - {asset.name}</option>
-                ))}
-              </select>
+                onChange={(value) => setForm((current) => ({ ...current, asset_id: value }))}
+                options={assets.map((asset) => ({ value: String(asset.id), label: `${asset.asset_code} - ${asset.name}` }))}
+                placeholder="Solicitud general"
+                emptyLabel="Solicitud general"
+                searchPlaceholder="Buscar equipo por clave o nombre"
+              />
               <select
                 value={form.request_type_id}
                 onChange={(event) => setForm((current) => ({ ...current, request_type_id: event.target.value }))}

@@ -60,6 +60,8 @@ interface SearchableSelectProps {
   wrapOptions?: boolean;
   /** compact: 36 px de alto, para alinearlo con otros controles en una misma fila. */
   size?: 'default' | 'compact';
+  /** id del botón, para enlazarlo con un <label htmlFor>. */
+  id?: string;
 }
 
 const COMBINING_MARKS = /[̀-ͯ]/g;
@@ -79,6 +81,7 @@ export const SearchableSelect = ({
   tone = 'brand',
   size = 'default',
   wrapOptions = false,
+  id,
 }: SearchableSelectProps) => {
   const toneClasses = TONE_CLASSES[tone];
   const [open, setOpen] = useState(false);
@@ -168,6 +171,7 @@ export const SearchableSelect = ({
     <>
       <button
         ref={triggerRef}
+        id={id}
         type="button"
         onClick={openMenu}
         disabled={disabled}

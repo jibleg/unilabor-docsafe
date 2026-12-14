@@ -92,12 +92,15 @@ export const AssetEvidenceEditModal = ({
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
               <label htmlFor="hd-evidence-kind" className={labelClass}>Tipo de documento</label>
-              <select id="hd-evidence-kind" className={inputClass} value={kindId} onChange={(e) => setKindId(e.target.value ? Number(e.target.value) : '')}>
-                <option value="">Sin clasificar</option>
-                {catalogs.document_kinds.map((k) => (
-                  <option key={k.id} value={k.id}>{k.name}</option>
-                ))}
-              </select>
+              <SearchableSelect
+                id="hd-evidence-kind"
+                value={kindId === '' ? '' : String(kindId)}
+                onChange={(value) => setKindId(value ? Number(value) : '')}
+                options={catalogs.document_kinds.map((k) => ({ value: String(k.id), label: k.name }))}
+                placeholder="Sin clasificar"
+                emptyLabel="Sin clasificar"
+                searchPlaceholder="Buscar tipo de documento"
+              />
             </div>
             <div>
               <label className={labelClass}>Evento asociado</label>

@@ -22,6 +22,7 @@ import {
 import { formatDateOnly } from '../utils/competency';
 import { notifyError } from '../utils/notify';
 import { useHasPermission } from '../utils/permissions';
+import { SearchableSelect } from '../components/SearchableSelect';
 
 const SELECT = 'rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
 // Puestos de firma del pie del REH-REG-026.
@@ -167,14 +168,18 @@ export const RhAuthorizedPersonnelPage = () => {
                 </option>
               ))}
             </select>
-            <select value={filters.area} onChange={(event) => updateFilters((current) => ({ ...current, area: event.target.value }))} aria-label="Área" className={SELECT}>
-              <option value="">Todas las áreas</option>
-              {areas.map((area) => (
-                <option key={area} value={area}>
-                  {area}
-                </option>
-              ))}
-            </select>
+            <div className="w-56">
+              <SearchableSelect
+                tone="rh"
+                value={filters.area}
+                onChange={(value) => updateFilters((current) => ({ ...current, area: value }))}
+                options={areas.map((area) => ({ value: area, label: area }))}
+                placeholder="Todas las áreas"
+                emptyLabel="Todas las áreas"
+                searchPlaceholder="Buscar área"
+                size="compact"
+              />
+            </div>
             {levelOptions.length > 0 ? (
               <div className="w-[230px]" title="Nivel de autorización (uno o varios)">
                 <MultiSelectFilter

@@ -24,9 +24,10 @@ const pickEmployee = async (dialog: HTMLElement) => {
   fireEvent.focus(within(dialog).getByLabelText('Colaborador', { selector: 'input' }));
   fireEvent.click(await within(dialog).findByRole('button', { name: new RegExp(`^${ana()}\\s*AKHA`) }));
 };
+/** El tipo usa SearchableSelect: se abre el botón y se elige en el menú (portal en body). */
 const selectType = (dialog: HTMLElement, label: RegExp) => {
-  const option = within(dialog).getAllByRole('option').find((o) => label.test(o.textContent ?? ''));
-  fireEvent.change(within(dialog).getByLabelText('Tipo'), { target: { value: (option as HTMLOptionElement).value } });
+  fireEvent.click(within(dialog).getByLabelText('Tipo'));
+  fireEvent.click(screen.getByRole('button', { name: label }));
 };
 
 describe('Incidencias', () => {
@@ -63,10 +64,10 @@ describe('Incidencias', () => {
   it('filtros viajan al API', async () => {
     await page();
     await loaded();
-    await waitFor(() => expect(screen.getAllByRole('option', { name: /Permiso con goce/ }).length).toBeGreaterThan(0));
     fireEvent.change(screen.getByLabelText('Estado'), { target: { value: 'captured' } });
     await waitFor(() => expect(lastList()).toMatchObject({ status: 'captured' }));
-    fireEvent.change(screen.getByLabelText('Tipo'), { target: { value: '3' } });
+    fireEvent.click(screen.getByLabelText('Tipo'));
+    fireEvent.click(await screen.findByRole('button', { name: /^Permiso con goce$/ }));
     await waitFor(() => expect(lastList()).toMatchObject({ status: 'captured', type_id: '3' }));
   });
 

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Loader2, PencilLine, Plus } from 'lucide-react';
 import type { HelpdeskCatalogs, HelpdeskLifecycleEvent, HelpdeskLifecycleEventPayload } from '../../types/models';
 import { DateField } from '../DateField';
+import { SearchableSelect } from '../SearchableSelect';
 
 interface LifecycleEventFormProps {
   catalogs: HelpdeskCatalogs;
@@ -107,12 +108,14 @@ export const LifecycleEventForm = ({ catalogs, saving, onSubmit, initialEvent = 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div>
             <label className={labelClass}>Proveedor</label>
-            <select className={inputClass} value={supplierId} onChange={(e) => setSupplierId(e.target.value ? Number(e.target.value) : '')}>
-              <option value="">Sin proveedor del catalogo</option>
-              {catalogs.suppliers.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
+            <SearchableSelect
+              value={supplierId === '' ? '' : String(supplierId)}
+              onChange={(value) => setSupplierId(value ? Number(value) : '')}
+              options={catalogs.suppliers.map((s) => ({ value: String(s.id), label: s.name }))}
+              placeholder="Sin proveedor del catalogo"
+              emptyLabel="Sin proveedor del catalogo"
+              searchPlaceholder="Buscar proveedor"
+            />
           </div>
           <div>
             <label className={labelClass}>Tecnico / Proveedor (texto)</label>
@@ -141,12 +144,14 @@ export const LifecycleEventForm = ({ catalogs, saving, onSubmit, initialEvent = 
       {isRelocation ? (
         <div>
           <label className={labelClass}>Nueva ubicacion</label>
-          <select className={inputClass} value={toLocationId} onChange={(e) => setToLocationId(e.target.value ? Number(e.target.value) : '')}>
-            <option value="">Selecciona ubicacion...</option>
-            {catalogs.locations.map((l) => (
-              <option key={l.id} value={l.id}>{l.name}</option>
-            ))}
-          </select>
+          <SearchableSelect
+            value={toLocationId === '' ? '' : String(toLocationId)}
+            onChange={(value) => setToLocationId(value ? Number(value) : '')}
+            options={catalogs.locations.map((l) => ({ value: String(l.id), label: l.name }))}
+            placeholder="Selecciona ubicacion..."
+            emptyLabel="Sin ubicacion"
+            searchPlaceholder="Buscar ubicacion"
+          />
         </div>
       ) : null}
 

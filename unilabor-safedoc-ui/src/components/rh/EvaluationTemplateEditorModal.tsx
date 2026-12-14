@@ -18,6 +18,7 @@ import type {
   QuestionBankScope,
 } from '../../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/notify';
+import { SearchableSelect } from '../SearchableSelect';
 
 /** Fuente del banco IA: la fase (Fases 1-4) o el puesto (Fases 5-6, cuestionario por puesto). */
 interface QuestionBankSource {
@@ -579,18 +580,16 @@ export const EvaluationTemplateEditorModal = ({
                           <BookOpen size={12} /> Documento de origen (pista para el colaborador)
                         </span>
                       </label>
-                      <select
+                      <SearchableSelect
+                        tone="rh"
                         value={question.source_document_id ?? ''}
-                        onChange={(event) => setSourceDocument(qIndex, event.target.value)}
-                        className={inputClass}
-                      >
-                        <option value="">Sin pista (evaluación sin apoyo)</option>
-                        {sourceDocumentChoices.map((choice) => (
-                          <option key={choice.id} value={choice.id}>
-                            {choice.label}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(value) => setSourceDocument(qIndex, value)}
+                        options={sourceDocumentChoices.map((choice) => ({ value: choice.id, label: choice.label }))}
+                        placeholder="Sin pista (evaluación sin apoyo)"
+                        emptyLabel="Sin pista (evaluación sin apoyo)"
+                        searchPlaceholder="Buscar documento"
+                        wrapOptions
+                      />
                     </div>
                   )}
 

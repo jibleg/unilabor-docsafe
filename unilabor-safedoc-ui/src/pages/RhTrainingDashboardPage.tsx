@@ -294,18 +294,17 @@ export const RhTrainingDashboardPage = () => {
                     disabled={loadingReport}
                   />
                 </div>
-                <select
-                  value={courseFilter}
-                  onChange={(event) => void onCourseChange(event.target.value ? Number(event.target.value) : '')}
-                  className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2 text-sm outline-none"
-                >
-                  <option value="">Todas las capacitaciones</option>
-                  {courses.map((course) => (
-                    <option key={course.course_id} value={course.course_id}>
-                      {course.course_title}
-                    </option>
-                  ))}
-                </select>
+                <div className="w-full sm:w-80">
+                  <SearchableSelect
+                    tone="rh"
+                    value={courseFilter === '' ? '' : String(courseFilter)}
+                    onChange={(value) => void onCourseChange(value ? Number(value) : '')}
+                    options={courses.map((course) => ({ value: String(course.course_id), label: course.course_title }))}
+                    placeholder="Todas las capacitaciones"
+                    emptyLabel="Todas las capacitaciones"
+                    searchPlaceholder="Buscar capacitación"
+                  />
+                </div>
               </div>
             </div>
             {rows.length === 0 ? (

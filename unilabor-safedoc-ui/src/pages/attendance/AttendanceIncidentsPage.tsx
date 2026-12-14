@@ -27,6 +27,7 @@ import { IncidentImportModal } from '../../components/attendance/incidents/Incid
 import { IncidentNotesModal } from '../../components/attendance/incidents/IncidentNotesModal';
 import { IncidentsTable } from '../../components/attendance/incidents/IncidentsTable';
 import { DateField } from '../../components/DateField';
+import { SearchableSelect } from '../../components/SearchableSelect';
 
 const PAGE_SIZE = 20;
 
@@ -169,10 +170,15 @@ export const AttendanceIncidentsPage = () => {
         </div>
         <div>
           <label className={labelClass} htmlFor="f-type">Tipo</label>
-          <select id="f-type" className={inputClass} value={typeId} onChange={(event) => setParam({ type_id: event.target.value })}>
-            <option value="">Todos</option>
-            {types.map((type) => <option key={type.id} value={type.id}>{type.name}{type.is_active ? '' : ' (inactivo)'}</option>)}
-          </select>
+          <SearchableSelect
+            id="f-type"
+            value={typeId}
+            onChange={(value) => setParam({ type_id: value })}
+            options={types.map((type) => ({ value: String(type.id), label: `${type.name}${type.is_active ? '' : ' (inactivo)'}` }))}
+            placeholder="Todos"
+            emptyLabel="Todos"
+            searchPlaceholder="Buscar tipo"
+          />
         </div>
         <div>
           <label className={labelClass} htmlFor="f-status">Estado</label>

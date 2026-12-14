@@ -15,6 +15,7 @@ import { AttachmentPicker } from './AttachmentPicker';
 import { validateIncidentForm } from './incidentFormat';
 import { VacationPreviewBox } from './VacationPreviewBox';
 import { DateField } from '../../DateField';
+import { SearchableSelect } from '../../SearchableSelect';
 
 interface Props {
   types: IncidentType[];
@@ -89,14 +90,18 @@ export const IncidentFormModal = ({ types, onClose, onCreated }: Props) => {
           </div>
           <div>
             <label className={labelClass} htmlFor="inc-type">Tipo</label>
-            <select id="inc-type" className={inputClass} value={typeId} onChange={(event) => setTypeId(event.target.value)}>
-              <option value="">Elige un tipo…</option>
-              {activeTypes.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}{item.requires_attachment ? ' (exige comprobante)' : ''}{item.is_hourly ? ' (por horas)' : ''}
-                </option>
-              ))}
-            </select>
+            <SearchableSelect
+              id="inc-type"
+              value={typeId}
+              onChange={setTypeId}
+              options={activeTypes.map((item) => ({
+                value: String(item.id),
+                label: `${item.name}${item.requires_attachment ? ' (exige comprobante)' : ''}${item.is_hourly ? ' (por horas)' : ''}`,
+              }))}
+              placeholder="Elige un tipo…"
+              clearable={false}
+              searchPlaceholder="Buscar tipo"
+            />
             {type?.requires_attachment ? (
               <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">
                 Exige comprobante para autorizarse. Puedes capturarla y agregarlo después.
