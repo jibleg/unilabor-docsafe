@@ -65,10 +65,12 @@ export const MainLayout = ({ moduleCode }: { moduleCode: ModuleCode }) => {
     };
   }, [moduleCode]);
 
-  // El modulo destino ya se monto: termina el aviso de cambio de modulo.
+  // Termina el aviso de cambio de modulo cuando el destino ya se monto, y tambien
+  // si la navegacion acabo en otra pantalla (Atras/Adelante durante la carga, o
+  // una guarda que redirige): asi el aviso nunca se queda encima.
   useEffect(() => {
-    if (useModuleSwitchStore.getState().target === moduleCode) finishModuleSwitch();
-  }, [moduleCode, finishModuleSwitch]);
+    if (useModuleSwitchStore.getState().target) finishModuleSwitch();
+  }, [moduleCode, pathname, finishModuleSwitch]);
 
   // Recalcula los pendientes de capacitacion y las firmas pendientes del Buzon en
   // cada navegacion del modulo RH, para que los badges y el banner esten al dia.
@@ -134,7 +136,7 @@ export const MainLayout = ({ moduleCode }: { moduleCode: ModuleCode }) => {
     };
   }, [token, mustChangePassword, setUser, setAvailableModules, setPermissions]);
 
-  if (!token) return <Navigate to="/login" />;
+  if (!token) return <Navigate to="/login" replace />;
   if (mustChangePassword) {
     return <Navigate to="/change-password" replace />;
   }

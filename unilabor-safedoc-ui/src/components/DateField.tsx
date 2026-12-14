@@ -1,7 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { useAuthStore } from '../store/useAuthStore';
+import { useCurrentModule } from './moduleContext';
 import {
   displayToIso,
   fromIsoDate,
@@ -100,7 +100,7 @@ export const DateField = ({
   const anchorRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const activeModule = useAuthStore((state) => state.activeModule);
+  const activeModule = useCurrentModule();
   const [draft, setDraft] = useState(() => isoToDisplay(value));
   const [syncedValue, setSyncedValue] = useState(value);
   const [problem, setProblem] = useState<string | null>(null);

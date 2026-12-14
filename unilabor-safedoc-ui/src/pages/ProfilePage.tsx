@@ -22,6 +22,7 @@ import {
   uploadMyAvatar,
 } from '../api/service';
 import { useAuthStore } from '../store/useAuthStore';
+import { useCurrentModule } from '../components/moduleContext';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
 import { normalizeRole } from '../utils/roles';
 import { useUserAvatar } from '../hooks/useUserAvatar';
@@ -150,7 +151,7 @@ const buildAvatarFile = async (blob: Blob): Promise<File> => {
 export const ProfilePage = () => {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
-  const activeModule = useAuthStore((state) => state.activeModule);
+  const activeModule = useCurrentModule();
   const accent = activeModule ? moduleVisuals[activeModule] : DEFAULT_ACCENT;
   const { avatarUrl, loading: avatarLoading } = useUserAvatar();
 

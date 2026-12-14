@@ -1,7 +1,7 @@
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { useAuthStore } from '../store/useAuthStore';
+import { useCurrentModule } from './moduleContext';
 import { moduleVisuals } from './brand/moduleVisuals';
 import type { DateFieldAccent } from './DateField';
 
@@ -80,7 +80,7 @@ export const MonthField = ({
   const popoverId = useId();
   const anchorRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
-  const activeModule = useAuthStore((state) => state.activeModule);
+  const activeModule = useCurrentModule();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const [viewYear, setViewYear] = useState(() => parse(value)?.year ?? new Date().getFullYear());

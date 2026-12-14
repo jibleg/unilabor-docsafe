@@ -17,7 +17,6 @@ import { useModuleSwitchStore } from '../store/useModuleSwitchStore';
 export const ModuleSwitcher = ({ moduleCode, vertical = false }: { moduleCode: ModuleCode; vertical?: boolean }) => {
   const navigate = useNavigate();
   const availableModules = useAuthStore((state) => state.availableModules);
-  const setActiveModule = useAuthStore((state) => state.setActiveModule);
   const switching = useModuleSwitchStore((state) => state.target);
   const startSwitch = useModuleSwitchStore((state) => state.start);
   if (availableModules.length < 2) return null;
@@ -48,8 +47,8 @@ export const ModuleSwitcher = ({ moduleCode, vertical = false }: { moduleCode: M
             aria-busy={loading || undefined}
             onClick={() => {
               if (active || switching) return;
+              // Solo navega: el modulo activo lo fija el layout destino al montarse.
               startSwitch(access.code);
-              setActiveModule(access.code);
               navigate(getModuleHomePath(access.code));
             }}
             className={`group relative inline-flex ${size} shrink-0 items-center justify-center rounded-xl text-white transition duration-200 ${

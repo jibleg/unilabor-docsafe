@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
 import type { ModuleCode } from '../types/models';
 import { getModuleHomePath } from '../utils/modules';
+import { ModuleContext } from './moduleContext';
 
 interface ModuleGuardProps {
   moduleCode: ModuleCode;
@@ -12,8 +13,6 @@ interface ModuleGuardProps {
 export const ModuleGuard = ({ moduleCode, children }: ModuleGuardProps) => {
   const token = useAuthStore((state) => state.token);
   const availableModules = useAuthStore((state) => state.availableModules);
-  const activeModule = useAuthStore((state) => state.activeModule);
-  const setActiveModule = useAuthStore((state) => state.setActiveModule);
 
   if (!token) {
     return <Navigate to="/login" replace />;
@@ -35,9 +34,8 @@ export const ModuleGuard = ({ moduleCode, children }: ModuleGuardProps) => {
     return <Navigate to={getModuleHomePath(availableModules[0].code)} replace />;
   }
 
-  if (activeModule !== moduleCode) {
-    setActiveModule(moduleCode);
-  }
-
-  return <>{children}</>;
+  // El modulo lo dicta la ruta. El «ultimo usado» del store lo guarda el layout
+  // al montarse (efecto), nunca durante el render: escribirlo aqui hacia que el
+  // modulo saliente y el entrante se lo disputaran en cada cambio de modulo.
+  return <ModuleContext.Provider value={moduleCode}>{children}</ModuleContext.Provider>;
 };

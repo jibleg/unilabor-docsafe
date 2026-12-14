@@ -1,4 +1,4 @@
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight, LogOut, Sparkles } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
@@ -6,6 +6,7 @@ import { AuroraBackground } from '../components/brand/AuroraBackground';
 import { moduleGradient, moduleVisuals } from '../components/brand/moduleVisuals';
 import type { ModuleAccess, ModuleCode } from '../types/models';
 import { getModuleHomePath } from '../utils/modules';
+import { confirmAction } from '../utils/confirm';
 
 const greeting = (date: Date): string => {
   const hour = date.getHours();
@@ -116,6 +117,7 @@ export const ModuleSelectorPage = () => {
   const availableModules = useAuthStore((state) => state.availableModules);
   const activeModule = useAuthStore((state) => state.activeModule);
   const setActiveModule = useAuthStore((state) => state.setActiveModule);
+  const logout = useAuthStore((state) => state.logout);
 
   if (!token) {
     return <Navigate to="/login" replace />;
@@ -144,7 +146,15 @@ export const ModuleSelectorPage = () => {
 
   const handleSelectModule = (moduleCode: ModuleCode) => {
     setActiveModule(moduleCode);
-    navigate(getModuleHomePath(moduleCode), { replace: true });
+    // Entra con una entrada nueva del historial: «Atras» desde el modulo vuelve
+    // a este selector y «Adelante» regresa al modulo.
+    navigate(getModuleHomePath(moduleCode));
+  };
+
+  // Sin sesion, el `!token` de arriba manda a /login reemplazando esta entrada.
+  const handleLogout = async () => {
+    const confirmed = await confirmAction('Cerrar sesión', '¿Seguro que deseas cerrar sesión?', 'Cerrar sesión');
+    if (confirmed) logout();
   };
 
   return (
@@ -171,9 +181,19 @@ export const ModuleSelectorPage = () => {
               Elige el espacio de trabajo con el que deseas continuar.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/70 bg-white/70 px-4 py-3 text-right shadow-sm backdrop-blur">
-            <p className="text-xs font-semibold text-[var(--unilabor-neutral)]">{today}</p>
-            <p className="mt-0.5 text-sm font-bold text-[var(--color-brand-700)]">{availableModules.length} módulos disponibles</p>
+          <div className="flex items-stretch gap-3">
+            <div className="rounded-2xl border border-white/70 bg-white/70 px-4 py-3 text-right shadow-sm backdrop-blur">
+              <p className="text-xs font-semibold text-[var(--unilabor-neutral)]">{today}</p>
+              <p className="mt-0.5 text-sm font-bold text-[var(--color-brand-700)]">{availableModules.length} módulos disponibles</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="group inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-br from-rose-500 to-red-600 px-5 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(225,29,72,0.65)] transition duration-200 hover:-translate-y-0.5 hover:from-rose-600 hover:to-red-700 hover:shadow-[0_16px_32px_-10px_rgba(225,29,72,0.75)] focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/35 active:translate-y-0"
+            >
+              <LogOut size={18} strokeWidth={2.4} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+              Cerrar sesión
+            </button>
           </div>
         </motion.header>
 
