@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { ChevronLeft, Search, X } from 'lucide-react';
 import { moduleGradient, moduleVisuals } from './brand/moduleVisuals';
-import { MODULE_SUBTITLE, RAIL_PX, SIDEBAR_WIDTH, type SidebarMode } from './sidebar/sidebarConfig';
+import { MODULE_RAIL_PX, MODULE_SUBTITLE, RAIL_PX, SIDEBAR_LEFT, SIDEBAR_WIDTH, type SidebarMode } from './sidebar/sidebarConfig';
 import { SidebarNavList } from './sidebar/SidebarNavList';
 import { useSidebarNav } from './sidebar/useSidebarNav';
 import type { ModuleCode } from '../types/models';
@@ -14,6 +14,8 @@ interface AppSidebarProps {
   moduleCode: ModuleCode;
   mode: SidebarMode;
   onToggleMode: () => void;
+  /** La columna de modulos esta visible a la izquierda: el sidebar se recorre. */
+  withModuleRail: boolean;
 }
 
 /**
@@ -21,7 +23,7 @@ interface AppSidebarProps {
  * un riel de iconos con tooltip. El item activo y la marca llevan el color del
  * modulo (moduleVisuals).
  */
-export const AppSidebar = ({ moduleCode, mode, onToggleMode }: AppSidebarProps) => {
+export const AppSidebar = ({ moduleCode, mode, onToggleMode, withModuleRail }: AppSidebarProps) => {
   const rail = mode === 'rail';
   const visual = moduleVisuals[moduleCode];
   const ModuleIcon = visual.icon;
@@ -63,7 +65,7 @@ export const AppSidebar = ({ moduleCode, mode, onToggleMode }: AppSidebarProps) 
 
   return (
     <aside
-      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col border-r border-[var(--line)] bg-white transition-[width] duration-300 ease-out lg:flex ${SIDEBAR_WIDTH[mode]}`}
+      className={`fixed top-0 z-40 hidden h-screen flex-col border-r border-[var(--line)] bg-white transition-[width,left] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:flex ${withModuleRail ? SIDEBAR_LEFT.withModuleRail : SIDEBAR_LEFT.alone} ${SIDEBAR_WIDTH[mode]}`}
       aria-label="Menú del módulo"
     >
       <button
@@ -152,7 +154,7 @@ export const AppSidebar = ({ moduleCode, mode, onToggleMode }: AppSidebarProps) 
         <span
           role="tooltip"
           className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg"
-          style={{ left: RAIL_PX + 10, top: hint.top }}
+          style={{ left: RAIL_PX + (withModuleRail ? MODULE_RAIL_PX : 0) + 10, top: hint.top }}
         >
           <span className="absolute -left-1 top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 bg-slate-900" aria-hidden="true" />
           {hint.label}

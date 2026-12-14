@@ -7,7 +7,8 @@ import { NotificationsBell } from '../components/NotificationsBell';
 import { BackToTop } from '../components/layout/BackToTop';
 import { RouteTransition } from '../components/layout/RouteTransition';
 import { UserMenu } from '../components/UserMenu';
-import { ModuleSwitcher } from '../components/ModuleSwitcher';
+import { ModuleRail } from '../components/sidebar/ModuleRail';
+import { useAutoHide } from '../hooks/useAutoHide';
 import { ModuleSwitchOverlay } from '../components/ModuleSwitchOverlay';
 import { useModuleSwitchStore } from '../store/useModuleSwitchStore';
 import { useAuthStore } from '../store/useAuthStore';
@@ -17,7 +18,7 @@ import { useMyNotificationsStore } from '../store/useMyNotificationsStore';
 import { getCurrentUserProfile, getMyAccess } from '../api/service';
 import { tokenRequiresPasswordChange } from '../utils/auth';
 import { Loader2 } from 'lucide-react';
-import { CONTENT_MARGIN, readSidebarMode, saveSidebarMode, type SidebarMode } from '../components/sidebar/sidebarConfig';
+import { CONTENT_MARGIN, CONTENT_MARGIN_WITH_MODULE_RAIL, readSidebarMode, saveSidebarMode, type SidebarMode } from '../components/sidebar/sidebarConfig';
 import type { ModuleCode } from '../types/models';
 
 export const MainLayout = ({ moduleCode }: { moduleCode: ModuleCode }) => {
@@ -25,6 +26,10 @@ export const MainLayout = ({ moduleCode }: { moduleCode: ModuleCode }) => {
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
   const setAvailableModules = useAuthStore((state) => state.setAvailableModules);
+  const hasModuleRail = useAuthStore((state) => state.availableModules.length > 1);
+  // La columna de modulos se oculta sola a los 10 s; sidebar y contenido la siguen.
+  const moduleRail = useAutoHide(10_000);
+  const withModuleRail = hasModuleRail && moduleRail.open;
   const setPermissions = useAuthStore((state) => state.setPermissions);
   const setActiveModule = useAuthStore((state) => state.setActiveModule);
   const refreshPendingEvaluations = usePendingEvaluationsStore((state) => state.refresh);
@@ -136,12 +141,12 @@ export const MainLayout = ({ moduleCode }: { moduleCode: ModuleCode }) => {
 
   return (
     <div className="relative min-h-screen text-[var(--unilabor-ink)]">
-      <AppSidebar moduleCode={moduleCode} mode={sidebarMode} onToggleMode={toggleSidebarMode} />
+      {hasModuleRail ? <ModuleRail moduleCode={moduleCode} open={moduleRail.open} onHold={moduleRail.hold} onRelease={moduleRail.release} /> : null}
+      <AppSidebar moduleCode={moduleCode} mode={sidebarMode} onToggleMode={toggleSidebarMode} withModuleRail={withModuleRail} />
       <AppNavbar moduleCode={moduleCode} />
       <ModuleSwitchOverlay moduleCode={moduleCode} />
-      <main className={`transition-[margin] duration-300 ease-out ${CONTENT_MARGIN[sidebarMode]}`}>
+      <main className={`transition-[margin] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${(withModuleRail ? CONTENT_MARGIN_WITH_MODULE_RAIL : CONTENT_MARGIN)[sidebarMode]}`}>
         <header className="sticky top-0 z-30 hidden items-center justify-end border-b border-[var(--line)] bg-white px-6 py-2.5 lg:flex lg:gap-2">
-          <ModuleSwitcher moduleCode={moduleCode} />
           <NotificationsBell />
           <UserMenu moduleCode={moduleCode} />
         </header>

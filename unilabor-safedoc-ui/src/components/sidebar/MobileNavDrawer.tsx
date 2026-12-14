@@ -93,7 +93,7 @@ export const MobileNavDrawer = ({ moduleCode, open, onClose }: MobileNavDrawerPr
         {availableModules.length > 1 ? (
           <div className="mx-4 mb-3 rounded-2xl bg-slate-50 px-3 py-2.5">
             <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Módulos</p>
-            <ModuleSwitcher moduleCode={moduleCode} compact />
+            <ModuleSwitcher moduleCode={moduleCode} />
           </div>
         ) : null}
 
