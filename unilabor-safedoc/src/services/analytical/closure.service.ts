@@ -4,12 +4,12 @@ import path from 'path';
 import type { PoolClient } from 'pg';
 import pool from '../../config/db';
 import { decodeSignaturePng, readSignaturePng, writeSignaturePng } from '../../utils/signature-image';
-import { getUserAccessSnapshot } from '../permission.service';
 import { CLOSURE_SLOTS, SLOT_SPEC, type ClosureSlot } from './ana-reg-053.format';
 import { conflict, forbidden, invalid, notFound } from './analytical-errors';
 import { auditAnalytical, monthToDate } from './analytical-shared';
 import { getMonthResults, type SheetItem } from './capture.service';
 import { buildClosurePdf, type ClosurePdfSignature } from './closure-pdf';
+import { modulePermissionsOf } from './module-access';
 import { notifyClosureReopened, notifyClosureSigned } from './notify.service';
 
 /**
@@ -157,7 +157,7 @@ export const listClosures = async (userId: string, branchId: number, month: stri
   const [stats, closures, access] = await Promise.all([
     loadAreaStats(branchId, monthDate),
     loadClosures(branchId, monthDate),
-    getUserAccessSnapshot(userId),
+    modulePermissionsOf(userId),
   ]);
   const past = month < new Date().toISOString().slice(0, 7);
   return Promise.all(
@@ -175,8 +175,8 @@ export const listClosures = async (userId: string, branchId: number, month: stri
         live,
         history: own.filter((c) => c.status === 'REOPENED'),
         next_slot: slot,
-        can_sign: Boolean(slot && access.permissions.includes(SLOT_SPEC[slot].permission) && !blockers.length),
-        can_reopen: Boolean(live && access.permissions.includes(SLOT_SPEC.APPROVED.permission)),
+        can_sign: Boolean(slot && access.has(SLOT_SPEC[slot].permission) && !blockers.length),
+        can_reopen: Boolean(live && access.has(SLOT_SPEC.APPROVED.permission)),
         blockers,
         suggested_title: await suggestedTitle(userId, slot),
       };
@@ -231,9 +231,9 @@ const pdfInput = async (closureId: number | null, branchId: number, areaId: numb
 export const signClosure = async (userId: string, input: SignInput, meta: { ip: string | null; userAgent: string | null }) => {
   assertClosableMonth(input.month);
   const monthDate = monthToDate(input.month);
-  const access = await getUserAccessSnapshot(userId);
-  if (!access.permissions.includes(SLOT_SPEC[input.slot].permission)) {
-    forbidden(`No tiene permiso para firmar «${SLOT_SPEC[input.slot].label}».`);
+  const access = await modulePermissionsOf(userId);
+  if (!access.has(SLOT_SPEC[input.slot].permission)) {
+    forbidden(`Para firmar «${SLOT_SPEC[input.slot].label}» se requiere un rol del módulo con ese permiso.`);
   }
   const png = decodeSignaturePng(input.signature) ?? invalid('Dibuje su firma.');
   const { rows: users } = await pool.query<{ full_name: string }>('SELECT full_name FROM public.users WHERE id = $1', [userId]);
@@ -323,8 +323,8 @@ export const signClosure = async (userId: string, input: SignInput, meta: { ip: 
 };
 
 export const reopenClosure = async (userId: string, closureId: number, reason: string) => {
-  const access = await getUserAccessSnapshot(userId);
-  if (!access.permissions.includes(SLOT_SPEC.APPROVED.permission)) forbidden('Solo quien autoriza puede reabrir el registro.');
+  const access = await modulePermissionsOf(userId);
+  if (!access.has(SLOT_SPEC.APPROVED.permission)) forbidden('Solo quien autoriza, con un rol del módulo, puede reabrir el registro.');
   const { rows } = await pool.query<{ branch_id: number; month: string; status: ClosureStatus }>(
     `UPDATE analytical.monthly_closures
         SET status = 'REOPENED', reopened_at = NOW(), reopened_by_user_id = $2, reopen_reason = $3

@@ -13,6 +13,9 @@ import {
   type FollowupMailRef,
   type MailMessage,
 } from './notify-messages';
+import { usersWithModulePermission, type Recipient } from './module-access';
+
+export { usersWithModulePermission, type Recipient };
 
 /**
  * Avisos por correo del modulo, por evento. Nunca lanzan ni bloquean la
@@ -26,29 +29,7 @@ import {
  * igual que en la asignacion de quimicos).
  */
 
-export interface Recipient {
-  user_id: string;
-  full_name: string;
-  email: string | null;
-}
-
 const TEMPLATE = 'analytical_notice';
-
-/** Usuarios activos con un rol activo del modulo que incluya el permiso. */
-export const usersWithModulePermission = async (permission: string): Promise<Recipient[]> => {
-  const { rows } = await pool.query<Recipient>(
-    `SELECT DISTINCT u.id AS user_id, u.full_name, u.email
-       FROM public.users u
-       JOIN public.user_roles ur ON ur.user_id = u.id AND ur.is_active
-       JOIN public.roles r ON r.id = ur.role_id AND r.is_active
-       JOIN public.modules m ON m.id = r.module_id AND UPPER(m.code) = 'ANALYTICAL'
-       JOIN public.role_permissions rp ON rp.role_id = r.id
-       JOIN public.permissions p ON p.id = rp.permission_id AND UPPER(p.code) = $1
-      WHERE u.is_active`,
-    [permission],
-  );
-  return rows;
-};
 
 /** Quimicos con asignacion vigente en los analitos-sucursal indicados. */
 export const analystsOf = async (branchAnalyteIds: number[]): Promise<Array<Recipient & { branch_analyte_id: number }>> => {
