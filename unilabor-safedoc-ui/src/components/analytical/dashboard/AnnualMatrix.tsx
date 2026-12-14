@@ -68,6 +68,7 @@ export const AnnualMatrix = ({ data, metric, selectedId, onSelect }: Props) => {
                   {data.months.map((month) => {
                     const cell = analyte.months[month];
                     const partial = analyte.partial_months.includes(month);
+                    const noData = analyte.no_data_months[month];
                     return (
                       <td key={month} className="border-b border-slate-100 px-0.5 py-1 text-center">
                         {cell ? (
@@ -78,6 +79,13 @@ export const AnnualMatrix = ({ data, metric, selectedId, onSelect }: Props) => {
                             {metricValue(cell, metric)}
                             {cell.verdict === 'R' && <span className="absolute right-0.5 top-0 text-[9px] font-bold text-rose-700">R</span>}
                             {cell.alerts.length > 0 && <span className="absolute bottom-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-amber-500" />}
+                          </span>
+                        ) : noData ? (
+                          <span
+                            className="block rounded-md bg-sky-50 px-1 py-1 text-[10px] font-semibold text-sky-800"
+                            title={`Sin datos — ${noData.reason_label}: ${noData.explanation}`}
+                          >
+                            S/D
                           </span>
                         ) : partial ? (
                           <span className="text-[10px] italic text-slate-400">incomp.</span>

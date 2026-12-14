@@ -61,13 +61,22 @@ export interface DashboardAnalyte {
   months: Record<string, DashboardCell>;
   /** Meses con captura incompleta (hay datos pero faltan niveles). */
   partial_months: string[];
+  /** AAAA-MM -> mes registrado sin datos (motivo y explicacion). */
+  no_data_months: Record<string, DashboardNoData>;
+}
+
+export interface DashboardNoData {
+  reason_label: string;
+  explanation: string;
 }
 
 export interface DashboardMonth {
   month: string;
   analytes: number;
-  /** Hay al menos un nivel capturado ese mes. */
+  /** Hay al menos un nivel capturado (o un analito registrado sin datos) ese mes. */
   captured: boolean;
+  /** Analitos registrados sin datos ese mes. */
+  no_data: number;
   evaluated: number;
   acceptable: number;
   rejected: number;
@@ -193,7 +202,8 @@ export const getAnnualDashboard = async (branchId: number, year: number): Promis
     const summary: DashboardMonth = {
       month,
       analytes: items.length,
-      captured: items.some((i) => i.levels.length > 0),
+      captured: items.some((i) => i.levels.length > 0 || i.no_data !== null),
+      no_data: items.filter((i) => i.no_data !== null).length,
       evaluated: 0,
       acceptable: 0,
       rejected: 0,
@@ -211,10 +221,12 @@ export const getAnnualDashboard = async (branchId: number, year: number): Promis
         is_active: item.is_active,
         months: {},
         partial_months: [],
+        no_data_months: {},
       };
       row.is_active = item.is_active;
       analytes.set(item.branch_analyte_id, row);
       if (item.status === 'partial') row.partial_months.push(month);
+      if (item.no_data) row.no_data_months[month] = { reason_label: item.no_data.reason_label, explanation: item.no_data.explanation };
       const cell = toCell(item);
       if (!cell) continue;
       row.months[month] = cell;

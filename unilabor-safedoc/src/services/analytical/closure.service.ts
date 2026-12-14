@@ -46,7 +46,10 @@ export interface AreaClosure {
   area_id: number;
   area_name: string;
   analytes_total: number;
+  /** Capturados completos o registrados sin datos (justificados). */
   analytes_complete: number;
+  /** De los anteriores, los registrados sin datos. */
+  analytes_no_data: number;
   followups: { open: number; submitted: number; closed: number };
   live: ClosureView | null;
   history: ClosureView[];
@@ -71,6 +74,7 @@ interface AreaStats {
   area_name: string;
   analytes_total: number;
   analytes_complete: number;
+  analytes_no_data: number;
   open: number;
   submitted: number;
   closed: number;
@@ -80,15 +84,19 @@ interface AreaStats {
 const loadAreaStats = async (branchId: number, monthDate: string, areaId?: number): Promise<AreaStats[]> => {
   const { rows } = await pool.query<AreaStats>(
     `WITH ba AS (
-       SELECT ba.id, a.area_id, a.level_count
+       SELECT ba.id, a.area_id, a.level_count,
+              EXISTS (SELECT 1 FROM analytical.no_data_months n
+                       WHERE n.branch_analyte_id = ba.id AND n.period_month = $2::date AND n.voided_at IS NULL) AS no_data
          FROM analytical.branch_analytes ba JOIN analytical.analytes a ON a.id = ba.analyte_id
         WHERE ba.branch_id = $1 AND ba.is_active AND ($3::bigint IS NULL OR a.area_id = $3)
      )
      SELECT ar.id::int AS area_id, ar.name AS area_name,
             COUNT(DISTINCT ba.id)::int AS analytes_total,
             COUNT(DISTINCT ba.id) FILTER (WHERE (SELECT COUNT(*) FROM analytical.level_results r
-                                                  WHERE r.branch_analyte_id = ba.id AND r.period_month = $2::date) >= ba.level_count)::int
+                                                  WHERE r.branch_analyte_id = ba.id AND r.period_month = $2::date) >= ba.level_count
+                                            OR ba.no_data)::int
               AS analytes_complete,
+            COUNT(DISTINCT ba.id) FILTER (WHERE ba.no_data)::int AS analytes_no_data,
             (SELECT COUNT(*) FROM analytical.followups f JOIN ba b2 ON b2.id = f.branch_analyte_id
               WHERE b2.area_id = ar.id AND f.period_month = $2::date AND f.status = 'OPEN')::int AS open,
             (SELECT COUNT(*) FROM analytical.followups f JOIN ba b2 ON b2.id = f.branch_analyte_id
@@ -171,6 +179,7 @@ export const listClosures = async (userId: string, branchId: number, month: stri
         area_name: area.area_name,
         analytes_total: area.analytes_total,
         analytes_complete: area.analytes_complete,
+        analytes_no_data: area.analytes_no_data,
         followups: { open: area.open, submitted: area.submitted, closed: area.closed },
         live,
         history: own.filter((c) => c.status === 'REOPENED'),

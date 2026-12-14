@@ -287,7 +287,46 @@ export interface SheetItem {
   followups: FollowupBrief[];
   /** El ANA-REG-053 de su área ese mes está en firma o cerrado: no se captura. */
   locked: boolean;
+  /** Mes registrado sin datos, con su justificación vigente. */
+  no_data: NoDataRecord | null;
 }
+
+// Mes sin datos con justificación ------------------------------------------------
+
+export type NoDataReason = 'EQUIPMENT_DOWN' | 'NO_CONTROL_MATERIAL' | 'NO_REAGENT' | 'OTHER';
+
+export const NO_DATA_REASON_LABELS: Record<NoDataReason, string> = {
+  EQUIPMENT_DOWN: 'Equipo fuera de servicio',
+  NO_CONTROL_MATERIAL: 'Sin material de control',
+  NO_REAGENT: 'Sin reactivo',
+  OTHER: 'Otro motivo',
+};
+
+export interface NoDataRecord {
+  id: number;
+  reason: NoDataReason;
+  reason_label: string;
+  explanation: string;
+  asset_label: string | null;
+  recorded_by_name: string | null;
+  recorded_at: string;
+}
+
+export interface RegisterNoDataPayload {
+  branch_id: number;
+  month: string;
+  branch_analyte_ids: number[];
+  reason: NoDataReason;
+  explanation: string;
+  asset_id: number | null;
+}
+
+export const registerNoData = async (payload: RegisterNoDataPayload): Promise<{ registered: number }> =>
+  (await api.post(`${BASE}/capture/no-data`, payload)).data;
+
+export const voidNoData = async (id: number, reason: string): Promise<void> => {
+  await api.post(`${BASE}/capture/no-data/${id}/void`, { reason });
+};
 
 export interface LevelCapturePayload {
   level: number;
@@ -640,7 +679,10 @@ export interface AreaClosure {
   area_id: number;
   area_name: string;
   analytes_total: number;
+  /** Capturados completos o registrados sin datos. */
   analytes_complete: number;
+  /** De los anteriores, los registrados sin datos. */
+  analytes_no_data: number;
   followups: { open: number; submitted: number; closed: number };
   live: ClosureVersion | null;
   history: ClosureVersion[];
@@ -730,12 +772,21 @@ export interface DashboardAnalyte {
   is_active: boolean;
   months: Record<string, DashboardCell>;
   partial_months: string[];
+  /** AAAA-MM -> mes registrado sin datos. */
+  no_data_months: Record<string, DashboardNoData>;
+}
+
+export interface DashboardNoData {
+  reason_label: string;
+  explanation: string;
 }
 
 export interface DashboardMonth {
   month: string;
   analytes: number;
   captured: boolean;
+  /** Analitos registrados sin datos ese mes. */
+  no_data: number;
   evaluated: number;
   acceptable: number;
   rejected: number;
@@ -776,6 +827,7 @@ export interface OverviewAnalyte {
   area_name: string;
   is_active: boolean;
   months: Record<string, OverviewCell>;
+  no_data_months: Record<string, DashboardNoData>;
 }
 
 export interface OverviewBranch extends Pick<AnnualDashboard, 'branch' | 'by_month' | 'totals'> {

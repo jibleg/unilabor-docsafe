@@ -26,6 +26,8 @@ import {
   getMonthResultsController,
   listCaptureBranchesController,
   saveCaptureController,
+  registerNoDataController,
+  voidNoDataController,
 } from '../controllers/analytical/capture.controller';
 import { exportDashboardController, getDashboardController, getOverviewController } from '../controllers/analytical/dashboard.controller';
 import {
@@ -71,6 +73,7 @@ import {
   updateSimpleCatalogSchema,
 } from '../schemas/analytical/catalog.schema';
 import { saveCaptureSchema } from '../schemas/analytical/capture.schema';
+import { registerNoDataSchema, voidNoDataSchema } from '../schemas/analytical/no-data.schema';
 import { createWestgardPolicySchema, updateWestgardPolicySchema } from '../schemas/analytical/westgard.schema';
 
 /** Desempeno analitico (ANA-REG-053), montado bajo /api/analytical. */
@@ -123,6 +126,9 @@ router.patch('/westgard-policies/:id', MANAGE, validate(updateWestgardPolicySche
 router.get('/capture/branches', CAPTURE, listCaptureBranchesController);
 router.get('/capture', CAPTURE, getCaptureSheetController);
 router.put('/capture/:id/:month', CAPTURE, validate(saveCaptureSchema), saveCaptureController);
+// Mes sin datos con justificacion (quimico asignado o quien administra; lo valida el servicio).
+router.post('/capture/no-data', CAPTURE, validate(registerNoDataSchema), registerNoDataController);
+router.post('/capture/no-data/:id/void', CAPTURE, validate(voidNoDataSchema), voidNoDataController);
 // Historial de correcciones: quien consulta resultados, o el quimico asignado (lo valida el servicio).
 router.get(
   '/capture/:id/:month/changes',

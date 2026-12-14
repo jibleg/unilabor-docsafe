@@ -57,12 +57,36 @@ const f2 = (value: number | null | undefined) => (value === null || value === un
 const fMean = (value: number) => (Math.abs(value) >= 100 ? value.toFixed(1) : value.toFixed(2));
 const concl = (value: Conclusion | null) => value ?? '—';
 
+const fDate = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Mexico_City' });
+};
+
+/**
+ * Notas de los analitos registrados sin datos: una por cada justificacion distinta
+ * (motivo, explicacion, equipo y quien la registro); si una falla de equipo dejo
+ * sin datos a varios analitos, van juntos en la misma nota.
+ */
+export const noDataNotes = (items: SheetItem[]): string[] => {
+  const groups = new Map<string, string[]>();
+  for (const item of items) {
+    const n = item.no_data;
+    if (!n) continue;
+    const asset = n.asset_label ? ` Equipo: ${n.asset_label}.` : '';
+    const by = n.recorded_by_name ? ` Registró ${n.recorded_by_name} el ${fDate(n.recorded_at)}.` : '';
+    const text = `${n.reason_label}. ${n.explanation.replace(/\s+/g, ' ').trim()}${asset}${by}`;
+    groups.set(text, [...(groups.get(text) ?? []), item.analyte_name]);
+  }
+  return [...groups.entries()].map(([text, names]) => `Sin datos — ${names.join(', ')}: ${text}`);
+};
+
 /** Observaciones del analito: cada seguimiento del mes con su estado. */
 const observations = (item: SheetItem): string => {
   const parts = item.followups.map(
     (f) => `${f.level ? `N${f.level} ` : ''}${ALERT_SHORT[f.alert_code] ?? f.alert_code} (${STATUS_SHORT[f.status] ?? f.status})`,
   );
-  if (item.status !== 'complete') parts.unshift('Captura incompleta');
+  if (item.no_data) parts.unshift(`Sin datos: ${item.no_data.reason_label} (ver nota)`);
+  else if (item.status !== 'complete') parts.unshift('Captura incompleta');
   return parts.join('; ');
 };
 
@@ -193,6 +217,7 @@ const watermark = (kit: FormPdfKit) => {
 export const buildClosurePdf = async (input: ClosurePdfInput): Promise<Buffer> => {
   const kit = await createFormPdfKit(`${ANA_REG_053.code} ${input.branch_name} ${input.area_name} ${input.month}`);
   const evaluated = input.items.filter((item) => item.performance);
+  const noDataCount = input.items.filter((item) => item.no_data).length;
 
   // Hoja 1: por nivel.
   header(kit, input, 'Por nivel');
@@ -201,7 +226,7 @@ export const buildClosurePdf = async (input: ClosurePdfInput): Promise<Buffer> =
     const levels = item.performance?.levels ?? [];
     if (!levels.length) {
       ensureRoom(kit, ROW_H, LEVEL_COLUMNS);
-      drawRow(kit, LEVEL_COLUMNS, [item.analyte_name, item.limit?.source_name ?? '—', 'Sin captura', ...Array(17).fill('')]);
+      drawRow(kit, LEVEL_COLUMNS, [item.analyte_name, item.limit?.source_name ?? '—', item.no_data ? 'Sin datos' : 'Sin captura', ...Array(17).fill('')]);
       continue;
     }
     ensureRoom(kit, ROW_H * levels.length, LEVEL_COLUMNS);
@@ -257,11 +282,15 @@ export const buildClosurePdf = async (input: ClosurePdfInput): Promise<Buffer> =
   const notes = [
     'Unificado = raíz de la media de los cuadrados de los niveles; el dictamen del analito sale del unificado.',
     'La regla de Westgard sale de la sigma unificada con la versión vigente del ANA-PRC-003 y se configura en el control diario desde el mes siguiente.',
-    `Analitos evaluados: ${evaluated.length} de ${input.items.length}.`,
+    `Analitos evaluados: ${evaluated.length} de ${input.items.length}${noDataCount ? `; ${noDataCount} sin datos (ver nota)` : ''}.`,
+    ...noDataNotes(input.items),
   ];
   for (const note of notes) {
-    kit.page().drawText(kit.safe(note), { x: FORM_MARGIN, y: kit.y() - 6, size: 5.5, font: kit.italic, color: FORM_COLORS.MUTED });
-    kit.advance(8);
+    for (const line of kit.wrap(kit.safe(note), kit.italic, 5.5, FORM_CONTENT_W)) {
+      if (kit.y() - 8 < FORM_BOTTOM) kit.newPage();
+      kit.page().drawText(line, { x: FORM_MARGIN, y: kit.y() - 6, size: 5.5, font: kit.italic, color: FORM_COLORS.MUTED });
+      kit.advance(8);
+    }
   }
   kit.advance(8);
 

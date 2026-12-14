@@ -1,4 +1,4 @@
-import { ClipboardPen, Search } from 'lucide-react';
+import { Ban, ClipboardPen, Search } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
   getCaptureSheet,
@@ -8,11 +8,13 @@ import {
 } from '../../api/service.api-analytical';
 import { getApiErrorMessage } from '../../api/service.parsers';
 import { CaptureCard } from '../../components/analytical/CaptureCard';
+import { NoDataModal } from '../../components/analytical/NoDataModal';
 import { AnalyticalPageHeader, EmptyState } from '../../components/analytical/ui/analyticalUi';
 import {
   ANALYTICAL,
   aInput,
   branchButtonLabel,
+  isResolved,
   previousMonth,
   thisMonth,
 } from '../../components/analytical/ui/analyticalStyles';
@@ -35,6 +37,7 @@ const AnalyticalCapturePage = () => {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<StatusFilter>('all');
+  const [noDataOpen, setNoDataOpen] = useState(false);
 
   useEffect(() => {
     listCaptureBranches()
@@ -68,9 +71,13 @@ const AnalyticalCapturePage = () => {
   const replaceItem = (next: SheetItem) =>
     setItems((prev) => prev.map((item) => (item.branch_analyte_id === next.branch_analyte_id ? next : item)));
 
-  const done = items.filter((item) => item.status === 'complete').length;
+  const done = items.filter(isResolved).length;
+  const noDataCount = items.filter((item) => item.no_data).length;
+  /** Analitos que pueden registrarse «sin datos»: sin niveles capturados, sin justificación y con el mes abierto. */
+  const noDataCandidates = items.filter((item) => !item.levels.length && !item.no_data && !item.locked);
+  const branchName = branches?.find((b) => String(b.id) === branchId)?.name ?? '';
   const visible = items.filter(
-    (item) => (filter === 'all' || item.status !== 'complete') && matchesSearch(search, item.analyte_name, item.area_name),
+    (item) => (filter === 'all' || !isResolved(item)) && matchesSearch(search, item.analyte_name, item.area_name),
   );
 
   return (
@@ -104,7 +111,18 @@ const AnalyticalCapturePage = () => {
           {items.length > 0 && (
             <span className="text-sm text-slate-600">
               <span className="font-semibold tabular-nums text-slate-900">{done}</span> de {items.length} capturados
+              {noDataCount > 0 && <span className="text-sky-800"> · {noDataCount} sin datos</span>}
             </span>
+          )}
+          {noDataCandidates.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setNoDataOpen(true)}
+              title="Registrar analitos sin datos este mes, con justificación"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <Ban size={16} /> Sin datos
+            </button>
           )}
         </div>
       </AnalyticalPageHeader>
@@ -143,17 +161,36 @@ const AnalyticalCapturePage = () => {
               <EmptyState
                 icon={ClipboardPen}
                 title={items.length ? 'Nada pendiente' : 'Sin analitos en esta sucursal'}
-                hint={items.length ? 'Todos los analitos del mes están capturados.' : undefined}
+                hint={items.length ? 'Todos los analitos del mes están capturados o justificados sin datos.' : undefined}
               />
             </div>
           ) : (
             <div className="space-y-4">
               {visible.map((item) => (
-                <CaptureCard key={`${item.branch_analyte_id}-${loadId}`} item={item} month={month} onSaved={replaceItem} />
+                <CaptureCard
+                  key={`${item.branch_analyte_id}-${loadId}`}
+                  item={item}
+                  month={month}
+                  onSaved={replaceItem}
+                  onReload={() => void load()}
+                />
               ))}
             </div>
           )}
         </>
+      )}
+      {noDataOpen && (
+        <NoDataModal
+          branchId={Number(branchId)}
+          branchName={branchName}
+          month={month}
+          candidates={noDataCandidates}
+          onClose={() => setNoDataOpen(false)}
+          onSaved={() => {
+            setNoDataOpen(false);
+            void load();
+          }}
+        />
       )}
     </div>
   );

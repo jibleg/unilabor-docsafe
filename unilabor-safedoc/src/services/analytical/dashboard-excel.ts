@@ -79,6 +79,10 @@ const addMetricSheet = (workbook: ExcelJS.Workbook, data: AnnualDashboard, metri
       if (value) {
         cell.numFmt = metric.format;
         cell.fill = solid(metric.fill(value));
+      } else if (analyte.no_data_months[month]) {
+        cell.value = 'Sin datos';
+        cell.font = { italic: true, size: 8, color: { argb: 'FF64748B' } };
+        cell.note = `${analyte.no_data_months[month]!.reason_label}: ${analyte.no_data_months[month]!.explanation}`;
       } else if (analyte.partial_months.includes(month)) {
         cell.value = 'Incompleto';
         cell.font = { italic: true, size: 8, color: { argb: 'FF94A3B8' } };

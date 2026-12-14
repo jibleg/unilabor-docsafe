@@ -84,7 +84,8 @@ export const ClosureAreaCard = ({ area, onSign, onReopen, onPreview, onPdf }: Pr
             {live && <Lock size={13} className="text-slate-400" aria-label="Captura bloqueada" />}
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Capturados {area.analytes_complete}/{area.analytes_total} · Seguimientos: {area.followups.closed} cerrados
+            Capturados {area.analytes_complete}/{area.analytes_total}
+            {area.analytes_no_data > 0 && <span className="text-sky-800"> ({area.analytes_no_data} sin datos)</span>} · Seguimientos: {area.followups.closed} cerrados
             {pendingFollowups > 0 && <span className="text-amber-700"> · {pendingFollowups} sin cerrar</span>}
           </p>
         </div>

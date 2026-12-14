@@ -90,6 +90,9 @@ export const processCaptureReminders = async (today = new Date()): Promise<numbe
       WHERE aa.revoked_at IS NULL
         AND EXISTS (SELECT 1 FROM analytical.branch_analyte_limits l
                      WHERE l.branch_analyte_id = ba.id AND l.valid_from <= $1::date)
+        -- Un mes registrado sin datos (justificado) ya no se recuerda.
+        AND NOT EXISTS (SELECT 1 FROM analytical.no_data_months n
+                         WHERE n.branch_analyte_id = ba.id AND n.period_month = $1::date AND n.voided_at IS NULL)
       ORDER BY u.full_name, un.name, a.name`,
     [`${month}-01`],
   );

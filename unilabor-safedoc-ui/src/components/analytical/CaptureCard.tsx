@@ -16,12 +16,15 @@ import { FollowupChips } from './followup/FollowupParts';
 import { CaptureHistoryModal } from './CaptureHistoryModal';
 import { AlertList, ControlRuleLine, IndicatorsTable, VerdictBadge } from './PerformanceParts';
 import { AnalyticalPrimaryButton } from './ui/analyticalUi';
-import { STATUS_LABEL, aInput, changeTotal, historyButton, monthLabel, pct } from './ui/analyticalStyles';
+import { NoDataNotice } from './NoDataParts';
+import { aInput, changeTotal, historyButton, monthLabel, pct, statusOf } from './ui/analyticalStyles';
 
 interface Props {
   item: SheetItem;
   month: string;
   onSaved: (item: SheetItem) => void;
+  /** Volver a cargar la hoja (por ejemplo, al anular el «sin datos»). */
+  onReload: () => void;
 }
 
 interface LevelForm {
@@ -66,7 +69,7 @@ const cell = `${aInput} px-2.5 py-1.5 text-right tabular-nums`;
  * n y lote). Acepta pegar un bloque copiado de Excel/Unity en cualquier celda
  * numérica: las columnas se reparten hacia la derecha y las filas hacia abajo.
  */
-export const CaptureCard = ({ item, month, onSaved }: Props) => {
+export const CaptureCard = ({ item, month, onSaved, onReload }: Props) => {
   const navigate = useNavigate();
   const [form, setForm] = useState<LevelForm[]>(() => toForm(item));
   const [baseline, setBaseline] = useState<LevelForm[]>(() => toForm(item));
@@ -145,7 +148,7 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
     }
   };
 
-  const status = STATUS_LABEL[item.status];
+  const status = statusOf(item);
   const editable = Boolean(item.limit) && !item.locked;
 
   return (
@@ -186,115 +189,127 @@ export const CaptureCard = ({ item, month, onSaved }: Props) => {
         )}
       </header>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead className="text-[10px] font-semibold uppercase tracking-[0.06em] text-slate-500">
-            <tr>
-              <th className="w-16 px-1 pb-1.5 text-left">Nivel</th>
-              <th className="px-1 pb-1.5 text-right">CV %</th>
-              <th className="px-1 pb-1.5 text-right">Media</th>
-              <th className="px-1 pb-1.5 text-right">Media grupo</th>
-              <th className="px-1 pb-1.5 text-left">Origen de la media</th>
-              <th className="w-24 px-1 pb-1.5 text-right">n grupo</th>
-              <th className="px-1 pb-1.5 text-left">Lote</th>
-            </tr>
-          </thead>
-          <tbody>
-            {form.map((row, index) => (
-              <tr key={index}>
-                <td className="px-1 py-1 text-xs font-medium text-slate-600">Nivel {index + 1}</td>
-                {(['cv', 'mean', 'group_mean'] as const).map((key) => (
-                  <td key={key} className="px-1 py-1">
-                    <input
-                      className={cell}
-                      inputMode="decimal"
-                      value={row[key]}
-                      disabled={!editable}
-                      aria-label={`${key} nivel ${index + 1}`}
-                      onChange={(e) => set(index, key, e.target.value)}
-                      onPaste={(e) => onPaste(e, index, key)}
-                    />
-                  </td>
-                ))}
-                <td className="px-1 py-1">
-                  <select
-                    className={`${aInput} px-2.5 py-1.5`}
-                    value={row.mean_source}
-                    disabled={!editable}
-                    aria-label={`Origen de la media nivel ${index + 1}`}
-                    onChange={(e) => set(index, 'mean_source', e.target.value)}
-                  >
-                    {CAPTURE_MEAN_SOURCES.concat(row.mean_source === 'PEER_UNRECORDED' ? ['PEER_UNRECORDED'] : []).map((value) => (
-                      <option key={value} value={value}>{MEAN_SOURCE_LABELS[value]}</option>
+      {item.no_data ? (
+        <NoDataNotice
+          record={item.no_data}
+          analyteName={item.analyte_name}
+          month={month}
+          canVoid={!item.locked}
+          onVoided={onReload}
+        />
+      ) : (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead className="text-[10px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+                <tr>
+                  <th className="w-16 px-1 pb-1.5 text-left">Nivel</th>
+                  <th className="px-1 pb-1.5 text-right">CV %</th>
+                  <th className="px-1 pb-1.5 text-right">Media</th>
+                  <th className="px-1 pb-1.5 text-right">Media grupo</th>
+                  <th className="px-1 pb-1.5 text-left">Origen de la media</th>
+                  <th className="w-24 px-1 pb-1.5 text-right">n grupo</th>
+                  <th className="px-1 pb-1.5 text-left">Lote</th>
+                </tr>
+              </thead>
+              <tbody>
+                {form.map((row, index) => (
+                  <tr key={index}>
+                    <td className="px-1 py-1 text-xs font-medium text-slate-600">Nivel {index + 1}</td>
+                    {(['cv', 'mean', 'group_mean'] as const).map((key) => (
+                      <td key={key} className="px-1 py-1">
+                        <input
+                          className={cell}
+                          inputMode="decimal"
+                          value={row[key]}
+                          disabled={!editable}
+                          aria-label={`${key} nivel ${index + 1}`}
+                          onChange={(e) => set(index, key, e.target.value)}
+                          onPaste={(e) => onPaste(e, index, key)}
+                        />
+                      </td>
                     ))}
-                  </select>
-                </td>
-                <td className="px-1 py-1">
-                  <input
-                    className={cell}
-                    inputMode="numeric"
-                    value={row.group_n}
-                    disabled={!editable}
-                    placeholder={row.mean_source === 'PEER_MONTH' ? 'Oblig.' : undefined}
-                    aria-required={row.mean_source === 'PEER_MONTH'}
-                    aria-label={`n del grupo nivel ${index + 1}`}
-                    onChange={(e) => set(index, 'group_n', e.target.value)}
-                    onPaste={(e) => onPaste(e, index, 'group_n')}
-                  />
-                </td>
-                <td className="px-1 py-1">
-                  <input
-                    className={`${aInput} px-2.5 py-1.5`}
-                    value={row.lot}
-                    maxLength={60}
-                    disabled={!editable}
-                    aria-label={`Lote nivel ${index + 1}`}
-                    onChange={(e) => set(index, 'lot', e.target.value)}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {item.locked ? (
-          <p className="flex items-center gap-1.5 text-xs text-slate-500">
-            <Lock size={13} /> El registro de este mes está en firma o cerrado; para corregir, quien autoriza debe reabrirlo en «Cierre mensual».
-          </p>
-        ) : (
-          <p className="flex items-center gap-1.5 text-[11px] text-slate-400">
-            <ClipboardPaste size={13} /> Puede pegar un bloque copiado de Excel (CV, media, media grupo, n, lote).
-          </p>
-        )}
-        {dirty && (
-          <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-            {hasSaved && (
-              <input
-                className={`${aInput} max-w-xs py-1.5`}
-                placeholder="Motivo de la corrección (obligatorio)"
-                aria-required
-                value={reason}
-                maxLength={300}
-                onChange={(e) => setReason(e.target.value)}
-              />
-            )}
-            <AnalyticalPrimaryButton onClick={submit} disabled={saving}>
-              <Save size={15} /> {saving ? 'Guardando…' : 'Guardar'}
-            </AnalyticalPrimaryButton>
+                    <td className="px-1 py-1">
+                      <select
+                        className={`${aInput} px-2.5 py-1.5`}
+                        value={row.mean_source}
+                        disabled={!editable}
+                        aria-label={`Origen de la media nivel ${index + 1}`}
+                        onChange={(e) => set(index, 'mean_source', e.target.value)}
+                      >
+                        {CAPTURE_MEAN_SOURCES.concat(row.mean_source === 'PEER_UNRECORDED' ? ['PEER_UNRECORDED'] : []).map((value) => (
+                          <option key={value} value={value}>{MEAN_SOURCE_LABELS[value]}</option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="px-1 py-1">
+                      <input
+                        className={cell}
+                        inputMode="numeric"
+                        value={row.group_n}
+                        disabled={!editable}
+                        placeholder={row.mean_source === 'PEER_MONTH' ? 'Oblig.' : undefined}
+                        aria-required={row.mean_source === 'PEER_MONTH'}
+                        aria-label={`n del grupo nivel ${index + 1}`}
+                        onChange={(e) => set(index, 'group_n', e.target.value)}
+                        onPaste={(e) => onPaste(e, index, 'group_n')}
+                      />
+                    </td>
+                    <td className="px-1 py-1">
+                      <input
+                        className={`${aInput} px-2.5 py-1.5`}
+                        value={row.lot}
+                        maxLength={60}
+                        disabled={!editable}
+                        aria-label={`Lote nivel ${index + 1}`}
+                        onChange={(e) => set(index, 'lot', e.target.value)}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
-      </div>
 
-      {item.performance && !dirty && (
-        <div className="space-y-2">
-          <IndicatorsTable performance={item.performance} />
-          <ControlRuleLine item={item} />
-        </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {item.locked ? (
+              <p className="flex items-center gap-1.5 text-xs text-slate-500">
+                <Lock size={13} /> El registro de este mes está en firma o cerrado; para corregir, quien autoriza debe reabrirlo en «Cierre mensual».
+              </p>
+            ) : (
+              <p className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <ClipboardPaste size={13} /> Puede pegar un bloque copiado de Excel (CV, media, media grupo, n, lote).
+              </p>
+            )}
+            {dirty && (
+              <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+                {hasSaved && (
+                  <input
+                    className={`${aInput} max-w-xs py-1.5`}
+                    placeholder="Motivo de la corrección (obligatorio)"
+                    aria-required
+                    value={reason}
+                    maxLength={300}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                )}
+                <AnalyticalPrimaryButton onClick={submit} disabled={saving}>
+                  <Save size={15} /> {saving ? 'Guardando…' : 'Guardar'}
+                </AnalyticalPrimaryButton>
+              </div>
+            )}
+          </div>
+
+          {item.performance && !dirty && (
+            <div className="space-y-2">
+              <IndicatorsTable performance={item.performance} />
+              <ControlRuleLine item={item} />
+            </div>
+          )}
+          {!dirty && <AlertList item={item} />}
+          {!dirty && <FollowupChips followups={item.followups} onOpen={(id) => navigate(`/analytical/followups?id=${id}`)} />}
+        </>
       )}
-      {!dirty && <AlertList item={item} />}
-      {!dirty && <FollowupChips followups={item.followups} onOpen={(id) => navigate(`/analytical/followups?id=${id}`)} />}
       {showHistory && (
         <CaptureHistoryModal
           branchAnalyteId={item.branch_analyte_id}

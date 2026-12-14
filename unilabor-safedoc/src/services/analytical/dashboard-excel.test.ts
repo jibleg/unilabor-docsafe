@@ -28,7 +28,7 @@ const BANDS = { Excelente: 0, 'Muy bueno': 0, Bueno: 0, Pobre: 0, Inaceptable: 0
 const data: AnnualDashboard = {
   branch: { id: 2, name: 'UNILABOR CIDE' },
   year: 2026,
-  months: ['2026-06', '2026-07'],
+  months: ['2026-06', '2026-07', '2026-08'],
   analytes: [
     {
       branch_analyte_id: 1,
@@ -39,11 +39,13 @@ const data: AnnualDashboard = {
       is_active: true,
       months: { '2026-06': cell(6.48, 0.36) },
       partial_months: ['2026-07'],
+      no_data_months: { '2026-08': { reason_label: 'Equipo fuera de servicio', explanation: 'Sin pieza.' } },
     },
   ],
   by_month: [
-    { month: '2026-06', analytes: 1, captured: true, evaluated: 1, acceptable: 1, rejected: 0, sigma_below_4: 0, sigma_bands: BANDS, closures: [] },
-    { month: '2026-07', analytes: 1, captured: true, evaluated: 0, acceptable: 0, rejected: 0, sigma_below_4: 0, sigma_bands: BANDS, closures: [] },
+    { month: '2026-06', analytes: 1, captured: true, no_data: 0, evaluated: 1, acceptable: 1, rejected: 0, sigma_below_4: 0, sigma_bands: BANDS, closures: [] },
+    { month: '2026-07', analytes: 1, captured: true, no_data: 0, evaluated: 0, acceptable: 0, rejected: 0, sigma_below_4: 0, sigma_bands: BANDS, closures: [] },
+    { month: '2026-08', analytes: 1, captured: true, no_data: 1, evaluated: 0, acceptable: 0, rejected: 0, sigma_below_4: 0, sigma_bands: BANDS, closures: [] },
   ],
   totals: {
     evaluated: 1,
@@ -67,6 +69,8 @@ describe('buildDashboardWorkbook', () => {
     expect(sigma.getRow(5).getCell(2).value).toBe('Glucosa');
     expect(sigma.getRow(5).getCell(3).value).toBe(6.48);
     expect(sigma.getRow(5).getCell(4).value).toBe('Incompleto');
+    expect(sigma.getRow(5).getCell(5).value).toBe('Sin datos');
+    expect(String(sigma.getRow(5).getCell(5).note)).toContain('Equipo fuera de servicio');
     expect(workbook.getWorksheet('Sesgo pct')!.getRow(5).getCell(3).value).toBe(1.23);
   });
 });

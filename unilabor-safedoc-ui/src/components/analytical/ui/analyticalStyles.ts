@@ -63,6 +63,15 @@ export const STATUS_LABEL: Record<SheetItem['status'], { label: string; classNam
   complete: { label: 'Capturado', className: 'bg-lime-100 text-lime-800' },
 };
 
+/** Mes registrado sin datos (justificado). */
+export const NO_DATA_STATUS = { label: 'Sin datos', className: 'bg-sky-50 text-sky-800' };
+
+/** Estado a mostrar: el mes justificado se distingue de «Sin capturar». */
+export const statusOf = (item: SheetItem) => (item.no_data ? NO_DATA_STATUS : STATUS_LABEL[item.status]);
+
+/** Capturado completo o registrado sin datos: ya no está pendiente. */
+export const isResolved = (item: SheetItem) => item.status === 'complete' || item.no_data !== null;
+
 /** «UNILABOR CENTRO» -> «Centro». */
 export const shortBranch = (name: string) =>
   name

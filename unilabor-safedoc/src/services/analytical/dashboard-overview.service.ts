@@ -20,6 +20,8 @@ export interface OverviewAnalyte {
   area_name: string;
   is_active: boolean;
   months: Record<string, OverviewCell>;
+  /** AAAA-MM -> mes registrado sin datos. */
+  no_data_months: AnnualDashboard['analytes'][number]['no_data_months'];
 }
 
 export interface OverviewBranch extends Pick<AnnualDashboard, 'branch' | 'by_month' | 'totals'> {
@@ -53,6 +55,7 @@ export const compactDashboard = (data: AnnualDashboard): OverviewBranch => ({
     area_name: a.area_name,
     is_active: a.is_active,
     months: Object.fromEntries(Object.entries(a.months).map(([month, cell]) => [month, compactCell(cell)])),
+    no_data_months: a.no_data_months,
   })),
 });
 

@@ -18,12 +18,14 @@ import {
   VerdictBadge,
 } from '../../components/analytical/PerformanceParts';
 import { CaptureHistoryModal } from '../../components/analytical/CaptureHistoryModal';
+import { NoDataNotice } from '../../components/analytical/NoDataParts';
 import { FollowupDrawer } from '../../components/analytical/followup/FollowupDrawer';
 import { FollowupChips } from '../../components/analytical/followup/FollowupParts';
 import { AnalyticalPageHeader, EmptyState } from '../../components/analytical/ui/analyticalUi';
 import {
   ANALYTICAL,
-  STATUS_LABEL,
+  isResolved,
+  statusOf,
   aInput,
   branchButtonLabel,
   changeTotal,
@@ -80,7 +82,7 @@ const AnalyticalResultsPage = () => {
   const evaluated = items.filter((item) => item.performance);
   const rejected = evaluated.filter((item) => item.performance!.verdict === 'R').length;
   const withAlerts = items.filter((item) => (item.performance?.alerts.length ?? 0) + item.warnings.length > 0).length;
-  const complete = items.filter((item) => item.status === 'complete').length;
+  const complete = items.filter(isResolved).length;
 
   return (
     <div className="space-y-5">
@@ -194,8 +196,8 @@ const AnalyticalResultsPage = () => {
                           </>
                         ) : (
                           <td colSpan={7} className="px-3 py-2.5">
-                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_LABEL[item.status].className}`}>
-                              {item.limit ? STATUS_LABEL[item.status].label : 'Sin límite vigente'}
+                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${statusOf(item).className}`}>
+                              {item.limit || item.no_data ? statusOf(item).label : 'Sin límite vigente'}
                             </span>
                           </td>
                         )}
@@ -211,6 +213,9 @@ const AnalyticalResultsPage = () => {
                                 Límite: <span className="font-medium">{item.limit.source_name}</span> desde {monthLabel(item.limit.valid_from)} · CV{' '}
                                 {pct(item.limit.allowable_cv)} · Sesgo {pct(item.limit.allowable_bias)} · ET {pct(item.limit.allowable_te)}
                               </p>
+                            )}
+                            {item.no_data && (
+                              <NoDataNotice record={item.no_data} analyteName={item.analyte_name} month={month} canVoid={false} onVoided={() => void load()} />
                             )}
                             {p && <IndicatorsTable performance={p} />}
                             <ControlRuleLine item={item} />

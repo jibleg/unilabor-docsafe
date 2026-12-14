@@ -12,6 +12,8 @@ import {
   saveCapture,
 } from '../../services/analytical/capture.service';
 import { getCaptureHistory } from '../../services/analytical/capture-history.service';
+import { registerNoData, voidNoData } from '../../services/analytical/no-data.service';
+import { noDataParamsSchema, type RegisterNoDataInput, type VoidNoDataInput } from '../../schemas/analytical/no-data.schema';
 import { handle, parseInput } from './analytical-http';
 
 export const listCaptureBranchesController = handle(
@@ -41,3 +43,13 @@ export const getCaptureHistoryController = handle(async (req) => {
   const { id, month } = parseInput(captureParamsSchema, req.params);
   return { history: await getCaptureHistory(req.user!.id, id, month) };
 }, 'No se pudo obtener el historial de correcciones.');
+
+export const registerNoDataController = handle(
+  async (req) => registerNoData(req.user!.id, req.body as RegisterNoDataInput),
+  'No se pudo registrar el mes sin datos.',
+);
+
+export const voidNoDataController = handle(async (req) => {
+  const { id } = parseInput(noDataParamsSchema, req.params);
+  return voidNoData(req.user!.id, id, (req.body as VoidNoDataInput).reason);
+}, 'No se pudo anular la justificación.');
