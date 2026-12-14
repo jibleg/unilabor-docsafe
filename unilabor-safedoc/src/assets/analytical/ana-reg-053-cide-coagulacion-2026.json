@@ -1,0 +1,295 @@
+{
+  "description": "ANA-REG-053 Registro de indicadores de desempeño analítico CIDE Coagulación (2026-06 a 2026-11). Datos por nivel tal como están en el Excel; lo demás lo recalcula el sistema.",
+  "source_file": "ANA-REG-053 Registro de indicadores de desempeño analítico-CIDE COAGULACIÓN.xlsx",
+  "branch_name": "UNILABOR CIDE",
+  "area_name": "Coagulación",
+  "level_count": 2,
+  "limits_valid_from": "2026-06",
+  "origin_note": "Importado del ANA-REG-053 CIDE «COAGULACIÓN». Origen de la media: grupo par de Unity del mes, o acumulado de 6 meses si el mes tuvo menos de 100 datos (Procedimientos Analíticos, 11-dic-2026); el Excel no registra cuál aplicó.",
+  "analytes": [
+    {
+      "excel_name": "TP",
+      "name": "TP",
+      "excel_source": "CLIA 2024",
+      "source": "CLIA 2024",
+      "allowable_cv": 3.75,
+      "allowable_bias": 7.5,
+      "allowable_te": 15
+    },
+    {
+      "excel_name": "TTPa",
+      "name": "TTPa",
+      "excel_source": "CLIA",
+      "source": "CLIA 2024",
+      "allowable_cv": 3.75,
+      "allowable_bias": 7.5,
+      "allowable_te": 15
+    }
+  ],
+  "months": [
+    {
+      "month": "2026-06",
+      "excel_sheet": "JUNIO 2026 CIDE",
+      "levels": [
+        {
+          "analyte": "TP",
+          "level": 1,
+          "cv": 2.7,
+          "mean": 10.03,
+          "group_mean": 10.41
+        },
+        {
+          "analyte": "TP",
+          "level": 2,
+          "cv": 2.38,
+          "mean": 25.04,
+          "group_mean": 25.04
+        },
+        {
+          "analyte": "TTPa",
+          "level": 1,
+          "cv": 3.11,
+          "mean": 29.45,
+          "group_mean": 28.97
+        },
+        {
+          "analyte": "TTPa",
+          "level": 2,
+          "cv": 2.01,
+          "mean": 92.5,
+          "group_mean": 90.27
+        }
+      ],
+      "recorded": {
+        "TP": {
+          "sigma": 4.8796,
+          "rules": "13S / 22S / R4S / 41S"
+        },
+        "TTPa": {
+          "sigma": 4.9254,
+          "rules": "13S / 22S / R4S / 41S"
+        }
+      }
+    },
+    {
+      "month": "2026-07",
+      "excel_sheet": "JULIO 2026 CIDE",
+      "levels": [
+        {
+          "analyte": "TP",
+          "level": 1,
+          "cv": 2.43,
+          "mean": 10.1,
+          "group_mean": 10.16
+        },
+        {
+          "analyte": "TP",
+          "level": 2,
+          "cv": 2.07,
+          "mean": 25.14,
+          "group_mean": 25.04
+        },
+        {
+          "analyte": "TTPa",
+          "level": 1,
+          "cv": 2.41,
+          "mean": 29.19,
+          "group_mean": 29.23
+        },
+        {
+          "analyte": "TTPa",
+          "level": 2,
+          "cv": 2.11,
+          "mean": 92,
+          "group_mean": 90.4
+        }
+      ],
+      "recorded": {
+        "TP": {
+          "sigma": 6.4221,
+          "rules": "13S"
+        },
+        "TTPa": {
+          "sigma": 6.0684,
+          "rules": "13S"
+        }
+      }
+    },
+    {
+      "month": "2026-08",
+      "excel_sheet": "AGOSTO 2026 CIDE",
+      "levels": [
+        {
+          "analyte": "TP",
+          "level": 1,
+          "cv": 1.5,
+          "mean": 10.22,
+          "group_mean": 10.24
+        },
+        {
+          "analyte": "TP",
+          "level": 2,
+          "cv": 1.2,
+          "mean": 25.42,
+          "group_mean": 25.47
+        },
+        {
+          "analyte": "TTPa",
+          "level": 1,
+          "cv": 1.6,
+          "mean": 29.48,
+          "group_mean": 29.64
+        },
+        {
+          "analyte": "TTPa",
+          "level": 2,
+          "cv": 1.2,
+          "mean": 91.74,
+          "group_mean": 91.74
+        }
+      ],
+      "recorded": {
+        "TP": {
+          "sigma": 10.899,
+          "rules": "13S"
+        },
+        "TTPa": {
+          "sigma": 10.3367,
+          "rules": "13S"
+        }
+      }
+    },
+    {
+      "month": "2026-09",
+      "excel_sheet": "SEPTIEMBRE 2026 CIDE",
+      "levels": [
+        {
+          "analyte": "TP",
+          "level": 1,
+          "cv": 1.68,
+          "mean": 12.1,
+          "group_mean": 12.03
+        },
+        {
+          "analyte": "TP",
+          "level": 2,
+          "cv": 2.59,
+          "mean": 40.05,
+          "group_mean": 38.01
+        },
+        {
+          "analyte": "TTPa",
+          "level": 1,
+          "cv": 1.85,
+          "mean": 29.55,
+          "group_mean": 29.93
+        },
+        {
+          "analyte": "TTPa",
+          "level": 2,
+          "cv": 0.81,
+          "mean": 92.01,
+          "group_mean": 90.38
+        }
+      ],
+      "recorded": {
+        "TP": {
+          "sigma": 5.1228,
+          "rules": "13S / 22S / R4S"
+        },
+        "TTPa": {
+          "sigma": 9.4118,
+          "rules": "13S"
+        }
+      }
+    },
+    {
+      "month": "2026-10",
+      "excel_sheet": "OCTUBRE 2026 CIDE",
+      "levels": [
+        {
+          "analyte": "TP",
+          "level": 1,
+          "cv": 1.7,
+          "mean": 9.51,
+          "group_mean": 9.31
+        },
+        {
+          "analyte": "TP",
+          "level": 2,
+          "cv": 2.58,
+          "mean": 21.04,
+          "group_mean": 20.81
+        },
+        {
+          "analyte": "TTPa",
+          "level": 1,
+          "cv": 2.18,
+          "mean": 31.89,
+          "group_mean": 31.1
+        },
+        {
+          "analyte": "TTPa",
+          "level": 2,
+          "cv": 0.78,
+          "mean": 85.98,
+          "group_mean": 85.7
+        }
+      ],
+      "recorded": {
+        "TP": {
+          "sigma": 6.0838,
+          "rules": "13S"
+        },
+        "TTPa": {
+          "sigma": 8.0559,
+          "rules": "13S"
+        }
+      }
+    },
+    {
+      "month": "2026-11",
+      "excel_sheet": "NOVIEMBRE 2026 CIDE",
+      "levels": [
+        {
+          "analyte": "TP",
+          "level": 1,
+          "cv": 1.62,
+          "mean": 9.52,
+          "group_mean": 9.31
+        },
+        {
+          "analyte": "TP",
+          "level": 2,
+          "cv": 2.32,
+          "mean": 21.16,
+          "group_mean": 20.81
+        },
+        {
+          "analyte": "TTPa",
+          "level": 1,
+          "cv": 1.88,
+          "mean": 31.92,
+          "group_mean": 31.1
+        },
+        {
+          "analyte": "TTPa",
+          "level": 2,
+          "cv": 0.67,
+          "mean": 85.95,
+          "group_mean": 85.7
+        }
+      ],
+      "recorded": {
+        "TP": {
+          "sigma": 6.0838,
+          "rules": "13S"
+        },
+        "TTPa": {
+          "sigma": 8.0559,
+          "rules": "13S"
+        }
+      }
+    }
+  ]
+}
