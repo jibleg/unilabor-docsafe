@@ -1,4 +1,6 @@
 import type { Response } from 'express';
+import { auditActivityQuerySchema } from '../schemas/audit.schema';
+import { listAuditActivity, listAuditPeople } from '../services/audit-activity.service';
 import { listAuditLogs } from '../services/audit.service';
 import type { AuthRequest, ModuleCode } from '../types';
 
@@ -40,5 +42,29 @@ export const getAuditLogsController = async (req: AuthRequest, res: Response) =>
   } catch (error) {
     console.error('Error consultando auditoria:', error);
     return res.status(500).json({ message: 'No se pudo consultar la auditoria.' });
+  }
+};
+
+/** Movimientos de todos los módulos entre dos días, por páginas. */
+export const getAuditActivityController = async (req: AuthRequest, res: Response) => {
+  const query = auditActivityQuerySchema.safeParse(req.query);
+  if (!query.success) {
+    return res.status(400).json({ message: query.error.issues[0]?.message ?? 'Filtros no válidos' });
+  }
+
+  try {
+    return res.json(await listAuditActivity(query.data));
+  } catch (error) {
+    console.error('Error consultando la bitácora:', error);
+    return res.status(500).json({ message: 'No se pudo consultar la auditoría.' });
+  }
+};
+
+export const getAuditPeopleController = async (_req: AuthRequest, res: Response) => {
+  try {
+    return res.json(await listAuditPeople());
+  } catch (error) {
+    console.error('Error consultando las personas de la bitácora:', error);
+    return res.status(500).json({ message: 'No se pudo consultar la auditoría.' });
   }
 };

@@ -8,6 +8,7 @@ import { RoleList } from '../components/admin/roles/RoleList';
 import { UserList } from '../components/admin/roles/UserList';
 import { UserRolesPanel } from '../components/admin/roles/UserRolesPanel';
 import { groupByModule } from '../components/admin/roles/rolesModel';
+import { sortUsers } from '../components/admin/users/usersModel';
 import { ADMIN } from '../components/admin/roles/rolesStyles';
 import { QualityTabs } from '../components/quality/ui/QualityTabs';
 import { qCard } from '../components/quality/ui/qualityStyles';
@@ -63,7 +64,7 @@ export const RolesPage = () => {
   useEffect(() => {
     if (tab !== 'users' || users) return;
     listUsers()
-      .then(setUsers)
+      .then((list) => setUsers(sortUsers(list)))
       .catch((error) => {
         setUsers([]);
         notifyError(getApiErrorMessage(error, 'No se pudieron cargar los usuarios'));

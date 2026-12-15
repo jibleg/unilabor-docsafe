@@ -123,4 +123,16 @@ describe('RolesPage: toggles', () => {
     await userEvent.click(screen.getByRole('button', { name: /Consulta RH/ }));
     await waitFor(() => expect(api.getRbacRole).toHaveBeenLastCalledWith(2));
   });
+
+  it('las personas van de 10 en 10 y abre en la página de la elegida', async () => {
+    api.listUsers.mockResolvedValue(Array.from({ length: 23 }, (_, i) => ({ id: `p${i}`, full_name: `Persona ${String(i + 1).padStart(2, '0')}`, email: `p${i}@x.mx`, is_active: true })) as never);
+    open('/admin/roles?tab=users&user=p14');
+    expect(await screen.findByText('11–20 de 23')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    expect(screen.getByText('21–23 de 23')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Página siguiente' })).toBeDisabled();
+    await userEvent.type(screen.getByRole('textbox', { name: 'Buscar persona' }), 'persona 1');
+    expect(screen.queryByRole('button', { name: 'Página siguiente' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Persona 10/ })).toBeInTheDocument();
+  });
 });

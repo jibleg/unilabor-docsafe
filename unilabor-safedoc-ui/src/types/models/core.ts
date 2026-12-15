@@ -58,6 +58,8 @@ export interface ManagedUser {
   created_at?: string;
   updated_at?: string;
   modules?: ModuleAccess[];
+  /** Categorías de Calidad asignadas (solo en el listado). */
+  categories?: Array<{ id: number; name: string }>;
 }
 
 export interface LinkableUser {

@@ -1,4 +1,5 @@
 import type {
+  Category,
   Employee,
   EmployeeSummary,
   HelpdeskAsset,
@@ -38,6 +39,7 @@ import type {
   ModuleAccess,
   User,
 } from '../types/models';
+import { normalizeCategory } from './service.parsers';
 import {
   asRecord,
   getString,
@@ -104,6 +106,9 @@ export const normalizeManagedUser = (input: unknown): ManagedUser | null => {
     modules: getArrayFromPayload(source, ['modules'])
       .map(normalizeModuleAccess)
       .filter((moduleAccess): moduleAccess is ModuleAccess => moduleAccess !== null),
+    categories: getArrayFromPayload(source, ['categories'])
+      .map(normalizeCategory)
+      .filter((category): category is Category => category !== null),
   };
 };
 

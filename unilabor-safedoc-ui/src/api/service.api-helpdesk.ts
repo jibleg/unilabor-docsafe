@@ -24,7 +24,9 @@ import type {
 } from './service.shared';
 import api from './axios';
 import type {
+  AuditActivity,
   AuditLog,
+  AuditPerson,
   Category,
   Document,
   DocumentSection,
@@ -1019,15 +1021,21 @@ export const updateDocumentStatusById = async (
   return unwrapPayload(response.data);
 };
 
-export const listAuditLogs = async (): Promise<AuditLog[]> => {
-  const response = await api.get('/audit/logs', {
-    params: {
-      module_code: 'QUALITY',
-    },
-  });
-  return getArrayFromPayload(response.data, ['logs', 'items', 'results'])
-    .map(normalizeAuditLog)
-    .filter((log): log is AuditLog => log !== null);
+/** Bitácora de todos los módulos entre dos días (AAAA-MM-DD), por páginas. */
+export const listAuditActivity = async (query: {
+  from: string;
+  to: string;
+  user_id?: string;
+  page: number;
+  limit: number;
+}): Promise<PageResult<AuditActivity>> => {
+  const response = await api.get<PageResult<AuditActivity>>('/audit/activity', { params: query });
+  return response.data;
+};
+
+export const listAuditPeople = async (): Promise<AuditPerson[]> => {
+  const response = await api.get<AuditPerson[]>('/audit/people');
+  return response.data;
 };
 
 export const listRhAuditLogs = async (

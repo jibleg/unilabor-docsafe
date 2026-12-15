@@ -70,7 +70,7 @@ export const RoleFormModal = ({ role, moduleOptions, onClose, onSaved }: Props) 
         {!role && (
           <label className="block">
             <span className={rLabel}>Módulo</span>
-            <select className={rInput} value={moduleCode} onChange={(event) => setModuleCode(event.target.value)}>
+            <select className={`${rInput} h-[42px]`} value={moduleCode} onChange={(event) => setModuleCode(event.target.value)}>
               <option value="">Sin módulo</option>
               {moduleOptions.map((option) => <option key={option} value={option}>{moduleInfo(option).label}</option>)}
             </select>

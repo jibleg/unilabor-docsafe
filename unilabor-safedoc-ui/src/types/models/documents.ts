@@ -178,6 +178,30 @@ export interface AuditLog {
   entity_id?: number | null;
 }
 
+/** Movimiento de la bitácora general (todos los módulos). */
+export interface AuditActivity {
+  id: number;
+  accessed_at: string;
+  action: string;
+  module_code: string | null;
+  ip_address: string | null;
+  user_id: string | null;
+  full_name: string | null;
+  email: string | null;
+  /** Documento, activo o cuenta a la que se refiere. */
+  subject: string | null;
+  /** Colaborador al que se refiere (no quien lo hizo). */
+  employee_name: string | null;
+}
+
+/** Persona con movimientos en la bitácora. */
+export interface AuditPerson {
+  id: string;
+  full_name: string;
+  email: string;
+  is_active: boolean;
+}
+
 export interface Category {
   id: number;
   name: string;
