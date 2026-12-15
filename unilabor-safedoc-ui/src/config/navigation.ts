@@ -73,6 +73,20 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
       ],
     },
     {
+      title: 'Indicadores',
+      items: [
+        { icon: Gauge, label: 'Tablero', path: '/quality/indicators/board', permission: 'QUALITY.INDICATORS.READ' },
+        {
+          icon: ClipboardPen,
+          label: 'Captura',
+          path: '/quality/indicators/capture',
+          permission: ['QUALITY.INDICATORS.CAPTURE', 'QUALITY.INDICATORS.MANAGE', 'QUALITY.INDICATORS.UNLOCK'],
+        },
+        { icon: BarChart3, label: 'Comparativo', path: '/quality/indicators/comparison', permission: 'QUALITY.INDICATORS.READ' },
+        { icon: SlidersHorizontal, label: 'Configuración', path: '/quality/indicators/configuration', permission: 'QUALITY.INDICATORS.MANAGE' },
+      ],
+    },
+    {
       title: 'Administración',
       items: [
         { icon: Tags, label: 'Categorías', path: '/quality/categories', permission: 'QUALITY.CATEGORIES.WRITE' },

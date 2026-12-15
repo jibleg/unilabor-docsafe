@@ -17,6 +17,7 @@ import { AttendanceLayout } from './layouts/AttendanceLayout';
 import { AnalyticalLayout } from './layouts/AnalyticalLayout';
 import 'react-toastify/dist/ReactToastify.css';
 
+const IndicatorRoutes = lazy(() => import('./pages/quality-indicators/IndicatorRoutes'));
 const AnalyticalBranchesPage = lazy(() => import('./pages/analytical/AnalyticalBranchesPage'));
 const AnalyticalAnalytesPage = lazy(() => import('./pages/analytical/AnalyticalAnalytesPage'));
 const AnalyticalAnalystsPage = lazy(() => import('./pages/analytical/AnalyticalAnalystsPage'));
@@ -380,6 +381,7 @@ function App() {
             </PermissionGate>
           }
         />
+        <Route path="indicators/*" element={<IndicatorRoutes />} />
       </Route>
 
       {/* Módulo Administración del sistema (usuarios, roles y auditoría) */}

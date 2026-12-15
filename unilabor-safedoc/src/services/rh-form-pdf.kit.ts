@@ -4,7 +4,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFP
 import { winAnsiSafe } from './reading/reading-annex.pdf';
 
 /**
- * Kit de dibujo para los formatos controlados de RH en carta horizontal
+ * Kit de dibujo para los formatos controlados en carta horizontal (o vertical)
  * (REH-REG-027 y los que sigan): pagina, colores del Excel, logo, cajas,
  * celdas con texto ajustado y franjas de titulo. El REH-REG-026 conserva su
  * propia implementacion (anterior a este kit) sin cambios.
@@ -76,6 +76,10 @@ export interface CellOptions {
 
 export interface FormPdfKit {
   doc: PDFDocument;
+  pageW: number;
+  pageH: number;
+  /** Ancho util entre margenes. */
+  contentW: number;
   regular: PDFFont;
   bold: PDFFont;
   italic: PDFFont;
@@ -101,7 +105,8 @@ export interface FormPdfKit {
   footer: (formCode: string, generatedAt: Date) => void;
 }
 
-export const createFormPdfKit = async (title: string): Promise<FormPdfKit> => {
+export const createFormPdfKit = async (title: string, orientation: 'landscape' | 'portrait' = 'landscape'): Promise<FormPdfKit> => {
+  const [pageW, pageH] = orientation === 'landscape' ? [FORM_PAGE_W, FORM_PAGE_H] : [FORM_PAGE_H, FORM_PAGE_W];
   const doc = await PDFDocument.create();
   doc.setTitle(title);
   doc.setAuthor('UNILABOR · SafeDoc');
@@ -111,8 +116,8 @@ export const createFormPdfKit = async (title: string): Promise<FormPdfKit> => {
   const logoBytes = resolveFormLogo();
   const logo = logoBytes ? await doc.embedPng(logoBytes).catch(() => null) : null;
 
-  let page: PDFPage = doc.addPage([FORM_PAGE_W, FORM_PAGE_H]);
-  let y = FORM_PAGE_H - FORM_MARGIN;
+  let page: PDFPage = doc.addPage([pageW, pageH]);
+  let y = pageH - FORM_MARGIN;
 
   const safe = (value: string): string => winAnsiSafe(value);
   const widthOf = (value: string, font: PDFFont, size: number): number => font.widthOfTextAtSize(safe(value), size);
@@ -171,12 +176,15 @@ export const createFormPdfKit = async (title: string): Promise<FormPdfKit> => {
     const stamp = formatFormStamp(generatedAt);
     pages.forEach((current, index) => {
       const text = safe(`${formCode} · Generado por SafeDoc el ${stamp} · Página ${index + 1} de ${pages.length}`);
-      current.drawText(text, { x: FORM_PAGE_W - FORM_MARGIN - regular.widthOfTextAtSize(text, 5.5), y: FORM_MARGIN - 4, size: 5.5, font: regular, color: FORM_COLORS.MUTED });
+      current.drawText(text, { x: pageW - FORM_MARGIN - regular.widthOfTextAtSize(text, 5.5), y: FORM_MARGIN - 4, size: 5.5, font: regular, color: FORM_COLORS.MUTED });
     });
   };
 
   return {
     doc,
+    pageW,
+    pageH,
+    contentW: pageW - FORM_MARGIN * 2,
     regular,
     bold,
     italic,
@@ -190,8 +198,8 @@ export const createFormPdfKit = async (title: string): Promise<FormPdfKit> => {
       y -= delta;
     },
     newPage: () => {
-      page = doc.addPage([FORM_PAGE_W, FORM_PAGE_H]);
-      y = FORM_PAGE_H - FORM_MARGIN;
+      page = doc.addPage([pageW, pageH]);
+      y = pageH - FORM_MARGIN;
     },
     safe,
     widthOf,
@@ -218,7 +226,7 @@ export interface FormHeaderSpec {
 export const drawFormHeader = (kit: FormPdfKit, spec: FormHeaderSpec, logoW: number, metaLabelW: number, metaValueW: number): void => {
   const h = 42;
   const y = kit.y();
-  const titleW = FORM_CONTENT_W - logoW - metaLabelW - metaValueW;
+  const titleW = kit.contentW - logoW - metaLabelW - metaValueW;
   kit.box(FORM_MARGIN, y, logoW, h);
   if (kit.logo) kit.image(kit.logo, FORM_MARGIN, y, logoW, h, 6);
   kit.band(`${spec.code}  ${spec.title}`, FORM_MARGIN + logoW, y, titleW, h, 9);

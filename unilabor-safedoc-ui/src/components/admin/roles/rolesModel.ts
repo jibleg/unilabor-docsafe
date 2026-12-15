@@ -43,6 +43,7 @@ const TOPIC_LABELS: Record<string, string> = {
   SELF: 'Lo propio',
   'QUALITY.CATEGORIES': 'Categorías',
   'QUALITY.DOCUMENTS': 'Documentos',
+  'QUALITY.INDICATORS': 'Indicadores',
   'QUALITY.READING': 'Sala de Lectura',
   'RH.ACKNOWLEDGEMENTS': 'Acuses de lectura',
   'RH.ALERTS': 'Alertas',
