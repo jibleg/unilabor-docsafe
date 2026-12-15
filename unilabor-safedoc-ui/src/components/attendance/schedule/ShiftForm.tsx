@@ -12,6 +12,7 @@ import {
   DEFAULT_PUNCH_WINDOWS, formatHoursValue, grossMinutes, HEX_COLOR, netHours, PALETTE, crossesMidnight, readableTextColor, windowRange,
 } from './scheduleHelpers';
 import { inputClass, labelClass, primaryButton, secondaryButton } from './ui';
+import { Toggle } from '../shared/Toggle';
 
 interface ShiftFormProps {
   /** Turno a editar; null = alta. */
@@ -154,7 +155,7 @@ export const ShiftForm = ({ shift, template = null, onSaved, onCancel }: ShiftFo
 
       {shift && (
         <label className="flex items-center gap-2 text-sm text-[var(--unilabor-ink)]">
-          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+          <Toggle checked={active} onChange={setActive} />
           Turno activo (los inactivos no se pueden programar ni cuentan en la asistencia)
         </label>
       )}

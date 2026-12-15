@@ -7,7 +7,7 @@ import type { DayCardDay, DayCardRow, DayCardSemester, Paged } from '../../../..
 import { notifyError } from '../../../../utils/notify';
 import { cardClass, inputClass } from '../../employees/ui';
 import { fmtDate } from '../vacationFormat';
-import { Toggle } from './EmployeesTab';
+import { Toggle } from '../../shared/Toggle';
 import { cellsFor, columnsFor, type DayCell } from './dayCardLayout';
 
 interface DayCardTabProps {

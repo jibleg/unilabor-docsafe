@@ -13,6 +13,7 @@ import { MARK_LABELS, fmtDate } from '../vacationFormat';
 import { PrivilegesQuotasPanel } from './PrivilegesQuotasPanel';
 import { groupCatalogRanges, type CatalogRange } from './catalogRanges';
 import { DateField } from '../../../DateField';
+import { Toggle } from '../../shared/Toggle';
 
 interface CatalogTabProps {
   semester: Semester;
@@ -228,10 +229,7 @@ export const CatalogTab = ({ semester, branches, canManage, onChanged }: Catalog
                         : 'Descanso concedido para todos: no se descuenta de las vacaciones.'}
                     </span>
                   </span>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    className="h-4 w-8 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-300 transition before:block before:h-4 before:w-4 before:rounded-full before:bg-white before:shadow before:transition checked:bg-emerald-500 checked:before:translate-x-4"
+                  <Toggle
                     checked={form.deducts}
                     title={form.deducts ? 'Descuenta (clic para otorgar sin descontar)' : 'No descuenta (clic para descontar)'}
                     onChange={() => setForm({ ...form, deducts: !form.deducts })}

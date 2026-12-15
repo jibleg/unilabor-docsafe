@@ -10,6 +10,7 @@ import type { AttendanceBranch } from '../../../api/service.api-attendance-commo
 import { getApiErrorMessage } from '../../../api/service.parsers';
 import { notifySuccess } from '../../../utils/notify';
 import { DEVICE_NUMBER_HELP, isValidDeviceNumber, onlyDeviceDigits } from './readiness';
+import { Toggle } from '../shared/Toggle';
 import { inputClass, labelClass, modalBackdropClass, modalPanelClass, primaryButtonClass, secondaryButtonClass } from './ui';
 
 interface Props {
@@ -139,7 +140,7 @@ export const BulkEnableModal = ({ branches, onClose, onDone }: Props) => {
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead className="bg-[rgba(241,245,249,0.96)] text-xs uppercase text-[var(--unilabor-neutral)]">
                   <tr>
-                    <th className="w-10 px-3 py-2"><span className="sr-only">Elegir</span></th>
+                    <th className="w-16 px-3 py-2"><span className="sr-only">Elegir</span></th>
                     <th className="px-3 py-2">Colaborador</th>
                     <th className="px-3 py-2">Sucursal</th>
                     <th className="px-3 py-2">N.º empleado</th>
@@ -151,7 +152,7 @@ export const BulkEnableModal = ({ branches, onClose, onDone }: Props) => {
                     return (
                       <tr key={employee.id}>
                         <td className="px-3 py-2">
-                          <input type="checkbox" className="checkbox checkbox-sm" aria-label={`Elegir a ${employee.full_name}`} checked={!!row} onChange={() => toggle(employee)} />
+                          <Toggle ariaLabel={`Elegir a ${employee.full_name}`} checked={!!row} onChange={() => toggle(employee)} />
                         </td>
                         <td className="px-3 py-2">
                           <p className="font-semibold text-[var(--unilabor-ink)]">{employee.full_name}</p>

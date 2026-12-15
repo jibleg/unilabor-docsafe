@@ -6,6 +6,7 @@ import { getApiErrorMessage } from '../../../../api/service.parsers';
 import type { VacationRequestDetail } from '../../../../types/vacations';
 import { notifyError, notifySuccess, notifyWarning } from '../../../../utils/notify';
 import { DrawerShell } from '../../schedule/DrawerShell';
+import { Toggle } from '../../shared/Toggle';
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../employees/ui';
 import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate } from '../vacationFormat';
 
@@ -146,10 +147,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                           <span className="ml-1 text-[10px] text-amber-700" title={detail.same_role[day.date]!.join(', ')}>· {detail.same_role[day.date]!.length} del puesto fuera</span>
                         ) : null}
                       </span>
-                      <input
-                        type="checkbox"
-                        role="switch"
-                        className="h-4 w-8 cursor-pointer appearance-none rounded-full bg-slate-300 transition before:block before:h-4 before:w-4 before:rounded-full before:bg-white before:shadow before:transition checked:bg-emerald-500 checked:before:translate-x-4 disabled:opacity-60"
+                      <Toggle
                         checked={on}
                         disabled={!editable}
                         title={on ? 'Se aprueba (clic para no aprobar)' : 'No se aprueba (clic para aprobar)'}
@@ -168,7 +166,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                   <textarea id="resolve-notes" rows={2} className={inputClass} value={notes} maxLength={1000} onChange={(event) => setNotes(event.target.value)} />
                 </div>
                 <label className="flex items-center gap-2 text-xs">
-                  <input type="checkbox" checked={advance} onChange={(event) => setAdvance(event.target.checked)} />
+                  <Toggle checked={advance} onChange={setAdvance} />
                   <span title="Lo que exceda en enero–junio se descuenta del cupo de julio–diciembre. Para darle días de más (con autorización del DG) usa «Ajustar cupo» en la ficha del colaborador.">
                     Autorizar como adelanto si excede el cupo del semestre
                   </span>

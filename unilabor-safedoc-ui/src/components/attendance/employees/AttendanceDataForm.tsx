@@ -8,6 +8,7 @@ import type { AttendanceBranch } from '../../../api/service.api-attendance-commo
 import { getApiErrorMessage } from '../../../api/service.parsers';
 import { notifySuccess } from '../../../utils/notify';
 import { DEVICE_NUMBER_HELP, isValidDeviceNumber, onlyDeviceDigits } from './readiness';
+import { Toggle } from '../shared/Toggle';
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from './ui';
 import { DateField } from '../../DateField';
 
@@ -57,7 +58,7 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
   return (
     <div className="space-y-4">
       <label className="flex items-center gap-2 text-sm font-semibold text-[var(--unilabor-ink)]">
-        <input type="checkbox" className="toggle toggle-sm" checked={isEnabled} onChange={(event) => setIsEnabled(event.target.checked)} />
+        <Toggle checked={isEnabled} onChange={setIsEnabled} />
         Habilitado para checar
       </label>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -108,14 +109,11 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
           {branches.filter((branch) => String(branch.id) !== branchId).map((branch) => (
             <label key={branch.id} className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[rgba(15,23,42,0.12)] px-3 py-1.5 text-sm">
               <span className="min-w-0 truncate">{branch.name}</span>
-              <input
-                type="checkbox"
-                role="switch"
-                className="toggle toggle-sm shrink-0"
-                aria-label={branch.name}
+              <Toggle
+                ariaLabel={branch.name}
                 checked={extraIds.includes(branch.id)}
-                onChange={(event) =>
-                  setExtraIds((current) => (event.target.checked ? [...current, branch.id] : current.filter((id) => id !== branch.id)))}
+                onChange={(next) =>
+                  setExtraIds((current) => (next ? [...current, branch.id] : current.filter((id) => id !== branch.id)))}
               />
             </label>
           ))}

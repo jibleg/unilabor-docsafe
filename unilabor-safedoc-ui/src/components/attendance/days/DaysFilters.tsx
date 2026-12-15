@@ -3,6 +3,7 @@ import { EmployeePicker } from '../punches/EmployeePicker';
 import { inputClass, labelClass } from '../punches/formStyles';
 import { RESULT_FILTER_OPTIONS } from './dayHelpers';
 import { pastDateBounds } from '../shared/format';
+import { Toggle } from '../shared/Toggle';
 import { DateField } from '../../DateField';
 
 export interface DaysFilterValues {
@@ -51,12 +52,7 @@ export const DaysFilters = ({ values, branches, rangeError, onChange }: DaysFilt
     </div>
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
       <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[var(--unilabor-ink)]">
-        <input
-          type="checkbox"
-          className="h-4 w-4 accent-[var(--color-brand-700)]"
-          checked={values.result === 'incident'}
-          onChange={(e) => onChange({ result: e.target.checked ? 'incident' : '' })}
-        />
+        <Toggle checked={values.result === 'incident'} onChange={(next) => onChange({ result: next ? 'incident' : '' })} />
         Solo con incidencias
       </label>
       {rangeError ? <p role="alert" className="text-xs font-semibold text-[#d03b3b]">{rangeError}</p> : null}

@@ -18,6 +18,7 @@ import { RepeatFields, type RepeatState } from './RepeatFields';
 import { isoWeekday } from './scheduleHelpers';
 import { dangerButton, inputClass, labelClass, primaryButton, secondaryButton } from './ui';
 import { DateField } from '../../DateField';
+import { Toggle } from '../shared/Toggle';
 
 export interface EditTarget {
   employeeName: string;
@@ -152,7 +153,7 @@ export const EditAssignmentModal = ({ target, shifts, weekdayOrder, onClose, onC
 
         <div className="rounded-xl border border-[rgba(15,23,42,0.12)] p-3">
           <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--color-brand-700)]">
-            <input type="checkbox" checked={changeValidity} onChange={(e) => setChangeValidity(e.target.checked)} />
+            <Toggle checked={changeValidity} onChange={setChangeValidity} />
             Cambiar vigencia y repetición
           </label>
           {changeValidity && (

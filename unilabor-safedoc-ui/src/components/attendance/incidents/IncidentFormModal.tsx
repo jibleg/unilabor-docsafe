@@ -14,6 +14,7 @@ import { inputClass, labelClass, modalBackdropClass, modalPanelClass, primaryBut
 import { AttachmentPicker } from './AttachmentPicker';
 import { validateIncidentForm } from './incidentFormat';
 import { VacationPreviewBox } from './VacationPreviewBox';
+import { Toggle } from '../shared/Toggle';
 import { DateField } from '../../DateField';
 import { SearchableSelect } from '../../SearchableSelect';
 
@@ -144,7 +145,7 @@ export const IncidentFormModal = ({ types, onClose, onCreated }: Props) => {
           </div>
           <div className="space-y-2 rounded-xl border border-[rgba(15,23,42,0.1)] p-3">
             <label className="flex items-center gap-2 text-sm font-semibold text-[var(--unilabor-ink)]">
-              <input type="checkbox" className="checkbox checkbox-sm" checked={authorize} onChange={(event) => setAuthorize(event.target.checked)} />
+              <Toggle checked={authorize} onChange={setAuthorize} />
               Autorizar ahora
             </label>
             {authorize ? (

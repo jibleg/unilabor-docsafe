@@ -8,6 +8,7 @@ import { notifyError } from '../../../../utils/notify';
 import { cardClass, inputClass, thClass } from '../../employees/ui';
 import { defaultWorkdaysText, fmtDate } from '../vacationFormat';
 import { ScheduleAssignDrawer } from './ScheduleAssignDrawer';
+import { Toggle } from '../../shared/Toggle';
 
 interface EmployeesTabProps {
   semesterId: number;
@@ -25,19 +26,6 @@ interface EmployeesTabProps {
 }
 
 const PAGE_SIZES = [30, 50, 70];
-
-export const Toggle = ({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) => (
-  <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--unilabor-ink)]">
-    <input
-      type="checkbox"
-      role="switch"
-      checked={checked}
-      onChange={(event) => onChange(event.target.checked)}
-      className="h-4 w-8 cursor-pointer appearance-none rounded-full bg-slate-300 transition before:block before:h-4 before:w-4 before:rounded-full before:bg-white before:shadow before:transition checked:bg-[var(--color-brand-600)] checked:before:translate-x-4"
-    />
-    {label}
-  </label>
-);
 
 /** Colaboradores del semestre: derecho, cupo, usado, libre, saldo del año y datos que faltan (puesto principal y fecha de ingreso se editan en la ficha). */
 export const EmployeesTab = ({ semesterId, year, branchId, canEditSchedule, defaultWorkdays, today, reloadKey, onOpenEmployee, onChanged }: EmployeesTabProps) => {

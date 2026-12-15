@@ -118,7 +118,7 @@ describe('Colaboradores', () => {
     it('valida localmente numero y sucursal por fila', async () => {
       const dialog = await open();
       const first = emps()[0];
-      fireEvent.click(await within(dialog).findByRole('checkbox', { name: `Elegir a ${first.full_name}` }));
+      fireEvent.click(await within(dialog).findByRole('switch', { name: `Elegir a ${first.full_name}` }));
       const input = within(dialog).getByLabelText(`Número de empleado de ${first.full_name}`);
       fireEvent.change(input, { target: { value: '' } });
       fireEvent.click(within(dialog).getByRole('button', { name: /^Habilitar$/ }));
@@ -137,8 +137,8 @@ describe('Colaboradores', () => {
       const [a, b] = emps();
       respond('POST', '/attendance/employees/bulk-enable', () => { throw httpError(400, { message: 'Hay filas con errores; no se habilito a nadie.', details: { rows: [{ employee_id: b.id, message: 'El numero de empleado X se repite.' }] } }); });
       const dialog = await open();
-      fireEvent.click(await within(dialog).findByRole('checkbox', { name: `Elegir a ${a.full_name}` }));
-      fireEvent.click(within(dialog).getByRole('checkbox', { name: `Elegir a ${b.full_name}` }));
+      fireEvent.click(await within(dialog).findByRole('switch', { name: `Elegir a ${a.full_name}` }));
+      fireEvent.click(within(dialog).getByRole('switch', { name: `Elegir a ${b.full_name}` }));
       for (const e of [a, b]) fireEvent.change(within(dialog).getByLabelText(`Número de empleado de ${e.full_name}`), { target: { value: `9${e.id}` } });
       fireEvent.change(within(dialog).getByLabelText('Sucursal por defecto'), { target: { value: '1' } });
       fireEvent.click(within(dialog).getByRole('button', { name: /^Habilitar$/ }));
@@ -154,7 +154,7 @@ describe('Colaboradores', () => {
       respond('POST', '/attendance/employees/bulk-enable', () => ({ enabled: 1, employee_ids: [1] }));
       const dialog = await open();
       const a = emps()[0];
-      fireEvent.click(await within(dialog).findByRole('checkbox', { name: `Elegir a ${a.full_name}` }));
+      fireEvent.click(await within(dialog).findByRole('switch', { name: `Elegir a ${a.full_name}` }));
       fireEvent.change(within(dialog).getByLabelText(`Número de empleado de ${a.full_name}`), { target: { value: '91' } });
       fireEvent.change(within(dialog).getByLabelText('Sucursal por defecto'), { target: { value: '1' } });
       const before = listCalls().length;

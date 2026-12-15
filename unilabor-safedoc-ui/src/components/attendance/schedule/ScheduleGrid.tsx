@@ -2,6 +2,7 @@ import { AlertTriangle, Plus } from 'lucide-react';
 import type { ScheduleChip, ScheduleEmployeeRow, ScheduleDay } from '../../../api/service.api-attendance-schedule';
 import { WEEKDAY_SHORT, formatHoursValue, isoWeekday } from './scheduleHelpers';
 import { ScheduleChipView } from './ScheduleChipView';
+import { Toggle } from '../shared/Toggle';
 
 interface ScheduleGridProps {
   rows: ScheduleEmployeeRow[];
@@ -25,7 +26,7 @@ export const ScheduleGrid = ({ rows, dates, today, maxShiftsPerDay, canWrite, se
           <tr className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.9)] text-xs uppercase tracking-wide text-[var(--unilabor-neutral)]">
             <th className="sticky left-0 z-10 w-60 min-w-60 bg-[rgba(248,250,252,0.98)] px-3 py-2 text-left">
               <label className="flex items-center gap-2">
-                {canWrite && <input type="checkbox" checked={allSelected} onChange={onToggleAll} aria-label="Marcar todos los visibles" />}
+                {canWrite && <Toggle checked={allSelected} onChange={onToggleAll} ariaLabel="Marcar todos los visibles" />}
                 Colaborador
               </label>
             </th>
@@ -47,7 +48,7 @@ export const ScheduleGrid = ({ rows, dates, today, maxShiftsPerDay, canWrite, se
               <td className="sticky left-0 z-10 bg-white px-3 py-2">
                 <label className="flex items-start gap-2">
                   {canWrite && (
-                    <input type="checkbox" className="mt-1" checked={selected.has(row.employee_id)} onChange={() => onToggleRow(row)} aria-label={`Marcar a ${row.full_name}`} />
+                    <Toggle checked={selected.has(row.employee_id)} onChange={() => onToggleRow(row)} ariaLabel={`Marcar a ${row.full_name}`} />
                   )}
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-[var(--unilabor-ink)]">{row.full_name}</span>

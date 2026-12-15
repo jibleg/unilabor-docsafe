@@ -9,6 +9,7 @@ import {
 } from '../../../api/service.api-attendance-settings';
 import { notifyError, notifySuccess } from '../../../utils/notify';
 import { inputClass, labelClass, ModalShell, primaryButtonClass, secondaryButtonClass } from '../devices/ModalShell';
+import { Toggle } from '../shared/Toggle';
 import { FLAG_FIELDS } from './incidentFlags';
 import { isValidIncidentCode, suggestIncidentCode } from './settingsHelpers';
 
@@ -95,11 +96,10 @@ export const IncidentTypeModal = ({ type, nextSortOrder, onClose, onSaved }: Inc
           <legend className={labelClass}>Comportamiento</legend>
           {FLAG_FIELDS.map((field) => (
             <label key={field.key} className="flex cursor-pointer items-start gap-3 rounded-xl border border-[rgba(15,23,42,0.1)] p-2.5">
-              <input
-                type="checkbox"
-                className="toggle toggle-sm mt-0.5"
+              <Toggle
+                className="mt-0.5"
                 checked={flags[field.key]}
-                onChange={(event) => setFlags((current) => ({ ...current, [field.key]: event.target.checked }))}
+                onChange={(next) => setFlags((current) => ({ ...current, [field.key]: next }))}
               />
               <span>
                 <span className="block text-sm font-semibold text-[var(--unilabor-ink)]">{field.label}</span>
@@ -116,7 +116,7 @@ export const IncidentTypeModal = ({ type, nextSortOrder, onClose, onSaved }: Inc
           </div>
           {type ? (
             <label className="flex items-center gap-3 self-end pb-2">
-              <input type="checkbox" className="toggle toggle-sm" checked={isActive} disabled={isSystem} onChange={(event) => setIsActive(event.target.checked)} />
+              <Toggle checked={isActive} disabled={isSystem} onChange={setIsActive} />
               <span className="text-sm font-semibold text-[var(--unilabor-ink)]">Activo{isSystem ? ' (siempre)' : ''}</span>
             </label>
           ) : null}

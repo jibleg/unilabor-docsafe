@@ -10,11 +10,11 @@ installHarness();
 
 const page = (qs = '') => renderPage(<AttendanceSchedulePage />, '/attendance/schedule' + qs);
 const lastWeek = () => callsTo('GET', '/attendance/schedule').at(-1)?.params;
-const ready = () => screen.findByRole('checkbox', { name: /Marcar todos/ });
+const ready = () => screen.findByRole('switch', { name: /Marcar todos/ });
 const names = () => fx<{ data: Array<{ full_name: string }> }>('schedule').data.map((r) => r.full_name);
 
 const openAssign = async () => {
-  fireEvent.click(await screen.findByRole('checkbox', { name: `Marcar a ${names()[0]}` }));
+  fireEvent.click(await screen.findByRole('switch', { name: `Marcar a ${names()[0]}` }));
   fireEvent.click(screen.getByRole('button', { name: /Programar a 1/ }));
   return screen.findByRole('dialog', { name: 'Programar turno' });
 };
@@ -81,10 +81,27 @@ describe('Calendario de horarios', () => {
     await page();
     await ready();
     expect(screen.getByRole('button', { name: /Programar a 0/ })).toBeDisabled();
-    fireEvent.click(screen.getByRole('checkbox', { name: `Marcar a ${names()[0]}` }));
+    fireEvent.click(screen.getByRole('switch', { name: `Marcar a ${names()[0]}` }));
     expect(screen.getByRole('button', { name: /Programar a 1/ })).toBeEnabled();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Marcar todos/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /Marcar todos/ }));
     expect(screen.getByRole('button', { name: new RegExp(`Programar a ${names().length}`) })).toBeEnabled();
+  });
+
+  it('el interruptor de la fila se cambia una sola vez, con clic en el o en el nombre, y "Marcar todos" sigue a las filas', async () => {
+    await page();
+    const all = await ready();
+    const first = screen.getByRole('switch', { name: `Marcar a ${names()[0]}` });
+    fireEvent.click(first);
+    expect(first).toBeChecked();
+    expect(all).not.toBeChecked();
+    fireEvent.click(screen.getByText(names()[0]));
+    expect(first).not.toBeChecked();
+    fireEvent.click(all);
+    expect(all).toBeChecked();
+    expect(first).toBeChecked();
+    fireEvent.click(first);
+    expect(all).not.toBeChecked();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('modal Programar: traslape, limite de 3 turnos, descanso y 409 con details', async () => {
@@ -183,7 +200,7 @@ describe('Calendario de horarios', () => {
     expect(within(dialog).getByRole('button', { name: /Copiar$/ })).toBeDisabled();
     await waitFor(() => expect(callsTo('GET', '/attendance/schedule').some((c) => c.params?.only_enabled)).toBe(true));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: `Marcar a ${names()[0]}` }));
+    fireEvent.click(screen.getByRole('switch', { name: `Marcar a ${names()[0]}` }));
     fireEvent.click(screen.getByRole('button', { name: /Copiar horario/ }));
     dialog = await screen.findByRole('dialog', { name: 'Copiar horario' });
     await waitFor(() => expect(within(dialog).getByRole('button', { name: /Copiar$/ })).toBeEnabled());
@@ -210,7 +227,7 @@ describe('Calendario de horarios', () => {
     await screen.findByLabelText('Leyenda de turnos');
     expect(screen.queryByRole('button', { name: /Copiar horario/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Programar a/ })).not.toBeInTheDocument();
-    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.queryAllByRole('switch')).toHaveLength(0);
     expectNoBrokenText();
   });
 });

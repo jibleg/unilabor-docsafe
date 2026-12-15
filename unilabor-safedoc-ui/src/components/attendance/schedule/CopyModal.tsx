@@ -5,6 +5,7 @@ import { copySchedule, getScheduleWeek, type CopyResult } from '../../../api/ser
 import { SearchableSelect } from '../../SearchableSelect';
 import { notifyError, notifyWarning } from '../../../utils/notify';
 import { ATTENDANCE_MIN_DATE, formatDateShort } from '../shared/format';
+import { Toggle } from '../shared/Toggle';
 import { ModalShell } from './ModalShell';
 import { inputClass, labelClass, primaryButton, secondaryButton } from './ui';
 import { matchesSearch } from '../../../utils/search';
@@ -142,7 +143,7 @@ export const CopyModal = ({ weekDate, defaultSourceId, onClose, onCopied }: Copy
             ) : (
               visibleTargets.map((p) => (
                 <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-50">
-                  <input type="checkbox" checked={targets.includes(p.id)} onChange={() => toggleTarget(p.id)} />
+                  <Toggle checked={targets.includes(p.id)} onChange={() => toggleTarget(p.id)} />
                   <span className="truncate">{p.name}</span>
                   {p.code && <span className="text-xs text-[var(--unilabor-neutral)]">{p.code}</span>}
                 </label>
@@ -164,7 +165,7 @@ export const CopyModal = ({ weekDate, defaultSourceId, onClose, onCopied }: Copy
           </label>
           {mode === 'same' && <p className="text-xs text-[var(--unilabor-neutral)]">Si el destino es el mismo colaborador, se copia a la semana siguiente.</p>}
           <label className="flex items-center gap-2 border-t border-[rgba(15,23,42,0.08)] pt-2">
-            <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
+            <Toggle checked={replace} onChange={setReplace} />
             Reemplazar lo que ya esté programado en esos días
           </label>
         </div>

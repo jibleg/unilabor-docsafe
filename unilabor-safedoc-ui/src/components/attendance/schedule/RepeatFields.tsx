@@ -1,6 +1,7 @@
 import { Repeat } from 'lucide-react';
 import { WEEKDAY_SHORT } from './scheduleHelpers';
 import { inputClass, labelClass } from './ui';
+import { Toggle } from '../shared/Toggle';
 
 export interface RepeatState {
   repeats: boolean;
@@ -26,7 +27,7 @@ export const RepeatFields = ({ value, onChange, weekdayOrder }: RepeatFieldsProp
   return (
     <div className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.7)] p-3">
       <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--color-brand-700)]">
-        <input type="checkbox" checked={value.repeats} onChange={(e) => onChange({ ...value, repeats: e.target.checked })} />
+        <Toggle checked={value.repeats} onChange={(repeats) => onChange({ ...value, repeats })} />
         <Repeat size={15} /> Repetir cada semana
       </label>
       {value.repeats && (
