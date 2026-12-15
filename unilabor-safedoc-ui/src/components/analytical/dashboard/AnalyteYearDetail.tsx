@@ -1,125 +1,175 @@
-import { ListChecks } from 'lucide-react';
+import { ListChecks, TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
 import type { DashboardAnalyte } from '../../../api/service.api-analytical';
 import { qCard } from '../../quality/ui/qualityStyles';
+import { SigmaValue, VerdictBadge } from '../PerformanceParts';
+import { AreaTag } from '../ui/AreaLabel';
+import { detailMonths, emptyReason, levelOf, type MonthFocus } from './analyteYearModel';
+import { LEVEL_COLORS, fixed, monthShort } from './dashboardStyles';
 import { LevelSdPanel } from './LevelSdPanel';
-import { TrendLineChart, type ChartSeries } from './TrendLineChart';
-import { LEVEL_COLORS, SIGMA_CLASS, fixed, monthShort } from './dashboardStyles';
+import { MonthChart, type MonthSeries } from './MonthChart';
+import { MonthDetailDrawer, type MonthSelection } from './MonthDetailDrawer';
 
 interface Props {
+  branchId: number;
   analyte: DashboardAnalyte;
   months: string[];
   onOpenFollowups: () => void;
+  /** Abre los resultados de ese mes con la ficha del analito abierta. */
+  onOpenMonth: (month: string) => void;
+  /** Cambió un seguimiento: hay que volver a pedir los datos. */
+  onChanged: () => void;
 }
 
-const UNIFIED = '#4d7c0f';
+/** El unificado resume los niveles: va en tinta neutra para no confundirse con un nivel más. */
+const UNIFIED = '#1e293b';
 
-/** Evolucion del año de un analito: sigma y sesgo por mes con sus niveles. */
-export const AnalyteYearDetail = ({ analyte, months: yearMonths, onOpenFollowups }: Props) => {
-  // Las graficas van del primer al ultimo mes evaluado: los meses vacios de los extremos solo estorban.
-  const withData = yearMonths.filter((m) => analyte.months[m]);
-  const months = withData.length
-    ? yearMonths.slice(yearMonths.indexOf(withData[0]!), yearMonths.indexOf(withData[withData.length - 1]!) + 1)
-    : yearMonths;
+/** Evolución del año de un analito. Cualquier mes, en gráficas o tablas, abre su detalle al lado. */
+export const AnalyteYearDetail = ({ branchId, analyte, months: yearMonths, onOpenFollowups, onOpenMonth, onChanged }: Props) => {
+  const [selection, setSelection] = useState<MonthSelection | null>(null);
+  const months = detailMonths(analyte, yearMonths);
   const cells = months.map((m) => analyte.months[m] ?? null);
-  const levels = Array.from({ length: analyte.level_count }, (_, i) => i + 1);
-  const levelSeries = (pick: (sigma: number, bias: number) => number): ChartSeries[] =>
-    levels.map((level, i) => ({
-      label: `N${level}`,
-      color: LEVEL_COLORS[i] ?? '#64748b',
-      dashed: true,
-      values: cells.map((c) => {
-        const l = c?.levels.find((x) => x.level === level);
-        return l ? pick(l.sigma, l.bias) : null;
-      }),
-    }));
+  const evaluated = cells.filter((c) => c !== null).length;
   const followups = cells.reduce((sum, c) => sum + (c?.followups.open ?? 0) + (c?.followups.closed ?? 0), 0);
-  const evaluated = cells.filter(Boolean);
+  const hasBiasLimit = cells.some((c) => c?.allowable_bias);
+  const select = (month: string, focus: MonthFocus) => setSelection({ month, focus });
+
+  const levelSeries = (key: 'sigma' | 'bias', dots: boolean): MonthSeries[] =>
+    Array.from({ length: analyte.level_count }, (_, i) => ({
+      label: `Nivel ${i + 1}`,
+      short: `N${i + 1}`,
+      color: LEVEL_COLORS[i] ?? '#64748b',
+      dots,
+      values: cells.map((c) => levelOf(c, i + 1)?.[key] ?? null),
+    }));
 
   return (
-    <section className={`${qCard} space-y-5 p-5`}>
+    <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">{analyte.analyte_name}</h2>
-          <p className="text-xs text-slate-500">
-            {analyte.area_name}
-            {analyte.measurement_unit ? ` · ${analyte.measurement_unit}` : ''} · {evaluated.length} mes(es) evaluado(s)
-          </p>
+          <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-slate-900">
+            {analyte.analyte_name} <AreaTag area={analyte.area_name} />
+          </h2>
+          {evaluated > 0 && (
+            <p className="mt-0.5 text-sm text-slate-600">
+              {evaluated} {evaluated === 1 ? 'mes evaluado' : 'meses evaluados'}. Toque un mes en cualquier gráfica para ver su detalle.
+            </p>
+          )}
         </div>
         {followups > 0 && (
-          <button type="button" className="inline-flex items-center gap-1.5 text-xs font-medium text-lime-700 hover:underline" onClick={onOpenFollowups}>
-            <ListChecks size={14} /> {followups} seguimiento(s) en el año
+          <button type="button" className="inline-flex items-center gap-1.5 text-sm font-medium text-lime-700 hover:underline" onClick={onOpenFollowups}>
+            <ListChecks size={15} /> {followups} {followups === 1 ? 'seguimiento' : 'seguimientos'} en el año
           </button>
         )}
       </header>
 
-      {!evaluated.length ? (
-        <p className="py-6 text-center text-sm text-slate-500">Sin meses evaluados en este año.</p>
-      ) : (
-        <>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <TrendLineChart
-              title="Sigma por mes"
+      {evaluated > 0 && (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <section className={`${qCard} p-5`}>
+            <MonthChart
+              title="Sigma"
+              name="Sigma por mes"
+              description="Qué tan confiable es el método. Más alta es mejor."
+              unit="σ"
               months={months}
-              series={[{ label: 'Unificado', color: UNIFIED, strong: true, values: cells.map((c) => c?.sigma ?? null) }, ...levelSeries((s) => s)]}
-              references={[
-                { value: 4, label: 'σ 4', color: '#e11d48' },
-                { value: 6, label: 'σ 6', color: '#059669' },
+              series={[...levelSeries('sigma', true), { label: 'Unificado', color: UNIFIED, main: true, values: cells.map((c) => c?.sigma ?? null) }]}
+              zones={[
+                { from: -Infinity, to: 4, tone: 'warn' },
+                { from: 6, to: Infinity, tone: 'good' },
               ]}
+              marks={[4, 6]}
+              include={[3, 6.5]}
+              legend={[
+                { tone: 'good', label: 'Más de 6: excelente' },
+                { tone: 'warn', label: 'Menos de 4: más reglas' },
+              ]}
+              format={fixed}
+              onSelect={(month) => select(month, { chart: 'sigma' })}
             />
-            <TrendLineChart
-              title="Sesgo % por nivel"
+          </section>
+          <section className={`${qCard} p-5`}>
+            <MonthChart
+              title="Sesgo"
+              name="Sesgo por nivel"
+              description="Cuánto se aleja la media del laboratorio de la del grupo. Cero es lo ideal."
+              unit="%"
               months={months}
-              series={levelSeries((_s, b) => b)}
-              references={[{ value: 0, label: '0', color: '#94a3b8' }]}
-              band={cells.map((c) => (c?.allowable_bias ? { min: -c.allowable_bias, max: c.allowable_bias } : null))}
+              series={levelSeries('bias', false)}
+              allowed={cells.map((c) => (c?.allowable_bias ? { min: -c.allowable_bias, max: c.allowable_bias } : null))}
+              marks={[0]}
+              legend={hasBiasLimit ? [{ tone: 'good', label: 'Permitido' }] : []}
+              format={fixed}
+              onSelect={(month) => select(month, { chart: 'bias' })}
             />
-          </div>
-          <p className="-mt-2 text-[11px] text-slate-400">La franja verde del sesgo es el permitido de cada mes (±). El unificado del sesgo no lleva signo, por eso se grafica por nivel.</p>
+          </section>
+        </div>
+      )}
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-xs">
-              <thead className="text-[10px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+      <section className={`${qCard} overflow-hidden`}>
+        {!months.length ? (
+          <p className="px-5 py-8 text-center text-sm text-slate-500">Sin meses evaluados en este año.</p>
+        ) : (
+          <div className="overflow-x-auto overflow-y-hidden">
+            <table className="w-full min-w-[620px] text-sm">
+              <thead className="text-xs text-slate-500">
                 <tr className="border-b border-slate-100">
-                  <th className="px-2 py-2 text-left">Mes</th>
-                  <th className="px-2 py-2 text-right">CV u %</th>
-                  <th className="px-2 py-2 text-right">Sesgo u %</th>
-                  <th className="px-2 py-2 text-right">IET</th>
-                  <th className="px-2 py-2 text-left">Sigma</th>
-                  <th className="px-2 py-2 text-left">Reglas</th>
-                  <th className="px-2 py-2 text-left">Alertas</th>
+                  <th className="py-2.5 pl-5 pr-3 text-left font-medium">Mes</th>
+                  <th className="px-3 py-2.5 text-left font-medium">Dictamen</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Sigma</th>
+                  <th className="px-3 py-2.5 text-right font-medium">CV %</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Sesgo %</th>
+                  <th className="px-3 py-2.5 text-right font-medium">ET %</th>
+                  <th className="py-2.5 pl-3 pr-5 text-left font-medium">Avisos</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50">
+              <tbody className="divide-y divide-slate-100 text-slate-700">
                 {months.map((month, i) => {
                   const c = cells[i];
-                  if (!c) return null;
+                  const over = (value: number, limit: number | null | undefined) => (limit && value > limit ? 'font-semibold text-rose-700' : '');
                   return (
-                    <tr key={month}>
-                      <td className="px-2 py-1.5 font-medium text-slate-700">{monthShort(month)}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">{fixed(c.cv)}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">{fixed(c.bias)}</td>
-                      <td className={`px-2 py-1.5 text-right tabular-nums ${c.te_index > 1 ? 'font-semibold text-rose-700' : ''}`}>{fixed(c.te_index)}</td>
-                      <td className="px-2 py-1.5">
-                        <span className={`rounded-md px-1.5 py-0.5 font-semibold tabular-nums ${SIGMA_CLASS[c.sigma_label]}`}>
-                          {fixed(c.sigma)} · {c.sigma_label}
-                        </span>
+                    <tr key={month} className="cursor-pointer" onClick={() => select(month, null)}>
+                      <td className="py-2.5 pl-5 pr-3 font-medium text-slate-900">
+                        <button type="button" className="hover:underline" title="Ver el detalle del mes">{monthShort(month)}</button>
                       </td>
-                      <td className="px-2 py-1.5 text-slate-600">{c.westgard}</td>
-                      <td className="max-w-[260px] px-2 py-1.5 text-slate-500">
-                        <span className="line-clamp-2" title={c.alerts.join('\n')}>{c.alerts.join(' · ') || '—'}</span>
-                      </td>
+                      {c ? (
+                        <>
+                          <td className="px-3 py-2.5"><VerdictBadge verdict={c.verdict} /></td>
+                          <td className="px-3 py-2.5 text-right"><SigmaValue sigma={c.sigma} /></td>
+                          <td className={`px-3 py-2.5 text-right tabular-nums ${over(c.cv, c.allowable_cv)}`}>{fixed(c.cv)}</td>
+                          <td className={`px-3 py-2.5 text-right tabular-nums ${over(c.bias, c.allowable_bias)}`}>{fixed(c.bias)}</td>
+                          <td className={`px-3 py-2.5 text-right tabular-nums ${over(c.te, c.allowable_te)}`}>{fixed(c.te)}</td>
+                          <td className="py-2.5 pl-3 pr-5">
+                            {c.alerts.length ? (
+                              <span className="inline-flex items-center gap-1.5">
+                                <TriangleAlert size={14} className="text-amber-500" aria-hidden /> {c.alerts.length}
+                              </span>
+                            ) : (
+                              <span className="text-slate-400">—</span>
+                            )}
+                          </td>
+                        </>
+                      ) : (
+                        <td colSpan={6} className="px-3 py-2.5 text-slate-500">{emptyReason(analyte, month).title}</td>
+                      )}
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
+        )}
+      </section>
 
-          <div className="border-t border-slate-100 pt-5">
-            <LevelSdPanel analyte={analyte} months={months} />
-          </div>
-        </>
-      )}
-    </section>
+      {evaluated > 0 && <LevelSdPanel analyte={analyte} months={months} onSelect={select} />}
+
+      <MonthDetailDrawer
+        branchId={branchId}
+        analyte={analyte}
+        selection={selection}
+        onClose={() => setSelection(null)}
+        onOpenMonth={onOpenMonth}
+        onChanged={onChanged}
+      />
+    </div>
   );
 };

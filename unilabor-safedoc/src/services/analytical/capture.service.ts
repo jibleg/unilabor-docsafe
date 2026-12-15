@@ -4,6 +4,8 @@ import type { LevelCaptureInput, MeanSource, SaveCaptureInput } from '../../sche
 import { conflict, invalid, notFound } from './analytical-errors';
 import { auditAnalytical, monthNameEs, monthToDate, shiftMonth } from './analytical-shared';
 import { assertMonthNotFuture, canManageAll, loadLockedIds } from './capture-guards';
+import type { WindowStatus } from './capture-window.rules';
+import { assertCaptureOpen, loadWindowStatuses } from './capture-window.service';
 import { loadNoDataMonths, type NoDataRecord } from './no-data.service';
 import { computeAnalyte, computeLevel, formatRule, type AnalytePerformance, type LimitValues, type WestgardRule } from './performance-calc';
 import { trendAlerts, type MonthLevels, type TrendSettings } from './performance-trend';
@@ -79,6 +81,8 @@ export interface SheetItem {
   followups: FollowupBrief[];
   /** El ANA-REG-053 de su area ese mes esta en firma o cerrado: no se captura. */
   locked: boolean;
+  /** Periodo de captura del mes; null = sin restriccion de fechas. */
+  window: WindowStatus | null;
   /** Mes registrado sin datos, con su justificacion (vigente). */
   no_data: NoDataRecord | null;
 }
@@ -237,6 +241,7 @@ interface SheetContext {
   trend: TrendSettings;
   followups: FollowupBrief[];
   locked: boolean;
+  window: WindowStatus | null;
   noData: NoDataRecord | null;
 }
 
@@ -309,6 +314,7 @@ const buildSheetItem = (base: BaseRow, ctx: SheetContext): SheetItem => {
     warnings,
     followups: ctx.followups,
     locked: ctx.locked,
+    window: ctx.window,
     no_data: ctx.noData,
   };
 };
@@ -339,10 +345,11 @@ const noDataOf = (
 /** Evalua el mes de cada analito con los meses previos que piden la regla anterior y la tendencia. */
 export const buildSheet = async (bases: BaseRow[], month: string): Promise<SheetItem[]> => {
   const ids = bases.map((b) => b.branch_analyte_id);
-  const [trend, followups, locked, noData] = await Promise.all([
+  const [trend, followups, locked, windows, noData] = await Promise.all([
     getTrendSettings(),
     loadFollowupBriefs(ids, monthToDate(month)),
     loadLockedIds(ids, monthToDate(month)),
+    loadWindowStatuses(ids, month),
     loadNoDataMonths(ids, [monthToDate(month)]),
   ]);
   const lookback = Math.max(trend.consecutive_months - 1, 1);
@@ -361,6 +368,7 @@ export const buildSheet = async (bases: BaseRow[], month: string): Promise<Sheet
         .filter((f) => f.branch_analyte_id === base.branch_analyte_id)
         .map(({ branch_analyte_id: _b, ...brief }) => brief),
       locked: locked.has(base.branch_analyte_id),
+      window: windows.get(base.branch_analyte_id) ?? null,
       noData: noDataOf(noData, base.branch_analyte_id),
     });
   });
@@ -502,6 +510,7 @@ export const saveCapture = async (
   if ((await loadLockedIds([branchAnalyteId], monthDate)).size) {
     conflict('El registro de este mes y área está en firma o cerrado; pida a quien autoriza que lo reabra.');
   }
+  const extensionIds = await assertCaptureOpen([branchAnalyteId], month);
   if ((await loadNoDataMonths([branchAnalyteId], [monthDate])).length) {
     conflict('Este mes está registrado sin datos; anule la justificación para capturar.');
   }
@@ -547,6 +556,7 @@ export const saveCapture = async (
       month,
       ...outcome,
       reason: input.reason,
+      ...(extensionIds.length ? { extension_id: extensionIds[0] } : {}),
     });
   }
   const [item] = await buildSheet([base!], month);

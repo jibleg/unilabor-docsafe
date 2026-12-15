@@ -10,9 +10,13 @@ import {
 import { qCard } from '../../quality/ui/qualityStyles';
 import { aGhostButton } from '../ui/analyticalStyles';
 import { AnalyticalPrimaryButton } from '../ui/analyticalUi';
+import { AreaIcon } from '../ui/AreaLabel';
+import { areaStyle } from '../ui/areaStyles';
 
 interface Props {
   area: AreaClosure;
+  /** Detalle: los resultados del área en el mes. */
+  onOpen: () => void;
   onSign: () => void;
   onReopen: () => void;
   onPreview: () => void;
@@ -66,7 +70,7 @@ const HistoryRow = ({ version, onPdf }: { version: ClosureVersion; onPdf: (id: n
 );
 
 /** Estado del ANA-REG-053 de un area en el mes: avance, firmas y acciones. */
-export const ClosureAreaCard = ({ area, onSign, onReopen, onPreview, onPdf }: Props) => {
+export const ClosureAreaCard = ({ area, onOpen, onSign, onReopen, onPreview, onPdf }: Props) => {
   const [showHistory, setShowHistory] = useState(false);
   const live = area.live;
   const status = STATUS[live?.status === 'CLOSED' ? 'CLOSED' : live ? 'SIGNING' : 'NONE'];
@@ -76,18 +80,26 @@ export const ClosureAreaCard = ({ area, onSign, onReopen, onPreview, onPdf }: Pr
   return (
     <section className={`${qCard} space-y-4 p-5`}>
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-semibold text-slate-900">{area.area_name}</h2>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${status.className}`}>{status.label}</span>
-            {live && <span className="text-xs text-slate-400">v{live.version}</span>}
-            {live && <Lock size={13} className="text-slate-400" aria-label="Captura bloqueada" />}
+        <div className="flex items-start gap-3">
+          <AreaIcon area={area.area_name} size="lg" />
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className={`text-lg font-semibold ${areaStyle(area.area_name).text}`}>
+                {/* Solo el nombre enlaza: ni las firmas ni el resto de la tarjeta llevan a otra página. */}
+                <button type="button" className="text-left hover:underline" title="Ver los resultados del área" onClick={onOpen}>
+                  {area.area_name}
+                </button>
+              </h2>
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${status.className}`}>{status.label}</span>
+              {live && <span className="text-xs text-slate-400">v{live.version}</span>}
+              {live && <Lock size={13} className="text-slate-400" aria-label="Captura bloqueada" />}
+            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              Capturados {area.analytes_complete}/{area.analytes_total}
+              {area.analytes_no_data > 0 && <span className="text-sky-800"> ({area.analytes_no_data} sin datos)</span>} · Seguimientos: {area.followups.closed} cerrados
+              {pendingFollowups > 0 && <span className="text-amber-700"> · {pendingFollowups} sin cerrar</span>}
+            </p>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            Capturados {area.analytes_complete}/{area.analytes_total}
-            {area.analytes_no_data > 0 && <span className="text-sky-800"> ({area.analytes_no_data} sin datos)</span>} · Seguimientos: {area.followups.closed} cerrados
-            {pendingFollowups > 0 && <span className="text-amber-700"> · {pendingFollowups} sin cerrar</span>}
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={aGhostButton} onClick={onPreview} title="Vista previa sin validez">

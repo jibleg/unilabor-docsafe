@@ -1,5 +1,5 @@
-import { ClipboardPaste, History, Lock, Save } from 'lucide-react';
-import { useState, type ClipboardEvent } from 'react';
+import { ArrowRight, ClipboardPaste, History, Lock, Save } from 'lucide-react';
+import { useEffect, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CAPTURE_MEAN_SOURCES,
@@ -10,19 +10,25 @@ import {
   type SheetItem,
 } from '../../api/service.api-analytical';
 import { getApiErrorMessage } from '../../api/service.parsers';
-import { notifyError, notifySuccess } from '../../utils/notify';
-import { qCard } from '../quality/ui/qualityStyles';
-import { FollowupChips } from './followup/FollowupParts';
+import { notifyError, notifySuccess, notifyWarning } from '../../utils/notify';
 import { CaptureHistoryModal } from './CaptureHistoryModal';
-import { AlertList, ControlRuleLine, IndicatorsTable, VerdictBadge } from './PerformanceParts';
 import { AnalyticalPrimaryButton } from './ui/analyticalUi';
 import { NoDataNotice } from './NoDataParts';
-import { aInput, changeTotal, historyButton, monthLabel, pct, statusOf } from './ui/analyticalStyles';
+import { WindowNotice } from './window/WindowNotice';
+import { isCaptureOpen, isWindowOpen } from './window/windowFormat';
+import { aGhostButton, aIconButton, aInput, changeTotal } from './ui/analyticalStyles';
+import { AreaTag } from './ui/AreaLabel';
 
 interface Props {
   item: SheetItem;
   month: string;
-  onSaved: (item: SheetItem) => void;
+  /** Solo se muestra el analito elegido; los demás siguen montados para no perder lo escrito. */
+  active: boolean;
+  /** Analito con el que se continúa después de este; null si no hay otro. */
+  next: SheetItem | null;
+  /** `continueTo`: analito que se abre al terminar de guardar. */
+  onSaved: (item: SheetItem, continueTo: SheetItem | null) => void;
+  onDraftChange: (id: number, draft: boolean) => void;
   /** Volver a cargar la hoja (por ejemplo, al anular el «sin datos»). */
   onReload: () => void;
 }
@@ -65,11 +71,29 @@ const sameForm = (a: LevelForm[], b: LevelForm[]) => JSON.stringify(a) === JSON.
 const cell = `${aInput} px-2.5 py-1.5 text-right tabular-nums`;
 
 /**
- * Captura de un analito: una fila por nivel (CV, media, media del grupo, origen,
- * n y lote). Acepta pegar un bloque copiado de Excel/Unity en cualquier celda
+ * Enter pasa al siguiente campo (Mayús+Enter, al anterior) en el orden de la
+ * rejilla; después del último queda en el botón de guardar, que se acciona con
+ * otro Enter. Recorre los elementos marcados con `data-enter`.
+ */
+const moveOnEnter = (event: KeyboardEvent<HTMLElement>) => {
+  const target = event.target as HTMLElement;
+  if (event.key !== 'Enter' || event.nativeEvent.isComposing || target.dataset.enter === undefined) return;
+  // Con la tecla sostenida no se avanza ni se guarda por accidente.
+  if (event.repeat) return event.preventDefault();
+  if (!(target instanceof HTMLInputElement)) return;
+  event.preventDefault();
+  const fields = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-enter]:not(:disabled)')];
+  const next = fields[fields.indexOf(target) + (event.shiftKey ? -1 : 1)];
+  next?.focus();
+  if (next instanceof HTMLInputElement) next.select();
+};
+
+/**
+ * Captura de un analito: una fila por nivel (CV, media, media del grupo, n, lote
+ * y origen). Los indicadores calculados se consultan en Resultados. Acepta pegar un bloque copiado de Excel/Unity en cualquier celda
  * numérica: las columnas se reparten hacia la derecha y las filas hacia abajo.
  */
-export const CaptureCard = ({ item, month, onSaved, onReload }: Props) => {
+export const CaptureForm = ({ item, month, active, next, onSaved, onDraftChange, onReload }: Props) => {
   const navigate = useNavigate();
   const [form, setForm] = useState<LevelForm[]>(() => toForm(item));
   const [baseline, setBaseline] = useState<LevelForm[]>(() => toForm(item));
@@ -79,6 +103,9 @@ export const CaptureCard = ({ item, month, onSaved, onReload }: Props) => {
   const changeCount = changeTotal(item);
   const dirty = !sameForm(form, baseline);
   const hasSaved = item.levels.length > 0;
+  const openFollowups = item.followups.filter((followup) => followup.status === 'OPEN');
+
+  useEffect(() => onDraftChange(item.branch_analyte_id, dirty), [onDraftChange, item.branch_analyte_id, dirty]);
 
   const set = (index: number, key: keyof LevelForm, value: string) =>
     setForm((prev) => prev.map((row, i) => (i === index ? { ...row, [key]: value } : row)));
@@ -104,7 +131,7 @@ export const CaptureCard = ({ item, month, onSaved, onReload }: Props) => {
     notifySuccess('Datos pegados; revise y guarde.');
   };
 
-  const submit = async () => {
+  const submit = async (continueTo: SheetItem | null) => {
     const levels: LevelCapturePayload[] = [];
     for (const [index, row] of form.entries()) {
       const filled = [row.cv, row.mean, row.group_mean].some((v) => v.trim());
@@ -135,12 +162,19 @@ export const CaptureCard = ({ item, month, onSaved, onReload }: Props) => {
     setSaving(true);
     try {
       const saved = await saveCapture(item.branch_analyte_id, month, levels, reason.trim() || null);
-      const next = toForm(saved);
-      setForm(next);
-      setBaseline(next);
+      const savedForm = toForm(saved);
+      setForm(savedForm);
+      setBaseline(savedForm);
       setReason('');
-      notifySuccess(`${item.analyte_name}: guardado.`);
-      onSaved(saved);
+      const followups = saved.followups.filter((followup) => followup.status === 'OPEN').length;
+      // Al continuar con otro analito sus avisos dejan de verse: van en la notificación.
+      const notices = [
+        ...(continueTo ? saved.warnings : []),
+        ...(followups ? [`Tiene ${followups} seguimiento(s) por atender.`] : []),
+      ];
+      if (notices.length) notifyWarning(`${item.analyte_name}: guardado. ${notices.join(' ')}`);
+      else notifySuccess(`${item.analyte_name}: guardado.`);
+      onSaved(saved, continueTo);
     } catch (error) {
       notifyError(getApiErrorMessage(error, 'No se pudo guardar la captura.'));
     } finally {
@@ -148,68 +182,60 @@ export const CaptureCard = ({ item, month, onSaved, onReload }: Props) => {
     }
   };
 
-  const status = statusOf(item);
-  const editable = Boolean(item.limit) && !item.locked;
+  const editable = Boolean(item.limit) && isCaptureOpen(item);
 
   return (
-    <article className={`${qCard} space-y-4 p-5`}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
+    <article
+      data-capture-id={item.branch_analyte_id}
+      className={`space-y-5 p-5 sm:p-6 ${active ? '' : 'hidden'}`}
+      onKeyDown={moveOnEnter}
+    >
+      <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-semibold text-slate-900">{item.analyte_name}</h3>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${status.className}`}>{status.label}</span>
-            {item.performance && <VerdictBadge verdict={item.performance.verdict} />}
-          </div>
-          <p className="text-xs text-slate-500">
-            {item.area_name}
-            {item.measurement_unit ? ` · ${item.measurement_unit}` : ''}
-            {item.asset_label ? ` · ${item.asset_label}` : ''}
+          <h2 className="text-lg font-semibold text-slate-900">{item.analyte_name}</h2>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            <AreaTag area={item.area_name} />
+            {[item.measurement_unit, item.asset_label].filter(Boolean).join(' · ')}
           </p>
-          {hasSaved && (
-            <button
-              type="button"
-              className={historyButton}
-              onClick={() => setShowHistory(true)}
-              title="Quién capturó y cada corrección con su motivo"
-            >
-              <History size={13} /> {changeCount ? `${changeCount} corrección(es)` : 'Historial'}
-            </button>
-          )}
         </div>
-        {item.limit ? (
-          <p className="text-right text-xs text-slate-500">
-            <span className="font-medium text-slate-700">{item.limit.source_name}</span> desde {monthLabel(item.limit.valid_from)}
-            <br />
-            <span className="tabular-nums">
-              CV {pct(item.limit.allowable_cv)} · Sesgo {pct(item.limit.allowable_bias)} · ET {pct(item.limit.allowable_te)}
-            </span>
-          </p>
-        ) : (
-          <p className="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">Sin límite vigente</p>
+        {hasSaved && (
+          <button
+            type="button"
+            className={aIconButton}
+            onClick={() => setShowHistory(true)}
+            aria-label="Historial de captura"
+            title={changeCount ? `Historial: ${changeCount} corrección(es)` : 'Historial de captura'}
+          >
+            <History size={17} />
+          </button>
         )}
       </header>
+
+      {!item.locked && item.window && (
+        <WindowNotice item={item} status={item.window} month={month} onOpened={onReload} />
+      )}
 
       {item.no_data ? (
         <NoDataNotice
           record={item.no_data}
           analyteName={item.analyte_name}
           month={month}
-          canVoid={!item.locked}
+          canVoid={isCaptureOpen(item)}
           onVoided={onReload}
         />
       ) : (
         <>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
-              <thead className="text-[10px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+              <thead className="text-xs font-medium text-slate-500">
                 <tr>
                   <th className="w-16 px-1 pb-1.5 text-left">Nivel</th>
                   <th className="px-1 pb-1.5 text-right">CV %</th>
                   <th className="px-1 pb-1.5 text-right">Media</th>
-                  <th className="px-1 pb-1.5 text-right">Media grupo</th>
-                  <th className="px-1 pb-1.5 text-left">Origen de la media</th>
-                  <th className="w-24 px-1 pb-1.5 text-right">n grupo</th>
-                  <th className="px-1 pb-1.5 text-left">Lote</th>
+                  <th className="px-1 pb-1.5 text-right">Media del grupo</th>
+                  <th className="w-24 px-1 pb-1.5 text-right">n del grupo</th>
+                  <th className="pb-1.5 pl-3 pr-1 text-left">Lote</th>
+                  <th className="w-56 px-1 pb-1.5 text-left">Origen de la media</th>
                 </tr>
               </thead>
               <tbody>
@@ -219,6 +245,7 @@ export const CaptureCard = ({ item, month, onSaved, onReload }: Props) => {
                     {(['cv', 'mean', 'group_mean'] as const).map((key) => (
                       <td key={key} className="px-1 py-1">
                         <input
+                          data-enter
                           className={cell}
                           inputMode="decimal"
                           value={row[key]}
@@ -230,20 +257,8 @@ export const CaptureCard = ({ item, month, onSaved, onReload }: Props) => {
                       </td>
                     ))}
                     <td className="px-1 py-1">
-                      <select
-                        className={`${aInput} px-2.5 py-1.5`}
-                        value={row.mean_source}
-                        disabled={!editable}
-                        aria-label={`Origen de la media nivel ${index + 1}`}
-                        onChange={(e) => set(index, 'mean_source', e.target.value)}
-                      >
-                        {CAPTURE_MEAN_SOURCES.concat(row.mean_source === 'PEER_UNRECORDED' ? ['PEER_UNRECORDED'] : []).map((value) => (
-                          <option key={value} value={value}>{MEAN_SOURCE_LABELS[value]}</option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="px-1 py-1">
                       <input
+                        data-enter
                         className={cell}
                         inputMode="numeric"
                         value={row.group_n}
@@ -257,6 +272,7 @@ export const CaptureCard = ({ item, month, onSaved, onReload }: Props) => {
                     </td>
                     <td className="px-1 py-1">
                       <input
+                        data-enter
                         className={`${aInput} px-2.5 py-1.5`}
                         value={row.lot}
                         maxLength={60}
@@ -265,49 +281,86 @@ export const CaptureCard = ({ item, month, onSaved, onReload }: Props) => {
                         onChange={(e) => set(index, 'lot', e.target.value)}
                       />
                     </td>
+                    <td className="px-1 py-1">
+                      <select
+                        className={`${aInput} px-2.5 py-1.5`}
+                        value={row.mean_source}
+                        disabled={!editable}
+                        aria-label={`Origen de la media nivel ${index + 1}`}
+                        onChange={(e) => set(index, 'mean_source', e.target.value)}
+                      >
+                        {CAPTURE_MEAN_SOURCES.concat(row.mean_source === 'PEER_UNRECORDED' ? ['PEER_UNRECORDED'] : []).map((value) => (
+                          <option key={value} value={value}>{MEAN_SOURCE_LABELS[value]}</option>
+                        ))}
+                      </select>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {item.locked ? (
+          {item.locked ? (
+            <p className="flex items-center gap-1.5 text-sm text-slate-600">
+              <Lock size={15} className="shrink-0" /> El mes está en firma o cerrado. Para corregir, quien autoriza debe reabrirlo en «Cierre mensual».
+            </p>
+          ) : !isWindowOpen(item.window) ? null : !item.limit ? (
+            <p className="rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
+              Todavía no se puede capturar: falta el límite de este mes, que se configura en «Por sucursal».
+            </p>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                <Lock size={13} /> El registro de este mes está en firma o cerrado; para corregir, quien autoriza debe reabrirlo en «Cierre mensual».
+                <ClipboardPaste size={14} /> Enter pasa al siguiente campo. También puede pegar las celdas desde Excel, en este mismo orden.
               </p>
-            ) : (
-              <p className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                <ClipboardPaste size={13} /> Puede pegar un bloque copiado de Excel (CV, media, media grupo, n, lote).
-              </p>
-            )}
-            {dirty && (
               <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-                {hasSaved && (
+                {hasSaved && dirty && (
                   <input
-                    className={`${aInput} max-w-xs py-1.5`}
+                    data-enter
+                    className={`${aInput} max-w-xs py-2`}
                     placeholder="Motivo de la corrección (obligatorio)"
+                    aria-label="Motivo de la corrección"
                     aria-required
                     value={reason}
                     maxLength={300}
                     onChange={(e) => setReason(e.target.value)}
                   />
                 )}
-                <AnalyticalPrimaryButton onClick={submit} disabled={saving}>
-                  <Save size={15} /> {saving ? 'Guardando…' : 'Guardar'}
-                </AnalyticalPrimaryButton>
+                {next ? (
+                  <>
+                    <button type="button" className={aGhostButton} onClick={() => void submit(null)} disabled={saving || !dirty}>
+                      <Save size={15} /> Guardar
+                    </button>
+                    <AnalyticalPrimaryButton data-enter onClick={() => void submit(next)} disabled={saving || !dirty}>
+                      {saving ? 'Guardando…' : `Guardar y continuar con ${next.analyte_name}`} <ArrowRight size={15} className="shrink-0" />
+                    </AnalyticalPrimaryButton>
+                  </>
+                ) : (
+                  <AnalyticalPrimaryButton data-enter onClick={() => void submit(null)} disabled={saving || !dirty}>
+                    <Save size={15} /> {saving ? 'Guardando…' : 'Guardar'}
+                  </AnalyticalPrimaryButton>
+                )}
               </div>
-            )}
-          </div>
-
-          {item.performance && !dirty && (
-            <div className="space-y-2">
-              <IndicatorsTable performance={item.performance} />
-              <ControlRuleLine item={item} />
             </div>
           )}
-          {!dirty && <AlertList item={item} />}
-          {!dirty && <FollowupChips followups={item.followups} onOpen={(id) => navigate(`/analytical/followups?id=${id}`)} />}
+
+          {!dirty && item.limit && item.warnings.length > 0 && (
+            <ul className="space-y-1 rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
+              {item.warnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          )}
+
+          {!dirty && openFollowups.length > 0 && (
+            <button
+              type="button"
+              className="text-sm font-medium text-amber-800 underline-offset-2 hover:underline"
+              onClick={() => navigate(`/analytical/followups?id=${openFollowups[0]!.id}`)}
+            >
+              {openFollowups.length === 1 ? '1 seguimiento por atender' : `${openFollowups.length} seguimientos por atender`}
+            </button>
+          )}
         </>
       )}
       {showHistory && (

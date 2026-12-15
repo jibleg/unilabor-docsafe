@@ -355,6 +355,19 @@ button:not(:disabled, [role='switch']):active,
 [role='button']:active {
   scale: 0.97;
 }
+/* Botón que cubre toda su tarjeta (contenedor `relative`). Sin escala ni
+   desplazamiento: cualquiera de los dos encoge el área al presionar y pierde el clic. */
+button.card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+}
+button.card-link:not(:disabled):is(:hover, :active) {
+  scale: none;
+  translate: none;
+  transform: none;
+}
 :is(button, a, [role='button'], [role='tab'], summary):focus-visible {
   outline: 2px solid var(--mod);
   outline-offset: 2px;

@@ -1,140 +1,165 @@
-import { MEAN_SOURCE_LABELS, type DashboardAnalyte } from '../../../api/service.api-analytical';
-import { TrendLineChart } from './TrendLineChart';
-import { LEVEL_COLORS, fixed, monthShort, sdIndex } from './dashboardStyles';
+import { ChevronDown } from 'lucide-react';
+import { useState } from 'react';
+import type { DashboardAnalyte } from '../../../api/service.api-analytical';
+import { qCard } from '../../quality/ui/qualityStyles';
+import { levelOf, maxSd, type MonthFocus } from './analyteYearModel';
+import { LEVEL_COLORS, distanceClass, fixed, monthShort, sdIndex, unitNum } from './dashboardStyles';
+import { MonthChart } from './MonthChart';
 
 interface Props {
   analyte: DashboardAnalyte;
   /** Meses que se grafican (los del detalle del analito). */
   months: string[];
+  onSelect: (month: string, focus: MonthFocus) => void;
 }
-
-const decimalsFor = (value: number) => (Math.abs(value) >= 100 ? 1 : Math.abs(value) >= 10 ? 2 : 3);
-const num = (value: number) => value.toLocaleString('es-MX', { minimumFractionDigits: decimalsFor(value), maximumFractionDigits: decimalsFor(value) });
 
 /**
  * Desviación estándar por nivel de control: cuánto varía cada nivel mes a mes
- * (DE = CV × media / 100, en unidades del analito) y dónde cae la media del
- * laboratorio respecto a la del grupo de comparación, medida en DE (±1, ±2, ±3),
- * como en una gráfica de Levey-Jennings con un punto por mes.
+ * (DE = CV × media / 100, en unidades del analito) contra la máxima que permite el
+ * CV, y a cuántas DE queda la media del laboratorio de la del grupo.
  */
-export const LevelSdPanel = ({ analyte, months }: Props) => {
+export const LevelSdPanel = ({ analyte, months, onSelect }: Props) => {
+  const [tableOpen, setTableOpen] = useState(false);
   const levels = Array.from({ length: analyte.level_count }, (_, i) => i + 1);
-  const levelOf = (month: string, level: number) => analyte.months[month]?.levels.find((l) => l.level === level) ?? null;
-  const unit = analyte.measurement_unit ? ` (${analyte.measurement_unit})` : '';
+  const cells = months.map((m) => analyte.months[m] ?? null);
+  const hasLimit = cells.some((c) => c?.allowable_cv);
+  const unit = analyte.measurement_unit ?? 'DE';
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h3 className="text-sm font-semibold text-slate-900">Desviación estándar por nivel</h3>
-        <p className="text-[11px] text-slate-500">
-          DE = CV × media / 100{unit}. Una DE que sube indica más imprecisión en ese nivel; pase el mouse por un punto para ver el valor.
-        </p>
-      </div>
-      <div className={`grid gap-5 ${levels.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
-        {levels.map((level, i) => {
-          const values = months.map((m) => levelOf(m, level)?.sd ?? null);
-          const last = [...months].reverse().map((m) => levelOf(m, level)).find(Boolean);
-          return (
-            <div key={level} className="rounded-xl border border-slate-100 p-3">
-              <p className="mb-1 flex items-baseline justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: LEVEL_COLORS[i] }} aria-hidden="true" /> Nivel {level}
+    <>
+      <section className={`${qCard} space-y-5 p-5`}>
+        <header>
+          <h3 className="text-sm font-semibold text-slate-900">Desviación estándar (DE) por nivel</h3>
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+            Cuánto varía el control en el mes. Más baja es mejor; si sube, el método es menos preciso.
+            {!hasLimit && ' Este analito no tiene CV permitido, por eso no lleva franja.'}
+          </p>
+          {hasLimit && (
+            <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-slate-600">
+              <span className="h-3 w-3 rounded-sm bg-[#e3f7ea] ring-1 ring-inset ring-slate-900/10" aria-hidden />
+              Permitido (según el CV máximo)
+            </p>
+          )}
+        </header>
+        <div className={`grid gap-6 ${levels.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
+          {levels.map((level, i) => (
+            <MonthChart
+              key={level}
+              name={`Desviación estándar del nivel ${level}`}
+              title={
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: LEVEL_COLORS[i] }} aria-hidden /> Nivel {level}
                 </span>
-                {last && (
-                  <span className="text-slate-500">
-                    Último: media {num(last.mean)} · DE <span className="font-semibold text-slate-800">{num(last.sd)}</span> · CV {fixed(last.cv)} %
-                  </span>
-                )}
-              </p>
-              <TrendLineChart
-                title={`DE nivel ${level}${unit}`}
-                months={months}
-                series={[{ label: `DE N${level}`, color: LEVEL_COLORS[i] ?? '#64748b', strong: true, values }]}
-                format={num}
-              />
-            </div>
-          );
-        })}
-      </div>
+              }
+              unit={unit}
+              months={months}
+              series={[{ label: 'DE', color: LEVEL_COLORS[i] ?? '#64748b', main: true, values: cells.map((c) => levelOf(c, level)?.sd ?? null) }]}
+              allowed={cells.map((c) => {
+                const l = levelOf(c, level);
+                const limit = c && l ? maxSd(c, l) : null;
+                return limit ? { min: 0, max: limit } : null;
+              })}
+              include={[0]}
+              height={190}
+              format={unitNum}
+              onSelect={(month) => onSelect(month, { chart: 'sd', level })}
+            />
+          ))}
+        </div>
+      </section>
 
-      <div className="rounded-xl border border-slate-100 p-3">
-        <TrendLineChart
-          title="Media del laboratorio frente a la del grupo, en DE"
+      <section className={`${qCard} p-5`}>
+        <MonthChart
+          title="Distancia a la media del grupo"
+          name="Distancia a la media del grupo, en DE"
+          description="A cuántas DE queda la media del laboratorio de la media del grupo. Cerca de cero es mejor."
+          unit="DE"
           months={months}
           series={levels.map((level, i) => ({
             label: `Nivel ${level}`,
+            short: `N${level}`,
             color: LEVEL_COLORS[i] ?? '#64748b',
-            strong: true,
-            values: months.map((m) => {
-              const l = levelOf(m, level);
+            values: cells.map((c) => {
+              const l = levelOf(c, level);
               return l ? sdIndex(l) : null;
             }),
           }))}
-          references={[
-            { value: 3, label: '+3 DE', color: '#b91c1c' },
-            { value: 2, label: '+2 DE', color: '#d97706' },
-            { value: 1, label: '+1 DE', color: '#a3a3a3' },
-            { value: 0, label: 'Media del grupo', color: '#525252' },
-            { value: -1, label: '−1 DE', color: '#a3a3a3' },
-            { value: -2, label: '−2 DE', color: '#d97706' },
-            { value: -3, label: '−3 DE', color: '#b91c1c' },
+          zones={[
+            { from: -Infinity, to: -3, tone: 'bad' },
+            { from: -3, to: -2, tone: 'warn' },
+            { from: -2, to: 2, tone: 'good' },
+            { from: 2, to: 3, tone: 'warn' },
+            { from: 3, to: Infinity, tone: 'bad' },
           ]}
-          format={(v) => `${fixed(v)} DE`}
-          viewWidth={860}
-          ticks={[-4, -3, -2, -1, 0, 1, 2, 3, 4]}
+          marks={[-3, -2, 0, 2, 3]}
+          legend={[
+            { tone: 'good', label: 'Hasta 2: esperado' },
+            { tone: 'warn', label: 'De 2 a 3: vigilar' },
+            { tone: 'bad', label: 'Más de 3: lejos del grupo' },
+          ]}
+          format={fixed}
+          onSelect={(month) => onSelect(month, { chart: 'distance' })}
         />
-        <p className="mt-1 text-[11px] text-slate-500">
-          (media del laboratorio − media del grupo) / DE del laboratorio. Dentro de ±2 DE es lo esperado; más allá de ±3 DE la media del laboratorio está lejos del grupo (sesgo).
-        </p>
-      </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-xs">
-          <thead className="text-[10px] font-semibold uppercase tracking-[0.06em] text-slate-500">
-            <tr className="border-b border-slate-100">
-              <th className="px-2 py-2 text-left">Mes</th>
-              <th className="px-2 py-2 text-left">Nivel</th>
-              <th className="px-2 py-2 text-right">Media{unit}</th>
-              <th className="px-2 py-2 text-right">DE</th>
-              <th className="px-2 py-2 text-right">CV %</th>
-              <th className="px-2 py-2 text-right">Media grupo</th>
-              <th className="px-2 py-2 text-right">Dif. en DE</th>
-              <th className="px-2 py-2 text-left">Origen de la media</th>
-              <th className="px-2 py-2 text-right">n</th>
-              <th className="px-2 py-2 text-left">Lote</th>
-            </tr>
-          </thead>
-          <tbody className="tabular-nums">
-            {months.flatMap((month) =>
-              levels.map((level, i) => {
-                const l = levelOf(month, level);
-                if (!l) return null;
-                const z = sdIndex(l);
-                return (
-                  <tr key={`${month}-${level}`} className={i === 0 ? 'border-t border-slate-100' : undefined}>
-                    <td className="px-2 py-1 font-medium text-slate-700">{i === 0 ? monthShort(month) : ''}</td>
-                    <td className="px-2 py-1">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full" style={{ background: LEVEL_COLORS[i] }} aria-hidden="true" /> N{level}
-                      </span>
-                    </td>
-                    <td className="px-2 py-1 text-right">{num(l.mean)}</td>
-                    <td className="px-2 py-1 text-right font-semibold text-slate-800">{num(l.sd)}</td>
-                    <td className="px-2 py-1 text-right">{fixed(l.cv)}</td>
-                    <td className="px-2 py-1 text-right">{num(l.group_mean)}</td>
-                    <td className={`px-2 py-1 text-right ${z !== null && Math.abs(z) > 3 ? 'font-semibold text-red-700' : z !== null && Math.abs(z) > 2 ? 'font-semibold text-amber-700' : ''}`}>
-                      {z === null ? '—' : fixed(z)}
-                    </td>
-                    <td className="px-2 py-1 text-slate-600">{MEAN_SOURCE_LABELS[l.mean_source] ?? l.mean_source}</td>
-                    <td className="px-2 py-1 text-right">{l.group_n ?? '—'}</td>
-                    <td className="px-2 py-1 text-slate-600">{l.lot ?? '—'}</td>
+        <div className="mt-4 border-t border-slate-100 pt-3">
+          <button
+            type="button"
+            aria-expanded={tableOpen}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-lime-700 hover:underline"
+            onClick={() => setTableOpen((v) => !v)}
+          >
+            <ChevronDown size={14} className={`transition-transform ${tableOpen ? 'rotate-180' : ''}`} aria-hidden />
+            {tableOpen ? 'Ocultar datos por nivel' : 'Ver datos por nivel'}
+          </button>
+          {tableOpen && (
+            <div className="mt-3 overflow-x-auto overflow-y-hidden">
+              <table className="w-full min-w-[560px] text-sm">
+                <thead className="text-xs text-slate-500">
+                  <tr className="border-b border-slate-100">
+                    <th className="px-2 py-2 text-left font-medium">Mes</th>
+                    <th className="px-2 py-2 text-left font-medium">Nivel</th>
+                    <th className="px-2 py-2 text-right font-medium">Media{analyte.measurement_unit ? ` (${analyte.measurement_unit})` : ''}</th>
+                    <th className="px-2 py-2 text-right font-medium">Media del grupo</th>
+                    <th className="px-2 py-2 text-right font-medium">DE</th>
+                    <th className="px-2 py-2 text-right font-medium">CV %</th>
+                    <th className="px-2 py-2 text-right font-medium">Distancia (DE)</th>
                   </tr>
-                );
-              }),
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+                </thead>
+                <tbody className="tabular-nums text-slate-700">
+                  {months.flatMap((month) =>
+                    levels.map((level, i) => {
+                      const l = levelOf(analyte.months[month], level);
+                      if (!l) return null;
+                      const z = sdIndex(l);
+                      return (
+                        <tr
+                          key={`${month}-${level}`}
+                          className={`cursor-pointer ${i === 0 ? 'border-t border-slate-100' : ''}`}
+                          onClick={() => onSelect(month, { chart: 'sd', level })}
+                        >
+                          <td className="px-2 py-1.5 font-medium text-slate-900">
+                            {i === 0 && <button type="button" className="hover:underline">{monthShort(month)}</button>}
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="h-2 w-2 rounded-full" style={{ background: LEVEL_COLORS[i] }} aria-hidden /> {level}
+                            </span>
+                          </td>
+                          <td className="px-2 py-1.5 text-right">{unitNum(l.mean)}</td>
+                          <td className="px-2 py-1.5 text-right">{unitNum(l.group_mean)}</td>
+                          <td className="px-2 py-1.5 text-right font-medium text-slate-900">{unitNum(l.sd)}</td>
+                          <td className="px-2 py-1.5 text-right">{fixed(l.cv)}</td>
+                          <td className={`px-2 py-1.5 text-right ${distanceClass(z)}`}>{z === null ? '—' : fixed(z)}</td>
+                        </tr>
+                      );
+                    }),
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
+    </>
   );
 };

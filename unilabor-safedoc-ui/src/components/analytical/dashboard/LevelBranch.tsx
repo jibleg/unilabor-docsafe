@@ -9,6 +9,7 @@ import { AttentionList, ClosureLabel, PanelCard, ScopeTable, type ScopeRow } fro
 import { ScopeKpis } from './ScopeKpis';
 import { SigmaDistributionChart } from './SigmaDistributionChart';
 import { attentionList, bandsFor, decisionPoint, groupByArea, recordsFor, summarize } from './overviewModel';
+import { AreaHeading } from '../ui/AreaLabel';
 
 interface Props {
   data: AnnualDashboard;
@@ -67,16 +68,19 @@ export const LevelBranch = ({ data, area, month, onSelectMonth, onSelectArea, on
 
   const areaRows: ScopeRow[] = groupByArea(analytes, months, month, data.by_month).map((row) => ({
     key: row.area_name,
-    label: row.area_name,
+    label: <AreaHeading area={row.area_name} bare />,
     summary: row.summary,
     records: row.closure ? <ClosureLabel status={row.closure} /> : undefined,
   }));
 
   return (
     <div className="space-y-5">
+      {area && <AreaHeading area={area} count={analytes.length} />}
       <ScopeKpis
         summary={summary}
+        analytes={analytes}
         month={month}
+        onSelectAnalyte={(analyte) => onSelectAnalyte(analyte.branch_analyte_id)}
         records={recordsFor(data.by_month, area)}
         onOpenFollowups={onOpenFollowups}
         onOpenClosures={onOpenClosures}

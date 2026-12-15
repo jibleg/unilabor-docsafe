@@ -24,6 +24,8 @@ import { qCard } from '../../components/quality/ui/qualityStyles';
 import { notifyError } from '../../utils/notify';
 import { useHasPermission } from '../../utils/permissions';
 import { matchesSearch } from '../../utils/search';
+import { AreaHeading } from '../../components/analytical/ui/AreaLabel';
+import { areaStyle } from '../../components/analytical/ui/areaStyles';
 
 /** Analitos que evalúa cada sucursal, con su equipo, límite vigente y químicos. */
 const AnalyticalBranchesPage = () => {
@@ -164,9 +166,9 @@ const AnalyticalBranchesPage = () => {
         ) : (
           [...byArea.entries()].map(([area, items]) => (
             <div key={area}>
-              <p className="border-b border-slate-100 bg-slate-50/70 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-                {area} · {items.length}
-              </p>
+              <div className={`px-4 py-2 ${areaStyle(area).tint}`}>
+                <AreaHeading area={area} count={items.length} bare />
+              </div>
               <ul className="divide-y divide-slate-100">
                 {items.map((row) => (
                   <li key={row.id}>

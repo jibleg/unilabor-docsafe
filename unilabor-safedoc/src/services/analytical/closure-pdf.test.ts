@@ -52,6 +52,7 @@ const NO_DATA_ITEM = {
   warnings: [],
   followups: [],
   locked: false,
+  window: null,
   no_data: {
     id: 7,
     reason: 'EQUIPMENT_DOWN',

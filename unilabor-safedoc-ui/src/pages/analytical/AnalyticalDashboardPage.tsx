@@ -48,6 +48,8 @@ const AnalyticalDashboardPage = () => {
   const [detail, setDetail] = useState<AnnualDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
+  /** Aumenta al cambiar un seguimiento, para volver a pedir la sede. */
+  const [reload, setReload] = useState(0);
 
   /** Cambia el nivel o los filtros; `null` quita el parámetro. */
   const update = (patch: Record<string, string | number | null>) =>
@@ -81,7 +83,7 @@ const AnalyticalDashboardPage = () => {
     return () => {
       alive = false;
     };
-  }, [branchId, year]);
+  }, [branchId, year, reload]);
 
   const branchDetail = detail && detail.branch.id === branchId && detail.year === year ? detail : null;
   const allAnalytes = useMemo(() => overview?.branches.flatMap((b) => b.analytes) ?? [], [overview]);
@@ -90,13 +92,15 @@ const AnalyticalDashboardPage = () => {
   const paramMonth = params.get('month');
   const month = paramMonth && overview?.months.includes(paramMonth) ? paramMonth : defaultMonth;
   const analyte = branchDetail?.analytes.find((a) => a.branch_analyte_id === analyteId) ?? null;
+  /** Evolución de un analito: muestra todo el año, el mes de corte no aplica (tampoco mientras carga). */
+  const yearView = analyte !== null || (analyteId !== null && !branchDetail);
   const branchName = overview?.branches.find((b) => b.branch.id === branchId)?.branch.name ?? branchDetail?.branch.name ?? '…';
 
   const crumbs: Crumb[] = [{ label: 'Todas las sedes', onClick: () => update({ branch: null, area: null, analyte: null }) }];
   if (branchId) crumbs.push({ label: branchName, onClick: () => update({ area: null, analyte: null }) });
   if (branchId && (area || analyte)) {
     const areaName = area ?? analyte?.area_name;
-    if (areaName) crumbs.push({ label: areaName, onClick: () => update({ area: areaName, analyte: null }) });
+    if (areaName) crumbs.push({ label: areaName, isArea: true, onClick: () => update({ area: areaName, analyte: null }) });
   }
   if (analyte) crumbs.push({ label: analyte.analyte_name });
 
@@ -112,11 +116,19 @@ const AnalyticalDashboardPage = () => {
     }
   };
 
+  /** Enlace a otra página del módulo con la sede y el área que se están viendo. */
+  const openPage = (path: string, extra: Record<string, string | null> = {}) => {
+    const query = new URLSearchParams();
+    const scope = { branch: branchId ? String(branchId) : null, area: area ?? analyte?.area_name ?? null, ...extra };
+    for (const [key, value] of Object.entries(scope)) if (value) query.set(key, value);
+    navigate(`/analytical/${path}?${query}`);
+  };
+
   const shared = {
     month,
     onSelectMonth: (m: string) => update({ month: m }),
-    onOpenFollowups: () => navigate('/analytical/followups'),
-    onOpenClosures: () => navigate('/analytical/closures'),
+    onOpenFollowups: () => openPage('followups'),
+    onOpenClosures: () => openPage('closures', { month, area: null }),
   };
   const busy = loading || (Boolean(branchId) && !branchDetail);
 
@@ -153,7 +165,7 @@ const AnalyticalDashboardPage = () => {
               <option key={y} value={y}>{y}</option>
             ))}
           </select>
-          {overview && overview.months.length > 0 && (
+          {overview && overview.months.length > 0 && !yearView && (
             <MonthField
               inputClassName={aInput.replace('w-full', 'w-auto')}
               value={month ?? overview.months[overview.months.length - 1]!}
@@ -191,7 +203,15 @@ const AnalyticalDashboardPage = () => {
           ) : !branchDetail ? (
             <p className="px-6 py-10 text-center text-sm text-slate-500">Cargando la sede…</p>
           ) : analyte ? (
-            <AnalyteYearDetail analyte={analyte} months={branchDetail.months} onOpenFollowups={shared.onOpenFollowups} />
+            <AnalyteYearDetail
+              key={analyte.branch_analyte_id}
+              branchId={branchId}
+              analyte={analyte}
+              months={branchDetail.months}
+              onChanged={() => setReload((n) => n + 1)}
+              onOpenFollowups={shared.onOpenFollowups}
+              onOpenMonth={(m) => openPage('results', { month: m, area: null, open: String(analyte.branch_analyte_id) })}
+            />
           ) : (
             <LevelBranch
               data={branchDetail}

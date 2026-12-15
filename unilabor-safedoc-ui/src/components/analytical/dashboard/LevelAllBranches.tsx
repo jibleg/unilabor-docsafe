@@ -46,7 +46,15 @@ export const LevelAllBranches = ({ overview, month, onSelectMonth, onSelectBranc
 
   return (
     <div className="space-y-5">
-      <ScopeKpis summary={summary} month={month} records={records} onOpenFollowups={onOpenFollowups} onOpenClosures={onOpenClosures} />
+      <ScopeKpis
+        summary={summary}
+        analytes={analytes}
+        month={month}
+        records={records}
+        onSelectAnalyte={(analyte) => onSelectAnalyte(analyte.branch_id!, analyte.branch_analyte_id)}
+        onOpenFollowups={onOpenFollowups}
+        onOpenClosures={onOpenClosures}
+      />
 
       <div className="grid gap-5 xl:grid-cols-5">
         <Card

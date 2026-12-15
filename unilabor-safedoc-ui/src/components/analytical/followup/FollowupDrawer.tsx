@@ -17,10 +17,11 @@ import { notifyError, notifySuccess } from '../../../utils/notify';
 import { QualityDrawer } from '../../quality/ui/QualityDrawer';
 import { QualitySegmented } from '../../quality/ui/QualitySegmented';
 import { qLabel } from '../../quality/ui/qualityStyles';
-import { AnalyticalPrimaryButton } from '../ui/analyticalUi';
+import { AnalyticalPrimaryButton, AnalyticalToggle } from '../ui/analyticalUi';
 import { ANALYTICAL, EYEBROW, aGhostButton, aInput, alertLabel, monthLabel } from '../ui/analyticalStyles';
 import { FollowupKindPill, FollowupStatusPill } from './FollowupParts';
 import { ActionsSection, AttachmentsSection, HistorySection } from './FollowupSections';
+import { AreaTag } from '../ui/AreaLabel';
 
 interface Props {
   followupId: number | null;
@@ -185,7 +186,13 @@ export const FollowupDrawer = ({ followupId, onClose, onChanged }: Props) => {
       eyebrow={EYEBROW}
       icon={detail?.kind === 'NONCONFORMITY' ? ShieldAlert : ClipboardList}
       title={detail ? `${detail.analyte_name} · ${monthLabel(detail.period_month)}` : 'Seguimiento'}
-      subtitle={detail ? `${detail.branch_name} · ${alertLabel(detail.alert_code, detail.level)}` : undefined}
+      subtitle={
+        detail && (
+          <>
+            <AreaTag area={detail.area_name} /> {detail.branch_name} · {alertLabel(detail.alert_code, detail.level)}
+          </>
+        )
+      }
       widthClass="max-w-2xl"
       footer={footer || undefined}
     >
@@ -308,12 +315,11 @@ export const FollowupDrawer = ({ followupId, onClose, onChanged }: Props) => {
                 />
               </label>
               {detail.kind === 'NONCONFORMITY' && (
-                <label className="flex items-center gap-2 text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 accent-lime-600"
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+                  <AnalyticalToggle
+                    label="Verifiqué que las acciones fueron eficaces"
                     checked={effective === 'yes'}
-                    onChange={(e) => setEffective(e.target.checked ? 'yes' : '')}
+                    onChange={(next) => setEffective(next ? 'yes' : '')}
                   />
                   Verifiqué que las acciones fueron eficaces
                 </label>

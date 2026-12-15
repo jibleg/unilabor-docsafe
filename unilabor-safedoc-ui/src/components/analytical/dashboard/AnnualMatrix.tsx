@@ -1,6 +1,8 @@
 import { CheckCircle2, CircleDashed, PenLine } from 'lucide-react';
 import type { AnnualDashboard, DashboardMonth } from '../../../api/service.api-analytical';
 import { METRIC_LEGEND, metricClass, metricValue, monthShort, type DashboardMetric } from './dashboardStyles';
+import { AreaHeading } from '../ui/AreaLabel';
+import { areaStyle } from '../ui/areaStyles';
 
 interface Props {
   data: AnnualDashboard;
@@ -50,8 +52,8 @@ export const AnnualMatrix = ({ data, metric, selectedId, onSelect }: Props) => {
               return [
                 showArea && (
                   <tr key={`area-${analyte.area_name}`}>
-                    <td colSpan={data.months.length + 1} className="bg-slate-50/80 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">
-                      {analyte.area_name}
+                    <td colSpan={data.months.length + 1} className={`px-4 py-2 ${areaStyle(analyte.area_name).tint}`}>
+                      <AreaHeading area={analyte.area_name} count={data.analytes.filter((a) => a.area_name === analyte.area_name).length} bare />
                     </td>
                   </tr>
                 ),

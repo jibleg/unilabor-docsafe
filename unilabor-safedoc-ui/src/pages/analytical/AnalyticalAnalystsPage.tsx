@@ -9,11 +9,12 @@ import {
   type BranchAnalyte,
 } from '../../api/service.api-analytical';
 import { getApiErrorMessage } from '../../api/service.parsers';
-import { AnalyticalPageHeader, AnalyticalPrimaryButton, EmptyState } from '../../components/analytical/ui/analyticalUi';
+import { AnalyticalPageHeader, AnalyticalPrimaryButton, AnalyticalToggle, EmptyState } from '../../components/analytical/ui/analyticalUi';
 import { aGhostButton, aInput } from '../../components/analytical/ui/analyticalStyles';
 import { qCard } from '../../components/quality/ui/qualityStyles';
 import { notifyError, notifySuccess } from '../../utils/notify';
 import { matchesSearch } from '../../utils/search';
+import { AreaTag } from '../../components/analytical/ui/AreaLabel';
 
 const sameSet = (a: Set<number>, b: Set<number>) => a.size === b.size && [...a].every((id) => b.has(id));
 
@@ -193,15 +194,20 @@ const AnalyticalAnalystsPage = () => {
                           {items.map((row) => (
                             <label
                               key={row.id}
-                              className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-sm transition ${
+                              className={`flex min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-sm transition ${
                                 selected.has(row.id) ? 'border-lime-500 bg-lime-50/70 text-lime-900' : 'border-slate-200 bg-white hover:border-slate-300'
                               }`}
                               title={row.asset_label ?? undefined}
                             >
-                              <input type="checkbox" className="accent-lime-600" checked={selected.has(row.id)} onChange={() => toggle(row.id)} />
+                              <AnalyticalToggle
+                                label={`Asignar ${[row.analyte_name, row.asset_label, branchName].filter(Boolean).join(' · ')}`}
+                                checked={selected.has(row.id)}
+                                onChange={() => toggle(row.id)}
+                              />
                               <span className="min-w-0">
                                 <span className="block truncate">{row.analyte_name}</span>
-                                {row.asset_label && <span className="block truncate text-[11px] text-slate-500">{row.asset_label}</span>}
+                                <AreaTag area={row.area_name} />
+                                {row.asset_label && <span className="mt-0.5 block truncate text-[11px] text-slate-500">{row.asset_label}</span>}
                               </span>
                             </label>
                           ))}

@@ -12,9 +12,10 @@ import { getApiErrorMessage } from '../../api/service.parsers';
 import { notifyError, notifySuccess } from '../../utils/notify';
 import { QualityModal } from '../quality/ui/QualityModal';
 import { qLabel } from '../quality/ui/qualityStyles';
-import { AnalyticalPrimaryButton } from './ui/analyticalUi';
+import { AnalyticalPrimaryButton, AnalyticalToggle } from './ui/analyticalUi';
 import { ANALYTICAL, EYEBROW, MODAL_HEIGHT, aGhostButton, aInput, monthLabel } from './ui/analyticalStyles';
 import { AssetSelect } from './AssetSelect';
+import { AreaHeading } from './ui/AreaLabel';
 
 interface Props {
   branchId: number;
@@ -118,23 +119,27 @@ export const NoDataModal = ({ branchId, branchName, month, candidates, onClose, 
         </p>
         {[...byArea.entries()].map(([area, items]) => (
           <div key={area}>
-            <div className="mb-1.5 flex items-center justify-between">
-              <span className={qLabel}>{area}</span>
-              <button type="button" className="text-xs font-medium text-lime-700 hover:underline" onClick={() => toggleArea(items)}>
-                {items.every((i) => selected.has(i.branch_analyte_id)) ? 'Quitar todos' : 'Elegir todos'}
-              </button>
+            <div className="mb-2">
+              <AreaHeading
+                area={area}
+                count={items.length}
+                actions={
+                  <button type="button" className="text-xs font-medium text-lime-700 hover:underline" onClick={() => toggleArea(items)}>
+                    {items.every((i) => selected.has(i.branch_analyte_id)) ? 'Quitar todos' : 'Elegir todos'}
+                  </button>
+                }
+              />
             </div>
             <div className="grid gap-1.5 sm:grid-cols-2">
               {items.map((item) => (
                 <label
                   key={item.branch_analyte_id}
-                  className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-sm transition ${
+                  className={`flex min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-sm transition ${
                     selected.has(item.branch_analyte_id) ? 'border-lime-500 bg-lime-50/70 text-lime-900' : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
-                  <input
-                    type="checkbox"
-                    className="accent-lime-600"
+                  <AnalyticalToggle
+                    label={`Elegir ${item.analyte_name}`}
                     checked={selected.has(item.branch_analyte_id)}
                     onChange={() => toggle(item.branch_analyte_id)}
                   />

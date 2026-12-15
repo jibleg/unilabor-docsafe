@@ -87,11 +87,22 @@ export const WestgardPoliciesPanel = ({ canManage }: Props) => {
         </div>
       ) : (
         policies.map((policy) => (
-          <section key={policy.id} className={`${qCard} space-y-3 p-4`}>
+          <section key={policy.id} className={`${qCard} relative space-y-3 p-4 ${canManage ? 'hover:border-lime-300' : ''}`}>
             <header className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-800">
-                  {policy.document_code} · {policy.document_version}
+                  {canManage ? (
+                    // El botón cubre toda la tarjeta: abre la ficha de la versión.
+                    <button
+                      type="button"
+                      className="card-link text-left"
+                      onClick={() => setDrawer({ open: true, editing: policy })}
+                    >
+                      {policy.document_code} · {policy.document_version}
+                    </button>
+                  ) : (
+                    `${policy.document_code} · ${policy.document_version}`
+                  )}
                   {policy.id === current?.id && (
                     <span className="rounded-full bg-lime-100 px-2 py-0.5 text-[11px] font-semibold text-lime-800">Vigente</span>
                   )}
@@ -103,7 +114,7 @@ export const WestgardPoliciesPanel = ({ canManage }: Props) => {
                 {policy.notes && <p className="mt-1 text-xs text-slate-500">{policy.notes}</p>}
               </div>
               {canManage && (
-                <button type="button" className={aIconButton} title="Datos del documento" aria-label="Datos del documento" onClick={() => setDrawer({ open: true, editing: policy })}>
+                <button type="button" className={`${aIconButton} relative z-10`} title="Datos del documento" aria-label="Datos del documento" onClick={() => setDrawer({ open: true, editing: policy })}>
                   <Pencil size={15} />
                 </button>
               )}

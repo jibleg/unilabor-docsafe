@@ -5,7 +5,7 @@ import type {
   UpdateAnalyteInput,
   UpdateSimpleCatalogInput,
 } from '../../schemas/analytical/catalog.schema';
-import { conflict, invalid, isUniqueViolation, notFound } from './analytical-errors';
+import { conflict, invalid, isForeignKeyViolation, isUniqueViolation, notFound } from './analytical-errors';
 import { auditAnalytical, buildUpdateSet } from './analytical-shared';
 
 /** Catalogo general: areas, fuentes de especificacion y analitos. */
@@ -33,6 +33,10 @@ export interface BranchRow {
   id: number;
   code: string;
   name: string;
+  /** Analitos activos: hay algo que capturar. */
+  active_analytes: number;
+  /** Analitos asignados alguna vez, activos o no: hay historial que consultar. */
+  assigned_analytes: number;
 }
 
 /** Tablas de catalogo simple permitidas (nunca se interpola entrada del usuario). */
@@ -109,11 +113,42 @@ export const updateSimpleCatalogItem = async (
   return updated;
 };
 
+/**
+ * Elimina un area que nunca se uso. Con analitos (activos o no) o con registros
+ * mensuales se conserva: es parte del historial y solo puede darse de baja.
+ */
+export const deleteArea = async (id: number, userId: string): Promise<{ id: number }> => {
+  const area = await getSimpleCatalogItem('areas', id);
+  let deleted: number | null;
+  try {
+    ({ rowCount: deleted } = await pool.query(
+      `DELETE FROM analytical.areas ar
+        WHERE ar.id = $1
+          AND NOT EXISTS (SELECT 1 FROM analytical.analytes a WHERE a.area_id = ar.id)
+          AND NOT EXISTS (SELECT 1 FROM analytical.monthly_closures c WHERE c.area_id = ar.id)`,
+      [id],
+    ));
+  } catch (error) {
+    // Se le asigno un analito justo al eliminarla.
+    if (!isForeignKeyViolation(error)) throw error;
+    deleted = 0;
+  }
+  if (!deleted) conflict('El área tiene analitos o registros mensuales: no se puede eliminar, solo dar de baja.');
+  await auditAnalytical(userId, 'analytical_area_deleted', 'analytical_area', id, { name: area.name });
+  return { id };
+};
+
 /** Sucursales activas (catalogo de unidades de Activos). */
 export const listBranches = async (): Promise<BranchRow[]> => {
   const { rows } = await pool.query<BranchRow>(
-    `SELECT id::int AS id, code, name FROM public.helpdesk_asset_units
-      WHERE is_active ORDER BY sort_order, name`,
+    `SELECT u.id::int AS id, u.code, u.name,
+            COUNT(ba.id) FILTER (WHERE ba.is_active)::int AS active_analytes,
+            COUNT(ba.id)::int AS assigned_analytes
+       FROM public.helpdesk_asset_units u
+       LEFT JOIN analytical.branch_analytes ba ON ba.branch_id = u.id
+      WHERE u.is_active
+      GROUP BY u.id, u.code, u.name, u.sort_order
+      ORDER BY u.sort_order, u.name`,
   );
   return rows;
 };

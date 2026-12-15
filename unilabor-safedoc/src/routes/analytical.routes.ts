@@ -10,6 +10,7 @@ import {
   listAnalytesController,
   listAssetsController,
   listBranchAnalytesController,
+  deleteAreaController,
   listCatalogsController,
   listLimitsController,
   setAnalystAssignmentsController,
@@ -29,6 +30,12 @@ import {
   registerNoDataController,
   voidNoDataController,
 } from '../controllers/analytical/capture.controller';
+import {
+  endExtensionController,
+  listCaptureWindowsController,
+  openExtensionsController,
+  setCaptureWindowsController,
+} from '../controllers/analytical/capture-window.controller';
 import { exportDashboardController, getDashboardController, getOverviewController } from '../controllers/analytical/dashboard.controller';
 import {
   getClosurePdfController,
@@ -73,6 +80,7 @@ import {
   updateSimpleCatalogSchema,
 } from '../schemas/analytical/catalog.schema';
 import { saveCaptureSchema } from '../schemas/analytical/capture.schema';
+import { openExtensionsSchema, setCaptureWindowsSchema } from '../schemas/analytical/capture-window.schema';
 import { registerNoDataSchema, voidNoDataSchema } from '../schemas/analytical/no-data.schema';
 import { createWestgardPolicySchema, updateWestgardPolicySchema } from '../schemas/analytical/westgard.schema';
 
@@ -83,10 +91,12 @@ router.use(verifyToken);
 const READ = requirePermission('ANALYTICAL.RECORDS.READ');
 const MANAGE = requirePermission('ANALYTICAL.CATALOG.MANAGE');
 const CAPTURE = requirePermission('ANALYTICAL.RESULTS.CAPTURE');
+const UNLOCK = requirePermission('ANALYTICAL.CAPTURE.UNLOCK');
 
 router.get('/catalogs', READ, listCatalogsController);
 router.post('/areas', MANAGE, validate(createSimpleCatalogSchema), createAreaController);
 router.patch('/areas/:id', MANAGE, validate(updateSimpleCatalogSchema), updateAreaController);
+router.delete('/areas/:id', MANAGE, deleteAreaController);
 router.post('/sources', MANAGE, validate(createSimpleCatalogSchema), createSourceController);
 router.patch('/sources/:id', MANAGE, validate(updateSimpleCatalogSchema), updateSourceController);
 router.get('/assets', MANAGE, listAssetsController);
@@ -121,6 +131,16 @@ router.put(
 router.get('/westgard-policies', READ, listWestgardPoliciesController);
 router.post('/westgard-policies', MANAGE, validate(createWestgardPolicySchema), createWestgardPolicyController);
 router.patch('/westgard-policies/:id', MANAGE, validate(updateWestgardPolicySchema), updateWestgardPolicyController);
+
+// Periodo de captura por analito-sucursal y aperturas extraordinarias ---------
+router.get(
+  '/capture-windows',
+  requirePermission(['ANALYTICAL.CATALOG.MANAGE', 'ANALYTICAL.CAPTURE.UNLOCK']),
+  listCaptureWindowsController,
+);
+router.put('/capture-windows', MANAGE, validate(setCaptureWindowsSchema), setCaptureWindowsController);
+router.post('/capture-extensions', UNLOCK, validate(openExtensionsSchema), openExtensionsController);
+router.post('/capture-extensions/:id/end', UNLOCK, endExtensionController);
 
 // Captura mensual y resultados -----------------------------------------------
 router.get('/capture/branches', CAPTURE, listCaptureBranchesController);

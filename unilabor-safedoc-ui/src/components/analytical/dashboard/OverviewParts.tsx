@@ -11,6 +11,7 @@ import {
   type ScopeSummary,
   type Severity,
 } from './overviewModel';
+import { AreaTag } from '../ui/AreaLabel';
 
 /** Tarjeta de un panel del tablero: título, ayuda breve y contenido. */
 export const PanelCard = ({ title, hint, children, className = '', actions }: {
@@ -52,6 +53,8 @@ export const SigmaBandBar = ({ bands }: { bands: Bands }) => {
 
 export interface Crumb {
   label: string;
+  /** El nivel es un área: lleva su ícono y color. */
+  isArea?: boolean;
   onClick?: () => void;
 }
 
@@ -64,11 +67,11 @@ export const DrillBreadcrumb = ({ crumbs }: { crumbs: Crumb[] }) => (
           {i > 0 && <ChevronRight size={14} className="text-slate-300" />}
           {last || !crumb.onClick ? (
             <span className={last ? 'font-semibold text-slate-900' : 'text-slate-500'} aria-current={last ? 'page' : undefined}>
-              {crumb.label}
+              {crumb.isArea ? <AreaTag area={crumb.label} /> : crumb.label}
             </span>
           ) : (
             <button type="button" className="font-medium text-lime-700 hover:underline" onClick={crumb.onClick}>
-              {crumb.label}
+              {crumb.isArea ? <AreaTag area={crumb.label} /> : crumb.label}
             </button>
           )}
         </span>
@@ -113,9 +116,9 @@ export const AttentionList = ({ items, showBranch, onSelect, limit = 8 }: Attent
             >
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium text-slate-900">{item.analyte.analyte_name}</span>
-                <span className="block truncate text-[11px] text-slate-500">
-                  {showBranch && item.analyte.branch_name ? `${item.analyte.branch_name} · ` : ''}
-                  {item.analyte.area_name}
+                <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-slate-500">
+                  <AreaTag area={item.analyte.area_name} />
+                  {showBranch && <span className="truncate">{item.analyte.branch_name}</span>}
                 </span>
                 <span className="mt-1 flex flex-wrap gap-1">
                   {item.reasons.map((r) => (
@@ -146,7 +149,7 @@ export const AttentionList = ({ items, showBranch, onSelect, limit = 8 }: Attent
 
 export interface ScopeRow {
   key: string;
-  label: string;
+  label: ReactNode;
   summary: ScopeSummary;
   /** Estado del registro del mes de corte (por área), o «x de y» (por sede). */
   records?: ReactNode;

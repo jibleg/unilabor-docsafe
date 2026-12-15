@@ -1,4 +1,5 @@
 import api from './axios';
+import type { WindowStatus } from './service.api-analytical-windows';
 
 // Cliente del módulo Desempeño analítico (ANA-REG-053), etapa 1: catálogo.
 
@@ -13,6 +14,10 @@ export interface AnalyticalBranch {
   id: number;
   code: string;
   name: string;
+  /** Analitos activos: hay algo que capturar. */
+  active_analytes: number;
+  /** Analitos asignados alguna vez, activos o no: hay historial que consultar. */
+  assigned_analytes: number;
 }
 
 export interface AnalyticalCatalogs {
@@ -117,6 +122,11 @@ export const updateAnalyticalCatalogItem = async (
   id: number,
   payload: Partial<Pick<AnalyticalCatalogItem, 'name' | 'is_active' | 'sort_order'>>,
 ) => (await api.patch(`${BASE}/${kind}/${id}`, payload)).data?.item as AnalyticalCatalogItem;
+
+/** Solo áreas sin analitos ni registros mensuales; el servidor rechaza las demás. */
+export const deleteAnalyticalArea = async (id: number): Promise<void> => {
+  await api.delete(`${BASE}/areas/${id}`);
+};
 
 export const listAnalytes = async (includeInactive = false): Promise<Analyte[]> =>
   (await api.get(`${BASE}/analytes`, { params: { include_inactive: String(includeInactive) } })).data?.analytes ?? [];
@@ -287,6 +297,8 @@ export interface SheetItem {
   followups: FollowupBrief[];
   /** El ANA-REG-053 de su área ese mes está en firma o cerrado: no se captura. */
   locked: boolean;
+  /** Periodo de captura del mes; null = sin límite de fechas. */
+  window: WindowStatus | null;
   /** Mes registrado sin datos, con su justificación vigente. */
   no_data: NoDataRecord | null;
 }

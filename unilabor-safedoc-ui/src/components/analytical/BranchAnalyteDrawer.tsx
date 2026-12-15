@@ -16,6 +16,7 @@ import { LimitsSection } from './LimitsSection';
 import { AnalyticalToggle } from './ui/analyticalUi';
 import { ANALYTICAL, EYEBROW, aGhostButton } from './ui/analyticalStyles';
 import { AssetSelect } from './AssetSelect';
+import { AreaTag } from './ui/AreaLabel';
 
 interface Props {
   branchAnalyte: BranchAnalyte | null;
@@ -85,7 +86,13 @@ export const BranchAnalyteDrawer = ({ branchAnalyte: selected, sources, canManag
       eyebrow={EYEBROW}
       accent={ANALYTICAL}
       title={branchAnalyte?.analyte_name ?? ''}
-      subtitle={branchAnalyte ? `${branchAnalyte.branch_name} · ${branchAnalyte.area_name} · ${branchAnalyte.level_count} niveles` : undefined}
+      subtitle={
+        branchAnalyte && (
+          <>
+            <AreaTag area={branchAnalyte.area_name} /> {branchAnalyte.branch_name} · {branchAnalyte.level_count} niveles
+          </>
+        )
+      }
       onClose={onClose}
       busy={busy}
       widthClass="max-w-2xl"

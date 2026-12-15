@@ -5,11 +5,14 @@ import {
   listAnalytes,
   updateAnalyte,
   type Analyte,
+  type AnalyticalCatalogItem,
   type AnalyticalCatalogs,
+  type SimpleCatalogKind,
 } from '../../api/service.api-analytical';
 import { getApiErrorMessage } from '../../api/service.parsers';
 import { AnalyteFormDrawer } from '../../components/analytical/AnalyteFormDrawer';
-import { SimpleCatalogPanel } from '../../components/analytical/SimpleCatalogPanel';
+import { CatalogFormModal } from '../../components/analytical/CatalogFormModal';
+import { CatalogPanel } from '../../components/analytical/CatalogPanel';
 import { TrendSettingsCard } from '../../components/analytical/TrendSettingsCard';
 import { WestgardPoliciesPanel } from '../../components/analytical/WestgardPoliciesPanel';
 import { AnalyticalPageHeader, AnalyticalPrimaryButton, AnalyticalToggle, EmptyState } from '../../components/analytical/ui/analyticalUi';
@@ -21,6 +24,7 @@ import { qCard } from '../../components/quality/ui/qualityStyles';
 import { useHasPermission } from '../../utils/permissions';
 import { notifyError, notifySuccess } from '../../utils/notify';
 import { matchesSearch } from '../../utils/search';
+import { AreaTag } from '../../components/analytical/ui/AreaLabel';
 
 type Tab = 'analytes' | 'areas' | 'sources' | 'rules';
 type StatusFilter = 'active' | 'all';
@@ -40,6 +44,9 @@ const AnalyticalAnalytesPage = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]!);
   const [drawer, setDrawer] = useState<{ open: boolean; analyte: Analyte | null }>({ open: false, analyte: null });
+
+  /** Modal de área o fuente abierto: `item` null = alta. */
+  const [catalogForm, setCatalogForm] = useState<{ kind: SimpleCatalogKind; item: AnalyticalCatalogItem | null } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -70,6 +77,11 @@ const AnalyticalAnalytesPage = () => {
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const visible = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const analyteCount = useMemo(() => {
+    const map = new Map<number, number>();
+    for (const analyte of analytes) map.set(analyte.area_id, (map.get(analyte.area_id) ?? 0) + 1);
+    return map;
+  }, [analytes]);
   const activeAreas = catalogs.areas.filter((area) => area.is_active);
 
   const toggleActive = async (analyte: Analyte, next: boolean) => {
@@ -99,6 +111,10 @@ const AnalyticalAnalytesPage = () => {
           canManage && tab === 'analytes' ? (
             <AnalyticalPrimaryButton onClick={() => setDrawer({ open: true, analyte: null })} disabled={!activeAreas.length}>
               <Plus size={16} /> Nuevo analito
+            </AnalyticalPrimaryButton>
+          ) : canManage && (tab === 'areas' || tab === 'sources') ? (
+            <AnalyticalPrimaryButton onClick={() => setCatalogForm({ kind: tab, item: null })}>
+              <Plus size={16} /> {tab === 'areas' ? 'Nueva área' : 'Nueva fuente'}
             </AnalyticalPrimaryButton>
           ) : null
         }
@@ -179,7 +195,7 @@ const AnalyticalAnalytesPage = () => {
                         <td className="px-4 py-2.5 font-medium text-slate-800">
                           <span className={analyte.is_active ? '' : 'text-slate-400 line-through'}>{analyte.name}</span>
                         </td>
-                        <td className="px-4 py-2.5">{analyte.area_name}</td>
+                        <td className="px-4 py-2.5"><AreaTag area={analyte.area_name} /></td>
                         <td className="px-4 py-2.5">{analyte.measurement_unit ?? '—'}</td>
                         <td className="px-4 py-2.5 text-center tabular-nums">{analyte.level_count}</td>
                         <td className="px-4 py-2.5 text-center tabular-nums">{analyte.branch_count || '—'}</td>
@@ -222,8 +238,25 @@ const AnalyticalAnalytesPage = () => {
         </>
       )}
 
-      {tab === 'areas' && <SimpleCatalogPanel kind="areas" items={catalogs.areas} canManage={canManage} onChanged={load} />}
-      {tab === 'sources' && <SimpleCatalogPanel kind="sources" items={catalogs.sources} canManage={canManage} onChanged={load} />}
+      {tab === 'areas' && (
+        <CatalogPanel
+          kind="areas"
+          items={catalogs.areas}
+          analyteCount={analyteCount}
+          canManage={canManage}
+          onEdit={(item) => setCatalogForm({ kind: 'areas', item })}
+          onChanged={() => void load()}
+        />
+      )}
+      {tab === 'sources' && (
+        <CatalogPanel
+          kind="sources"
+          items={catalogs.sources}
+          canManage={canManage}
+          onEdit={(item) => setCatalogForm({ kind: 'sources', item })}
+          onChanged={() => void load()}
+        />
+      )}
       {tab === 'rules' && (
         <div className="space-y-5">
           <WestgardPoliciesPanel canManage={canManage} />
@@ -231,6 +264,17 @@ const AnalyticalAnalytesPage = () => {
         </div>
       )}
 
+      {catalogForm && (
+        <CatalogFormModal
+          kind={catalogForm.kind}
+          item={catalogForm.item}
+          onClose={() => setCatalogForm(null)}
+          onSaved={() => {
+            setCatalogForm(null);
+            void load();
+          }}
+        />
+      )}
       <AnalyteFormDrawer
         open={drawer.open}
         analyte={drawer.analyte}

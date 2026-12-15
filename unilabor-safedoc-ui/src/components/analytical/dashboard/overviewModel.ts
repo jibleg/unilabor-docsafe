@@ -119,6 +119,25 @@ export const summarize = (analytes: ScopeAnalyte[], months: string[], month: str
 
 export const pctOf = (part: number, whole: number): number | null => (whole ? Math.round((part / whole) * 100) : null);
 
+// Detalle de las tarjetas -------------------------------------------------------
+
+export type ScopeDetailKind = 'acceptable' | 'sigmaBelow4' | 'evaluated';
+
+/**
+ * Analitos detrás de la cifra de una tarjeta en el mes de corte, primero los que
+ * piden atención: no aceptables y de menor sigma, o los que faltan por evaluar.
+ */
+export const scopeDetail = (analytes: ScopeAnalyte[], month: string, kind: ScopeDetailKind): ScopeAnalyte[] => {
+  const sigma = (a: ScopeAnalyte) => a.months[month]?.sigma ?? -Infinity;
+  const rejected = (a: ScopeAnalyte) => Number(a.months[month]?.verdict === 'R');
+  const bySigma = (a: ScopeAnalyte, b: ScopeAnalyte) => (sigma(a) === sigma(b) ? 0 : sigma(a) - sigma(b));
+  const byName = (a: ScopeAnalyte, b: ScopeAnalyte) => a.analyte_name.localeCompare(b.analyte_name, 'es');
+  const evaluated = analytes.filter((a) => a.months[month]);
+  if (kind === 'sigmaBelow4') return evaluated.filter((a) => sigma(a) < 4).sort(bySigma);
+  if (kind === 'acceptable') return evaluated.sort((a, b) => rejected(b) - rejected(a) || bySigma(a, b));
+  return [...analytes.filter((a) => a.is_active && !a.months[month]).sort(byName), ...evaluated.sort(byName)];
+};
+
 // Analitos que requieren atención ----------------------------------------------
 
 export type Severity = 'critical' | 'serious' | 'warning';

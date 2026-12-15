@@ -10,7 +10,7 @@ export const METRIC_OPTIONS: Array<{ value: DashboardMetric; label: string; titl
 ];
 
 /** Tintes de la misma escala divergente de las gráficas (azul = sigma alta, gris = 4–5, rojo = baja). */
-export const SIGMA_CLASS: Record<SigmaLabelText, string> = {
+const SIGMA_CLASS: Record<SigmaLabelText, string> = {
   Excelente: 'bg-[#cfe0f7] text-[#0e3d7e]',
   'Muy bueno': 'bg-[#e6f0fc] text-[#1757ac]',
   Bueno: 'bg-slate-100 text-slate-800',
@@ -48,6 +48,12 @@ export const MONTH_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ag
 export const monthShort = (month: string) => MONTH_SHORT[Number(month.slice(5, 7)) - 1] ?? month;
 export { fixed };
 
+/** Valor en las unidades del analito: más decimales cuanto más chico. */
+export const unitNum = (value: number) => {
+  const digits = Math.abs(value) >= 100 ? 1 : Math.abs(value) >= 10 ? 2 : 3;
+  return value.toLocaleString('es-MX', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+};
+
 /**
  * Primeros tres colores de la paleta categórica validada (separables también con
  * daltonismo): nivel 1, 2 y 3 en todas las gráficas por nivel del analito.
@@ -57,3 +63,7 @@ export const LEVEL_COLORS = ['#257de0', '#f47230', '#00b894'];
 /** Diferencia de la media del laboratorio contra la del grupo, en DE del laboratorio. */
 export const sdIndex = (level: Pick<DashboardLevel, 'mean' | 'group_mean' | 'sd'>): number | null =>
   level.sd > 0 ? (level.mean - level.group_mean) / level.sd : null;
+
+/** Distancia a la media del grupo: hasta 2 DE es lo esperado, de 2 a 3 se vigila y más de 3 está lejos. */
+export const distanceClass = (z: number | null) =>
+  z !== null && Math.abs(z) > 3 ? 'font-semibold text-red-700' : z !== null && Math.abs(z) > 2 ? 'font-semibold text-amber-700' : '';

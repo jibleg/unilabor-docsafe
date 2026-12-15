@@ -3,6 +3,7 @@ import type { RegisterNoDataInput } from '../../schemas/analytical/no-data.schem
 import { conflict, forbidden, invalid, notFound } from './analytical-errors';
 import { auditAnalytical, monthToDate } from './analytical-shared';
 import { assertMonthNotFuture, assignedIds, canManageAll, loadLockedIds } from './capture-guards';
+import { assertCaptureOpen } from './capture-window.service';
 
 /**
  * Mes sin datos con justificacion: un analito-sucursal no tuvo resultados de
@@ -85,6 +86,7 @@ export const registerNoData = async (userId: string, input: RegisterNoDataInput)
   if ((await loadLockedIds(ids, monthDate)).size) {
     conflict('El registro de este mes y área está en firma o cerrado; pida a quien autoriza que lo reabra.');
   }
+  await assertCaptureOpen(ids, input.month);
 
   const client = await pool.connect();
   const created: number[] = [];
@@ -132,6 +134,7 @@ export const voidNoData = async (userId: string, noDataId: number, reason: strin
   if ((await loadLockedIds([record.branch_analyte_id], monthToDate(record.month))).size) {
     conflict('El registro de este mes y área está en firma o cerrado; pida a quien autoriza que lo reabra.');
   }
+  await assertCaptureOpen([record.branch_analyte_id], record.month);
   await pool.query(
     `UPDATE analytical.no_data_months SET voided_at = NOW(), voided_by_user_id = $2, void_reason = $3
       WHERE id = $1 AND voided_at IS NULL`,

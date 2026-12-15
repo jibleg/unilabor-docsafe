@@ -20,6 +20,7 @@ import 'react-toastify/dist/ReactToastify.css';
 const AnalyticalBranchesPage = lazy(() => import('./pages/analytical/AnalyticalBranchesPage'));
 const AnalyticalAnalytesPage = lazy(() => import('./pages/analytical/AnalyticalAnalytesPage'));
 const AnalyticalAnalystsPage = lazy(() => import('./pages/analytical/AnalyticalAnalystsPage'));
+const AnalyticalCaptureWindowsPage = lazy(() => import('./pages/analytical/AnalyticalCaptureWindowsPage'));
 const AnalyticalCapturePage = lazy(() => import('./pages/analytical/AnalyticalCapturePage'));
 const AnalyticalResultsPage = lazy(() => import('./pages/analytical/AnalyticalResultsPage'));
 const AnalyticalFollowupsPage = lazy(() => import('./pages/analytical/AnalyticalFollowupsPage'));
@@ -859,6 +860,7 @@ function App() {
         <Route path="branches" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalBranchesPage /></PermissionGate>} />
         <Route path="analytes" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalAnalytesPage /></PermissionGate>} />
         <Route path="analysts" element={<PermissionGate permission="ANALYTICAL.CATALOG.MANAGE" redirectTo="/analytical/branches"><AnalyticalAnalystsPage /></PermissionGate>} />
+        <Route path="capture-windows" element={<PermissionGate permission={['ANALYTICAL.CATALOG.MANAGE', 'ANALYTICAL.CAPTURE.UNLOCK']} redirectTo="/analytical/results"><AnalyticalCaptureWindowsPage /></PermissionGate>} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
 

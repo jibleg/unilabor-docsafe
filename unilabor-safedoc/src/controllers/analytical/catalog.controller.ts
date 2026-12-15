@@ -31,6 +31,7 @@ import {
 import {
   createAnalyte,
   createSimpleCatalogItem,
+  deleteArea,
   listAnalytes,
   listBranches,
   listSimpleCatalog,
@@ -72,6 +73,10 @@ const simpleUpdate = (kind: SimpleCatalogKind) =>
 
 export const createAreaController = simpleCreate('areas');
 export const updateAreaController = simpleUpdate('areas');
+export const deleteAreaController = handle(
+  async (req) => ({ deleted: await deleteArea(idOf(req), actor(req)) }),
+  'No se pudo eliminar el área.',
+);
 export const createSourceController = simpleCreate('spec_sources');
 export const updateSourceController = simpleUpdate('spec_sources');
 

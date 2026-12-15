@@ -1,5 +1,6 @@
 import { FileSignature } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   getAnalyticalCatalogs,
   getClosurePdfUrl,
@@ -24,8 +25,14 @@ import { MonthField } from '../../components/MonthField';
  */
 const AnalyticalClosuresPage = () => {
   const [branches, setBranches] = useState<AnalyticalBranch[]>([]);
-  const [branchId, setBranchId] = useState('');
-  const [month, setMonth] = useState(previousMonth);
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  // Sucursal y mes viven en la URL; el mes en curso aún no se puede cerrar.
+  const branchId = params.get('branch') ?? String(branches[0]?.id ?? '');
+  const paramMonth = params.get('month') ?? '';
+  const month = /^20\d{2}-(0[1-9]|1[0-2])$/.test(paramMonth) && paramMonth <= previousMonth() ? paramMonth : previousMonth();
+  const update = (patch: { branch?: string; month?: string }) =>
+    setParams((prev) => new URLSearchParams({ ...Object.fromEntries(prev), ...patch }), { replace: true });
   const [areas, setAreas] = useState<AreaClosure[]>([]);
   const [loading, setLoading] = useState(true);
   const [action, setAction] = useState<ClosureAction | null>(null);
@@ -33,8 +40,10 @@ const AnalyticalClosuresPage = () => {
   useEffect(() => {
     getAnalyticalCatalogs()
       .then((catalogs) => {
-        setBranches(catalogs.branches);
-        setBranchId((current) => current || String(catalogs.branches[0]?.id ?? ''));
+        // Solo sucursales con analitos; incluye las que ya solo tienen historial.
+        const list = catalogs.branches.filter((branch) => branch.assigned_analytes > 0);
+        setBranches(list);
+        if (!list.length) setLoading(false);
       })
       .catch((error) => notifyError(getApiErrorMessage(error, 'No se pudieron cargar las sucursales.')));
   }, []);
@@ -82,7 +91,7 @@ const AnalyticalClosuresPage = () => {
                 size="field"
                 ariaLabel="Sucursal"
                 value={branchId}
-                onChange={setBranchId}
+                onChange={(value) => update({ branch: value })}
                 options={branches.map((b) => ({ value: String(b.id), label: branchButtonLabel(b.name), title: b.name }))}
               />
             </div>
@@ -92,7 +101,7 @@ const AnalyticalClosuresPage = () => {
             value={month}
             max={previousMonth()}
             aria-label="Mes"
-            onChange={(value) => value && setMonth(value)}
+            onChange={(value) => value && update({ month: value })}
           />
         </div>
       </AnalyticalPageHeader>
@@ -109,6 +118,7 @@ const AnalyticalClosuresPage = () => {
             <ClosureAreaCard
               key={area.area_id}
               area={area}
+              onOpen={() => navigate(`/analytical/results?${new URLSearchParams({ branch: branchId, month, area: area.area_name })}`)}
               onSign={() => area.next_slot && setAction({ mode: 'sign', area, slot: area.next_slot })}
               onReopen={() => setAction({ mode: 'reopen', area })}
               onPreview={() =>

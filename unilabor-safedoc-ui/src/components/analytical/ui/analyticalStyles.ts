@@ -12,6 +12,8 @@ export const EYEBROW = 'Desempeño analítico';
 export const MODAL_HEIGHT = 'h-[min(720px,88vh)]';
 /** Alto fijo de los modales cortos (un motivo y confirmar). */
 export const MODAL_HEIGHT_SMALL = 'h-[min(440px,88vh)]';
+/** Alto fijo de los modales con un formulario breve. */
+export const MODAL_HEIGHT_FORM = 'h-[min(540px,88vh)]';
 export const analyticalGradient = (angle = 135) => qualityGradient(angle, ANALYTICAL);
 
 export const aInput =

@@ -9,6 +9,7 @@ import {
   latestEvaluatedMonth,
   reasonsFor,
   recordsFor,
+  scopeDetail,
   summarize,
   type ScopeAnalyte,
 } from './overviewModel';
@@ -81,6 +82,20 @@ describe('panorama de desempeño analítico', () => {
       ['Coagulación', 1, 'CLOSED'],
       ['Química Clínica', 2, null],
     ]);
+  });
+
+  it('el detalle de cada tarjeta lista los analitos que cuenta, primero los que piden atención', () => {
+    const list = [
+      analyte(1, 'Urea', 'QC', { '2026-11': cell() }),
+      analyte(2, 'Glucosa', 'QC', { '2026-11': cell({ sigma: 3.5, sigma_label: 'Pobre' }) }),
+      analyte(3, 'HDL', 'QC', { '2026-11': cell({ verdict: 'R', sigma: 5 }) }),
+      analyte(4, 'VCM', 'Hema', {}),
+      { ...analyte(5, 'RDW', 'Hema', {}), is_active: false },
+    ];
+    const ids = (kind: Parameters<typeof scopeDetail>[2]) => scopeDetail(list, '2026-11', kind).map((a) => a.branch_analyte_id);
+    expect(ids('acceptable')).toEqual([3, 2, 1]);
+    expect(ids('sigmaBelow4')).toEqual([2]);
+    expect(ids('evaluated')).toEqual([4, 2, 3, 1]);
   });
 
   it('la gráfica de decisión normaliza contra el error total permitido', () => {

@@ -14,6 +14,7 @@ import { SignaturePad } from '../../helpdesk/SignaturePad';
 import { QualityDrawer } from '../../quality/ui/QualityDrawer';
 import { ANALYTICAL, EYEBROW, aGhostButton, aInput, monthLabel } from '../ui/analyticalStyles';
 import { AnalyticalPrimaryButton } from '../ui/analyticalUi';
+import { AreaTag } from '../ui/AreaLabel';
 
 export type ClosureAction = { mode: 'sign'; area: AreaClosure; slot: ClosureSlot } | { mode: 'reopen'; area: AreaClosure };
 
@@ -110,7 +111,13 @@ export const ClosureActionDrawer = ({ action, branchId, branchName, month, onClo
       eyebrow={EYEBROW}
       icon={isSign ? PenLine : RotateCcw}
       title={action ? (isSign ? `Firmar «${CLOSURE_SLOT_LABELS[action.slot]}»` : 'Reabrir registro') : ''}
-      subtitle={action ? `${branchName} · ${action.area.area_name} · ${monthLabel(month)}` : undefined}
+      subtitle={
+        action && (
+          <>
+            <AreaTag area={action.area.area_name} /> {branchName} · {monthLabel(month)}
+          </>
+        )
+      }
       footer={
         action && (
           <>
