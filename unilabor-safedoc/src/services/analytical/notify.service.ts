@@ -13,7 +13,7 @@ import {
   type FollowupMailRef,
   type MailMessage,
 } from './notify-messages';
-import { usersWithModulePermission, type Recipient } from './module-access';
+import { FOLLOWUP_REVIEW, usersWithModulePermission, type Recipient } from './module-access';
 
 export { usersWithModulePermission, type Recipient };
 
@@ -121,7 +121,7 @@ export const notifyFollowupSubmitted = (followupId: number, actorId: string) =>
     const [ref] = await loadFollowupRefs([followupId]);
     if (!ref) return;
     const by = await userName(actorId);
-    const reviewers = await usersWithModulePermission('ANALYTICAL.RESULTS.REVIEW');
+    const reviewers = await usersWithModulePermission(FOLLOWUP_REVIEW);
     await sendEach(reviewers, (r) => followupSubmittedMail(r.full_name, ref, by), actorId);
   });
 

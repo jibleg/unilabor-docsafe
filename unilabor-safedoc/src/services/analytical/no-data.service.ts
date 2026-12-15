@@ -84,7 +84,7 @@ export const registerNoData = async (userId: string, input: RegisterNoDataInput)
   if (justified.length) conflict(`Ya están registrados sin datos ese mes: ${justified.join(', ')}.`);
   await assertCanJustify(userId, ids);
   if ((await loadLockedIds(ids, monthDate)).size) {
-    conflict('El registro de este mes y área está en firma o cerrado; pida a quien autoriza que lo reabra.');
+    conflict('El registro de este mes y área está en firma o cerrado; pida a quien aprueba que lo reabra.');
   }
   await assertCaptureOpen(ids, input.month);
 
@@ -132,7 +132,7 @@ export const voidNoData = async (userId: string, noDataId: number, reason: strin
   if (record.voided) conflict('La justificación ya estaba anulada.');
   await assertCanJustify(userId, [record.branch_analyte_id]);
   if ((await loadLockedIds([record.branch_analyte_id], monthToDate(record.month))).size) {
-    conflict('El registro de este mes y área está en firma o cerrado; pida a quien autoriza que lo reabra.');
+    conflict('El registro de este mes y área está en firma o cerrado; pida a quien aprueba que lo reabra.');
   }
   await assertCaptureOpen([record.branch_analyte_id], record.month);
   await pool.query(

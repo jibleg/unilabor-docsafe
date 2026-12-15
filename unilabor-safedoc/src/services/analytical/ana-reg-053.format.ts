@@ -13,22 +13,22 @@ export const ANA_REG_053 = {
 export type ClosureSlot = 'ELABORATED' | 'REVIEWED' | 'APPROVED';
 export const CLOSURE_SLOTS: readonly ClosureSlot[] = ['ELABORATED', 'REVIEWED', 'APPROVED'];
 
-/** Quien firma cada casilla (permiso), encabezado del PDF y cargo sugerido (el del Excel). */
+/** Quien firma cada casilla (un permiso propio por firma, asignable por separado a cada rol), encabezado del PDF y cargo sugerido (el del Excel). */
 export const SLOT_SPEC: Record<ClosureSlot, { permission: string; heading: string; label: string; default_title: string }> = {
   ELABORATED: {
-    permission: 'ANALYTICAL.CATALOG.MANAGE',
+    permission: 'ANALYTICAL.CLOSURE.ELABORATE',
     heading: 'RESPONSABLE DE ELABORACIÓN',
     label: 'Elaboró',
     default_title: 'Coordinador de Procedimientos Analíticos',
   },
   REVIEWED: {
-    permission: 'ANALYTICAL.RESULTS.REVIEW',
+    permission: 'ANALYTICAL.CLOSURE.REVIEW',
     heading: 'REVISÓ',
     label: 'Revisó',
     default_title: 'Coordinador de Procedimientos Analíticos',
   },
   APPROVED: {
-    permission: 'ANALYTICAL.RESULTS.AUTHORIZE',
+    permission: 'ANALYTICAL.CLOSURE.APPROVE',
     heading: 'APROBÓ',
     label: 'Aprobó',
     default_title: 'Director General',

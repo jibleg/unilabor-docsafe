@@ -97,7 +97,8 @@ export const listRoles = async (): Promise<RoleSummary[]> => {
     SELECT
       r.id, r.code, r.name, r.description, r.is_system, r.is_active,
       m.code AS module_code,
-      (SELECT COUNT(*)::int FROM public.role_permissions rp WHERE rp.role_id = r.id) AS permission_count,
+      (SELECT COUNT(*)::int FROM public.role_permissions rp
+          JOIN public.permissions p ON p.id = rp.permission_id AND p.is_active WHERE rp.role_id = r.id) AS permission_count,
       (SELECT COUNT(*)::int FROM public.user_roles ur WHERE ur.role_id = r.id AND ur.is_active = TRUE) AS user_count
     FROM public.roles r
     LEFT JOIN public.modules m ON m.id = r.module_id
@@ -122,7 +123,8 @@ export const getRoleDetail = async (roleId: number): Promise<RoleDetail> => {
       SELECT
         r.id, r.code, r.name, r.description, r.is_system, r.is_active,
         m.code AS module_code,
-        (SELECT COUNT(*)::int FROM public.role_permissions rp WHERE rp.role_id = r.id) AS permission_count,
+        (SELECT COUNT(*)::int FROM public.role_permissions rp
+          JOIN public.permissions p ON p.id = rp.permission_id AND p.is_active WHERE rp.role_id = r.id) AS permission_count,
         (SELECT COUNT(*)::int FROM public.user_roles ur WHERE ur.role_id = r.id AND ur.is_active = TRUE) AS user_count
       FROM public.roles r
       LEFT JOIN public.modules m ON m.id = r.module_id
@@ -138,7 +140,7 @@ export const getRoleDetail = async (roleId: number): Promise<RoleDetail> => {
     `
       SELECT UPPER(p.code) AS code
       FROM public.role_permissions rp
-      INNER JOIN public.permissions p ON p.id = rp.permission_id
+      INNER JOIN public.permissions p ON p.id = rp.permission_id AND p.is_active = TRUE
       WHERE rp.role_id = $1
       ORDER BY code;
     `,

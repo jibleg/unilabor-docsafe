@@ -9,6 +9,9 @@ import pool from '../../config/db';
  * ANA-REG-053.
  */
 
+/** Revisar, devolver y cerrar seguimientos (las firmas del cierre tienen permisos propios, ver SLOT_SPEC). */
+export const FOLLOWUP_REVIEW = 'ANALYTICAL.RESULTS.REVIEW';
+
 export interface Recipient {
   user_id: string;
   full_name: string;
@@ -21,7 +24,7 @@ const MODULE_ROLE_PERMISSIONS = `
        JOIN public.roles r ON r.id = ur.role_id AND r.is_active
        JOIN public.modules m ON m.id = r.module_id AND UPPER(m.code) = 'ANALYTICAL'
        JOIN public.role_permissions rp ON rp.role_id = r.id
-       JOIN public.permissions p ON p.id = rp.permission_id`;
+       JOIN public.permissions p ON p.id = rp.permission_id AND p.is_active`;
 
 /** Usuarios activos con un rol activo del modulo que incluya el permiso. */
 export const usersWithModulePermission = async (permission: string): Promise<Recipient[]> => {

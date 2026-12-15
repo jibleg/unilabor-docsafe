@@ -7,6 +7,7 @@ import type {
 } from '../../schemas/analytical/followup.schema';
 import { getUserAccessSnapshot } from '../permission.service';
 import { conflict, forbidden, invalid, notFound } from './analytical-errors';
+import { FOLLOWUP_REVIEW } from './module-access';
 import { auditAnalytical, monthToDate } from './analytical-shared';
 import { notifyFollowupClosed, notifyFollowupReturned, notifyFollowupSubmitted } from './notify.service';
 
@@ -18,7 +19,6 @@ import { notifyFollowupClosed, notifyFollowupReturned, notifyFollowupSubmitted }
  */
 
 const CAPTURE = 'ANALYTICAL.RESULTS.CAPTURE';
-const REVIEW = 'ANALYTICAL.RESULTS.REVIEW';
 const MANAGE = 'ANALYTICAL.CATALOG.MANAGE';
 
 export type FollowupStatus = 'OPEN' | 'SUBMITTED' | 'CLOSED' | 'VOIDED';
@@ -148,7 +148,7 @@ const accessFor = async (userId: string, branchAnalyteId: number): Promise<Acces
     );
     canEdit = Boolean(rowCount);
   }
-  return { canEdit, canReview: permissions.includes(REVIEW) };
+  return { canEdit, canReview: permissions.includes(FOLLOWUP_REVIEW) };
 };
 
 export const getFollowup = async (id: number, userId: string): Promise<FollowupDetail> => {

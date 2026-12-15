@@ -333,7 +333,7 @@ export const signClosure = async (userId: string, input: SignInput, meta: { ip: 
 
 export const reopenClosure = async (userId: string, closureId: number, reason: string) => {
   const access = await modulePermissionsOf(userId);
-  if (!access.has(SLOT_SPEC.APPROVED.permission)) forbidden('Solo quien autoriza, con un rol del módulo, puede reabrir el registro.');
+  if (!access.has(SLOT_SPEC.APPROVED.permission)) forbidden('Para reabrir el registro se requiere un rol del módulo con el permiso de «Aprobó».');
   const { rows } = await pool.query<{ branch_id: number; month: string; status: ClosureStatus }>(
     `UPDATE analytical.monthly_closures
         SET status = 'REOPENED', reopened_at = NOW(), reopened_by_user_id = $2, reopen_reason = $3

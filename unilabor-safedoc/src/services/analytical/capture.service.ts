@@ -508,7 +508,7 @@ export const saveCapture = async (
   const outOfRange = input.levels.find((level) => level.level > base!.level_count);
   if (outOfRange) invalid(`El analito tiene ${base!.level_count} niveles; no existe el nivel ${outOfRange.level}.`);
   if ((await loadLockedIds([branchAnalyteId], monthDate)).size) {
-    conflict('El registro de este mes y área está en firma o cerrado; pida a quien autoriza que lo reabra.');
+    conflict('El registro de este mes y área está en firma o cerrado; pida a quien aprueba que lo reabra.');
   }
   const extensionIds = await assertCaptureOpen([branchAnalyteId], month);
   if ((await loadNoDataMonths([branchAnalyteId], [monthDate])).length) {

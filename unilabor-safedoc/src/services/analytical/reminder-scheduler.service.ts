@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import pool from '../../config/db';
 import { sendEmailNotification } from '../notification.service';
 import { SLOT_SPEC, type ClosureSlot } from './ana-reg-053.format';
+import { FOLLOWUP_REVIEW } from './module-access';
 import { shiftMonth } from './analytical-shared';
 import {
   captureDueMail,
@@ -182,7 +183,8 @@ export const processWeeklyDigest = async (today = new Date()): Promise<number> =
   const digests = buildDigests({
     followups,
     analysts: await analystsOf([...new Set(followups.map((f) => f.branch_analyte_id))]),
-    reviewers: await usersWithModulePermission(SLOT_SPEC.REVIEWED.permission),
+    // Los seguimientos los revisa quien puede cerrarlos, no quien firma «Revisó».
+    reviewers: await usersWithModulePermission(FOLLOWUP_REVIEW),
     closures,
     signersBySlot: {
       REVIEWED: await usersWithModulePermission(SLOT_SPEC.REVIEWED.permission),
