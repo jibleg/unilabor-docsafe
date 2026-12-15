@@ -28,6 +28,10 @@ export interface AuditPerson {
 /** Los días se cuentan en hora de México aunque la base trabaje en UTC. */
 const TIME_ZONE = 'America/Mexico_City';
 
+/** Los registros más antiguos no guardaron el módulo: se reconoce por el inicio de la acción. */
+const moduleCondition = (position: number) =>
+  `(l.module_code = $${position}::text OR (l.module_code IS NULL AND left(l.action, length($${position}::text) + 1) = $${position}::text || '_'))`;
+
 export const listAuditActivity = async (query: AuditActivityQuery): Promise<PaginatedResult<AuditActivityRecord>> => {
   const { page, limit, offset } = resolvePagination(query, { defaultLimit: 50 });
   const values: unknown[] = [query.from, query.to, TIME_ZONE];
@@ -38,6 +42,14 @@ export const listAuditActivity = async (query: AuditActivityQuery): Promise<Pagi
   if (query.user_id) {
     values.push(query.user_id);
     where.push(`l.user_id = $${values.length}::uuid`);
+  }
+  if (query.employee_id) {
+    values.push(query.employee_id);
+    where.push(`l.employee_id = $${values.length}`);
+  }
+  if (query.module_code) {
+    values.push(query.module_code);
+    where.push(moduleCondition(values.length));
   }
   const whereSql = where.join(' AND ');
 
@@ -72,12 +84,12 @@ export const listAuditActivity = async (query: AuditActivityQuery): Promise<Pagi
 };
 
 /** Personas con algún movimiento, también las que ya no tienen la cuenta activa. */
-export const listAuditPeople = async (): Promise<AuditPerson[]> => {
+export const listAuditPeople = async (moduleCode?: AuditActivityQuery['module_code']): Promise<AuditPerson[]> => {
   const result = await pool.query(`
     SELECT u.id, u.full_name, u.email, u.is_active
     FROM public.users u
-    WHERE u.id IN (SELECT user_id FROM public.access_logs)
+    WHERE u.id IN (SELECT l.user_id FROM public.access_logs l ${moduleCode ? `WHERE ${moduleCondition(1)}` : ''})
     ORDER BY public.f_unaccent(u.full_name);
-  `);
+  `, moduleCode ? [moduleCode] : []);
   return result.rows;
 };

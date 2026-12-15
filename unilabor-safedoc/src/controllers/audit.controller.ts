@@ -1,5 +1,5 @@
 import type { Response } from 'express';
-import { auditActivityQuerySchema } from '../schemas/audit.schema';
+import { auditActivityQuerySchema, auditModule } from '../schemas/audit.schema';
 import { listAuditActivity, listAuditPeople } from '../services/audit-activity.service';
 import { listAuditLogs } from '../services/audit.service';
 import type { AuthRequest, ModuleCode } from '../types';
@@ -60,9 +60,13 @@ export const getAuditActivityController = async (req: AuthRequest, res: Response
   }
 };
 
-export const getAuditPeopleController = async (_req: AuthRequest, res: Response) => {
+export const getAuditPeopleController = async (req: AuthRequest, res: Response) => {
+  const moduleCode = auditModule.optional().safeParse(req.query.module_code);
+  if (!moduleCode.success) {
+    return res.status(400).json({ message: 'El módulo no es válido' });
+  }
   try {
-    return res.json(await listAuditPeople());
+    return res.json(await listAuditPeople(moduleCode.data));
   } catch (error) {
     console.error('Error consultando las personas de la bitácora:', error);
     return res.status(500).json({ message: 'No se pudo consultar la auditoría.' });

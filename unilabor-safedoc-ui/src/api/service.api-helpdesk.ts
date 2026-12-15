@@ -1021,11 +1021,13 @@ export const updateDocumentStatusById = async (
   return unwrapPayload(response.data);
 };
 
-/** Bitácora de todos los módulos entre dos días (AAAA-MM-DD), por páginas. */
+/** Bitácora (de todo SafeDoc o de un módulo) entre dos días (AAAA-MM-DD), por páginas. */
 export const listAuditActivity = async (query: {
   from: string;
   to: string;
   user_id?: string;
+  employee_id?: number;
+  module_code?: 'RH';
   page: number;
   limit: number;
 }): Promise<PageResult<AuditActivity>> => {
@@ -1033,8 +1035,8 @@ export const listAuditActivity = async (query: {
   return response.data;
 };
 
-export const listAuditPeople = async (): Promise<AuditPerson[]> => {
-  const response = await api.get<AuditPerson[]>('/audit/people');
+export const listAuditPeople = async (moduleCode?: 'RH'): Promise<AuditPerson[]> => {
+  const response = await api.get<AuditPerson[]>('/audit/people', { params: { module_code: moduleCode } });
   return response.data;
 };
 

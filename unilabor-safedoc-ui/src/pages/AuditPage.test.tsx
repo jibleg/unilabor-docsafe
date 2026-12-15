@@ -6,8 +6,9 @@ import { activityModule, activityText, groupByDay } from '../components/admin/au
 import type { AuditActivity } from '../types/models';
 import { isoToDisplay, todayIsoDate } from '../utils/dateInput';
 import { AuditPage } from './AuditPage';
+import { RhAuditPage } from './RhAuditPage';
 
-vi.mock('../api/service', async (original) => ({ ...(await original<object>()), listAuditActivity: vi.fn(), listAuditPeople: vi.fn() }));
+vi.mock('../api/service', async (original) => ({ ...(await original<object>()), listAuditActivity: vi.fn(), listAuditPeople: vi.fn(), listEmployees: vi.fn() }));
 const api = vi.mocked(service);
 
 const log = (id: number, accessed_at: string, action: string): AuditActivity => ({
@@ -26,7 +27,8 @@ describe('AuditPage', () => {
   it('abre con el día de hoy y todos los colaboradores', async () => {
     render(<AuditPage />);
     expect(await screen.findByText('Inició sesión')).toBeInTheDocument();
-    expect(api.listAuditActivity).toHaveBeenCalledExactlyOnceWith({ from: today, to: today, user_id: undefined, page: 1, limit: 30 });
+    expect(api.listAuditActivity).toHaveBeenCalledExactlyOnceWith({ from: today, to: today, user_id: undefined, employee_id: undefined, module_code: undefined, page: 1, limit: 30 });
+    expect(screen.queryByText('Expediente de')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Desde' })).toHaveValue(isoToDisplay(today));
     expect(screen.getByRole('textbox', { name: 'Hasta' })).toHaveValue(isoToDisplay(today));
     expect(screen.getByRole('button', { name: 'Restablecer' })).toBeDisabled();
@@ -52,6 +54,20 @@ describe('AuditPage', () => {
     await userEvent.click(screen.getByRole('button', { name: /Todos/ }));
     await userEvent.click(screen.getAllByRole('button', { name: /Ana Uno/ }).at(-1)!);
     await waitFor(() => expect(api.listAuditActivity).toHaveBeenLastCalledWith(expect.objectContaining({ user_id: 'u1' })));
+  });
+});
+
+describe('RhAuditPage', () => {
+  it('abre con hoy, solo movimientos de RH, y filtra por expediente', async () => {
+    const today = todayIsoDate();
+    api.listEmployees.mockResolvedValue([{ id: 7, full_name: 'Beto Dos', employee_code: 'E7' }] as never);
+    render(<RhAuditPage />);
+    await screen.findByText('Inició sesión');
+    expect(api.listAuditPeople).toHaveBeenCalledWith('RH');
+    expect(api.listAuditActivity).toHaveBeenCalledExactlyOnceWith({ from: today, to: today, user_id: undefined, employee_id: undefined, module_code: 'RH', page: 1, limit: 30 });
+    await userEvent.click(screen.getAllByRole('button', { name: /Todos/ })[1]!);
+    await userEvent.click(screen.getByRole('button', { name: /Beto Dos/ }));
+    await waitFor(() => expect(api.listAuditActivity).toHaveBeenLastCalledWith(expect.objectContaining({ employee_id: 7, module_code: 'RH' })));
   });
 });
 
