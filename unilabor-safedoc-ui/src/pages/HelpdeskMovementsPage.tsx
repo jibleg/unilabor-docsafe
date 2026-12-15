@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { Toggle } from '../components/Toggle';
 import { Pagination } from '../components/Pagination';
 import { SignaturePad } from '../components/helpdesk/SignaturePad';
 import { AssetLabelModal } from '../components/helpdesk/AssetLabelModal';
@@ -596,7 +597,7 @@ const MovementFormModal = ({ structure, categories, currentUserName, onClose, on
 
               {asset && (asset.component_count ?? 0) > 0 ? (
                 <label className="flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(241,245,249,0.6)] px-3 py-2 text-sm text-[var(--unilabor-ink)]">
-                  <input type="checkbox" checked={includeComponents} onChange={(event) => setIncludeComponents(event.target.checked)} />
+                  <Toggle module="HELPDESK" checked={includeComponents} onChange={setIncludeComponents} />
                   <span>
                     Mover también sus <b>{asset.component_count}</b> componente(s) a la misma adscripción (regenera sus códigos).
                   </span>

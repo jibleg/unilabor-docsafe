@@ -18,6 +18,7 @@ import { getApiErrorMessage } from '../../../api/service.parsers';
 import type { InductionPhaseOverview } from '../../../types/models';
 import { confirmAction } from '../../../utils/confirm';
 import { notifyError, notifySuccess } from '../../../utils/notify';
+import { Toggle as ModuleToggle } from '../../Toggle';
 
 interface InductionPhaseRulesPanelProps {
   phase: InductionPhaseOverview;
@@ -376,7 +377,7 @@ export const InductionPhaseRulesPanel = ({ phase, pendingReaders, onChanged }: I
             </div>
             {readiness.published && pendingReaders > 0 ? (
               <label className="mt-1.5 flex items-center gap-2 text-[11px] text-[var(--unilabor-neutral)]">
-                <input type="checkbox" checked={applyToEnrolled} onChange={(e) => setApplyToEnrolled(e.target.checked)} />
+                <ModuleToggle module="RH" checked={applyToEnrolled} onChange={setApplyToEnrolled} />
                 Aplicar también a los {pendingReaders} inscritos que aún leen
               </label>
             ) : null}

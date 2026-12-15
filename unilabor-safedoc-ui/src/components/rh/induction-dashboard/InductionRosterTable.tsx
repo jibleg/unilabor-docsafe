@@ -3,14 +3,12 @@ import {
   Award,
   BookOpen,
   Coffee,
-  CheckSquare,
   ClipboardCheck,
   ClipboardList,
   Loader2,
   MessageSquare,
   RotateCcw,
   Search,
-  Square,
   StepForward,
   Trash2,
   UserPen,
@@ -32,6 +30,7 @@ import {
   formatDateTime,
   formatRelative,
 } from '../../../utils/inductionDashboard';
+import { Toggle } from '../../Toggle';
 
 export interface RosterFilters {
   q: string;
@@ -230,10 +229,8 @@ export const InductionRosterTable = ({
         <table className="min-w-full text-left text-sm">
           <thead className="bg-[rgba(248,250,252,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
             <tr>
-              <th className="w-8 px-3 py-2">
-                <button type="button" onClick={() => onToggleSelectAll(selectableForReopen)} aria-label="Seleccionar todos" className="text-[var(--color-brand-700)]">
-                  {allSelected && rows.length > 0 ? <CheckSquare size={16} /> : <Square size={16} />}
-                </button>
+              <th className="w-14 px-3 py-2">
+                <Toggle module="RH" checked={allSelected && rows.length > 0} onChange={() => onToggleSelectAll(selectableForReopen)} ariaLabel="Seleccionar todos" />
               </th>
               <th className="min-w-[240px] px-3 py-2">Colaborador</th>
               <th className="px-3 py-2">Etapa</th>
@@ -271,9 +268,7 @@ export const InductionRosterTable = ({
                   <tr key={row.enrollment_id} className={`border-t border-[rgba(15,23,42,0.06)] ${selected.has(row.enrollment_id) ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]' : ''}`}>
                     <td className="px-3 py-2.5 align-top">
                       {canSelect ? (
-                        <button type="button" onClick={() => onToggleSelect(row.enrollment_id)} className="text-[var(--color-brand-700)]" aria-label="Seleccionar">
-                          {selected.has(row.enrollment_id) ? <CheckSquare size={16} /> : <Square size={16} />}
-                        </button>
+                        <Toggle module="RH" checked={selected.has(row.enrollment_id)} onChange={() => onToggleSelect(row.enrollment_id)} ariaLabel={`Seleccionar a ${row.employee_name}`} />
                       ) : null}
                     </td>
                     <td className="px-3 py-2.5 align-top">

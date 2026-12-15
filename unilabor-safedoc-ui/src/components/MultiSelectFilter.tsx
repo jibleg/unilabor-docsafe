@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, ListChecks, RotateCcw, Search } from 'lucide-react';
+import { ChevronDown, ListChecks, RotateCcw, Search } from 'lucide-react';
+import { moduleVisuals } from './brand/moduleVisuals';
+import { useCurrentModule } from './moduleContext';
 
 export interface MultiSelectOption {
   value: string;
@@ -31,7 +33,7 @@ const DEFAULT_TRIGGER_CLASS =
   'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)] disabled:opacity-60';
 
 /**
- * Dropdown de seleccion multiple con casillas (mismo patron de SearchableSelect:
+ * Dropdown de seleccion multiple con interruptores (mismo patron de SearchableSelect:
  * menu en portal con position:fixed, cierre al hacer clic fuera / scroll).
  * Siempre queda al menos una opcion marcada: desmarcar la ultima no hace nada,
  * porque "ningun estado" dejaria la pantalla vacia sin razon aparente.
@@ -47,6 +49,8 @@ export const MultiSelectFilter = ({
   searchable = false,
   searchPlaceholder = 'Buscar...',
 }: MultiSelectFilterProps) => {
+  const module = useCurrentModule();
+  const onColor = module ? moduleVisuals[module].to : 'var(--color-brand-700)';
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const needle = normalize(query.trim());
@@ -201,13 +205,11 @@ export const MultiSelectFilter = ({
                       className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-[var(--unilabor-ink)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
                       <span
-                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                          checked
-                            ? 'border-[var(--color-brand-700)] bg-[var(--color-brand-700)] text-white'
-                            : 'border-[rgba(15,23,42,0.3)] bg-white'
-                        }`}
+                        aria-hidden="true"
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition ${checked ? '' : 'bg-slate-300'}`}
+                        style={checked ? { background: onColor } : undefined}
                       >
-                        {checked ? <Check size={12} /> : null}
+                        <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
                       </span>
                       {option.className ? (
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${option.className}`}>

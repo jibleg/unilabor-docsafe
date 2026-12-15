@@ -6,6 +6,7 @@ import {
   type RoleValue,
   type UserFormState,
 } from '../../pages/UsersPage.helpers';
+import { Toggle } from '../Toggle';
 
 type UserFormTab = 'info' | 'categories';
 
@@ -197,12 +198,7 @@ export const UserFormModal = ({
                         const selected = form.categoryIds.includes(category.id);
                         return (
                           <label key={category.id} className={optionClassName}>
-                            <input
-                              type="checkbox"
-                              checked={selected}
-                              onChange={() => onToggleCategory(category.id)}
-                              className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] bg-white text-[var(--color-brand-500)]"
-                            />
+                            <Toggle module="ADMIN" checked={selected} onChange={() => onToggleCategory(category.id)} />
                             <span className={selected ? 'font-semibold text-[var(--color-brand-700)]' : ''}>
                               {category.name}
                             </span>

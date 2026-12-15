@@ -23,6 +23,7 @@ import { todayIsoDate } from '../utils/dateInput';
 import { DateField } from '../components/DateField';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { matchesSearch } from '../utils/search';
+import { Toggle } from '../components/Toggle';
 
 const inputClass =
   'w-full rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none transition focus:border-[var(--color-brand-300)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-brand-300)_20%,transparent)]';
@@ -354,13 +355,7 @@ export const RhPracticalCapturePage = () => {
                         checked ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]' : ''
                       }`}
                     >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggle(employee.id)}
-                        className="h-4 w-4 accent-[var(--color-brand-500)]"
-                        aria-label={`Seleccionar ${employee.full_name}`}
-                      />
+                      <Toggle module="RH" checked={checked} onChange={() => toggle(employee.id)} ariaLabel={`Seleccionar ${employee.full_name}`} />
                       <span className="flex-1">
                         <span className="font-medium text-[var(--unilabor-ink)]">{employee.full_name}</span>
                         <span className="ml-2 text-xs text-[var(--unilabor-neutral)]">{employee.employee_code}</span>

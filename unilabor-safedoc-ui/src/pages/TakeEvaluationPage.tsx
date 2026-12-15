@@ -456,6 +456,7 @@ export const TakeEvaluationPage = () => {
                     <motion.button
                       key={option.id}
                       type="button"
+                      {...(current.type === 'multiple' ? { role: 'switch', 'aria-checked': selected } : {})}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => setSelected(current, option.id)}
                       className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
@@ -464,13 +465,17 @@ export const TakeEvaluationPage = () => {
                           : 'border-[rgba(15,23,42,0.12)] bg-white/80 text-[var(--unilabor-ink)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]'
                       }`}
                     >
-                      <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center border text-[10px] ${
-                          current.type === 'multiple' ? 'rounded-md' : 'rounded-full'
-                        } ${selected ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-500)] text-white' : 'border-[rgba(15,23,42,0.25)]'}`}
-                      >
-                        {selected ? '✓' : ''}
-                      </span>
+                      {current.type === 'multiple' ? (
+                        <span aria-hidden="true" className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full ${selected ? 'bg-[var(--color-brand-500)]' : 'bg-slate-300'}`}>
+                          <span className={`h-4 w-4 rounded-full bg-white shadow transition-transform ${selected ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+                        </span>
+                      ) : (
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${selected ? 'border-[var(--color-brand-500)] bg-[var(--color-brand-500)] text-white' : 'border-[rgba(15,23,42,0.25)]'}`}
+                        >
+                          {selected ? '✓' : ''}
+                        </span>
+                      )}
                       {option.text}
                     </motion.button>
                   );

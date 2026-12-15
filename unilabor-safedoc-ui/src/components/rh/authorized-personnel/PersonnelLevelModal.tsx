@@ -4,6 +4,7 @@ import { saveAuthorizationLevel, saveOrganizationalLevel } from '../../../api/se
 import { getApiErrorMessage } from '../../../api/service.parsers';
 import { notifyError, notifySuccess, notifyWarning } from '../../../utils/notify';
 import { useEscapeStack } from '../../attendance/schedule/ModalShell';
+import { Toggle } from '../../Toggle';
 
 export type PersonnelLevelKind = 'authorization' | 'organizational';
 
@@ -115,17 +116,7 @@ export const PersonnelLevelModal = ({ initial, onClose, onSaved }: PersonnelLeve
         </label>
 
         <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--color-brand-700)]">
-          <span className={`relative h-5 w-9 rounded-full transition ${draft.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`}>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={draft.is_active}
-              onChange={(event) => setDraft({ ...draft, is_active: event.target.checked })}
-              className="peer absolute inset-0 cursor-pointer opacity-0"
-              aria-label="Nivel activo"
-            />
-            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${draft.is_active ? 'left-[18px]' : 'left-0.5'}`} />
-          </span>
+          <Toggle module="RH" checked={draft.is_active} onChange={(next) => setDraft({ ...draft, is_active: next })} ariaLabel="Nivel activo" />
           {draft.is_active ? 'Activo' : 'Inactivo'}
         </label>
 

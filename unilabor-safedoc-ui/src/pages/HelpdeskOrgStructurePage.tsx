@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Building2, Loader2, MapPin, RefreshCw, Save, Search, Users } from 'lucide-react';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { Toggle } from '../components/Toggle';
 import {
   getApiErrorMessage,
   getHelpdeskOrgStructure,
@@ -190,11 +191,10 @@ export const HelpdeskOrgStructurePage = () => {
                       key={area.id}
                       className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
-                      <input
-                        type="checkbox"
+                      <Toggle
+                        module="HELPDESK"
                         checked={unitAreaIds.has(area.id)}
                         onChange={() => setUnitAreaIds((current) => toggleInSet(current, area.id))}
-                        className="h-4 w-4"
                       />
                       <span className="font-semibold text-[var(--unilabor-ink)]">{area.name}</span>
                       {area.code ? <span className="text-xs text-[var(--unilabor-neutral)]">{area.code}</span> : null}
@@ -272,11 +272,10 @@ export const HelpdeskOrgStructurePage = () => {
                       key={user.id}
                       className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)]"
                     >
-                      <input
-                        type="checkbox"
+                      <Toggle
+                        module="HELPDESK"
                         checked={areaUserIds.has(user.id)}
                         onChange={() => setAreaUserIds((current) => toggleInSet(current, user.id))}
-                        className="h-4 w-4"
                       />
                       <span className="min-w-0">
                         <span className="block font-semibold text-[var(--unilabor-ink)]">{user.full_name}</span>

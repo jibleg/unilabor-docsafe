@@ -9,6 +9,7 @@ import { STATUS_TONE_CLASS } from '../../../utils/signatureRegistry';
 import { DrawerShell } from '../../attendance/schedule/DrawerShell';
 import { SpecimenField } from './SpecimenField';
 import { SearchableSelect } from '../../SearchableSelect';
+import { Toggle } from '../../Toggle';
 
 interface SignatureRegistryDrawerProps {
   row: SignatureRegistryRow | null;
@@ -141,18 +142,7 @@ export const SignatureRegistryDrawer = ({ row, disciplines, onClose, onChanged }
                 />
               </label>
               <label className={`inline-flex items-center gap-2 pb-2 text-sm font-semibold text-[var(--color-brand-700)] ${readOnly ? 'opacity-60' : 'cursor-pointer'}`} title="¿Es responsable de la disciplina?">
-                <span className={`relative h-5 w-9 rounded-full transition ${draft.is_discipline_responsible ? 'bg-emerald-500' : 'bg-slate-300'}`}>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    checked={draft.is_discipline_responsible}
-                    disabled={readOnly}
-                    onChange={(event) => setDraft({ ...draft, is_discipline_responsible: event.target.checked })}
-                    className="absolute inset-0 cursor-pointer opacity-0"
-                    aria-label="Responsable de disciplina"
-                  />
-                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${draft.is_discipline_responsible ? 'left-[18px]' : 'left-0.5'}`} />
-                </span>
+                <Toggle module="RH" checked={draft.is_discipline_responsible} onChange={(next) => setDraft({ ...draft, is_discipline_responsible: next })} disabled={readOnly} ariaLabel="Responsable de disciplina" />
                 Responsable
               </label>
             </div>

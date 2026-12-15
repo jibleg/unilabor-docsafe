@@ -54,6 +54,7 @@ import type {
   RhInductionPhase,
   RhInductionPhaseEnrollmentSummary,
 } from '../types/models';
+import { Toggle } from '../components/Toggle';
 
 const cardClass = 'rounded-2xl border border-[rgba(15,23,42,0.08)] bg-white/90 p-5 shadow-xl shadow-[rgba(15,23,42,0.08)]';
 /** Tamaños de página del listado de inscritos. */
@@ -732,15 +733,10 @@ export const RhInductionPage = () => {
                       </div>
                       {selectedPhase.published_at && pendingReaders.length > 0 ? (
                         <label className="mt-2 flex cursor-pointer items-start gap-2 text-xs text-[var(--unilabor-neutral)]">
-                          <input
-                            type="checkbox"
-                            checked={applyLimitToEnrolled}
-                            onChange={(event) => setApplyLimitToEnrolled(event.target.checked)}
-                            className="mt-0.5"
-                          />
+                          <Toggle module="RH" checked={applyLimitToEnrolled} onChange={setApplyLimitToEnrolled} />
                           <span>
                             Aplicar también a los {pendingReaders.length} inscrito(s) que aún no terminan la lectura
-                            (recalcula su fecha límite desde que recibieron sus lecturas). Sin marcar, solo aplica a
+                            (recalcula su fecha límite desde que recibieron sus lecturas). Desactivado, solo aplica a
                             inscripciones nuevas.
                           </span>
                         </label>

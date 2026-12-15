@@ -10,6 +10,7 @@ import {
 } from '../api/service';
 import type { DocumentSection } from '../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
+import { Toggle } from '../components/Toggle';
 
 interface SectionFormState {
   code: string;
@@ -329,11 +330,10 @@ export const DocumentSectionsPage = () => {
               </div>
 
               <label className="inline-flex items-center gap-2 text-sm text-[var(--unilabor-ink)]">
-                <input
-                  type="checkbox"
+                <Toggle
+                  module="RH"
                   checked={form.is_active}
-                  onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))}
-                  className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] bg-white text-[var(--color-brand-500)]"
+                  onChange={(next) => setForm((current) => ({ ...current, is_active: next }))}
                 />
                 Mantener activa
               </label>

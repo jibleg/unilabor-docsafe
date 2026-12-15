@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, CircleSlash, Loader2, Paperclip, Save, Upload, X, XCircle } from 'lucide-react';
 import { getApiErrorMessage, uploadMaintenanceOrderEvidence } from '../../../api/service';
 import { SearchableSelect } from '../../SearchableSelect';
+import { Toggle } from '../../Toggle';
 import { SignaturePad } from '../SignaturePad';
 import type { MaintenanceOrderDetail, MaintenanceOrderEvidence, OrderExecutionPayload } from '../../../types/helpdesk-program';
 import type { Employee, HelpdeskCatalogItem } from '../../../types/models';
@@ -229,7 +230,7 @@ export const OrderExecutionModal = ({ open, order, evidence, employees, supplier
               {hasNotOk || findings.trim() ? (
                 <section className={`rounded-2xl border p-3 ${hasNotOk && strict ? 'border-[rgba(190,40,40,0.35)] bg-[rgba(254,202,202,0.25)]' : 'border-[rgba(15,23,42,0.1)] bg-[rgba(248,250,252,0.9)]'}`}>
                   <label className="flex items-start gap-2 text-sm font-semibold text-[var(--unilabor-ink)]">
-                    <input type="checkbox" checked={openTicket} onChange={(event) => setOpenTicket(event.target.checked)} className="mt-1" />
+                    <Toggle module="HELPDESK" checked={openTicket} onChange={setOpenTicket} className="mt-0.5" />
                     <span>
                       Abrir solicitud correctiva ligada a esta orden
                       {hasNotOk && strict ? (

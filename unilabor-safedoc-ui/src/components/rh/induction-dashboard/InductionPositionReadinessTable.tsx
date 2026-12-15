@@ -7,6 +7,7 @@ import type { InductionPositionPhaseReadiness, InductionPositionReadinessRow } f
 import { EVALUATION_STATE_META } from '../../../utils/inductionDashboard';
 import { notifyError } from '../../../utils/notify';
 import { matchesSearch } from '../../../utils/search';
+import { Toggle } from '../../Toggle';
 
 interface InductionPositionReadinessTableProps {
   refreshKey: number;
@@ -112,7 +113,7 @@ export const InductionPositionReadinessTable = ({ refreshKey }: InductionPositio
           con competencias para Fase 7.
         </p>
         <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-brand-700)]">
-          <input type="checkbox" checked={onlyPending} onChange={(e) => setOnlyPending(e.target.checked)} />
+          <Toggle module="RH" checked={onlyPending} onChange={setOnlyPending} />
           Solo con pendientes
         </label>
         <label className="relative w-56">

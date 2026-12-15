@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { LifeBuoy, Loader2 } from 'lucide-react';
 import { CatalogSelect } from '../components/CatalogSelect';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { Toggle } from '../components/Toggle';
 import type { Employee, HelpdeskAsset, HelpdeskTicketCatalogs } from '../types/models';
 import { REQUEST_CHANNEL_OPTIONS, type TicketFormState } from './HelpdeskTicketsPage.helpers';
 
@@ -143,11 +144,10 @@ export const TicketFormModal = ({
             </label>
 
             <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5">
-              <input
-                type="checkbox"
+              <Toggle
+                module="HELPDESK"
                 checked={form.affects_results}
-                onChange={(event) => setField('affects_results', event.target.checked)}
-                className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
+                onChange={(checked) => setField('affects_results', checked)}
               />
               <span className="text-sm font-semibold text-[var(--color-brand-700)]">
                 Puede afectar resultados

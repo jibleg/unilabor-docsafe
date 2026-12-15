@@ -10,6 +10,7 @@ import {
 import { CertificateSignatureImagePicker } from './CertificateSignatureImagePicker';
 import type { CertificateSignature, CertificateTemplate } from '../../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/notify';
+import { Toggle } from '../Toggle';
 
 interface CertificateDesignerModalProps {
   courseId: number;
@@ -245,12 +246,7 @@ export const CertificateDesignerModal = ({ courseId, courseTitle, onClose }: Cer
               </div>
 
               <label className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--unilabor-ink)]">
-                <input
-                  type="checkbox"
-                  checked={template.show_folio}
-                  onChange={(e) => patch({ show_folio: e.target.checked })}
-                  className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
-                />
+                <Toggle module="RH" checked={template.show_folio} onChange={(next) => patch({ show_folio: next })} />
                 Mostrar folio en la constancia
               </label>
 

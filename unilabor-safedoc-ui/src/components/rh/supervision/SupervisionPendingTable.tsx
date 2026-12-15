@@ -15,6 +15,7 @@ import {
   type PendingRowState,
 } from './supervision-ui';
 import { useEmployeeOptions } from './useEmployeeOptions';
+import { Toggle } from '../../Toggle';
 
 interface SupervisionPendingTableProps {
   rows: SupervisionPendingRow[];
@@ -207,13 +208,8 @@ export const SupervisionPendingTable = ({ rows, loading, openingEnrollmentId, on
           <table className="w-full text-left text-sm">
             <thead className="text-[11px] uppercase text-[var(--unilabor-neutral)]">
               <tr>
-                <th className="w-8 pl-4 py-2">
-                  <input
-                    type="checkbox"
-                    aria-label={`Seleccionar todos en ${area}`}
-                    checked={items.every((item) => selectedIds.has(item.enrollment_id))}
-                    onChange={(event) => toggleGroup(items, event.target.checked)}
-                  />
+                <th className="w-14 pl-4 py-2">
+                  <Toggle module="RH" checked={items.every((item) => selectedIds.has(item.enrollment_id))} onChange={(next) => toggleGroup(items, next)} ariaLabel={`Seleccionar todos en ${area}`} />
                 </th>
                 <th className="px-3 py-2">Colaborador</th>
                 <th className="px-3 py-2">Puesto</th>
@@ -231,7 +227,7 @@ export const SupervisionPendingTable = ({ rows, loading, openingEnrollmentId, on
                 return (
                   <tr key={row.enrollment_id} className="hover:bg-[rgba(248,250,252,0.9)]">
                     <td className="pl-4 py-2">
-                      <input type="checkbox" aria-label={`Seleccionar ${row.employee_name}`} checked={selectedIds.has(row.enrollment_id)} onChange={() => toggle(row.enrollment_id)} />
+                      <Toggle module="RH" checked={selectedIds.has(row.enrollment_id)} onChange={() => toggle(row.enrollment_id)} ariaLabel={`Seleccionar ${row.employee_name}`} />
                     </td>
                     <td className="px-3 py-2">
                       <p className="max-w-[13rem] truncate whitespace-nowrap font-semibold text-[var(--unilabor-ink)]" title={row.employee_name}>{row.employee_name}</p>

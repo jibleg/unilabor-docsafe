@@ -30,6 +30,7 @@ import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
 import { SignaturePad } from '../components/helpdesk/SignaturePad';
 import { Pagination } from '../components/Pagination';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { Toggle } from '../components/Toggle';
 
 const TICKETS_PAGE_SIZE = 10;
 
@@ -422,11 +423,10 @@ export const HelpdeskMyPortalPage = () => {
                 className="rounded-xl border border-[rgba(15,23,42,0.12)] bg-[rgba(248,250,252,0.95)] px-3 py-2.5 text-sm text-[var(--unilabor-ink)] outline-none md:col-span-2"
               />
               <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5">
-                <input
-                  type="checkbox"
+                <Toggle
+                  module="HELPDESK"
                   checked={form.affects_results}
-                  onChange={(event) => setForm((current) => ({ ...current, affects_results: event.target.checked }))}
-                  className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
+                  onChange={(checked) => setForm((current) => ({ ...current, affects_results: checked }))}
                 />
                 <span className="text-sm font-semibold text-[var(--color-brand-700)]">Puede afectar resultados</span>
               </label>

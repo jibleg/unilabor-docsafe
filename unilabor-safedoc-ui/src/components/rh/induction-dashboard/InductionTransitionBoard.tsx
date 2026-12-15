@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckSquare, ExternalLink, Loader2, Search, Square, StepForward } from 'lucide-react';
+import { ExternalLink, Loader2, Search, StepForward } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getInductionTransitionQueue } from '../../../api/service.api-rh-induction-dashboard';
 import { getApiErrorMessage } from '../../../api/service.parsers';
@@ -27,6 +27,7 @@ import {
   percent,
 } from '../../../utils/inductionDashboard';
 import { notifyError } from '../../../utils/notify';
+import { Toggle } from '../../Toggle';
 
 interface InductionTransitionBoardProps {
   target: InductionTransitionTarget;
@@ -230,10 +231,8 @@ export const InductionTransitionBoard = ({ target, refreshKey, onChanged, onOpen
         <table className="min-w-full text-left text-sm">
           <thead className="bg-[rgba(248,250,252,0.9)] text-[10px] uppercase tracking-wide text-[var(--unilabor-neutral)]">
             <tr>
-              <th className="w-8 px-3 py-2">
-                <button type="button" onClick={toggleAllReady} disabled={readyRows.length === 0} aria-label="Seleccionar los listos de la página" className="disabled:opacity-30">
-                  {allReadySelected ? <CheckSquare size={15} className="text-[var(--color-brand-500)]" /> : <Square size={15} />}
-                </button>
+              <th className="w-14 px-3 py-2">
+                <Toggle module="RH" checked={allReadySelected} onChange={toggleAllReady} disabled={readyRows.length === 0} ariaLabel="Seleccionar los listos de la página" />
               </th>
               <th className="px-3 py-2">Colaborador</th>
               <th className="px-3 py-2">Puesto</th>
@@ -260,9 +259,7 @@ export const InductionTransitionBoard = ({ target, refreshKey, onChanged, onOpen
               rows.map((row) => (
                 <tr key={row.employee_id} className="align-top">
                   <td className="px-3 py-2">
-                    <button type="button" onClick={() => toggle(row)} disabled={row.state !== 'READY'} aria-label="Seleccionar" className="disabled:opacity-25">
-                      {selected.has(row.employee_id) ? <CheckSquare size={15} className="text-[var(--color-brand-500)]" /> : <Square size={15} />}
-                    </button>
+                    <Toggle module="RH" checked={selected.has(row.employee_id)} onChange={() => toggle(row)} disabled={row.state !== 'READY'} ariaLabel={`Seleccionar a ${row.employee_name}`} />
                   </td>
                   <td className="px-3 py-2">
                     <button type="button" onClick={() => onOpenEmployee(row.employee_id)} className="text-left font-semibold text-[var(--color-brand-700)] hover:underline">

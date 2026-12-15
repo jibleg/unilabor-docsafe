@@ -28,6 +28,7 @@ import type {
 } from '../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
 import { confirmAction } from '../utils/confirm';
+import { Toggle } from '../components/Toggle';
 
 type CatalogTab = 'assets' | 'tickets' | 'maintenance';
 type ModalMode = 'create' | 'edit' | 'deactivate';
@@ -841,11 +842,10 @@ export const HelpdeskCatalogsPage = () => {
 
             {modalState.group.supportsIsClosed ? (
               <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5 md:col-span-2">
-                <input
-                  type="checkbox"
+                <Toggle
+                  module="HELPDESK"
                   checked={form.is_closed}
-                  onChange={(event) => setForm((current) => ({ ...current, is_closed: event.target.checked }))}
-                  className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
+                  onChange={(checked) => setForm((current) => ({ ...current, is_closed: checked }))}
                 />
                 <span className="text-sm font-semibold text-[var(--color-brand-700)]">Este estado cierra la solicitud</span>
               </label>

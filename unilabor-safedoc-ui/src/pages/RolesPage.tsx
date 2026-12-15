@@ -24,6 +24,7 @@ import type {
 import { notifyError, notifySuccess } from '../utils/notify';
 import { confirmAction } from '../utils/confirm';
 import { matchesSearch } from '../utils/search';
+import { Toggle } from '../components/Toggle';
 
 type Tab = 'roles' | 'users';
 
@@ -345,11 +346,10 @@ const RolesTab = ({
                     {perms.map((permission) => (
                       <li key={permission.id}>
                         <label className="flex cursor-pointer items-start gap-2 text-sm">
-                          <input
-                            type="checkbox"
+                          <Toggle
+                            module="ADMIN"
                             checked={draft.has(permission.code)}
                             onChange={() => toggle(permission.code)}
-                            className="mt-0.5 h-4 w-4 accent-[var(--color-brand-600,#00416a)]"
                           />
                           <span className="min-w-0">
                             <span className="block font-medium text-[var(--unilabor-ink)]">
@@ -685,12 +685,7 @@ const RoleFormModal = ({
           )}
           {isEdit && (
             <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--unilabor-ink)]">
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(event) => setIsActive(event.target.checked)}
-                className="h-4 w-4 accent-[var(--color-brand-600,#00416a)]"
-              />
+              <Toggle module="ADMIN" checked={isActive} onChange={setIsActive} />
               Rol activo
             </label>
           )}
@@ -832,12 +827,7 @@ const UsersTab = ({ roles }: { roles: RbacRoleSummary[] }) => {
               {roles.map((role) => (
                 <li key={role.id}>
                   <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[rgba(15,23,42,0.08)] px-3 py-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={draft.has(role.id)}
-                      onChange={() => toggle(role.id)}
-                      className="h-4 w-4 accent-[var(--color-brand-600,#00416a)]"
-                    />
+                    <Toggle module="ADMIN" checked={draft.has(role.id)} onChange={() => toggle(role.id)} />
                     <span className="min-w-0">
                       <span className="block truncate font-medium text-[var(--unilabor-ink)]">{role.name}</span>
                       <span className="block truncate text-[11px] text-[var(--unilabor-neutral)]">

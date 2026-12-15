@@ -14,6 +14,7 @@ import { SearchableSelect } from '../../SearchableSelect';
 import { SupervisionSignatureProgress } from './SupervisionSignatureProgress';
 import { CONCLUSION_UI, SIGNER_ROLE_LABELS, assignableSignerRoles, formatPct, primaryButtonClass, signerIssue } from './supervision-ui';
 import { useEmployeeOptions } from './useEmployeeOptions';
+import { Toggle } from '../../Toggle';
 
 interface SupervisionCloseModalProps {
   checklist: SupervisionChecklist;
@@ -178,7 +179,7 @@ export const SupervisionCloseModal = ({ checklist, onClose, onSent, onChanged }:
 
           {linked ? (
             <label className="flex items-start gap-3 rounded-xl border border-[rgba(15,23,42,0.1)] bg-white px-3 py-2 text-sm">
-              <input type="checkbox" checked={isFinal} onChange={(e) => setIsFinal(e.target.checked)} className="mt-1" />
+              <Toggle module="RH" checked={isFinal} onChange={setIsFinal} className="mt-0.5" />
               <span>
                 <span className="block font-semibold text-[var(--unilabor-ink)]">Lista final de la Fase 6 de este puesto</span>
                 <span className="block text-xs leading-5 text-[var(--unilabor-neutral)]">
@@ -186,7 +187,7 @@ export const SupervisionCloseModal = ({ checklist, onClose, onSent, onChanged }:
                   {summary.passed
                     ? 'acredita la Fase 6 de este puesto (≥ 80 %) y se emite su constancia.'
                     : 'NO acredita (< 80 %); RH deberá programar una nueva supervisión.'}{' '}
-                  Desmárcala si es una supervisión intermedia.
+                  Desactívala si es una supervisión intermedia.
                 </span>
               </span>
             </label>

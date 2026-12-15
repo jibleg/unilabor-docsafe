@@ -1,6 +1,7 @@
-import { BookOpen, CheckSquare, ListChecks, RotateCcw, Square, Trash2 } from 'lucide-react';
+import { BookOpen, ListChecks, RotateCcw, Trash2 } from 'lucide-react';
 import type { RhInductionChecklistProgressItem, RhInductionPhaseEnrollmentSummary } from '../../../types/models';
 import { SearchableSelect, type SearchableOption } from '../../SearchableSelect';
+import { Toggle } from '../../Toggle';
 
 const formatPercentage = (item: RhInductionPhaseEnrollmentSummary): string =>
   item.evaluation_percentage === null ? 'Sin evaluación' : `${item.evaluation_percentage}%`;
@@ -209,19 +210,13 @@ export const InductionEnrollmentCard = ({
             <p className="text-xs text-[var(--unilabor-neutral)]">Cargando...</p>
           ) : (
             checklistProgress.map((progressItem) => (
-              <button
-                type="button"
+              <label
                 key={progressItem.checklist_item_id}
-                onClick={() => onToggleChecklistItem(progressItem.checklist_item_id, !progressItem.completed_at)}
-                className="flex w-full items-center gap-2 rounded px-1 py-0.5 text-left text-xs text-[var(--unilabor-ink)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]"
+                className="flex w-full cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-left text-xs text-[var(--unilabor-ink)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]"
               >
-                {progressItem.completed_at ? (
-                  <CheckSquare size={13} className="text-emerald-600" />
-                ) : (
-                  <Square size={13} className="text-[var(--unilabor-neutral)]" />
-                )}
+                <Toggle module="RH" checked={Boolean(progressItem.completed_at)} onChange={(next) => onToggleChecklistItem(progressItem.checklist_item_id, next)} />
                 {progressItem.item_text}
-              </button>
+              </label>
             ))
           )}
         </div>

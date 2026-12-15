@@ -6,6 +6,7 @@ import type { PendingSigner, SignatureInboxBatchResult, SignatureInboxEntry } fr
 import { notifyError, notifyWarning } from '../../../utils/notify';
 import { SignaturePad } from '../../helpdesk/SignaturePad';
 import { primaryButtonClass } from '../supervision/supervision-ui';
+import { Toggle } from '../../Toggle';
 
 interface BatchSignPanelProps {
   entries: SignatureInboxEntry[];
@@ -56,7 +57,7 @@ export const BatchSignPanel = ({ entries, onBusyChange, onSigned, onBehalfOf = n
       </ul>
 
       <label className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
-        <input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand-700)]" />
+        <Toggle module="RH" checked={reviewed} onChange={setReviewed} />
         <span>
           {onBehalfOf
             ? `Revisé los ${entries.length} registros seleccionados. La firma de ${onBehalfOf.full_name} se colocará en cada uno, con el rol que tiene en cada registro, y quedará registrado que la coloqué yo.`

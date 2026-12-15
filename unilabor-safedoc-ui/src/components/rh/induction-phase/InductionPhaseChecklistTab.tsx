@@ -1,6 +1,7 @@
-import { CheckSquare, ListChecks, Loader2, Square, Trash2 } from 'lucide-react';
+import { ListChecks, Loader2, Trash2 } from 'lucide-react';
 import type { RhInductionChecklistItem, RhInductionPhase } from '../../../types/models';
 import { buttonClass, inputClass, rowClass, sectionTitleClass } from './styles';
+import { Toggle } from '../../Toggle';
 
 interface InductionPhaseChecklistTabProps {
   phase: RhInductionPhase;
@@ -33,26 +34,13 @@ export const InductionPhaseChecklistTab = ({
           ? 'Activo: al aprobar la evaluación se marcan todos los contenidos (autor: Recursos Humanos).'
           : 'Inactivo: el checklist de contenidos se marca a mano por inscrito (pestaña Inscripción de colaboradores).'}
       </p>
-      <button
-        type="button"
-        onClick={onToggleAuto}
-        disabled={togglingAuto}
-        className={
-          phase.auto_complete_checklist_on_pass
-            ? 'inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-60'
-            : 'inline-flex items-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--color-brand-200)_80%,transparent)] bg-white px-3 py-2 text-xs font-semibold text-[var(--unilabor-neutral)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)] disabled:opacity-60'
-        }
+      <label
+        className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--unilabor-ink)]"
         title="Al aprobar la evaluación de la fase, el sistema marca todos los contenidos del checklist"
       >
-        {togglingAuto ? (
-          <Loader2 size={14} className="animate-spin" />
-        ) : phase.auto_complete_checklist_on_pass ? (
-          <CheckSquare size={14} />
-        ) : (
-          <Square size={14} />
-        )}
+        <Toggle module="RH" checked={phase.auto_complete_checklist_on_pass} onChange={onToggleAuto} disabled={togglingAuto} />
         Completar checklist al aprobar
-      </button>
+      </label>
     </div>
 
     <div>

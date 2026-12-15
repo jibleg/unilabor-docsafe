@@ -10,6 +10,7 @@ import type { EvaluationAssignment, EvaluationTemplate, Employee } from '../../t
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/notify';
 import { EVALUATION_STATUS_META, formatTimeRemaining } from '../../utils/evaluations';
 import { matchesSearch } from '../../utils/search';
+import { Toggle } from '../Toggle';
 
 interface AssignEvaluationModalProps {
   template: EvaluationTemplate;
@@ -215,13 +216,7 @@ export const AssignEvaluationModal = ({ template, onClose, onAssigned }: AssignE
                         already ? 'opacity-50' : 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]'
                       }`}
                     >
-                      <input
-                        type="checkbox"
-                        disabled={already}
-                        checked={selected.has(employee.id)}
-                        onChange={() => toggle(employee.id)}
-                        className="h-4 w-4 accent-[var(--color-brand-500)]"
-                      />
+                      <Toggle module="RH" checked={selected.has(employee.id)} onChange={() => toggle(employee.id)} disabled={already} />
                       <span className="flex-1">
                         <span className="font-medium text-[var(--unilabor-ink)]">{employee.full_name}</span>
                         <span className="ml-2 text-xs text-[var(--unilabor-neutral)]">{employee.employee_code}</span>

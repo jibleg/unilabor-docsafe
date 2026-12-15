@@ -32,6 +32,7 @@ import {
 import type { Employee, RhPosition, SupervisionChecklist, SupervisionChecklistListRow, SupervisionChecklistStatus, SupervisionPendingRow } from '../types/models';
 import { notifyError, notifyInfo, notifySuccess, notifyWarning } from '../utils/notify';
 import { DateField } from '../components/DateField';
+import { Toggle } from '../components/Toggle';
 
 type Tab = 'pending' | 'records' | 'signatories';
 const PAGE_SIZE = 20;
@@ -332,7 +333,7 @@ export const RhSupervisionChecklistsPage = () => {
               <input value={pendingSearch} onChange={(e) => setPendingSearch(e.target.value)} placeholder="Buscar por colaborador, puesto o área" className={`${inputClass} pl-9`} />
             </div>
             <label className="inline-flex items-center gap-2 text-xs text-[var(--unilabor-ink)]">
-              <input type="checkbox" checked={includePassed} onChange={(e) => setIncludePassed(e.target.checked)} /> Incluir acreditadas (correcciones)
+              <Toggle module="RH" checked={includePassed} onChange={setIncludePassed} /> Incluir acreditadas (correcciones)
             </label>
             <button
               type="button"

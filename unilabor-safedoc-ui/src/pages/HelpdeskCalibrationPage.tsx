@@ -28,6 +28,7 @@ import {
   updateCalibrationPlanById,
 } from '../api/service';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { Toggle } from '../components/Toggle';
 import { ScheduleDatesModal } from '../components/helpdesk/ScheduleDatesModal';
 import { useAuthStore } from '../store/useAuthStore';
 import type {
@@ -919,21 +920,19 @@ export const HelpdeskCalibrationPage = () => {
                 </label>
 
                 <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5">
-                  <input
-                    type="checkbox"
+                  <Toggle
+                    module="HELPDESK"
                     checked={form.certificate_required}
-                    onChange={(event) => setField('certificate_required', event.target.checked)}
-                    className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
+                    onChange={(checked) => setField('certificate_required', checked)}
                   />
                   <span className="text-sm font-semibold text-[var(--color-brand-700)]">Certificado requerido</span>
                 </label>
 
                 <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(248,250,252,0.96)] px-3 py-2.5">
-                  <input
-                    type="checkbox"
+                  <Toggle
+                    module="HELPDESK"
                     checked={form.evidence_required}
-                    onChange={(event) => setField('evidence_required', event.target.checked)}
-                    className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
+                    onChange={(checked) => setField('evidence_required', checked)}
                   />
                   <span className="text-sm font-semibold text-[var(--color-brand-700)]">Evidencia requerida</span>
                 </label>

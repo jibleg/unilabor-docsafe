@@ -11,6 +11,7 @@ import {
 } from '../api/service';
 import type { DocumentSection, DocumentType } from '../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
+import { Toggle } from '../components/Toggle';
 
 interface TypeFormState {
   section_id: string;
@@ -412,41 +413,37 @@ export const DocumentTypesPage = () => {
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <label className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.95)] px-3 py-3 text-sm text-[var(--unilabor-ink)]">
-                  <input
-                    type="checkbox"
+                  <Toggle
+                    module="RH"
                     checked={form.is_required}
-                    onChange={(event) => setForm((current) => ({ ...current, is_required: event.target.checked }))}
-                    className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] bg-white text-[var(--color-brand-500)]"
+                    onChange={(next) => setForm((current) => ({ ...current, is_required: next }))}
                   />
                   <ShieldCheck size={16} />
                   Obligatorio
                 </label>
                 <label className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.95)] px-3 py-3 text-sm text-[var(--unilabor-ink)]">
-                  <input
-                    type="checkbox"
+                  <Toggle
+                    module="RH"
                     checked={form.is_sensitive}
-                    onChange={(event) => setForm((current) => ({ ...current, is_sensitive: event.target.checked }))}
-                    className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] bg-white text-[var(--color-brand-500)]"
+                    onChange={(next) => setForm((current) => ({ ...current, is_sensitive: next }))}
                   />
                   <Tags size={16} />
                   Sensible
                 </label>
                 <label className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.95)] px-3 py-3 text-sm text-[var(--unilabor-ink)]">
-                  <input
-                    type="checkbox"
+                  <Toggle
+                    module="RH"
                     checked={form.has_expiry}
-                    onChange={(event) => setForm((current) => ({ ...current, has_expiry: event.target.checked }))}
-                    className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] bg-white text-[var(--color-brand-500)]"
+                    onChange={(next) => setForm((current) => ({ ...current, has_expiry: next }))}
                   />
                   <TimerReset size={16} />
                   Con vencimiento
                 </label>
                 <label className="inline-flex items-center gap-2 rounded-xl border border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.95)] px-3 py-3 text-sm text-[var(--unilabor-ink)]">
-                  <input
-                    type="checkbox"
+                  <Toggle
+                    module="RH"
                     checked={form.is_active}
-                    onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))}
-                    className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] bg-white text-[var(--color-brand-500)]"
+                    onChange={(next) => setForm((current) => ({ ...current, is_active: next }))}
                   />
                   <RefreshCw size={16} />
                   Activo

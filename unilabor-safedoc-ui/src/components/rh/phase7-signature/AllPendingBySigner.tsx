@@ -6,6 +6,7 @@ import type { InboxKind, PendingSigner, PendingSignerGroup, SignatureInboxEntry 
 import { notifyError, notifyWarning } from '../../../utils/notify';
 import { cardClass, formatDateTime, primaryButtonClass } from '../supervision/supervision-ui';
 import { matchesSearch } from '../../../utils/search';
+import { Toggle } from '../../Toggle';
 
 interface AllPendingBySignerProps {
   /** 'ALL' o el formato elegido en los filtros de la página. */
@@ -120,13 +121,7 @@ export const AllPendingBySigner = ({ kindFilter, reloadKey, onOpenOne, onOpenBat
               <div key={signerId} className="overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.12)] bg-white">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.9)] px-4 py-2.5">
                   <label className="inline-flex min-w-0 items-center gap-2.5">
-                    <input
-                      type="checkbox"
-                      checked={allSelected}
-                      onChange={() => toggleGroup(group, allSelected)}
-                      className="h-4 w-4 shrink-0 accent-[var(--color-brand-700)]"
-                      aria-label={`Seleccionar todos los pendientes de ${group.signer.full_name}`}
-                    />
+                    <Toggle module="RH" checked={allSelected} onChange={() => toggleGroup(group, allSelected)} ariaLabel={`Seleccionar todos los pendientes de ${group.signer.full_name}`} />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-bold text-[var(--color-brand-700)]">{group.signer.full_name}</span>
                       <span className="block text-[11px] text-[var(--unilabor-neutral)]">
@@ -149,13 +144,7 @@ export const AllPendingBySigner = ({ kindFilter, reloadKey, onOpenOne, onOpenBat
                     const key = keyOf(signerId, entry);
                     return (
                       <li key={key} className={`flex items-center gap-3 px-4 py-2.5 ${selected.has(key) ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]' : ''}`}>
-                        <input
-                          type="checkbox"
-                          checked={selected.has(key)}
-                          onChange={() => toggle(signerId, entry, chosen.length)}
-                          className="h-4 w-4 shrink-0 accent-[var(--color-brand-700)]"
-                          aria-label={`Seleccionar ${entry.folio}`}
-                        />
+                        <Toggle module="RH" checked={selected.has(key)} onChange={() => toggle(signerId, entry, chosen.length)} ariaLabel={`Seleccionar ${entry.folio}`} />
                         <button type="button" onClick={() => onOpenOne(entry, group.signer)} className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3 text-left">
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-[var(--unilabor-ink)]">

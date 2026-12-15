@@ -14,6 +14,7 @@ import { usePendingSignaturesStore } from '../store/usePendingSignaturesStore';
 import type { InboxKind, PendingSigner, SignatureInbox, SignatureInboxBatchResult, SignatureInboxEntry, SignatureInboxSignOutcome, SignedDocumentKind } from '../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
 import { useHasPermission } from '../utils/permissions';
+import { Toggle } from '../components/Toggle';
 
 type Tab = 'pending' | 'signed';
 type KindFilter = 'ALL' | InboxKind;
@@ -333,7 +334,7 @@ export const RhSignatureInboxPage = () => {
       {!showAll && tab === 'pending' && rows.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white px-4 py-2">
           <label className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--unilabor-ink)]">
-            <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} className="h-4 w-4 accent-[var(--color-brand-700)]" />
+            <Toggle module="RH" checked={allVisibleSelected} onChange={toggleAllVisible} />
             Seleccionar {kindFilter === 'ALL' ? 'todos' : 'los visibles'}
           </label>
           <button
@@ -376,13 +377,7 @@ export const RhSignatureInboxPage = () => {
                   }`}
                 >
                   {tab === 'pending' ? (
-                    <input
-                      type="checkbox"
-                      checked={selected.has(key)}
-                      onChange={() => toggle(entry)}
-                      className="h-4 w-4 shrink-0 accent-[var(--color-brand-700)]"
-                      aria-label={`Seleccionar ${entry.folio}`}
-                    />
+                    <Toggle module="RH" checked={selected.has(key)} onChange={() => toggle(entry)} ariaLabel={`Seleccionar ${entry.folio}`} />
                   ) : null}
                   <button
                     type="button"

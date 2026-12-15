@@ -53,6 +53,7 @@ import { notifyError, notifySuccess, notifyWarning } from '../utils/notify';
 import { hasAnyRole } from '../utils/roles';
 import { SignaturePad } from '../components/helpdesk/SignaturePad';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { Toggle } from '../components/Toggle';
 import {
   EMPTY_CATALOGS,
   EMPTY_SOLUTION_FORM,
@@ -907,11 +908,10 @@ export const HelpdeskTicketDetailPage = () => {
                     className={fieldClass}
                   />
                   <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2">
-                    <input
-                      type="checkbox"
+                    <Toggle
+                      module="HELPDESK"
                       checked={isoRiskForm.alternate_equipment_used}
-                      onChange={(event) => setIsoRiskForm((current) => ({ ...current, alternate_equipment_used: event.target.checked }))}
-                      className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
+                      onChange={(checked) => setIsoRiskForm((current) => ({ ...current, alternate_equipment_used: checked }))}
                     />
                     <span className="text-sm font-semibold text-[var(--color-brand-700)]">Se usó equipo alterno</span>
                   </label>
@@ -924,11 +924,10 @@ export const HelpdeskTicketDetailPage = () => {
                     />
                   ) : null}
                   <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2">
-                    <input
-                      type="checkbox"
+                    <Toggle
+                      module="HELPDESK"
                       checked={isoRiskForm.corrective_action_required}
-                      onChange={(event) => setIsoRiskForm((current) => ({ ...current, corrective_action_required: event.target.checked }))}
-                      className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
+                      onChange={(checked) => setIsoRiskForm((current) => ({ ...current, corrective_action_required: checked }))}
                     />
                     <span className="text-sm font-semibold text-[var(--color-brand-700)]">Requiere acción correctiva</span>
                   </label>
@@ -942,20 +941,18 @@ export const HelpdeskTicketDetailPage = () => {
                   ) : null}
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                     <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2">
-                      <input
-                        type="checkbox"
+                      <Toggle
+                        module="HELPDESK"
                         checked={isoRiskForm.technical_release_required}
-                        onChange={(event) => setIsoRiskForm((current) => ({ ...current, technical_release_required: event.target.checked }))}
-                        className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
+                        onChange={(checked) => setIsoRiskForm((current) => ({ ...current, technical_release_required: checked }))}
                       />
                       <span className="text-sm font-semibold text-[var(--color-brand-700)]">Requiere liberación</span>
                     </label>
                     <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2">
-                      <input
-                        type="checkbox"
+                      <Toggle
+                        module="HELPDESK"
                         checked={isoRiskForm.operational_lock}
-                        onChange={(event) => setIsoRiskForm((current) => ({ ...current, operational_lock: event.target.checked }))}
-                        className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
+                        onChange={(checked) => setIsoRiskForm((current) => ({ ...current, operational_lock: checked }))}
                       />
                       <span className="text-sm font-semibold text-[var(--color-brand-700)]">Bloquear uso</span>
                     </label>
@@ -1167,11 +1164,10 @@ export const HelpdeskTicketDetailPage = () => {
           />
           {canManage ? (
             <label className="flex items-center gap-3 rounded-xl border border-[rgba(15,23,42,0.08)] bg-white/80 px-3 py-2">
-              <input
-                type="checkbox"
+              <Toggle
+                module="HELPDESK"
                 checked={commentInternal}
-                onChange={(event) => setCommentInternal(event.target.checked)}
-                className="h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
+                onChange={setCommentInternal}
               />
               <span className="text-sm font-semibold text-[var(--color-brand-700)]">Comentario interno (no visible al solicitante)</span>
             </label>

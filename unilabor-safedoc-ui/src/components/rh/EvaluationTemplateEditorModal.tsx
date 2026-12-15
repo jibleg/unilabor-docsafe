@@ -19,6 +19,7 @@ import type {
 } from '../../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/notify';
 import { SearchableSelect } from '../SearchableSelect';
+import { Toggle } from '../Toggle';
 
 /** Fuente del banco IA: la fase (Fases 1-4) o el puesto (Fases 5-6, cuestionario por puesto). */
 interface QuestionBankSource {
@@ -625,13 +626,17 @@ export const EvaluationTemplateEditorModal = ({
                       <label className={labelClass}>Opciones (marca la correcta)</label>
                       {question.options.map((option, oIndex) => (
                         <div key={oIndex} className="flex items-center gap-2">
-                          <input
-                            type={question.type === 'multiple' ? 'checkbox' : 'radio'}
-                            checked={option.is_correct}
-                            onChange={() => toggleCorrect(qIndex, oIndex)}
-                            className="h-4 w-4 accent-[var(--color-brand-500)]"
-                            aria-label="Marcar correcta"
-                          />
+                          {question.type === 'multiple' ? (
+                            <Toggle module="RH" checked={option.is_correct} onChange={() => toggleCorrect(qIndex, oIndex)} ariaLabel={`Opción ${oIndex + 1} correcta`} title="Respuesta correcta" />
+                          ) : (
+                            <input
+                              type="radio"
+                              checked={option.is_correct}
+                              onChange={() => toggleCorrect(qIndex, oIndex)}
+                              className="h-4 w-4 accent-[var(--color-brand-500)]"
+                              aria-label="Marcar correcta"
+                            />
+                          )}
                           <input
                             value={option.text}
                             onChange={(event) => updateOption(qIndex, oIndex, { text: event.target.value })}

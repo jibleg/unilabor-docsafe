@@ -10,6 +10,7 @@ import { confirmAction } from '../../utils/confirm';
 import { QuestionBankPanel } from './QuestionBankPanel';
 import { EvaluationResponsesModal } from './EvaluationResponsesModal';
 import { KnowledgeCourseSource } from './KnowledgeCourseSource';
+import { Toggle } from '../Toggle';
 
 interface KnowledgeQuizPanelProps {
   evaluation: RhCompetencyEvaluation;
@@ -469,7 +470,7 @@ const AssignQuizModal = ({ evaluation, approved, onClose, onAssigned }: AssignQu
               <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-[rgba(15,23,42,0.1)] p-2">
                 {approved.map((item) => (
                   <label key={item.id} className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-[color-mix(in_srgb,var(--color-brand-200)_18%,transparent)]">
-                    <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggle(item.id)} className="mt-1 h-4 w-4 accent-[var(--color-brand-700)]" />
+                    <Toggle module="RH" checked={selected.has(item.id)} onChange={() => toggle(item.id)} />
                     <span>
                       <span className="mr-2 rounded-full bg-[rgba(15,23,42,0.06)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--unilabor-neutral)]">
                         {TYPE_LABELS[item.type] ?? item.type}

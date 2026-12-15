@@ -18,6 +18,7 @@ import { confirmAction } from '../utils/confirm';
 import { usePaginatedList } from '../hooks/usePaginatedList';
 import { Pagination } from '../components/Pagination';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { Toggle } from '../components/Toggle';
 
 type ProviderModalTab = 'general' | 'address' | 'contacts';
 
@@ -726,12 +727,10 @@ export const ProvidersCatalogPage = () => {
                     </div>
                     <div className="mt-3 flex items-center justify-between">
                       <label className="flex items-center gap-2 text-sm text-[var(--unilabor-ink)]">
-                        <input
-                          type="checkbox"
+                        <Toggle
+                          module="PROVIDERS"
                           checked={contactForm.is_primary}
-                          onChange={(event) =>
-                            setContactForm((current) => ({ ...current, is_primary: event.target.checked }))
-                          }
+                          onChange={(next) => setContactForm((current) => ({ ...current, is_primary: next }))}
                         />
                         Marcar como principal
                       </label>

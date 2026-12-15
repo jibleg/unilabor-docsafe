@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ClipboardList, FileText, GripVertical, Loader2, Plus, Repeat, Save, Trash2, Wrench, X } from 'lucide-react';
 import { SearchableSelect } from '../../SearchableSelect';
+import { Toggle } from '../../Toggle';
 import type { MaintenanceAnchorMode, MaintenanceExecutorKind, MaintenanceIntervalUnit, MaintenanceServiceKind } from '../../../types/helpdesk-program';
 import { newRoutineDraft, type RoutineDraft } from '../../../utils/maintenanceProgram';
 import type { Employee, HelpdeskCatalogItem, HelpdeskMaintenanceFrequency } from '../../../types/models';
@@ -257,14 +258,14 @@ const RoutineEditorForm = ({ mode, initial, frequencies, suppliers, employees, c
               ) : null}
               <div className="flex flex-wrap gap-4 sm:col-span-2">
                 <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--unilabor-ink)]">
-                  <input type="checkbox" checked={draft.checklist_required ?? true} onChange={(e) => patch({ checklist_required: e.target.checked })} /> Checklist obligatorio
+                  <Toggle module="HELPDESK" checked={draft.checklist_required ?? true} onChange={(checked) => patch({ checklist_required: checked })} /> Checklist obligatorio
                 </label>
                 <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--unilabor-ink)]">
-                  <input type="checkbox" checked={draft.evidence_required ?? true} onChange={(e) => patch({ evidence_required: e.target.checked })} /> Evidencia obligatoria
+                  <Toggle module="HELPDESK" checked={draft.evidence_required ?? true} onChange={(checked) => patch({ evidence_required: checked })} /> Evidencia obligatoria
                 </label>
                 {mode === 'program' ? (
                   <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--unilabor-ink)]">
-                    <input type="checkbox" checked={draft.deviates_from_template ?? false} onChange={(e) => patch({ deviates_from_template: e.target.checked })} /> Se aparta de la plantilla
+                    <Toggle module="HELPDESK" checked={draft.deviates_from_template ?? false} onChange={(checked) => patch({ deviates_from_template: checked })} /> Se aparta de la plantilla
                   </label>
                 ) : null}
               </div>
@@ -290,7 +291,7 @@ const RoutineEditorForm = ({ mode, initial, frequencies, suppliers, employees, c
                       className="h-8 flex-1 rounded-lg border border-[rgba(15,23,42,0.12)] px-2 text-sm"
                     />
                     <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--unilabor-neutral)]">
-                      <input type="checkbox" checked={task.is_required ?? true} onChange={(e) => patch({ tasks: draft.tasks.map((t, i) => (i === index ? { ...t, is_required: e.target.checked } : t)) })} /> Oblig.
+                      <Toggle module="HELPDESK" checked={task.is_required ?? true} onChange={(checked) => patch({ tasks: draft.tasks.map((t, i) => (i === index ? { ...t, is_required: checked } : t)) })} /> Oblig.
                     </label>
                     <button type="button" onClick={() => patch({ tasks: draft.tasks.filter((_, i) => i !== index) })} className="rounded-lg p-1 text-[#b02a2a] hover:bg-[rgba(190,40,40,0.1)]">
                       <Trash2 size={14} />

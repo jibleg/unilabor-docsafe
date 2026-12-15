@@ -34,6 +34,7 @@ import {
 } from './supervision-ui';
 import { useEmployeeOptions } from './useEmployeeOptions';
 import { DateField } from '../../DateField';
+import { Toggle } from '../../Toggle';
 
 interface SupervisionChecklistEditorProps {
   checklist: SupervisionChecklist;
@@ -503,15 +504,14 @@ export const SupervisionChecklistEditor = ({ checklist, onChanged, onClosed, onD
 
       <section className="space-y-3 rounded-2xl border border-[rgba(15,23,42,0.1)] bg-white p-4">
         <label className="flex items-start gap-3 text-sm text-[var(--unilabor-ink)]">
-          <input
-            type="checkbox"
+          <Toggle
+            module="RH"
             checked={sgcRequired}
             disabled={readOnly}
-            onChange={(e) => {
-              setSgcRequired(e.target.checked);
+            onChange={(next) => {
+              setSgcRequired(next);
               markDirty();
             }}
-            className="mt-1"
           />
           <span>
             ¿Se identificó alguna situación que requiera la gestión de Trabajo No Conforme, No Conformidad, Acción Correctiva o seguimiento adicional

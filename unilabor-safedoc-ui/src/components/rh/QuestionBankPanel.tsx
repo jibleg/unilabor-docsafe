@@ -17,6 +17,7 @@ import type {
 } from '../../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/notify';
 import { matchesSearch } from '../../utils/search';
+import { Toggle } from '../Toggle';
 
 /** Documento fuente del banco (fase de Induccion o puesto): lo minimo para listar y ligar. */
 export interface QuestionBankSourceDocument {
@@ -366,12 +367,7 @@ export const QuestionBankPanel = ({
                             key={doc.document_id}
                             className="flex items-center gap-2 text-sm text-[var(--unilabor-ink)]"
                           >
-                            <input
-                              type="checkbox"
-                              checked={selectedDocIds.has(doc.document_id)}
-                              onChange={() => toggleDocument(doc.document_id)}
-                              className="h-4 w-4 shrink-0 accent-[#5b3fa6]"
-                            />
+                            <Toggle module="RH" checked={selectedDocIds.has(doc.document_id)} onChange={() => toggleDocument(doc.document_id)} />
                             {doc.code ? `${doc.code} — ${doc.title}` : doc.title}
                           </label>
                         ))}
@@ -568,15 +564,12 @@ const QuestionBankCard = ({
           {item.type !== 'open' &&
             draftOptions.map((option, index) => (
               <div key={index} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
+                <Toggle
+                  module="RH"
                   checked={option.is_correct}
-                  onChange={() =>
-                    setDraftOptions((current) =>
-                      current.map((o, i) => (i === index ? { ...o, is_correct: !o.is_correct } : o)),
-                    )
-                  }
-                  className="h-4 w-4 accent-[var(--color-brand-500)]"
+                  onChange={(next) => setDraftOptions((current) => current.map((o, i) => (i === index ? { ...o, is_correct: next } : o)))}
+                  ariaLabel={`Opción ${index + 1} correcta`}
+                  title="Respuesta correcta"
                 />
                 <input
                   value={option.text}

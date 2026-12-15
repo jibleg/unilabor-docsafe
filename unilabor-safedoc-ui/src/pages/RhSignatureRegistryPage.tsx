@@ -27,6 +27,7 @@ import {
   uniqueValues,
   type SignatureRegistryFilters,
 } from '../utils/signatureRegistry';
+import { Toggle } from '../components/Toggle';
 
 const SELECT = 'rounded-xl border border-[rgba(15,23,42,0.14)] bg-white px-3 py-2 text-sm text-[var(--unilabor-ink)] outline-none focus:border-[var(--color-brand-300)]';
 const BUTTON = 'inline-flex items-center gap-1.5 rounded-xl border border-[rgba(15,23,42,0.14)] bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-300)_30%,transparent)] disabled:opacity-50';
@@ -253,17 +254,7 @@ export const RhSignatureRegistryPage = () => {
               />
             </div>
             <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--color-brand-700)]" title="Mostrar también las filas históricas (colaboradores de baja o puestos terminados)">
-              <span className={`relative h-5 w-9 rounded-full transition ${filters.showRetired ? 'bg-slate-500' : 'bg-slate-300'}`}>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={filters.showRetired}
-                  onChange={(event) => updateFilters((current) => ({ ...current, showRetired: event.target.checked }))}
-                  className="absolute inset-0 cursor-pointer opacity-0"
-                  aria-label="Ver dadas de baja"
-                />
-                <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${filters.showRetired ? 'left-[18px]' : 'left-0.5'}`} />
-              </span>
+              <Toggle module="RH" checked={filters.showRetired} onChange={(next) => updateFilters((current) => ({ ...current, showRetired: next }))} ariaLabel="Ver dadas de baja" />
               Ver dadas de baja
             </label>
             <button type="button" onClick={() => updateFilters(() => EMPTY_SIGNATURE_FILTERS)} title="Quitar filtros" aria-label="Quitar filtros" className={`${BUTTON} ${filtered ? '' : 'invisible'}`}>

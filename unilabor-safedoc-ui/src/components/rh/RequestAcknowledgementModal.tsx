@@ -6,6 +6,7 @@ import { assignAcknowledgements } from '../../api/service.api-rh-acknowledgement
 import { getApiErrorMessage } from '../../api/service.parsers';
 import type { Employee } from '../../types/models';
 import { matchesSearch } from '../../utils/search';
+import { Toggle } from '../Toggle';
 
 // Valores por defecto acordados: 72h de plazo y 7s de permanencia por pagina.
 // El segundo es un piso anti-atajo, no una estimacion de lectura real.
@@ -208,12 +209,7 @@ export const RequestAcknowledgementModal = ({
             {filtered.map((employee) => (
               <li key={employee.id}>
                 <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]">
-                  <input
-                    type="checkbox"
-                    checked={selected.has(employee.id)}
-                    onChange={() => toggle(employee.id)}
-                    className="h-4 w-4"
-                  />
+                  <Toggle module="RH" checked={selected.has(employee.id)} onChange={() => toggle(employee.id)} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-[var(--color-brand-700)]">
                       {employee.full_name}

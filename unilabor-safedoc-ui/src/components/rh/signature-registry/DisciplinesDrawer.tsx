@@ -6,6 +6,7 @@ import type { RhDiscipline } from '../../../types/models';
 import { notifyError, notifySuccess, notifyWarning } from '../../../utils/notify';
 import { DrawerShell } from '../../attendance/schedule/DrawerShell';
 import { useEscapeStack } from '../../attendance/schedule/ModalShell';
+import { Toggle } from '../../Toggle';
 
 interface DisciplinesDrawerProps {
   open: boolean;
@@ -70,10 +71,7 @@ const DisciplineModal = ({ initial, onClose, onSaved }: { initial: DisciplineDra
           <input autoFocus value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} maxLength={80} className={INPUT} />
         </label>
         <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--color-brand-700)]">
-          <span className={`relative h-5 w-9 rounded-full transition ${draft.is_active ? 'bg-emerald-500' : 'bg-slate-300'}`}>
-            <input type="checkbox" role="switch" checked={draft.is_active} onChange={(event) => setDraft({ ...draft, is_active: event.target.checked })} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Disciplina activa" />
-            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${draft.is_active ? 'left-[18px]' : 'left-0.5'}`} />
-          </span>
+          <Toggle module="RH" checked={draft.is_active} onChange={(next) => setDraft({ ...draft, is_active: next })} ariaLabel="Disciplina activa" />
           {draft.is_active ? 'Activa' : 'Inactiva'}
         </label>
         <div className="mt-5 flex justify-end gap-2">

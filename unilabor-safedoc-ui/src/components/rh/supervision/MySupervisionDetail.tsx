@@ -9,6 +9,7 @@ import { notifyError, notifySuccess, notifyWarning } from '../../../utils/notify
 import { SupervisionSectionsEditor, type SupervisionDraftResult } from './SupervisionSectionsEditor';
 import { SupervisionSignatureProgress } from './SupervisionSignatureProgress';
 import { buttonClass, CONCLUSION_UI, formatDateOnly, formatPct, inputClass, primaryButtonClass, signerIssue } from './supervision-ui';
+import { Toggle } from '../../Toggle';
 
 interface MySupervisionDetailProps {
   checklist: SupervisionChecklist;
@@ -191,7 +192,7 @@ export const MySupervisionDetail = ({ checklist, onBack, onDone }: MySupervision
       <section className="grid gap-3 md:grid-cols-2">
         <div>
           <label className="flex items-start gap-2 text-xs text-[var(--unilabor-ink)]">
-            <input type="checkbox" checked={sgcRequired} disabled={!canSupervise} onChange={(e) => setSgcRequired(e.target.checked)} className="mt-0.5" />
+            <Toggle module="RH" checked={sgcRequired} onChange={setSgcRequired} disabled={!canSupervise} />
             Requiere gestión del SGC (trabajo no conforme, no conformidad, acción correctiva o seguimiento)
           </label>
           {sgcRequired ? (

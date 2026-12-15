@@ -22,6 +22,7 @@ import { usePaginatedList } from '../hooks/usePaginatedList';
 import { EmployeeAreaSelect } from '../components/rh/EmployeeAreaSelect';
 import { EmployeeRowActions } from '../components/rh/EmployeeRowActions';
 import { Pagination } from '../components/Pagination';
+import { Toggle } from '../components/Toggle';
 
 interface EmployeeFormState {
   employee_code: string;
@@ -828,12 +829,7 @@ export const RhEmployeesPage = () => {
                       >
                         <div className="flex flex-col gap-3 border-b border-[rgba(15,23,42,0.08)] bg-white/90 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                           <label className="flex items-start gap-3">
-                            <input
-                              type="checkbox"
-                              checked={sectionSelected}
-                              onChange={() => toggleSectionAccess(sectionId)}
-                              className="mt-1 h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
-                            />
+                            <Toggle module="RH" checked={sectionSelected} onChange={() => toggleSectionAccess(sectionId)} />
                             <span>
                               <span className="block text-sm font-bold text-[var(--color-brand-700)]">
                                 {sectionEntry.section.name}
@@ -858,12 +854,7 @@ export const RhEmployeesPage = () => {
                                 key={documentType.id}
                                 className="flex min-h-[86px] gap-3 px-4 py-3 transition hover:bg-white/86"
                               >
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={() => toggleDocumentTypeAccess(sectionId, documentType.id)}
-                                  className="mt-1 h-4 w-4 rounded border-[rgba(15,23,42,0.18)] text-[var(--color-brand-500)]"
-                                />
+                                <Toggle module="RH" checked={checked} onChange={() => toggleDocumentTypeAccess(sectionId, documentType.id)} />
                                 <span className="min-w-0">
                                   <span className="block text-sm font-semibold text-[var(--color-brand-700)]">
                                     {documentType.name}

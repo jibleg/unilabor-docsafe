@@ -12,6 +12,7 @@ import {
 import { RoutineEditorModal } from '../components/helpdesk/program/RoutineEditorModal';
 import { Pagination } from '../components/Pagination';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { Toggle } from '../components/Toggle';
 import type { MaintenanceTemplate, MaintenanceTemplatePayload } from '../types/helpdesk-program';
 import type { HelpdeskCatalogs, HelpdeskMaintenanceFrequency } from '../types/models';
 import { confirmAction } from '../utils/confirm';
@@ -179,11 +180,11 @@ export const HelpdeskMaintenanceTemplatesPage = () => {
         </div>
         <div className="flex flex-wrap gap-2">
           <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--unilabor-neutral)]">
-            <input
-              type="checkbox"
+            <Toggle
+              module="HELPDESK"
               checked={includeInactive}
-              onChange={(e) => {
-                setIncludeInactive(e.target.checked);
+              onChange={(checked) => {
+                setIncludeInactive(checked);
                 setPage(1);
               }}
             />
