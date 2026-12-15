@@ -11,6 +11,7 @@ import {
 import { getApiErrorMessage } from '../../api/service.parsers';
 import { MonthField } from '../../components/MonthField';
 import { AnalyteYearDetail } from '../../components/analytical/dashboard/AnalyteYearDetail';
+import { BRANCH_TABS } from '../../components/analytical/dashboard/branchTabs';
 import { LevelAllBranches } from '../../components/analytical/dashboard/LevelAllBranches';
 import { LevelBranch } from '../../components/analytical/dashboard/LevelBranch';
 import { DrillBreadcrumb, type Crumb } from '../../components/analytical/dashboard/OverviewParts';
@@ -27,7 +28,7 @@ const ALL = 'all';
 /**
  * Tablero de desempeño analítico, de lo general a lo particular:
  *   1. Todas las sedes → 2. Sede → 3. Área → 4. Analito.
- * El nivel, el año y el mes de corte viven en la URL (atrás/adelante y enlaces
+ * El nivel, el año, el mes de corte y la pestaña de la sede viven en la URL (atrás/adelante y enlaces
  * compartibles). El panorama general se pide una vez por año; el detalle de una
  * sede, al entrar a ella.
  */
@@ -52,7 +53,7 @@ const AnalyticalDashboardPage = () => {
   const [reload, setReload] = useState(0);
 
   /** Cambia el nivel o los filtros; `null` quita el parámetro. */
-  const update = (patch: Record<string, string | number | null>) =>
+  const update = (patch: Record<string, string | number | null>, options?: { replace: boolean }) =>
     setParams((prev) => {
       const next = new URLSearchParams(prev);
       for (const [key, value] of Object.entries(patch)) {
@@ -60,7 +61,7 @@ const AnalyticalDashboardPage = () => {
         else next.set(key, String(value));
       }
       return next;
-    });
+    }, options);
 
   useEffect(() => {
     let alive = true;
@@ -96,7 +97,7 @@ const AnalyticalDashboardPage = () => {
   const yearView = analyte !== null || (analyteId !== null && !branchDetail);
   const branchName = overview?.branches.find((b) => b.branch.id === branchId)?.branch.name ?? branchDetail?.branch.name ?? '…';
 
-  const crumbs: Crumb[] = [{ label: 'Todas las sedes', onClick: () => update({ branch: null, area: null, analyte: null }) }];
+  const crumbs: Crumb[] = [{ label: 'Todas las sedes', onClick: () => update({ branch: null, area: null, analyte: null, tab: null }) }];
   if (branchId) crumbs.push({ label: branchName, onClick: () => update({ area: null, analyte: null }) });
   if (branchId && (area || analyte)) {
     const areaName = area ?? analyte?.area_name;
@@ -147,7 +148,7 @@ const AnalyticalDashboardPage = () => {
                 size="field"
                 ariaLabel="Sede"
                 value={branchId ? String(branchId) : ALL}
-                onChange={(value) => update({ branch: value === ALL ? null : value, area: null, analyte: null })}
+                onChange={(value) => update({ branch: value === ALL ? null : value, area: null, analyte: null, ...(value === ALL && { tab: null }) })}
                 options={[
                   { value: ALL, label: 'TODAS', title: 'Todas las sedes' },
                   ...overview.branches.map((b) => ({ value: String(b.branch.id), label: branchButtonLabel(b.branch.name), title: b.branch.name })),
@@ -217,6 +218,9 @@ const AnalyticalDashboardPage = () => {
               data={branchDetail}
               area={area}
               {...shared}
+              tab={params.get('tab')}
+              // Sin entrada nueva en el historial: Atrás sale del nivel, no recorre pestañas.
+              onSelectTab={(tab) => update({ tab: tab === BRANCH_TABS[0] ? null : tab }, { replace: true })}
               onSelectArea={(value) => update({ area: value })}
               onSelectAnalyte={(id) => update({ analyte: id })}
             />

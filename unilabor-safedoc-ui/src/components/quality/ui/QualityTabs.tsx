@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import { SLIDING_INDICATOR_CLASS, useSlidingIndicator } from '../../../hooks/useSlidingIndicator';
 import type { ExpedientTab } from '../../../utils/expedientTabs';
 import { QUALITY, qualityGradient, type QualityAccent } from './qualityStyles';
@@ -9,11 +10,29 @@ interface QualityTabsProps {
   ariaLabel: string;
   /** Color de otro módulo (por defecto, Calidad). */
   accent?: QualityAccent;
+  /** Enlaza las pestañas con su panel (id `${idBase}-panel`) y permite recorrerlas con las flechas, Inicio y Fin. */
+  idBase?: string;
 }
 
 /** Pestañas del módulo de Calidad: barra de vidrio fija con la pestaña activa en degradado teal. */
-export const QualityTabs = ({ tabs, active, onChange, ariaLabel, accent = QUALITY }: QualityTabsProps) => {
+export const QualityTabs = ({ tabs, active, onChange, ariaLabel, accent = QUALITY, idBase }: QualityTabsProps) => {
   const { containerRef, indicatorRef, itemRef } = useSlidingIndicator(active);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = tabs.length - 1;
+    const target = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    const next = target === undefined ? undefined : tabs[target];
+    if (!idBase || !next) return;
+    event.preventDefault();
+    onChange(next.key);
+    document.getElementById(`${idBase}-tab-${next.key}`)?.focus();
+  };
+
   return (
   <div className="sticky top-0 z-20 -mx-1 px-1 py-1.5" role="tablist" aria-label={ariaLabel}>
     <div
@@ -26,7 +45,7 @@ export const QualityTabs = ({ tabs, active, onChange, ariaLabel, accent = QUALIT
         style={{ background: qualityGradient(135, accent), boxShadow: `0 10px 20px -12px ${accent.glow}` }}
         aria-hidden
       />
-      {tabs.map((tab) => {
+      {tabs.map((tab, index) => {
         const selected = tab.key === active;
         return (
           <button
@@ -35,6 +54,12 @@ export const QualityTabs = ({ tabs, active, onChange, ariaLabel, accent = QUALIT
             type="button"
             role="tab"
             aria-selected={selected}
+            {...(idBase && {
+              id: `${idBase}-tab-${tab.key}`,
+              'aria-controls': selected ? `${idBase}-panel` : undefined,
+              tabIndex: selected ? 0 : -1,
+              onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => onKeyDown(event, index),
+            })}
             onClick={() => onChange(tab.key)}
             className={`relative z-10 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-300 ${
               selected ? 'text-white' : `text-slate-600 ${accent === QUALITY ? 'hover:text-teal-800' : 'hover:text-slate-900'}`

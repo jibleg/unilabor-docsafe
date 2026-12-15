@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useElementWidth } from '../../../hooks/useElementWidth';
 import { monthShort } from './dashboardStyles';
 import { labelSpot, niceTicks, spreadLabels } from './analyteYearModel';
 
@@ -49,22 +50,6 @@ interface Props {
 
 const TONE: Record<Tone, string> = { good: '#e3f7ea', warn: '#fdf3d0', bad: '#ffe6e9' };
 const PAD = { top: 22, right: 30, bottom: 24, left: 44 };
-const FALLBACK_WIDTH = 640;
-
-/** Ancho real del lienzo: el texto mide lo mismo en una tarjeta angosta que en una ancha. */
-const useWidth = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(FALLBACK_WIDTH);
-  useEffect(() => {
-    if (!ref.current || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry && entry.contentRect.width > 0) setWidth(entry.contentRect.width);
-    });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  return { ref, width };
-};
 
 /** Tramos de meses seguidos con dato: un mes vacío corta la línea. */
 const linePaths = (values: Array<number | null>, x: (i: number) => number, y: (v: number) => number) => {
@@ -96,7 +81,7 @@ export const MonthChart = ({
   format,
   onSelect,
 }: Props) => {
-  const { ref, width: W } = useWidth();
+  const { ref, width: W } = useElementWidth();
   const [active, setActive] = useState<number | null>(null);
   const [tabStop, setTabStop] = useState(months.length - 1);
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
