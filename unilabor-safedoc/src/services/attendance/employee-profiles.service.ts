@@ -12,6 +12,7 @@ import { resyncDraftSignersQuietly } from '../rh-supervision-signers.service';
 import { conflict, invalid, notFound } from './attendance-errors';
 import { triggerEmployeeDeviceSync } from './device-reconcile.service';
 import { isDeviceNumber } from './device-number';
+import { EMPLOYEE_ORDER_BY } from './employee-sort';
 import { syncVacationPeriodsForEmployee } from './vacation-periods.service';
 import { recomputeEmployeeAllotments } from './vacation-mgmt/semesters.service';
 
@@ -176,7 +177,7 @@ export const listAttendanceEmployees = async (query: EmployeesQuery) => {
   const { page, limit, offset } = resolvePagination(query);
   const { where, values } = buildFilters(query);
   const [data, count] = await Promise.all([
-    pool.query(`${EMPLOYEE_SELECT} ${where} ORDER BY e.full_name, e.id LIMIT $${values.length + 1} OFFSET $${values.length + 2}`, [
+    pool.query(`${EMPLOYEE_SELECT} ${where} ORDER BY ${EMPLOYEE_ORDER_BY[query.sort]} LIMIT $${values.length + 1} OFFSET $${values.length + 2}`, [
       ...values,
       limit,
       offset,

@@ -20,6 +20,7 @@ import { BulkEnableModal } from '../../components/attendance/employees/BulkEnabl
 import { EmployeeQuickEditModal } from '../../components/attendance/employees/EmployeeQuickEditModal';
 import { EmployeeSummaryChips } from '../../components/attendance/employees/EmployeeSummaryChips';
 import { EmployeesTable } from '../../components/attendance/employees/EmployeesTable';
+import { DEFAULT_EMPLOYEE_SORT, EMPLOYEE_SORT_OPTIONS, parseEmployeeSort } from '../../components/attendance/employees/employeeSort';
 import { SyncDevicesModal } from '../../components/attendance/employees/SyncDevicesModal';
 import { SUMMARY_CHIP_FILTERS, type SummaryChipKey } from '../../components/attendance/employees/readiness';
 import { cardClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../components/attendance/employees/ui';
@@ -46,6 +47,7 @@ export const AttendanceEmployeesPage = () => {
   const syncStatus = params.get('sync_status') ?? '';
   const withoutSchedule = params.get('without_schedule') ?? '';
   const gap = params.get('gap') ?? '';
+  const sort = parseEmployeeSort(params.get('sort'));
 
   const [branches, setBranches] = useState<AttendanceBranch[]>([]);
   const [summary, setSummary] = useState<EmployeeSummary | null>(null);
@@ -68,14 +70,14 @@ export const AttendanceEmployeesPage = () => {
   );
 
   const filters = useMemo(
-    () => ({ branch_id: branchId, enabled, sync_status: syncStatus, without_schedule: withoutSchedule, gap }),
-    [branchId, enabled, syncStatus, withoutSchedule, gap],
+    () => ({ branch_id: branchId, enabled, sync_status: syncStatus, without_schedule: withoutSchedule, gap, sort }),
+    [branchId, enabled, syncStatus, withoutSchedule, gap, sort],
   );
 
   const list = usePaginatedList<AttendanceEmployee>(
     async (query) => {
-      const { gap: gapFilter, ...rest } = query.filters;
-      const base = { ...rest, search: query.search || undefined };
+      const { gap: gapFilter, sort: sortFilter, ...rest } = query.filters;
+      const base = { ...rest, sort: parseEmployeeSort(sortFilter), search: query.search || undefined };
       if (gapFilter === 'branch' || gapFilter === 'number') {
         const all = await listEmployeesWithGap(gapFilter, base);
         setFetchError('');
@@ -173,7 +175,7 @@ export const AttendanceEmployeesPage = () => {
 
       <EmployeeSummaryChips summary={summary} active={activeChip(params)} onSelect={selectChip} />
 
-      <div className={`${cardClass} grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4`}>
+      <div className={`${cardClass} grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5`}>
         <div>
           <label className={labelClass} htmlFor="e-search">Buscar</label>
           <div className="relative">
@@ -213,6 +215,18 @@ export const AttendanceEmployeesPage = () => {
             <option value="error">Con error</option>
             <option value="not_applicable">No aplica</option>
             <option value="no_schedule">Sin horario</option>
+          </select>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="e-sort">Ordenar</label>
+          <select
+            id="e-sort"
+            className={inputClass}
+            aria-label="Ordenar colaboradores"
+            value={sort}
+            onChange={(event) => setParam({ sort: event.target.value === DEFAULT_EMPLOYEE_SORT ? '' : event.target.value })}
+          >
+            {EMPLOYEE_SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </div>
       </div>

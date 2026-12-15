@@ -47,6 +47,8 @@ export interface DeviceBranchView {
   on_device: boolean;
 }
 
+export type EmployeeSort = 'name_asc' | 'name_desc' | 'number_asc' | 'number_desc';
+
 export interface EmployeeListParams {
   branch_id?: string;
   enabled?: string;
@@ -54,6 +56,8 @@ export interface EmployeeListParams {
   sync_status?: string;
   without_schedule?: string;
   include_inactive?: string;
+  /** Lo aplica el servidor sobre toda la lista; sin valor, nombre A–Z. */
+  sort?: EmployeeSort;
   page?: number;
   limit?: number;
 }

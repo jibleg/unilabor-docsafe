@@ -9,6 +9,10 @@ export const deviceNumberSchema = z
 
 const boolText = z.enum(['true', 'false']).transform((text) => text === 'true');
 
+/** Ordenes permitidos en la lista; su SQL vive en services/attendance/employee-sort.ts. */
+export const EMPLOYEE_SORTS = ['name_asc', 'name_desc', 'number_asc', 'number_desc'] as const;
+export type EmployeeSort = (typeof EMPLOYEE_SORTS)[number];
+
 export const employeesQuerySchema = z.object({
   branch_id: z.coerce.number().int().positive().optional(),
   enabled: boolText.optional(),
@@ -16,6 +20,7 @@ export const employeesQuerySchema = z.object({
   sync_status: z.enum(['not_applicable', 'pending', 'synced', 'error']).optional(),
   without_schedule: boolText.optional(),
   include_inactive: boolText.optional(),
+  sort: z.enum(EMPLOYEE_SORTS).default('name_asc'),
   page: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().positive().optional(),
 });
