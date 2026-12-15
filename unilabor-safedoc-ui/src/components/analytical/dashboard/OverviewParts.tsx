@@ -13,25 +13,26 @@ import {
 } from './overviewModel';
 import { AreaTag } from '../ui/AreaLabel';
 
-/** Tarjeta de un panel del tablero: título, ayuda breve y contenido. */
-export const PanelCard = ({ title, hint, children, className = '', actions }: {
+/** Tarjeta de un panel del tablero: título, contenido y, al pie, qué muestra y cómo se lee. */
+export const PanelCard = ({ title, description, children, className = '', actions }: {
   title: string;
-  hint?: string;
+  description?: ReactNode;
   children: ReactNode;
   className?: string;
   actions?: ReactNode;
 }) => (
   <section className={`${qCard} space-y-3 p-5 ${className}`}>
     <header className="flex flex-wrap items-start justify-between gap-2">
-      <div>
-        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-        {hint && <p className="text-[11px] text-slate-500">{hint}</p>}
-      </div>
+      <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
       {actions}
     </header>
     {children}
+    {description && <footer className="border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600">{description}</footer>}
   </section>
 );
+
+/** Qué significa la barra de colores de los comparativos. */
+export const BAND_BAR_HELP = 'La barra reparte los analitos por categoría de sigma: azul, excelente o muy bueno; gris, bueno; naranja y rojo, menor a 4.';
 
 /** Barra fina de la distribución de sigma (sin texto: las cifras van en la tabla y el título). */
 export const SigmaBandBar = ({ bands }: { bands: Bands }) => {

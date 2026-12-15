@@ -17,9 +17,9 @@ const analyte = {
   months: { '2026-06': cell, '2026-08': cell }, partial_months: [], no_data_months: { '2026-07': { reason_label: 'Equipo fuera de servicio', explanation: 'Faltó una pieza' } },
 } as unknown as DashboardAnalyte;
 
-const setup = () => {
+const setup = (tab: string | null = null, shown = analyte) => {
   const onOpenMonth = vi.fn();
-  render(<AnalyteYearDetail branchId={2} analyte={analyte} months={['2026-06', '2026-07', '2026-08']} onOpenFollowups={vi.fn()} onOpenMonth={onOpenMonth} onChanged={vi.fn()} />);
+  render(<AnalyteYearDetail branchId={2} analyte={shown} months={['2026-06', '2026-07', '2026-08']} tab={tab} onSelectTab={vi.fn()} onOpenFollowups={vi.fn()} onOpenMonth={onOpenMonth} onChanged={vi.fn()} />);
   return onOpenMonth;
 };
 const pressMonth = (chart: RegExp, month: RegExp) =>
@@ -30,12 +30,12 @@ describe('detalle del mes desde las gráficas', () => {
   beforeEach(() => void vi.mocked(getMonthResults).mockReset().mockRejectedValue(new Error('sin red')));
 
   it.each([
-    [/^Sigma por mes/, 'Sigma por nivel'],
-    [/^Sesgo por nivel/, 'Sesgo por nivel'],
-    [/^Desviación estándar del nivel 2/, 'Desviación estándar (fL)'],
-    [/^Distancia a la media/, 'Distancia a la media del grupo'],
-  ])('%s abre su explicación', async (chart, heading) => {
-    setup();
+    ['sigma', /^Sigma por mes/, 'Sigma por nivel'],
+    ['bias', /^Sesgo por nivel/, 'Sesgo por nivel'],
+    ['sd', /^Desviación estándar del nivel 2/, 'Desviación estándar (fL)'],
+    ['distance', /^Distancia a la media/, 'Distancia a la media del grupo'],
+  ])('en la pestaña %s, la gráfica abre su explicación', async (tab, chart, heading) => {
+    setup(tab);
     await pressMonth(chart, /^Ago/);
     const drawer = screen.getByRole('dialog', { name: 'VCM · ago 2026' });
     expect(within(drawer).getByRole('heading', { name: heading })).toBeInTheDocument();
@@ -43,7 +43,7 @@ describe('detalle del mes desde las gráficas', () => {
   });
 
   it('la tabla abre el detalle y «Ver en Resultados» conserva la navegación', async () => {
-    const onOpenMonth = setup();
+    const onOpenMonth = setup('table');
     await userEvent.click(screen.getByRole('row', { name: /^Jun/ }));
     expect(onOpenMonth).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: /Ver en Resultados/ }));
@@ -51,7 +51,7 @@ describe('detalle del mes desde las gráficas', () => {
   });
 
   it('un mes sin datos explica el motivo', async () => {
-    setup();
+    setup('bias');
     await pressMonth(/^Sesgo por nivel/, /^Jul/);
     expect(screen.getByText('Faltó una pieza')).toBeInTheDocument();
   });
@@ -62,5 +62,11 @@ describe('detalle del mes desde las gráficas', () => {
     await userEvent.keyboard('{Escape}');
     expect(within(screen.getByRole('group', { name: /^Sigma por mes/ })).getByRole('button', { name: /^Jun/ })).toHaveFocus();
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('sin meses evaluados no ofrece pestañas de gráficas', () => {
+    setup(null, { ...analyte, months: {} });
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Jul' })).toBeInTheDocument();
   });
 });

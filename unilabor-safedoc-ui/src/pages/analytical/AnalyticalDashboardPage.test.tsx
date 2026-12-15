@@ -83,9 +83,21 @@ describe('tablero de una sede en pestañas', () => {
     await userEvent.click(tab('Matriz anual'));
     await userEvent.click(panel().getByText('VCM'));
     expect(url()).toContain('analyte=32');
-    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist', { name: 'Secciones del tablero' })).not.toBeInTheDocument();
     await goBack();
     await waitFor(() => expect(tab('Matriz anual')).toHaveAttribute('aria-selected', 'true'));
+  });
+
+  it('la gráfica del analito va en la URL y no altera la pestaña de la sede', async () => {
+    await setup('?year=2026&branch=2&tab=matrix');
+    await userEvent.click(panel().getByText('VCM'));
+    expect(tab('Sigma')).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(tab('Sesgo'));
+    expect(url()).toBe('?year=2026&branch=2&tab=matrix&analyte=32&view=bias');
+    expect(panel().getByRole('group', { name: /^Sesgo por nivel/ })).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole('navigation', { name: 'Nivel del tablero' })).getByRole('button', { name: 'CIDE' }));
+    expect(url()).toBe('?year=2026&branch=2&tab=matrix');
+    expect(tab('Matriz anual')).toHaveAttribute('aria-selected', 'true');
   });
 
   it('con un área elegida no hay pestaña Áreas; al volver a la sede se recupera', async () => {

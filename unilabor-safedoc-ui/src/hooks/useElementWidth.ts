@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 const FALLBACK_WIDTH = 640;
 
@@ -6,8 +6,12 @@ const FALLBACK_WIDTH = 640;
 export const useElementWidth = () => {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(FALLBACK_WIDTH);
-  useEffect(() => {
-    if (!ref.current || typeof ResizeObserver === 'undefined') return undefined;
+  // Antes de pintar: con el ancho provisional, la gráfica se vería estirada un instante y la tarjeta daría un salto.
+  useLayoutEffect(() => {
+    if (!ref.current) return undefined;
+    const initial = ref.current.clientWidth;
+    if (initial > 0) setWidth(initial);
+    if (typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(([entry]) => {
       if (entry && entry.contentRect.width > 0) setWidth(entry.contentRect.width);
     });

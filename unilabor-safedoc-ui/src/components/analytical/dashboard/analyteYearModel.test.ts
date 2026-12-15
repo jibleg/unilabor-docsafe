@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DashboardAnalyte, DashboardCell } from '../../../api/service.api-analytical';
-import { cellIndicators, cellRule, detailMonths, emptyReason, labelSpot, levelOf, maxSd, niceTicks, previousEvaluated, spreadLabels } from './analyteYearModel';
+import { cellIndicators, cellRule, detailMonths, emptyReason, labelSpot, levelOf, maxSd, niceTicks, previousEvaluated, sdReading, spreadLabels } from './analyteYearModel';
 
 const cell = {
   cv: 1,
@@ -88,5 +88,25 @@ describe('escala', () => {
   it('separa etiquetas encimadas sin cambiar su orden ni salirse', () => {
     expect(spreadLabels([50, 52, 10], 12)).toEqual([50, 62, 10]);
     expect(spreadLabels([98, 99], 12, 100)).toEqual([88, 100]);
+  });
+});
+
+describe('lectura de la DE por nivel', () => {
+  const months = YEAR.slice(0, 5);
+  const all = analyte({ months: Object.fromEntries(months.map((m) => [m, cell])) });
+
+  it('dice si el nivel se mantuvo dentro de lo permitido', () => {
+    expect(sdReading(all, months, 2)).toBe('Dentro de lo permitido en los 5 meses evaluados.');
+    expect(sdReading(all, months.slice(0, 1), 2)).toBe('Dentro de lo permitido en el mes evaluado.');
+  });
+
+  it('nombra los meses que lo rebasan, o los cuenta si son muchos', () => {
+    expect(sdReading(all, months.slice(0, 2), 1)).toBe('Rebasó lo permitido en ene y feb.');
+    expect(sdReading(all, months, 1)).toBe('Rebasó lo permitido en 5 de 5 meses.');
+  });
+
+  it('sin CV permitido no afirma que cumple', () => {
+    const free = analyte({ months: { '2026-01': { ...cell, allowable_cv: null } } });
+    expect(sdReading(free, ['2026-01'], 1)).toBe('Variación de este nivel en cada mes.');
   });
 });

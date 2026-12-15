@@ -127,7 +127,7 @@ export const AnnualMatrix = ({ data, metric, selectedId, onSelect }: Props) => {
           </tfoot>
         </table>
       </div>
-      <div className="flex flex-wrap items-center gap-2 px-4 pb-4 text-[11px] text-slate-500">
+      <div className="flex flex-wrap items-center gap-2 px-4 text-[11px] text-slate-500">
         {METRIC_LEGEND[metric].map((item) => (
           <span key={item.label} className={`rounded-md px-2 py-0.5 font-medium ${item.className}`}>{item.label}</span>
         ))}

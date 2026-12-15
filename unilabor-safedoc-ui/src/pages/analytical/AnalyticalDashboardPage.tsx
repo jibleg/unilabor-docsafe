@@ -11,6 +11,7 @@ import {
 import { getApiErrorMessage } from '../../api/service.parsers';
 import { MonthField } from '../../components/MonthField';
 import { AnalyteYearDetail } from '../../components/analytical/dashboard/AnalyteYearDetail';
+import { ANALYTE_TABS } from '../../components/analytical/dashboard/analyteTabs';
 import { BRANCH_TABS } from '../../components/analytical/dashboard/branchTabs';
 import { LevelAllBranches } from '../../components/analytical/dashboard/LevelAllBranches';
 import { LevelBranch } from '../../components/analytical/dashboard/LevelBranch';
@@ -60,6 +61,8 @@ const AnalyticalDashboardPage = () => {
         if (value === null || value === '') next.delete(key);
         else next.set(key, String(value));
       }
+      // La gráfica elegida solo tiene sentido dentro de un analito.
+      if (!next.has('analyte')) next.delete('view');
       return next;
     }, options);
 
@@ -209,6 +212,8 @@ const AnalyticalDashboardPage = () => {
               branchId={branchId}
               analyte={analyte}
               months={branchDetail.months}
+              tab={params.get('view')}
+              onSelectTab={(view) => update({ view: view === ANALYTE_TABS[0] ? null : view }, { replace: true })}
               onChanged={() => setReload((n) => n + 1)}
               onOpenFollowups={shared.onOpenFollowups}
               onOpenMonth={(m) => openPage('results', { month: m, area: null, open: String(analyte.branch_analyte_id) })}

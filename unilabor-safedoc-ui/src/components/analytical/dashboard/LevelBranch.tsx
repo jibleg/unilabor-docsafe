@@ -7,9 +7,9 @@ import { QualityTabs } from '../../quality/ui/QualityTabs';
 import { ANALYTICAL } from '../ui/analyticalStyles';
 import { AnnualMatrix } from './AnnualMatrix';
 import { branchTabsFor, resolveBranchTab, type BranchTab } from './branchTabs';
-import { METRIC_OPTIONS, monthShort, type DashboardMetric } from './dashboardStyles';
+import { METRIC_HELP, METRIC_OPTIONS, monthShort, type DashboardMetric } from './dashboardStyles';
 import { MethodDecisionChart, type DecisionItem } from './MethodDecisionChart';
-import { AttentionList, ClosureLabel, PanelCard, ScopeTable, type ScopeRow } from './OverviewParts';
+import { AttentionList, BAND_BAR_HELP, ClosureLabel, PanelCard, ScopeTable, type ScopeRow } from './OverviewParts';
 import { ScopeKpis } from './ScopeKpis';
 import { SigmaDistributionChart } from './SigmaDistributionChart';
 import { attentionList, bandsFor, decisionPoint, groupByArea, recordsFor, summarize } from './overviewModel';
@@ -81,7 +81,6 @@ export const LevelBranch = ({ data, area, month, tab, onSelectTab, onSelectMonth
   const summary = summarize(analytes, months, month);
   const attention = attentionList(analytes, months, month);
   const cut = month ? monthShort(month) : '—';
-  const scopeName = area ? `${area} · ${data.branch.name}` : data.branch.name;
 
   const decisionItems: DecisionItem[] = month
     ? analytes.flatMap((a) => {
@@ -130,14 +129,14 @@ export const LevelBranch = ({ data, area, month, tab, onSelectTab, onSelectMonth
               onOpenFollowups={onOpenFollowups}
               onOpenClosures={onOpenClosures}
             />
-            <PanelCard title={`Requieren atención · ${cut}`} hint="Del más grave al menos grave. Toque uno para ver su evolución.">
+            <PanelCard title={`Requieren atención · ${cut}`} description="Analitos del mes de corte con algo por revisar, del más grave al menos grave. A la derecha, su sigma. Toque uno para ver su evolución.">
               <AttentionList items={attention} showBranch={false} limit={10} onSelect={(item) => onSelectAnalyte(item.analyte.branch_analyte_id)} />
             </PanelCard>
           </>
         )}
 
         {active === 'areas' && (
-          <PanelCard title="Comparativo por área" hint="Toque un área para concentrar el tablero en ella.">
+          <PanelCard title="Comparativo por área" description={`Cómo va cada área en el mes de corte y en el año. % A es la parte de analitos aceptables. ${BAND_BAR_HELP} Toque un área para ver solo la suya.`}>
             <ScopeTable firstColumn="Área" rows={areaRows} month={month} onSelect={onSelectArea} />
           </PanelCard>
         )}
@@ -145,7 +144,10 @@ export const LevelBranch = ({ data, area, month, tab, onSelectTab, onSelectMonth
         {active === 'method' && (
           <PanelCard
             title={`Gráfica de decisión del método · ${cut}`}
-            hint={`${scopeName}. Ubica cada analito por su imprecisión y su sesgo frente al error total permitido.`}
+            description={
+              decisionItems.length > 0 &&
+              'Cada punto es un analito. Más a la derecha, más imprecisión; más arriba, más sesgo: lo mejor es abajo a la izquierda. Arriba de la recta roja la sigma es menor a 4 y el método pide más reglas de control. Toque un punto para ver el analito.'
+            }
           >
             {decisionItems.length ? (
               <div className="mx-auto max-w-4xl">
@@ -158,7 +160,7 @@ export const LevelBranch = ({ data, area, month, tab, onSelectTab, onSelectMonth
         )}
 
         {active === 'trend' && (
-          <PanelCard title="Distribución de sigma por mes" hint="Toque un mes para usarlo como corte.">
+          <PanelCard title="Distribución de sigma por mes" description="Qué parte de los analitos evaluados cada mes cae en cada categoría de sigma. Lo deseable es que crezca el azul y desaparezca el rojo. Toque un mes para usarlo como corte.">
             <TrendChart months={months} bands={months.map((m) => bandsFor(analytes, m))} highlight={month} onSelectMonth={onSelectMonth} />
           </PanelCard>
         )}
@@ -166,9 +168,9 @@ export const LevelBranch = ({ data, area, month, tab, onSelectTab, onSelectMonth
         {active === 'matrix' && (
           <PanelCard
             title="Matriz anual por analito"
-            hint="Cada celda es el valor unificado del mes con el color de su criterio. Toque un analito para ver su detalle."
+            description={`${METRIC_HELP[metric]} Toque un analito para ver su evolución.`}
             actions={<QualitySegmented accent={ANALYTICAL} size="sm" ariaLabel="Indicador" value={metric} onChange={setMetric} options={METRIC_OPTIONS} />}
-            className="!p-0 [&>header]:px-5 [&>header]:pt-5"
+            className="!p-0 [&>footer]:mx-5 [&>footer]:pb-5 [&>header]:px-5 [&>header]:pt-5"
           >
             <AnnualMatrix data={scopedData} metric={metric} selectedId={null} onSelect={onSelectAnalyte} />
           </PanelCard>

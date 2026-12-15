@@ -28,7 +28,7 @@ interface Props {
   title: ReactNode;
   /** Nombre de la gráfica para lectores de pantalla. */
   name: string;
-  /** Qué mide y cómo se lee, en una o dos frases cortas. */
+  /** Qué mide y cómo se lee, en frases cortas; va al pie de la gráfica. */
   description?: ReactNode;
   /** Unidad del eje vertical. */
   unit: string;
@@ -134,7 +134,6 @@ export const MonthChart = ({
     <figure className="min-w-0">
       <figcaption>
         <div className="text-sm font-semibold text-slate-900">{title}</div>
-        {description && <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-slate-600">{description}</p>}
         {(series.length > 1 || legend.length > 0) && (
           <ul className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-slate-600">
             {series.length > 1 &&
@@ -281,6 +280,7 @@ export const MonthChart = ({
           </div>
         )}
       </div>
+      {description && <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600">{description}</p>}
     </figure>
   );
 };

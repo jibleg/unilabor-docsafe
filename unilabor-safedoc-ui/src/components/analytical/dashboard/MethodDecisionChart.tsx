@@ -24,8 +24,8 @@ const SIGMA_LINES = [2, 3, 4, 5, 6];
 /**
  * Gráfica de decisión del método normalizada (seis sigma): eje X = CV / ETp (%),
  * eje Y = |sesgo| / ETp (%). Cada recta es una sigma; lo que queda abajo a la
- * izquierda de la recta 6 es clase mundial y lo que cae arriba de la recta 4 no
- * cumple el criterio del ANA-PRC-003. Se rotulan los que tienen σ < 4 y el de
+ * izquierda de la recta 6 es clase mundial y lo que cae arriba de la recta 4 pide
+ * más reglas de control (no reprueba, ANA-PRC-003). Se rotulan los que tienen σ < 4 y el de
  * menor sigma; el resto, al pasar el mouse o en la tabla.
  */
 export const MethodDecisionChart = ({ items, onSelect }: Props) => {
@@ -49,7 +49,7 @@ export const MethodDecisionChart = ({ items, onSelect }: Props) => {
     <figure className="space-y-3">
       <figcaption className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
         <span>
-          Color = categoría de sigma. Arriba de la recta roja (σ 4) no cumple; se rotula el de menor sigma.
+          Color = categoría de sigma. Llevan nombre los de sigma menor a 4 y el más bajo.
         </span>
         <button
           type="button"
@@ -97,7 +97,7 @@ export const MethodDecisionChart = ({ items, onSelect }: Props) => {
                 <rect x={PAD.left} y={PAD.top} width={plotW} height={plotH} />
               </clipPath>
             </defs>
-            {/* Zona que no cumple (sobre la recta σ 4), apenas sugerida. */}
+            {/* Zona con sigma menor a 4 (sobre la recta σ 4), apenas sugerida. */}
             <path
               d={`M${lx(0)},${ly(100)}L${lx(25)},${ly(0)}L${lx(maxX)},${ly(0)}L${lx(maxX)},${ly(100)}Z`}
               fill="#fef2f2"

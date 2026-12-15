@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { AnalyticalOverview } from '../../../api/service.api-analytical';
 import { monthShort } from './dashboardStyles';
-import { AttentionList, PanelCard as Card, ScopeTable, type ScopeRow } from './OverviewParts';
+import { AttentionList, BAND_BAR_HELP, PanelCard as Card, ScopeTable, type ScopeRow } from './OverviewParts';
 import { ScopeKpis } from './ScopeKpis';
 import { SigmaDistributionChart } from './SigmaDistributionChart';
 import { attentionList, bandsFor, recordsFor, summarize, type ScopeAnalyte } from './overviewModel';
@@ -60,7 +60,7 @@ export const LevelAllBranches = ({ overview, month, onSelectMonth, onSelectBranc
         <Card
           className="xl:col-span-3"
           title="Distribución de sigma por mes · todas las sedes"
-          hint="Proporción de analitos evaluados en cada categoría de sigma. Lo deseable: que el azul crezca y el rojo desaparezca."
+          description="Qué parte de los analitos evaluados cada mes cae en cada categoría de sigma. Lo deseable es que crezca el azul y desaparezca el rojo. Toque un mes para usarlo como corte."
         >
           <SigmaDistributionChart
             months={months}
@@ -69,7 +69,7 @@ export const LevelAllBranches = ({ overview, month, onSelectMonth, onSelectBranc
             onSelectMonth={onSelectMonth}
           />
         </Card>
-        <Card className="xl:col-span-2" title={`Requieren atención · ${cut}`} hint="Del más grave al menos grave. Toque uno para ver su evolución.">
+        <Card className="xl:col-span-2" title={`Requieren atención · ${cut}`} description="Analitos del mes de corte con algo por revisar, del más grave al menos grave. A la derecha, su sigma. Toque uno para ver su evolución.">
           <AttentionList
             items={attention}
             showBranch
@@ -78,7 +78,7 @@ export const LevelAllBranches = ({ overview, month, onSelectMonth, onSelectBranc
         </Card>
       </div>
 
-      <Card title="Comparativo por sede" hint="Toque una sede para ver sus áreas, la gráfica de decisión del método y la matriz anual.">
+      <Card title="Comparativo por sede" description={`Cómo va cada sede en el mes de corte y en el año. % A es la parte de analitos aceptables. ${BAND_BAR_HELP} Toque una sede para ver su tablero.`}>
         <ScopeTable firstColumn="Sede" rows={rows} month={month} onSelect={(key) => onSelectBranch(Number(key))} />
       </Card>
     </div>

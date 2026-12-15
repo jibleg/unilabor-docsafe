@@ -9,6 +9,13 @@ export const METRIC_OPTIONS: Array<{ value: DashboardMetric; label: string; titl
   { value: 'te_index', label: 'IET', title: 'Índice de error total (ET / ET permitido)' },
 ];
 
+/** Cómo se lee la matriz anual con cada indicador. */
+export const METRIC_HELP: Record<DashboardMetric, string> = {
+  sigma: 'Cada celda es la sigma unificada del mes: qué tan confiable es el método. Más alta es mejor; azul es muy bueno o excelente, naranja y rojo piden atención.',
+  bias: 'Cada celda es el sesgo unificado del mes: cuánto se aleja el laboratorio de la media del grupo. El color lo compara con el permitido: verde, holgado; ámbar, cerca del límite; rojo, lo rebasa.',
+  te_index: 'Cada celda es el error total del mes dividido entre el permitido. Hasta 1 cumple; ámbar está cerca del límite y rojo lo rebasa.',
+};
+
 /** Tintes de la misma escala divergente de las gráficas (azul = sigma alta, gris = 4–5, rojo = baja). */
 const SIGMA_CLASS: Record<SigmaLabelText, string> = {
   Excelente: 'bg-[#cfe0f7] text-[#0e3d7e]',

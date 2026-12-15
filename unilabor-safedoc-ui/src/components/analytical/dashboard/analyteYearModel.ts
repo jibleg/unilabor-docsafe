@@ -6,6 +6,7 @@ import type {
   Indicators,
   LevelPerformance,
 } from '../../../api/service.api-analytical';
+import { monthShort } from './dashboardStyles';
 
 /** Cálculos del nivel «analito» del tablero (funciones puras, sin React). */
 
@@ -42,6 +43,16 @@ export const levelOf = (cell: DashboardCell | null | undefined, level: number): 
 /** DE más alta que cumple el CV permitido, en las unidades del analito (null sin CV permitido). */
 export const maxSd = (cell: DashboardCell, level: DashboardLevel): number | null =>
   cell.allowable_cv ? (cell.allowable_cv * Math.abs(level.mean)) / 100 : null;
+
+/** Lectura en una frase de la DE de un nivel en los meses graficados, contra su máximo permitido. */
+export const sdReading = (analyte: DashboardAnalyte, months: string[], level: number): string => {
+  const limited = months.filter((m) => analyte.months[m]?.allowable_cv && levelOf(analyte.months[m], level));
+  if (!limited.length) return 'Variación de este nivel en cada mes.';
+  const over = limited.filter((m) => levelOf(analyte.months[m], level)!.cv > analyte.months[m]!.allowable_cv!);
+  if (!over.length) return limited.length === 1 ? 'Dentro de lo permitido en el mes evaluado.' : `Dentro de lo permitido en los ${limited.length} meses evaluados.`;
+  if (over.length > 3) return `Rebasó lo permitido en ${over.length} de ${limited.length} meses.`;
+  return `Rebasó lo permitido en ${new Intl.ListFormat('es-MX').format(over.map((m) => monthShort(m).toLowerCase()))}.`;
+};
 
 const conclude = (index: number | null): Conclusion | null => (index === null ? null : index > 1 ? 'R' : 'A');
 const ratio = (value: number, limit: number | null) => (limit && limit > 0 ? value / limit : null);
