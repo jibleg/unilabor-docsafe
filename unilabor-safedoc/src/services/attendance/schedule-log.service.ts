@@ -1,4 +1,5 @@
 import pool from '../../config/db';
+import { sqlTimeZone } from '../../config/db-timezone';
 import type { Queryable } from '../../utils/transaction';
 import { getAttendanceSettings } from './attendance-settings.service';
 import type { DateString } from './engine/time';
@@ -66,7 +67,7 @@ export const listScheduleLog = async (query: ScheduleLogQuery) => {
     conditions.push(sql.replace('?', `$${params.length}`));
   };
   const localDate = (): string => {
-    params.push(settings.timezone);
+    params.push(sqlTimeZone(settings.timezone));
     return `(c.changed_at AT TIME ZONE $${params.length})::date`;
   };
   if (query.from) add(`${localDate()} >= ?::date`, query.from);

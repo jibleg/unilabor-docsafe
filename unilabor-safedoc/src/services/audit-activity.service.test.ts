@@ -30,8 +30,8 @@ describe('listAuditActivity', () => {
 
   it('filtra por día de México y pagina en la base', async () => {
     const result = await listAuditActivity({ from: '2026-12-15', to: '2026-12-15', page: '2', limit: '50' });
-    expect(query.mock.calls[0]![1]).toEqual(['2026-12-15', '2026-12-15', 'America/Mexico_City', 50, 50]);
-    expect(query.mock.calls[1]![1]).toEqual(['2026-12-15', '2026-12-15', 'America/Mexico_City']);
+    expect(query.mock.calls[0]![1]).toEqual(['2026-12-15', '2026-12-15', 'Etc/GMT+6', 50, 50]);
+    expect(query.mock.calls[1]![1]).toEqual(['2026-12-15', '2026-12-15', 'Etc/GMT+6']);
     expect(result.pagination).toEqual({ page: 2, limit: 50, total: 51, totalPages: 2 });
   });
 
@@ -41,13 +41,13 @@ describe('listAuditActivity', () => {
       expect(sql).toContain('l.employee_id = $4');
       expect(sql).toContain('l.module_code = $5::text');
     }
-    expect(query.mock.calls[0]![1]).toEqual(['2026-12-15', '2026-12-15', 'America/Mexico_City', 7, 'RH', 50, 0]);
+    expect(query.mock.calls[0]![1]).toEqual(['2026-12-15', '2026-12-15', 'Etc/GMT+6', 7, 'RH', 50, 0]);
   });
 
   it('con colaborador, la lista y el conteo usan el mismo filtro', async () => {
     await listAuditActivity({ from: '2026-12-01', to: '2026-12-15', user_id: USER });
     expect(query.mock.calls[0]![0]).toContain('l.user_id = $4::uuid');
     expect(query.mock.calls[1]![0]).toContain('l.user_id = $4::uuid');
-    expect(query.mock.calls[0]![1]).toEqual(['2026-12-01', '2026-12-15', 'America/Mexico_City', USER, 50, 0]);
+    expect(query.mock.calls[0]![1]).toEqual(['2026-12-01', '2026-12-15', 'Etc/GMT+6', USER, 50, 0]);
   });
 });

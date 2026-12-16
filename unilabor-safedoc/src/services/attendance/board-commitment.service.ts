@@ -1,4 +1,5 @@
 import pool from '../../config/db';
+import { sqlTimeZone } from '../../config/db-timezone';
 import { getAttendanceSettings } from './attendance-settings.service';
 import { notFound } from './attendance-errors';
 import {
@@ -120,7 +121,7 @@ export const loadDailyRows = async (
       WHERE dr.work_date BETWEEN $1::date AND $2::date
         AND dr.employee_id = ANY($3::bigint[])
       ORDER BY dr.work_date, dr.employee_id`,
-    [from, to, employeeIds as number[], timeZone],
+    [from, to, employeeIds as number[], sqlTimeZone(timeZone)],
   );
   return rows.map((row) => ({
     employeeId: Number(row.employee_id),

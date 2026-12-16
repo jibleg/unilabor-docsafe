@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs';
 import pool from '../../config/db';
+import { sqlTimeZone } from '../../config/db-timezone';
 import { getAttendanceSettings } from './attendance-settings.service';
 import { invalid } from './attendance-errors';
 import {
@@ -295,7 +296,7 @@ const queryDays = async (
         AND (NOT $8::boolean OR dr.overtime_hours > 0)
       ORDER BY dr.work_date, e.full_name
       LIMIT $6`,
-    [from, to, opts.result ?? null, opts.branchId ?? null, opts.employeeId ?? null, limit, settings.timezone, opts.onlyOvertime === true],
+    [from, to, opts.result ?? null, opts.branchId ?? null, opts.employeeId ?? null, limit, sqlTimeZone(settings.timezone), opts.onlyOvertime === true],
   );
   return rows.map((row) => ({
     workDate: row.work_date, dayResult: row.day_result, expectedStart: row.expected_start, expectedEnd: row.expected_end,

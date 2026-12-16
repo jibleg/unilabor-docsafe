@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import dotenv from 'dotenv';
+import { DB_SESSION_TIMEZONE } from './db-timezone';
 
 dotenv.config();
 
@@ -26,6 +27,8 @@ const pool = new Pool({
   // La BD esta en otro servidor: sin keepalive, una conexion inactiva que la red
   // corta en silencio se descubre hasta el siguiente uso, con un ETIMEDOUT.
   keepAlive: true,
+  // CURRENT_DATE, ::date y los textos sin zona se resuelven en hora del centro de Mexico (ver db-timezone.ts).
+  options: `-c TimeZone=${DB_SESSION_TIMEZONE}`,
 });
 
 // Sin estos listeners, perder la conexion con la BD (reinicio de mantenimiento,

@@ -1,4 +1,5 @@
 import pool from '../config/db';
+import { DB_SESSION_TIMEZONE } from '../config/db-timezone';
 import { toIsoDateTime } from '../utils/date-serialization';
 import { READING_SELECT, mapReading, type ReadingRecord, type ReadingStatus } from './quality-reading.service';
 
@@ -173,15 +174,15 @@ const SIGNED_BY_WEEK_SQL = `
   WITH ${CURRENT_READINGS_CTE},
   weeks AS (
     SELECT generate_series(
-             date_trunc('week', (NOW() AT TIME ZONE 'America/Mexico_City')) - make_interval(weeks => ${BOARD_WEEKS - 1}),
-             date_trunc('week', (NOW() AT TIME ZONE 'America/Mexico_City')),
+             date_trunc('week', (NOW() AT TIME ZONE '${DB_SESSION_TIMEZONE}')) - make_interval(weeks => ${BOARD_WEEKS - 1}),
+             date_trunc('week', (NOW() AT TIME ZONE '${DB_SESSION_TIMEZONE}')),
              interval '1 week'
            ) AS week_start
   )
   SELECT to_char(w.week_start, 'YYYY-MM-DD') AS week_start, COUNT(r.id)::int AS total
     FROM weeks w
     LEFT JOIN r ON r.status = 'signed'
-               AND date_trunc('week', r.signed_at AT TIME ZONE 'America/Mexico_City') = w.week_start
+               AND date_trunc('week', r.signed_at AT TIME ZONE '${DB_SESSION_TIMEZONE}') = w.week_start
    GROUP BY w.week_start
    ORDER BY w.week_start ASC;
 `;

@@ -1,4 +1,5 @@
 import pool from '../config/db';
+import { DB_SESSION_TIMEZONE } from '../config/db-timezone';
 import type { AuditActivityQuery } from '../schemas/audit.schema';
 import { buildPaginatedResult, resolvePagination, type PaginatedResult } from '../utils/pagination';
 
@@ -26,7 +27,7 @@ export interface AuditPerson {
 }
 
 /** Los días se cuentan en hora de México aunque la base trabaje en UTC. */
-const TIME_ZONE = 'America/Mexico_City';
+const TIME_ZONE = DB_SESSION_TIMEZONE;
 
 /** Los registros más antiguos no guardaron el módulo: se reconoce por el inicio de la acción. */
 const moduleCondition = (position: number) =>
