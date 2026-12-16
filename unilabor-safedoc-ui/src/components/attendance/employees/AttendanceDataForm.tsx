@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { AlertTriangle, Loader2, Save, Wand2 } from 'lucide-react';
+import { AlertTriangle, Loader2, Save, Sparkles, Wand2 } from 'lucide-react';
 import {
+  getNextEmployeeNumber,
   patchAttendanceEmployee,
   type AttendanceEmployee,
 } from '../../../api/service.api-attendance-employees';
@@ -27,9 +28,22 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
   const [hireDate, setHireDate] = useState(employee.hire_date ?? '');
   const [extraIds, setExtraIds] = useState<number[]>(() => employee.device_branches.filter((b) => b.is_extra).map((b) => b.branch_id));
   const [saving, setSaving] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
 
   const numberInvalid = deviceNumber.trim() !== '' && !isValidDeviceNumber(deviceNumber);
+
+  const handleGenerate = async () => {
+    setGenerating(true);
+    setError('');
+    try {
+      setDeviceNumber(await getNextEmployeeNumber(employee.id, branchId));
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'No se pudo generar el número de empleado.'));
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const handleSave = async () => {
     if (numberInvalid) return setError(`Número de empleado no válido. ${DEVICE_NUMBER_HELP}`);
@@ -64,7 +78,7 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor={`ad-branch-${employee.id}`}>Sucursal</label>
-          <select id={`ad-branch-${employee.id}`} className={inputClass} value={branchId} onChange={(event) => setBranchId(event.target.value)}>
+          <select id={`ad-branch-${employee.id}`} className={inputClass} value={branchId} disabled={generating} onChange={(event) => setBranchId(event.target.value)}>
             <option value="">Sin sucursal</option>
             {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
           </select>
@@ -84,9 +98,21 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
               pattern="[0-9]*"
               aria-invalid={numberInvalid}
               value={deviceNumber}
-              disabled={employee.number_locked}
+              disabled={employee.number_locked || generating}
               onChange={(event) => setDeviceNumber(onlyDeviceDigits(event.target.value))}
             />
+            {!employee.number_locked ? (
+              <button
+                type="button"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-40"
+                title={branchId ? 'Siguiente número de la sucursal' : 'Elige primero la sucursal'}
+                aria-label="Generar número de empleado"
+                disabled={!branchId || generating || saving}
+                onClick={() => void handleGenerate()}
+              >
+                {generating ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} aria-hidden="true" />} Generar
+              </button>
+            ) : null}
             {!employee.number_locked && employee.suggested_device_number && deviceNumber !== employee.suggested_device_number ? (
               <button type="button" className={secondaryButtonClass} onClick={() => setDeviceNumber(employee.suggested_device_number ?? '')}>
                 <Wand2 size={15} aria-hidden="true" /> Usar {employee.suggested_device_number}
@@ -134,7 +160,7 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
       ) : null}
       <div className="flex justify-end gap-2">
         <button type="button" className={secondaryButtonClass} onClick={onCancel} disabled={saving}>Cancelar</button>
-        <button type="button" className={primaryButtonClass} onClick={() => void handleSave()} disabled={saving}>
+        <button type="button" className={primaryButtonClass} onClick={() => void handleSave()} disabled={saving || generating}>
           {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} aria-hidden="true" />} Guardar
         </button>
       </div>

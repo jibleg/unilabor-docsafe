@@ -91,6 +91,29 @@ describe('Ficha de colaborador', () => {
     expect(await screen.findByText('90210')).toBeInTheDocument();
   });
 
+  it('genera el número de la sucursal elegida sin guardarlo', async () => {
+    respond('GET', /employees\/3\/next-number$/, () => ({ number: '010051' }));
+    await page();
+    await ready();
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar datos de asistencia' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Generar número de empleado' }));
+    await waitFor(() => expect(screen.getByLabelText('Número de empleado')).toHaveValue('010051'));
+    expect(callsTo('GET', /next-number$/)[0].params).toEqual({ branch_id: '1' });
+    expect(callsTo('PATCH', /employees\/3$/)).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText('Sucursal'), { target: { value: '' } });
+    expect(screen.getByRole('button', { name: 'Generar número de empleado' })).toBeDisabled();
+  });
+
+  it('si no se puede generar, avisa y conserva el campo', async () => {
+    respond('GET', /employees\/3\/next-number$/, () => { throw httpError(409, { message: 'Se agotaron los numeros.' }); });
+    await page();
+    await ready();
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar datos de asistencia' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Generar número de empleado' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Se agotaron los numeros.');
+    expect(screen.getByLabelText('Número de empleado')).toHaveValue('TEST-3');
+  });
+
   it('fotografía: abre el panel y ofrece cámara o archivo', async () => {
     await page();
     await ready();

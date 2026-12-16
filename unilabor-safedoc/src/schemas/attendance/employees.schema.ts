@@ -33,6 +33,10 @@ export const employeeIdParamsSchema = z.object({
   id: z.coerce.number().int().positive(),
 });
 
+export const nextNumberQuerySchema = z.object({
+  branch_id: z.coerce.number().int().positive(),
+});
+
 export const updateEmployeeProfileSchema = z
   .object({
     is_enabled: z.boolean().optional(),

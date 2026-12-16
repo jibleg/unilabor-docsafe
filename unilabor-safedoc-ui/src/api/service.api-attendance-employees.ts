@@ -108,6 +108,12 @@ export const patchAttendanceEmployee = async (id: number, patch: EmployeePatch):
   return (response.data as { employee: AttendanceEmployee }).employee;
 };
 
+/** Siguiente número de empleado de la sucursal (prefijo + consecutivo). Solo lo propone: se asigna al guardar. */
+export const getNextEmployeeNumber = async (id: number, branchId: string): Promise<string> => {
+  const response = await api.get(`/attendance/employees/${id}/next-number`, { params: { branch_id: branchId } });
+  return (response.data as { number: string }).number;
+};
+
 export interface BulkEnableRow {
   employee_id: number;
   device_employee_number: string;

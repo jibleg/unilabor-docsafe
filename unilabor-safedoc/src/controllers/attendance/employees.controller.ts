@@ -4,6 +4,7 @@ import {
   employeeIdParamsSchema,
   employeesQuerySchema,
   employeesSummaryQuerySchema,
+  nextNumberQuerySchema,
   type BulkEnableInput,
   type UpdateEmployeeProfileInput,
 } from '../../schemas/attendance/employees.schema';
@@ -15,6 +16,7 @@ import {
   listBranches,
   updateAttendanceEmployee,
 } from '../../services/attendance/employee-profiles.service';
+import { getNextEmployeeNumber } from '../../services/attendance/employee-number.service';
 import {
   getEmployeeFacePhotoFile,
   queueFacePhotoOrder,
@@ -55,6 +57,16 @@ export const getEmployeeController = async (req: AuthRequest, res: Response) => 
     return res.json({ employee: await getAttendanceEmployee(id) });
   } catch (error) {
     return handleAttendanceError(res, error, 'No se pudo obtener el colaborador.');
+  }
+};
+
+export const nextEmployeeNumberController = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = parseInput(employeeIdParamsSchema, req.params);
+    const { branch_id } = parseInput(nextNumberQuerySchema, req.query);
+    return res.json({ number: await getNextEmployeeNumber(id, branch_id) });
+  } catch (error) {
+    return handleAttendanceError(res, error, 'No se pudo generar el número de empleado.');
   }
 };
 

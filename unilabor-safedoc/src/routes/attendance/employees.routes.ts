@@ -6,6 +6,7 @@ import {
   getFacePhotoController,
   listBranchesController,
   listEmployeesController,
+  nextEmployeeNumberController,
   sendFacePhotoController,
   updateEmployeeController,
   uploadFacePhotoController,
@@ -27,6 +28,8 @@ router.get('/employees', READ, listEmployeesController);
 router.get('/employees/summary', READ, employeesSummaryController);
 router.post('/employees/bulk-enable', WRITE, validate(bulkEnableSchema), bulkEnableController);
 router.get('/employees/:id', READ, getEmployeeController);
+// Propone el siguiente numero de la sucursal; se asigna hasta guardar la ficha.
+router.get('/employees/:id/next-number', WRITE, nextEmployeeNumberController);
 router.patch('/employees/:id', WRITE, validate(updateEmployeeProfileSchema), updateEmployeeController);
 // Fotografia de rostro: se recorta en el navegador y se envia como JPEG; al reloj viaja por el agente.
 router.get('/employees/:id/face-photo', READ, getFacePhotoController);
