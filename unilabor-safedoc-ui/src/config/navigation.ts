@@ -64,10 +64,11 @@ export interface NavSection {
 }
 
 export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
+  // Calidad y Desempeño analítico: un permiso por opción, sin compartirlo; así cada una se prende o apaga desde Roles.
   QUALITY: [
     {
       items: [
-        { icon: LayoutDashboard, label: 'Principal', path: '/quality/dashboard', permission: 'QUALITY.DOCUMENTS.READ' },
+        { icon: LayoutDashboard, label: 'Principal', path: '/quality/dashboard', permission: 'QUALITY.DASHBOARD.READ' },
         { icon: FileText, label: 'Documentos', path: '/quality/documents', permission: 'QUALITY.DOCUMENTS.READ' },
         { icon: BookOpen, label: 'Sala de lectura', path: '/quality/reading-room', permission: 'QUALITY.READING.MANAGE' },
       ],
@@ -76,13 +77,8 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
       title: 'Indicadores',
       items: [
         { icon: Gauge, label: 'Tablero', path: '/quality/indicators/board', permission: 'QUALITY.INDICATORS.READ' },
-        {
-          icon: ClipboardPen,
-          label: 'Captura',
-          path: '/quality/indicators/capture',
-          permission: ['QUALITY.INDICATORS.CAPTURE', 'QUALITY.INDICATORS.MANAGE', 'QUALITY.INDICATORS.UNLOCK'],
-        },
-        { icon: BarChart3, label: 'Comparativo', path: '/quality/indicators/comparison', permission: 'QUALITY.INDICATORS.READ' },
+        { icon: ClipboardPen, label: 'Captura', path: '/quality/indicators/capture', permission: 'QUALITY.INDICATORS.CAPTURE_READ' },
+        { icon: BarChart3, label: 'Comparativo', path: '/quality/indicators/comparison', permission: 'QUALITY.INDICATORS.COMPARE' },
         { icon: SlidersHorizontal, label: 'Configuración', path: '/quality/indicators/configuration', permission: 'QUALITY.INDICATORS.MANAGE' },
       ],
     },
@@ -285,20 +281,20 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
     {
       title: 'Indicadores',
       items: [
-        { icon: Activity, label: 'Tablero anual', path: '/analytical/dashboard', permission: 'ANALYTICAL.RECORDS.READ' },
+        { icon: Activity, label: 'Tablero anual', path: '/analytical/dashboard', permission: 'ANALYTICAL.DASHBOARD.READ' },
         { icon: ClipboardPen, label: 'Captura', path: '/analytical/capture', permission: 'ANALYTICAL.RESULTS.CAPTURE' },
         { icon: BarChart3, label: 'Resultados', path: '/analytical/results', permission: 'ANALYTICAL.RECORDS.READ' },
-        { icon: ListChecks, label: 'Seguimiento', path: '/analytical/followups', permission: 'ANALYTICAL.RECORDS.READ' },
-        { icon: FileSignature, label: 'Cierre mensual', path: '/analytical/closures', permission: 'ANALYTICAL.RECORDS.READ' },
+        { icon: ListChecks, label: 'Seguimiento', path: '/analytical/followups', permission: 'ANALYTICAL.FOLLOWUPS.READ' },
+        { icon: FileSignature, label: 'Cierre mensual', path: '/analytical/closures', permission: 'ANALYTICAL.CLOSURE.READ' },
       ],
     },
     {
       title: 'Configuración',
       items: [
-        { icon: MapPinned, label: 'Por sucursal', path: '/analytical/branches', permission: 'ANALYTICAL.RECORDS.READ' },
-        { icon: FlaskConical, label: 'Analitos', path: '/analytical/analytes', permission: 'ANALYTICAL.RECORDS.READ' },
-        { icon: UserCog, label: 'Químicos', path: '/analytical/analysts', permission: 'ANALYTICAL.CATALOG.MANAGE' },
-        { icon: CalendarClock, label: 'Periodo de captura', path: '/analytical/capture-windows', permission: ['ANALYTICAL.CATALOG.MANAGE', 'ANALYTICAL.CAPTURE.UNLOCK'] },
+        { icon: MapPinned, label: 'Por sucursal', path: '/analytical/branches', permission: 'ANALYTICAL.BRANCHES.READ' },
+        { icon: FlaskConical, label: 'Analitos', path: '/analytical/analytes', permission: 'ANALYTICAL.ANALYTES.READ' },
+        { icon: UserCog, label: 'Químicos', path: '/analytical/analysts', permission: 'ANALYTICAL.ANALYSTS.MANAGE' },
+        { icon: CalendarClock, label: 'Periodo de captura', path: '/analytical/capture-windows', permission: 'ANALYTICAL.CAPTURE.READ' },
         { icon: UserCircle2, label: 'Mi perfil', path: '/analytical/profile' },
       ],
     },

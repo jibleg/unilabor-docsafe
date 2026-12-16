@@ -5,6 +5,7 @@ import { AdminHomeRedirect } from './components/AdminHomeRedirect';
 import { ToastContainer, Slide } from 'react-toastify';
 import { ModuleGuard } from './components/ModuleGuard';
 import { RoleGate } from './components/RoleGate';
+import { ModuleHome } from './components/ModuleHome';
 import { PermissionGate } from './components/PermissionGate';
 import { ConfirmHost } from './components/ConfirmHost';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
@@ -332,27 +333,22 @@ function App() {
           </ModuleGuard>
         }
       >
-        {/* Dashboard y repositorio exigen el permiso que ya filtra el sidebar y
-            que el backend pide en sus endpoints. Sin esto, un lector de la sala
-            de lectura (que entra a Calidad con solo QUALITY.SELF.READING) las
-            abriria y las veria rotas: el backend le responde 403.
-            El redirectTo es explicito a proposito: el destino por defecto de
-            Calidad es /quality/dashboard, o sea esta misma ruta, y con el gate
-            puesto eso seria un bucle de redireccion. */}
+        {/* Cada pantalla exige el permiso de su opcion del sidebar; sin el, se
+            vuelve a la entrada del modulo, que manda a la primera permitida. */}
         <Route index element={<Navigate to="/quality/dashboard" replace />} />
         <Route
           path="dashboard"
           element={
-            <PermissionGate permission="QUALITY.DOCUMENTS.READ" redirectTo="/quality/profile">
+            <ModuleHome module="QUALITY">
               <DashboardHome />
-            </PermissionGate>
+            </ModuleHome>
           }
         />
         <Route path="profile" element={<ProfilePage />} />
         <Route
           path="documents"
           element={
-            <PermissionGate permission="QUALITY.DOCUMENTS.READ" redirectTo="/quality/profile">
+            <PermissionGate permission="QUALITY.DOCUMENTS.READ">
               <DocumentsPage />
             </PermissionGate>
           }
@@ -360,7 +356,7 @@ function App() {
         <Route
           path="categories"
           element={
-            <PermissionGate permission="QUALITY.CATEGORIES.WRITE" redirectTo="/quality/dashboard">
+            <PermissionGate permission="QUALITY.CATEGORIES.WRITE">
               <CategoriesPage />
             </PermissionGate>
           }
@@ -368,7 +364,7 @@ function App() {
         <Route
           path="reading-room"
           element={
-            <PermissionGate permission="QUALITY.READING.MANAGE" redirectTo="/quality/profile">
+            <PermissionGate permission="QUALITY.READING.MANAGE">
               <QualityReadingRoomPage />
             </PermissionGate>
           }
@@ -376,7 +372,7 @@ function App() {
         <Route
           path="my-readings"
           element={
-            <PermissionGate permission="QUALITY.SELF.READING" redirectTo="/quality/profile">
+            <PermissionGate permission="QUALITY.SELF.READING">
               <QualityMyReadingsPage />
             </PermissionGate>
           }
@@ -854,15 +850,15 @@ function App() {
         }
       >
         <Route index element={<Navigate to="/analytical/results" replace />} />
-        <Route path="results" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalResultsPage /></PermissionGate>} />
-        <Route path="capture" element={<PermissionGate permission="ANALYTICAL.RESULTS.CAPTURE" redirectTo="/analytical/results"><AnalyticalCapturePage /></PermissionGate>} />
-        <Route path="followups" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalFollowupsPage /></PermissionGate>} />
-        <Route path="closures" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalClosuresPage /></PermissionGate>} />
-        <Route path="dashboard" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalDashboardPage /></PermissionGate>} />
-        <Route path="branches" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalBranchesPage /></PermissionGate>} />
-        <Route path="analytes" element={<PermissionGate permission="ANALYTICAL.RECORDS.READ" redirectTo="/analytical/profile"><AnalyticalAnalytesPage /></PermissionGate>} />
-        <Route path="analysts" element={<PermissionGate permission="ANALYTICAL.CATALOG.MANAGE" redirectTo="/analytical/branches"><AnalyticalAnalystsPage /></PermissionGate>} />
-        <Route path="capture-windows" element={<PermissionGate permission={['ANALYTICAL.CATALOG.MANAGE', 'ANALYTICAL.CAPTURE.UNLOCK']} redirectTo="/analytical/results"><AnalyticalCaptureWindowsPage /></PermissionGate>} />
+        <Route path="results" element={<ModuleHome module="ANALYTICAL"><AnalyticalResultsPage /></ModuleHome>} />
+        <Route path="capture" element={<PermissionGate permission="ANALYTICAL.RESULTS.CAPTURE"><AnalyticalCapturePage /></PermissionGate>} />
+        <Route path="followups" element={<PermissionGate permission="ANALYTICAL.FOLLOWUPS.READ"><AnalyticalFollowupsPage /></PermissionGate>} />
+        <Route path="closures" element={<PermissionGate permission="ANALYTICAL.CLOSURE.READ"><AnalyticalClosuresPage /></PermissionGate>} />
+        <Route path="dashboard" element={<PermissionGate permission="ANALYTICAL.DASHBOARD.READ"><AnalyticalDashboardPage /></PermissionGate>} />
+        <Route path="branches" element={<PermissionGate permission="ANALYTICAL.BRANCHES.READ"><AnalyticalBranchesPage /></PermissionGate>} />
+        <Route path="analytes" element={<PermissionGate permission="ANALYTICAL.ANALYTES.READ"><AnalyticalAnalytesPage /></PermissionGate>} />
+        <Route path="analysts" element={<PermissionGate permission="ANALYTICAL.ANALYSTS.MANAGE"><AnalyticalAnalystsPage /></PermissionGate>} />
+        <Route path="capture-windows" element={<PermissionGate permission="ANALYTICAL.CAPTURE.READ"><AnalyticalCaptureWindowsPage /></PermissionGate>} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
 

@@ -35,13 +35,14 @@ router.use(verifyToken);
 const READ = requirePermission('QUALITY.INDICATORS.READ');
 const MANAGE = requirePermission('QUALITY.INDICATORS.MANAGE');
 const UNLOCK = requirePermission('QUALITY.INDICATORS.UNLOCK');
-// Ver la hoja: quien captura (solo lo suyo), quien administra y quien autoriza fuera de plazo.
-const SHEET = requirePermission(['QUALITY.INDICATORS.CAPTURE', 'QUALITY.INDICATORS.MANAGE', 'QUALITY.INDICATORS.UNLOCK']);
+const COMPARE = requirePermission('QUALITY.INDICATORS.COMPARE');
+// Ver la hoja; quién ve todo y quién solo lo suyo lo decide el servicio.
+const SHEET = requirePermission('QUALITY.INDICATORS.CAPTURE_READ');
 const CAPTURE = requirePermission(['QUALITY.INDICATORS.CAPTURE', 'QUALITY.INDICATORS.MANAGE']);
 
 router.get('/board/branches', READ, listBoardBranchesController);
 router.get('/board', READ, getBoardController);
-router.get('/board/comparison', READ, getComparisonController);
+router.get('/board/comparison', COMPARE, getComparisonController);
 router.get('/board/sheet', READ, getIndicatorSheetController);
 
 router.get('/configuration', MANAGE, getConfigurationController);

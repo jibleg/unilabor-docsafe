@@ -58,9 +58,12 @@ export const diffValues = (previous: Values, next: Values): FieldChange[] =>
     return before === after ? [] : [{ field, before, after }];
   });
 
+/** Ven el historial de cualquier analito; los demás, solo el de los suyos. */
+const READERS = ['ANALYTICAL.RECORDS.READ', 'ANALYTICAL.DASHBOARD.READ', 'ANALYTICAL.CATALOG.MANAGE'];
+
 const assertCanSee = async (userId: string, branchAnalyteId: number) => {
   const { permissions } = await getUserAccessSnapshot(userId);
-  if (permissions.includes('ANALYTICAL.RECORDS.READ') || permissions.includes('ANALYTICAL.CATALOG.MANAGE')) return;
+  if (READERS.some((code) => permissions.includes(code))) return;
   const { rows } = await pool.query(
     `SELECT 1 FROM analytical.branch_analyte_analysts
       WHERE branch_analyte_id = $1 AND user_id = $2 AND revoked_at IS NULL`,

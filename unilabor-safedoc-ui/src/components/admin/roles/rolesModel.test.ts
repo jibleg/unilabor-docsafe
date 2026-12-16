@@ -32,9 +32,10 @@ describe('rolesModel', () => {
   it('avisa cuando un rol con firma del cierre no podría firmar', () => {
     const sign = 'ANALYTICAL.CLOSURE.REVIEW';
     expect(closureSignWarning('RH', new Set([sign]))).toMatch(/solo funcionan/);
-    expect(closureSignWarning('ANALYTICAL', new Set([sign]))).toMatch(/Consulta/);
-    expect(closureSignWarning('ANALYTICAL', new Set([sign, 'ANALYTICAL.RECORDS.READ']))).toBeNull();
+    expect(closureSignWarning('ANALYTICAL', new Set([sign]))).toMatch(/ver «Cierre mensual»/);
+    expect(closureSignWarning('ANALYTICAL', new Set([sign, 'ANALYTICAL.CLOSURE.READ']))).toBeNull();
     expect(closureSignWarning('ADMIN', new Set([sign]))).toBeNull();
     expect(closureSignWarning('RH', new Set())).toBeNull();
+    expect(closureSignWarning('RH', new Set(['ANALYTICAL.CLOSURE.READ']))).toBeNull();
   });
 });

@@ -88,12 +88,40 @@ import { createWestgardPolicySchema, updateWestgardPolicySchema } from '../schem
 const router = Router();
 router.use(verifyToken);
 
-const READ = requirePermission('ANALYTICAL.RECORDS.READ');
+// Cada opcion del sidebar tiene su permiso de consulta.
+const DASHBOARD_VIEW = 'ANALYTICAL.DASHBOARD.READ';
+const CAPTURE_VIEW = 'ANALYTICAL.RESULTS.CAPTURE';
+const RESULTS_VIEW = 'ANALYTICAL.RECORDS.READ';
+const FOLLOWUPS_VIEW = 'ANALYTICAL.FOLLOWUPS.READ';
+const CLOSURES_VIEW = 'ANALYTICAL.CLOSURE.READ';
+const BRANCHES_VIEW = 'ANALYTICAL.BRANCHES.READ';
+const ANALYTES_VIEW = 'ANALYTICAL.ANALYTES.READ';
+const ANALYSTS_VIEW = 'ANALYTICAL.ANALYSTS.MANAGE';
+const WINDOWS_VIEW = 'ANALYTICAL.CAPTURE.READ';
+
+// Catalogos que usan todas las pantallas: basta con poder ver una.
+const CATALOG = requirePermission([
+  DASHBOARD_VIEW,
+  CAPTURE_VIEW,
+  RESULTS_VIEW,
+  FOLLOWUPS_VIEW,
+  CLOSURES_VIEW,
+  BRANCHES_VIEW,
+  ANALYTES_VIEW,
+  ANALYSTS_VIEW,
+  WINDOWS_VIEW,
+]);
+const DASHBOARD = requirePermission(DASHBOARD_VIEW);
+const CLOSURES = requirePermission(CLOSURES_VIEW);
+const ANALYSTS = requirePermission(ANALYSTS_VIEW);
+// El tablero y los resultados abren el mes y sus seguimientos sin salir de la pantalla.
+const MONTH = requirePermission([RESULTS_VIEW, DASHBOARD_VIEW]);
+const FOLLOWUP = requirePermission([FOLLOWUPS_VIEW, RESULTS_VIEW, DASHBOARD_VIEW]);
 const MANAGE = requirePermission('ANALYTICAL.CATALOG.MANAGE');
-const CAPTURE = requirePermission('ANALYTICAL.RESULTS.CAPTURE');
+const CAPTURE = requirePermission(CAPTURE_VIEW);
 const UNLOCK = requirePermission('ANALYTICAL.CAPTURE.UNLOCK');
 
-router.get('/catalogs', READ, listCatalogsController);
+router.get('/catalogs', CATALOG, listCatalogsController);
 router.post('/areas', MANAGE, validate(createSimpleCatalogSchema), createAreaController);
 router.patch('/areas/:id', MANAGE, validate(updateSimpleCatalogSchema), updateAreaController);
 router.delete('/areas/:id', MANAGE, deleteAreaController);
@@ -101,14 +129,14 @@ router.post('/sources', MANAGE, validate(createSimpleCatalogSchema), createSourc
 router.patch('/sources/:id', MANAGE, validate(updateSimpleCatalogSchema), updateSourceController);
 router.get('/assets', MANAGE, listAssetsController);
 
-router.get('/analytes', READ, listAnalytesController);
+router.get('/analytes', CATALOG, listAnalytesController);
 router.post('/analytes', MANAGE, validate(createAnalyteSchema), createAnalyteController);
 router.patch('/analytes/:id', MANAGE, validate(updateAnalyteSchema), updateAnalyteController);
 
-router.get('/branch-analytes', READ, listBranchAnalytesController);
+router.get('/branch-analytes', CATALOG, listBranchAnalytesController);
 router.post('/branch-analytes', MANAGE, validate(createBranchAnalytesSchema), createBranchAnalytesController);
 router.patch('/branch-analytes/:id', MANAGE, validate(updateBranchAnalyteSchema), updateBranchAnalyteController);
-router.get('/branch-analytes/:id/limits', READ, listLimitsController);
+router.get('/branch-analytes/:id/limits', CATALOG, listLimitsController);
 router.post('/branch-analytes/:id/limits', MANAGE, validate(createLimitSchema), createLimitController);
 router.patch('/limits/:id', MANAGE, validate(updateLimitSchema), updateLimitController);
 router.put(
@@ -118,26 +146,23 @@ router.put(
   setBranchAnalyteAnalystsController,
 );
 
-router.get('/analysts', MANAGE, listAnalystCandidatesController);
-router.get('/analysts/:userId/assignments', MANAGE, listAnalystAssignmentsController);
+// Tambien la usa «Por sucursal» para asignar quimicos a un analito.
+router.get('/analysts', requirePermission([ANALYSTS_VIEW, 'ANALYTICAL.CATALOG.MANAGE']), listAnalystCandidatesController);
+router.get('/analysts/:userId/assignments', ANALYSTS, listAnalystAssignmentsController);
 router.put(
   '/analysts/:userId/assignments',
-  MANAGE,
+  ANALYSTS,
   validate(setAnalystAssignmentsSchema),
   setAnalystAssignmentsController,
 );
 
 // Reglas de control (tabla sigma -> Westgard del ANA-PRC-003, versionada) ----
-router.get('/westgard-policies', READ, listWestgardPoliciesController);
+router.get('/westgard-policies', CATALOG, listWestgardPoliciesController);
 router.post('/westgard-policies', MANAGE, validate(createWestgardPolicySchema), createWestgardPolicyController);
 router.patch('/westgard-policies/:id', MANAGE, validate(updateWestgardPolicySchema), updateWestgardPolicyController);
 
 // Periodo de captura por analito-sucursal y aperturas extraordinarias ---------
-router.get(
-  '/capture-windows',
-  requirePermission(['ANALYTICAL.CATALOG.MANAGE', 'ANALYTICAL.CAPTURE.UNLOCK']),
-  listCaptureWindowsController,
-);
+router.get('/capture-windows', requirePermission(WINDOWS_VIEW), listCaptureWindowsController);
 router.put('/capture-windows', MANAGE, validate(setCaptureWindowsSchema), setCaptureWindowsController);
 router.post('/capture-extensions', UNLOCK, validate(openExtensionsSchema), openExtensionsController);
 router.post('/capture-extensions/:id/end', UNLOCK, endExtensionController);
@@ -152,37 +177,37 @@ router.post('/capture/no-data/:id/void', CAPTURE, validate(voidNoDataSchema), vo
 // Historial de correcciones: quien consulta resultados, o el quimico asignado (lo valida el servicio).
 router.get(
   '/capture/:id/:month/changes',
-  requirePermission(['ANALYTICAL.RECORDS.READ', 'ANALYTICAL.RESULTS.CAPTURE']),
+  requirePermission([RESULTS_VIEW, DASHBOARD_VIEW, CAPTURE_VIEW]),
   getCaptureHistoryController,
 );
-router.get('/results', READ, getMonthResultsController);
+router.get('/results', MONTH, getMonthResultsController);
 
 // Seguimiento de alertas (etapa 4). El permiso fino (quimico asignado / revisor)
 // lo valida el servicio sobre cada seguimiento.
-router.get('/trend-settings', READ, getTrendSettingsController);
+router.get('/trend-settings', CATALOG, getTrendSettingsController);
 router.put('/trend-settings', MANAGE, updateTrendSettingsController);
-router.get('/followups', READ, listFollowupsController);
-router.get('/followups/:id', READ, getFollowupController);
-router.patch('/followups/:id', READ, updateFollowupController);
-router.post('/followups/:id/submit', READ, submitFollowupController);
-router.post('/followups/:id/return', READ, returnFollowupController);
-router.post('/followups/:id/close', READ, closeFollowupController);
-router.post('/followups/:id/actions', READ, addActionController);
-router.patch('/followups/:id/actions/:childId', READ, updateActionController);
-router.post('/followups/:id/attachments', READ, uploadAnalyticalEvidence.single('file'), addAttachmentController);
-router.get('/followups/:id/attachments/:childId', READ, viewAttachmentController);
-router.post('/followups/:id/attachments/:childId/void', READ, voidAttachmentController);
+router.get('/followups', requirePermission(FOLLOWUPS_VIEW), listFollowupsController);
+router.get('/followups/:id', FOLLOWUP, getFollowupController);
+router.patch('/followups/:id', FOLLOWUP, updateFollowupController);
+router.post('/followups/:id/submit', FOLLOWUP, submitFollowupController);
+router.post('/followups/:id/return', FOLLOWUP, returnFollowupController);
+router.post('/followups/:id/close', FOLLOWUP, closeFollowupController);
+router.post('/followups/:id/actions', FOLLOWUP, addActionController);
+router.patch('/followups/:id/actions/:childId', FOLLOWUP, updateActionController);
+router.post('/followups/:id/attachments', FOLLOWUP, uploadAnalyticalEvidence.single('file'), addAttachmentController);
+router.get('/followups/:id/attachments/:childId', FOLLOWUP, viewAttachmentController);
+router.post('/followups/:id/attachments/:childId/void', FOLLOWUP, voidAttachmentController);
 
 // Cierre mensual del ANA-REG-053 (etapa 5). El permiso de cada firma lo valida el servicio.
-router.get('/closures', READ, listClosuresController);
-router.get('/closures/preview', READ, previewClosurePdfController);
-router.post('/closures/sign', READ, signClosureController);
-router.post('/closures/:id/reopen', READ, reopenClosureController);
-router.get('/closures/:id/pdf', READ, getClosurePdfController);
+router.get('/closures', CLOSURES, listClosuresController);
+router.get('/closures/preview', CLOSURES, previewClosurePdfController);
+router.post('/closures/sign', CLOSURES, signClosureController);
+router.post('/closures/:id/reopen', CLOSURES, reopenClosureController);
+router.get('/closures/:id/pdf', CLOSURES, getClosurePdfController);
 
 // Tablero anual por sede (etapa 6).
-router.get('/dashboard', READ, getDashboardController);
-router.get('/dashboard/overview', READ, getOverviewController);
-router.get('/dashboard/export', READ, exportDashboardController);
+router.get('/dashboard', DASHBOARD, getDashboardController);
+router.get('/dashboard/overview', DASHBOARD, getOverviewController);
+router.get('/dashboard/export', DASHBOARD, exportDashboardController);
 
 export default router;

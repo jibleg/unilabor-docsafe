@@ -6,7 +6,8 @@ import { QUALITY, qualityGradient } from '../ui/qualityStyles';
 
 interface QualityDashboardHeroProps {
   userName: string | null;
-  activeDocuments: number;
+  /** null: la persona no tiene acceso a Documentos. */
+  activeDocuments: number | null;
   loading: boolean;
   onRefresh: () => void;
 }
@@ -19,7 +20,7 @@ const todayLabel = (now: number): string => {
 /** Hero del panel de Calidad: degradado teal con auroras en movimiento y el total de documentos vigentes. */
 export const QualityDashboardHero = ({ userName, activeDocuments, loading, onRefresh }: QualityDashboardHeroProps) => {
   const [now] = useState(() => Date.now());
-  const shown = Math.round(useCountUp(activeDocuments, 1200));
+  const shown = Math.round(useCountUp(activeDocuments ?? 0, 1200));
   const firstName = userName?.trim().split(/\s+/)[0] ?? '';
   return (
     <section
@@ -58,12 +59,12 @@ export const QualityDashboardHero = ({ userName, activeDocuments, loading, onRef
         </div>
 
         <div className="flex items-stretch gap-3">
-          <div className="q-sheen rounded-2xl bg-white/15 px-5 py-4 ring-1 ring-white/25 backdrop-blur-md transition duration-300 hover:bg-white/20">
+          {activeDocuments !== null && <div className="q-sheen rounded-2xl bg-white/15 px-5 py-4 ring-1 ring-white/25 backdrop-blur-md transition duration-300 hover:bg-white/20">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/75">
               <FileCheck2 size={14} /> Documentos vigentes
             </p>
             <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight">{shown.toLocaleString('es-MX')}</p>
-          </div>
+          </div>}
           <button
             type="button"
             onClick={onRefresh}

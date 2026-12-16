@@ -42,6 +42,7 @@ export const shortRoleNames = (roles: RbacRoleSummary[]): Map<number, string> =>
 const TOPIC_LABELS: Record<string, string> = {
   SELF: 'Lo propio',
   'QUALITY.CATEGORIES': 'Categorías',
+  'QUALITY.DASHBOARD': 'Principal',
   'QUALITY.DOCUMENTS': 'Documentos',
   'QUALITY.INDICATORS': 'Indicadores',
   'QUALITY.READING': 'Sala de Lectura',
@@ -79,10 +80,15 @@ const TOPIC_LABELS: Record<string, string> = {
   'ATTENDANCE.SCHEDULES': 'Turnos y horarios',
   'ATTENDANCE.SETTINGS': 'Parámetros',
   'ATTENDANCE.VACATIONS': 'Vacaciones',
+  'ANALYTICAL.ANALYSTS': 'Químicos',
+  'ANALYTICAL.ANALYTES': 'Analitos',
+  'ANALYTICAL.BRANCHES': 'Por sucursal',
   'ANALYTICAL.CAPTURE': 'Periodo de captura',
   'ANALYTICAL.CATALOG': 'Configuración',
-  'ANALYTICAL.CLOSURE': 'Firmas del cierre mensual',
-  'ANALYTICAL.RECORDS': 'Consulta',
+  'ANALYTICAL.CLOSURE': 'Cierre mensual',
+  'ANALYTICAL.DASHBOARD': 'Tablero anual',
+  'ANALYTICAL.FOLLOWUPS': 'Seguimiento',
+  'ANALYTICAL.RECORDS': 'Resultados',
   'ANALYTICAL.RESULTS': 'Captura y seguimiento',
   'ADMIN.AUDIT': 'Auditoría',
   'ADMIN.ROLES': 'Roles',
@@ -116,13 +122,15 @@ export const diffOf = <T>(saved: Iterable<T>, draft: Set<T>) => {
   };
 };
 
+const CLOSURE_VIEW = 'ANALYTICAL.CLOSURE.READ';
+
 /** Por qué un rol con permisos de firma del cierre mensual no podría firmar (null si está bien). */
 export const closureSignWarning = (moduleCode: string | null, draft: Set<string>): string | null => {
-  if (![...draft].some((code) => code.startsWith('ANALYTICAL.CLOSURE.'))) return null;
+  if (![...draft].some((code) => code.startsWith('ANALYTICAL.CLOSURE.') && code !== CLOSURE_VIEW)) return null;
   // El superusuario los tiene para administrar; no firma y no hace falta avisarlo.
   if (keyOf(moduleCode) === 'ADMIN') return null;
   if (keyOf(moduleCode) !== 'ANALYTICAL') return 'Las firmas del cierre mensual solo funcionan en roles del módulo Desempeño analítico.';
-  if (!draft.has('ANALYTICAL.RECORDS.READ')) return 'Para firmar también necesita «Consulta» de Desempeño analítico: sin ella no puede abrir Cierre mensual.';
+  if (!draft.has(CLOSURE_VIEW)) return 'Para firmar también necesita el permiso de ver «Cierre mensual».';
   return null;
 };
 

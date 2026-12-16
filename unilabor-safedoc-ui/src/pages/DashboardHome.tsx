@@ -28,7 +28,8 @@ const OPEN_READING = new Set(['pending', 'in_progress', 'read']);
 export const DashboardHome = () => {
   const userName = useAuthStore((state) => state.user?.full_name ?? null);
   const userRole = useAuthStore((state) => state.user?.role);
-  const canManageDocuments = hasAnyRole(userRole, ['ADMIN', 'EDITOR']);
+  const isManager = hasAnyRole(userRole, ['ADMIN', 'EDITOR']);
+  const canSeeDocuments = useHasPermission('QUALITY.DOCUMENTS.READ');
   const canManageReadings = useHasPermission('QUALITY.READING.MANAGE');
   const canReadOwn = useHasPermission('QUALITY.SELF.READING');
   const canEditCategories = useHasPermission('QUALITY.CATEGORIES.WRITE');
@@ -44,11 +45,15 @@ export const DashboardHome = () => {
   const load = useCallback(async () => {
     // Cada bloque es independiente: si uno falla, los demás se muestran igual.
     await Promise.allSettled([
-      getDocumentStats().then((value) => setStats(value)),
-      listDocumentsPaginated({}, { page: 1, limit: 8 }).then((result) => {
-        setRecent([...result.data].sort(byLastUpdate));
-        setAvailableDocs(result.pagination.total);
-      }),
+      ...(canSeeDocuments
+        ? [
+            getDocumentStats().then((value) => setStats(value)),
+            listDocumentsPaginated({}, { page: 1, limit: 8 }).then((result) => {
+              setRecent([...result.data].sort(byLastUpdate));
+              setAvailableDocs(result.pagination.total);
+            }),
+          ]
+        : []),
       canManageReadings
         ? getReadingBoard('quality').then((board) => {
             const people = board.collaborators.filter((person) => person.counts.total > 0);
@@ -57,7 +62,7 @@ export const DashboardHome = () => {
         : Promise.resolve(),
       canReadOwn ? listMyReadings().then((value) => setMyReadings(value)) : Promise.resolve(),
     ]).finally(() => setLoading(false));
-  }, [canManageReadings, canReadOwn]);
+  }, [canSeeDocuments, canManageReadings, canReadOwn]);
 
   useEffect(() => {
     void load();
@@ -68,7 +73,7 @@ export const DashboardHome = () => {
   const closeViewer = useCallback(() => setViewerUrl(null), []);
 
   const shortcuts: Shortcut[] = [
-    { to: '/quality/documents', label: 'Repositorio', hint: 'Consulta y publica documentos', icon: FolderOpen },
+    ...(canSeeDocuments ? [{ to: '/quality/documents', label: 'Repositorio', hint: 'Consulta y publica documentos', icon: FolderOpen }] : []),
     ...(canManageReadings ? [{ to: '/quality/reading-room', label: 'Sala de lectura', hint: 'Avance y plazos de lectura', icon: BookOpen }] : []),
     ...(canReadOwn ? [{ to: '/quality/my-readings', label: 'Mis lecturas', hint: 'Lee y firma tus documentos', icon: PenLine }] : []),
     ...(canEditCategories ? [{ to: '/quality/categories', label: 'Categorías', hint: 'Áreas de clasificación', icon: Tags }] : []),
@@ -76,14 +81,14 @@ export const DashboardHome = () => {
 
   return (
     <div className="space-y-6">
-      <QualityDashboardHero userName={userName} activeDocuments={stats?.active ?? availableDocs} loading={loading}
+      <QualityDashboardHero userName={userName} activeDocuments={canSeeDocuments ? (stats?.active ?? availableDocs) : null} loading={loading}
         onRefresh={() => {
           setLoading(true);
           void load();
         }}
       />
 
-      {canManageDocuments && (
+      {canSeeDocuments && isManager && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <QualityStatTile icon={FileCheck2} label="Vigentes" value={stats?.active ?? 0} tone="emerald" hint="Disponibles para consulta" index={1} />
           <QualityStatTile icon={PauseCircle} label="Inactivos" value={stats?.inactive ?? 0} tone="slate" hint="Retirados temporalmente" index={2} />
@@ -91,8 +96,8 @@ export const DashboardHome = () => {
         </div>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <section className={`${qCard} myv-rise overflow-hidden xl:self-start`} style={{ animationDelay: '260ms' }}>
+      <div className={`grid gap-5 ${canSeeDocuments ? 'xl:grid-cols-[minmax(0,1fr)_380px]' : ''}`}>
+        {canSeeDocuments && <section className={`${qCard} myv-rise overflow-hidden xl:self-start`} style={{ animationDelay: '260ms' }}>
           <div className="flex items-center justify-between px-5 pb-3 pt-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/10 text-teal-700 ring-1 ring-teal-600/15">
@@ -146,7 +151,7 @@ export const DashboardHome = () => {
               })}
             </ul>
           )}
-        </section>
+        </section>}
 
         <div className="space-y-5">
           {canManageReadings && <ReadingRoomSnapshot counts={readingCounts?.counts ?? null} people={readingCounts?.people ?? 0} delay={320} />}
@@ -180,7 +185,7 @@ export const DashboardHome = () => {
             </Link>
           )}
 
-          <section className={`${qCard} myv-rise p-3`} style={{ animationDelay: '440ms' }}>
+          {shortcuts.length > 0 && <section className={`${qCard} myv-rise p-3`} style={{ animationDelay: '440ms' }}>
             <p className="px-2 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Accesos rápidos</p>
             <ul>
               {shortcuts.map((item) => (
@@ -201,7 +206,7 @@ export const DashboardHome = () => {
                 </li>
               ))}
             </ul>
-          </section>
+          </section>}
         </div>
       </div>
 

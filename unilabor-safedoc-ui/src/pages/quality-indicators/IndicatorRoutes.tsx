@@ -11,7 +11,7 @@ const IndicatorRoutes = () => (
     <Route
       path="board"
       element={
-        <PermissionGate permission="QUALITY.INDICATORS.READ" redirectTo="/quality/profile">
+        <PermissionGate permission="QUALITY.INDICATORS.READ">
           <IndicatorBoardPage />
         </PermissionGate>
       }
@@ -19,7 +19,7 @@ const IndicatorRoutes = () => (
     <Route
       path="comparison"
       element={
-        <PermissionGate permission="QUALITY.INDICATORS.READ" redirectTo="/quality/profile">
+        <PermissionGate permission="QUALITY.INDICATORS.COMPARE">
           <IndicatorComparisonPage />
         </PermissionGate>
       }
@@ -27,7 +27,7 @@ const IndicatorRoutes = () => (
     <Route
       path="capture"
       element={
-        <PermissionGate permission={['QUALITY.INDICATORS.CAPTURE', 'QUALITY.INDICATORS.MANAGE', 'QUALITY.INDICATORS.UNLOCK']} redirectTo="/quality/profile">
+        <PermissionGate permission="QUALITY.INDICATORS.CAPTURE_READ">
           <IndicatorCapturePage />
         </PermissionGate>
       }
@@ -35,7 +35,7 @@ const IndicatorRoutes = () => (
     <Route
       path="configuration"
       element={
-        <PermissionGate permission="QUALITY.INDICATORS.MANAGE" redirectTo="/quality/profile">
+        <PermissionGate permission="QUALITY.INDICATORS.MANAGE">
           <IndicatorConfigurationPage />
         </PermissionGate>
       }
