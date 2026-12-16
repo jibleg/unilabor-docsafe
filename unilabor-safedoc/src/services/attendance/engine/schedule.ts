@@ -25,6 +25,8 @@ export interface EngineShift {
   startTime: string;
   endTime: string;
   breakMinutes: number;
+  /** 'punches': el descanso se toma de sus checadas; sin ellas se descuenta el fijo. */
+  breakMode?: 'fixed' | 'punches';
   flexible: boolean;
   isActive: boolean;
   /** Ventanas de checada en minutos (ver DEFAULT_PUNCH_WINDOWS); si faltan se usan las de por defecto. */
@@ -57,6 +59,7 @@ export interface DaySegment {
   startMinute: number;
   endMinute: number;
   breakMinutes: number;
+  breakFromPunches: boolean;
   flexible: boolean;
   crossesMidnight: boolean;
   /** Minutos antes / despues de la entrada en que vale la checada de entrada. */
@@ -107,6 +110,7 @@ export const segmentFromShift = (shift: EngineShift): DaySegment => {
     startMinute,
     endMinute,
     breakMinutes: shift.breakMinutes,
+    breakFromPunches: shift.breakMode === 'punches',
     flexible: shift.flexible,
     crossesMidnight,
     entryBeforeMin: shift.entryBeforeMin ?? DEFAULT_PUNCH_WINDOWS.entryBeforeMin,

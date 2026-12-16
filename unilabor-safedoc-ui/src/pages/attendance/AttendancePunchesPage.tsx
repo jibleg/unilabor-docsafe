@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Fingerprint, Info, Loader2, PenLine, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Fingerprint, Info, Loader2, PenLine, RefreshCw, ZapOff } from 'lucide-react';
 import { Pagination } from '../../components/Pagination';
 import { listAttendanceBranches, type AttendanceBranch } from '../../api/service.api-attendance-common';
 import {
@@ -16,6 +16,7 @@ import { useHasPermission } from '../../utils/permissions';
 import { PunchesFilters, type PunchesFilterValues } from '../../components/attendance/punches/PunchesFilters';
 import { PunchesTable } from '../../components/attendance/punches/PunchesTable';
 import { LinkPunchModal, RejectPunchModal } from '../../components/attendance/punches/PunchModals';
+import { ContingencyDrawer } from '../../components/attendance/punches/ContingencyDrawer';
 import { ManualPunchModal } from '../../components/attendance/punches/ManualPunchModal';
 import { primaryButtonClass, secondaryButtonClass } from '../../components/attendance/punches/formStyles';
 import { defaultPunchesRange, PAGE_SIZE, validateRange } from '../../components/attendance/days/dayHelpers';
@@ -49,6 +50,7 @@ export const AttendancePunchesPage = () => {
   const [rejecting, setRejecting] = useState<AttendancePunch | null>(null);
   const [linking, setLinking] = useState<AttendancePunch | null>(null);
   const [manualOpen, setManualOpen] = useState(false);
+  const [contingencyOpen, setContingencyOpen] = useState(false);
   const [qInput, setQInput] = useState(values.q);
 
   const updateParams = useCallback(
@@ -145,9 +147,14 @@ export const AttendancePunchesPage = () => {
           </div>
           <div className="flex flex-wrap gap-2">
             {canAuthorize ? (
-              <button type="button" className={primaryButtonClass} onClick={() => setManualOpen(true)}>
-                <PenLine size={16} /> Checada manual
-              </button>
+              <>
+                <button type="button" className={secondaryButtonClass} onClick={() => setContingencyOpen(true)}>
+                  <ZapOff size={16} /> Contingencia
+                </button>
+                <button type="button" className={primaryButtonClass} onClick={() => setManualOpen(true)}>
+                  <PenLine size={16} /> Checada manual
+                </button>
+              </>
             ) : null}
             <button type="button" aria-label="Recargar" title="Recargar" className={secondaryButtonClass} onClick={reload}>
               <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
@@ -192,6 +199,7 @@ export const AttendancePunchesPage = () => {
 
       {rejecting ? <RejectPunchModal punch={rejecting} onClose={() => setRejecting(null)} onDone={() => { setRejecting(null); reload(); }} /> : null}
       {linking ? <LinkPunchModal punch={linking} onClose={() => setLinking(null)} onDone={() => { setLinking(null); reload(); }} /> : null}
+      <ContingencyDrawer open={contingencyOpen} branches={branches} onClose={() => setContingencyOpen(false)} onDone={() => { setContingencyOpen(false); reload(); }} />
       {manualOpen ? <ManualPunchModal onClose={() => setManualOpen(false)} onDone={() => { setManualOpen(false); reload(); }} /> : null}
     </div>
   );

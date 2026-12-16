@@ -3,6 +3,7 @@ import pool from '../../../config/db';
 import { withTransaction, type Queryable } from '../../../utils/transaction';
 import { writeSignaturePng } from '../../../utils/signature-image';
 import { conflict, invalid, notFound } from '../attendance-errors';
+import { assertNoticeSigned } from '../privacy-notice.service';
 import type { VacationRequestKind } from '../engine/vacation-rules';
 import { applyEffects, createVacationIncidents, loadTypeIds, removeVacationDays, type AffectedRange } from './apply.service';
 import { evaluateEmployeeDraft, loadEmployeeVacationDays, type DraftContextResult } from './context.service';
@@ -108,6 +109,8 @@ export const submitRequest = async (input: SubmitInput): Promise<SubmitResult> =
   if (input.kind === 'force_majeure' && (!reason || reason.length < 5)) invalid('Explica el motivo de fuerza mayor (minimo 5 caracteres).');
   const result = await withTransaction(async (client) => {
     await lockEmployee(client, input.employeeId);
+    // Candado del aviso de privacidad. La captura de RH (formato en papel) no lo lleva.
+    if (!input.onBehalf) await assertNoticeSigned(input.employeeId, client);
     const context = await evaluateEmployeeDraft({ employeeId: input.employeeId, kind: input.kind, addDays: input.addDays, removeDays: input.removeDays }, client);
     if (!context.profile.is_active) invalid('El colaborador esta dado de baja.');
     failOnErrors(context);

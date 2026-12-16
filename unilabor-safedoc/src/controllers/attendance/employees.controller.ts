@@ -1,15 +1,12 @@
-import fs from 'fs';
 import type { Response } from 'express';
 import {
   employeeIdParamsSchema,
   employeesQuerySchema,
   employeesSummaryQuerySchema,
   nextNumberQuerySchema,
-  type BulkEnableInput,
   type UpdateEmployeeProfileInput,
 } from '../../schemas/attendance/employees.schema';
 import {
-  bulkEnableEmployees,
   getAttendanceEmployee,
   getEmployeesSummary,
   listAttendanceEmployees,
@@ -18,13 +15,15 @@ import {
 } from '../../services/attendance/employee-profiles.service';
 import { getNextEmployeeNumber } from '../../services/attendance/employee-number.service';
 import {
-  getEmployeeFacePhotoFile,
+  getEmployeeFacePhoto,
   queueFacePhotoOrder,
   saveEmployeeFacePhoto,
 } from '../../services/attendance/face-photos.service';
+import { getUserPermissionCodes } from '../../services/permission.service';
 import type { AuthRequest } from '../../types';
 import { handleAttendanceError } from './attendance-http';
 import { parseInput } from './catalog-input';
+import { audit } from './vacation-http';
 
 export const listBranchesController = async (_req: AuthRequest, res: Response) => {
   try {
@@ -73,18 +72,14 @@ export const nextEmployeeNumberController = async (req: AuthRequest, res: Respon
 export const updateEmployeeController = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = parseInput(employeeIdParamsSchema, req.params);
-    const employee = await updateAttendanceEmployee(id, req.body as UpdateEmployeeProfileInput, req.user!.id);
+    const body = req.body as UpdateEmployeeProfileInput;
+    if (body.curp !== undefined && !(await getUserPermissionCodes(req.user!.id)).has('ATTENDANCE.IDENTITY.MANAGE')) {
+      return res.status(403).json({ message: 'No tienes permiso para capturar la CURP.' });
+    }
+    const employee = await updateAttendanceEmployee(id, body, req.user!.id);
     return res.json({ employee });
   } catch (error) {
     return handleAttendanceError(res, error, 'No se pudo actualizar el colaborador.');
-  }
-};
-
-export const bulkEnableController = async (req: AuthRequest, res: Response) => {
-  try {
-    return res.json(await bulkEnableEmployees(req.body as BulkEnableInput, req.user!.id));
-  } catch (error) {
-    return handleAttendanceError(res, error, 'No se pudo habilitar el lote.');
   }
 };
 
@@ -113,14 +108,13 @@ export const sendFacePhotoController = async (req: AuthRequest, res: Response) =
 export const getFacePhotoController = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = parseInput(employeeIdParamsSchema, req.params);
-    const file = await getEmployeeFacePhotoFile(id);
-    if (!fs.existsSync(file)) return res.status(404).json({ message: 'La fotografía no está disponible.' });
+    const photo = await getEmployeeFacePhoto(id);
+    // Las miniaturas de la lista (thumb=1) se cargan solas; solo se registra a quien abre la ficha.
+    if (req.query.thumb !== '1') audit(req, 'attendance_face_photo_viewed', { type: 'attendance_employee_profile', id, employeeId: id });
     res.setHeader('Content-Type', 'image/jpeg');
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    const stream = fs.createReadStream(file);
-    stream.on('error', () => res.destroy());
-    return stream.pipe(res);
+    return res.send(photo);
   } catch (error) {
     return handleAttendanceError(res, error, 'No se pudo obtener la fotografía.');
   }

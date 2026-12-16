@@ -1,6 +1,6 @@
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import pool from '../../config/db';
+import { readPhotoFile } from './photo-vault';
 
 /** Ubicacion y lectura de las fotos de rostro (sin dependencias del resto del modulo). */
 
@@ -24,7 +24,7 @@ export const loadFacePhotoBase64 = async (employeeId: number): Promise<string | 
   const full = relative ? resolveFacePhotoPath(relative) : null;
   if (!full) return null;
   try {
-    return (await readFile(full)).toString('base64');
+    return (await readPhotoFile(full))?.toString('base64') ?? null;
   } catch {
     return null;
   }

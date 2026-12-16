@@ -3,7 +3,7 @@ import { Pencil } from 'lucide-react';
 import { listAttendanceSettings, type AttendanceSetting } from '../../../api/service.api-attendance-settings';
 import { SettingEditModal } from './SettingEditModal';
 import { SettingsChangesPanel } from './SettingsChangesPanel';
-import { formatSettingValue, GROUP_ORDER, groupLabel } from './settingsHelpers';
+import { formatSettingValue, GROUP_ORDER, groupLabel, RETENTION_GROUP } from './settingsHelpers';
 import { TabStatus } from './TabStatus';
 
 export const RulesTab = () => {
@@ -30,7 +30,7 @@ export const RulesTab = () => {
   }, []);
 
   const groups = useMemo(() => {
-    const list = settings ?? [];
+    const list = (settings ?? []).filter((item) => item.group !== RETENTION_GROUP);
     const known = GROUP_ORDER.filter((group) => list.some((item) => item.group === group));
     const extra = [...new Set(list.map((item) => item.group))].filter((group) => !GROUP_ORDER.some((known) => known === group));
     return [...known, ...extra].map((group) => ({ group, items: list.filter((item) => item.group === group) }));

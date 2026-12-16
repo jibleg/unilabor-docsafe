@@ -1,4 +1,5 @@
 import pool from '../config/db';
+import type { Queryable } from '../utils/transaction';
 import type { AuditLogRecord, ModuleCode } from '../types';
 
 interface AuditColumnsSupport {
@@ -83,7 +84,11 @@ const inferModuleCode = (action: string, documentId: number | null): ModuleCode 
   return 'QUALITY';
 };
 
-export const registerAuditEvent = async ({
+/**
+ * Registra el evento con el ejecutor recibido y deja pasar el error: dentro de
+ * una transaccion, si no se puede saber quien lo hizo, la accion no procede.
+ */
+export const insertAuditEvent = async (db: Queryable, {
   user_id,
   action,
   ip_address,
@@ -98,52 +103,57 @@ export const registerAuditEvent = async ({
     return;
   }
 
+  const support = await getAccessLogColumnsSupport();
+  const columns = ['user_id'];
+  const values: unknown[] = [user_id];
+
+  if (document_id !== undefined) {
+    columns.push('document_id');
+    values.push(document_id);
+  }
+
+  columns.push('action');
+  values.push(action);
+
+  columns.push('ip_address');
+  values.push(ip_address ?? null);
+
+  if (support.module_code) {
+    columns.push('module_code');
+    values.push(module_code ?? inferModuleCode(action, document_id ? Number(document_id) : null));
+  }
+
+  if (support.entity_type) {
+    columns.push('entity_type');
+    values.push(entity_type ?? null);
+  }
+
+  if (support.entity_id) {
+    columns.push('entity_id');
+    values.push(entity_id ?? parseAuditEntityId(action));
+  }
+
+  if (support.employee_id) {
+    columns.push('employee_id');
+    values.push(employee_id ?? null);
+  }
+
+  if (support.metadata) {
+    columns.push('metadata');
+    values.push(metadata ? JSON.stringify(metadata) : null);
+  }
+
+  const placeholders = values.map((_, index) => `$${index + 1}`).join(', ');
+  await db.query(
+    `INSERT INTO access_logs (${columns.join(', ')}) VALUES (${placeholders})`,
+    values,
+  );
+};
+
+/** Registro de mejor esfuerzo: un fallo se anota en el log y no rompe la peticion. */
+export const registerAuditEvent = async (input: RegisterAuditEventInput): Promise<void> => {
   try {
-    const support = await getAccessLogColumnsSupport();
-    const columns = ['user_id'];
-    const values: unknown[] = [user_id];
-
-    if (document_id !== undefined) {
-      columns.push('document_id');
-      values.push(document_id);
-    }
-
-    columns.push('action');
-    values.push(action);
-
-    columns.push('ip_address');
-    values.push(ip_address ?? null);
-
-    if (support.module_code) {
-      columns.push('module_code');
-      values.push(module_code ?? inferModuleCode(action, document_id ? Number(document_id) : null));
-    }
-
-    if (support.entity_type) {
-      columns.push('entity_type');
-      values.push(entity_type ?? null);
-    }
-
-    if (support.entity_id) {
-      columns.push('entity_id');
-      values.push(entity_id ?? parseAuditEntityId(action));
-    }
-
-    if (support.employee_id) {
-      columns.push('employee_id');
-      values.push(employee_id ?? null);
-    }
-
-    if (support.metadata) {
-      columns.push('metadata');
-      values.push(metadata ? JSON.stringify(metadata) : null);
-    }
-
-    const placeholders = values.map((_, index) => `$${index + 1}`).join(', ');
-    await pool.query(
-      `INSERT INTO access_logs (${columns.join(', ')}) VALUES (${placeholders})`,
-      values,
-    );
+    await insertAuditEvent(pool, input);
   } catch (error) {
     console.error('No se pudo registrar auditoria:', error);
   }

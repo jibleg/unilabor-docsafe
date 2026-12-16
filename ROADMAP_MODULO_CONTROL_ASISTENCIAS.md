@@ -200,7 +200,7 @@ Roles de sistema (patrón existente): `ATTENDANCE_VIEWER` (RECORDS.READ), `ATTEN
 Prefijo `/api/attendance`. Todos con `verifyToken` + `requirePermission`, salvo `agent/*`.
 
 - **Catálogos y configuración** (`SETTINGS.MANAGE`; lectura `RECORDS.READ`): `GET/PUT /settings`, `GET /settings/log`, CRUD `/holidays`, CRUD `/incident-types`, `GET/PUT/DELETE /vacation-table`, `POST /vacation-table/reset`.
-- **Empleados**: `GET /employees` (filtros sucursal, activo, sin horario, pendientes de reloj), `PATCH /employees/:id` (`is_enabled`, `device_employee_number` en `attendance.employee_profiles`; `branch_id` y `hire_date` en `employees`; `SCHEDULES.WRITE`), `POST /employees/bulk-enable`.
+- **Empleados**: `GET /employees` (filtros sucursal, activo, sin horario, pendientes de reloj), `PATCH /employees/:id` (`is_enabled`, `device_employee_number` en `attendance.employee_profiles`; `branch_id` y `hire_date` en `employees`; `SCHEDULES.WRITE`).
 - **Horarios** (`SCHEDULES.WRITE`; lectura `RECORDS.READ`): CRUD `/shifts`; `GET /schedule?week&branch`; `POST/PATCH/DELETE /assignments`; `POST /schedule/copy`; `GET /schedule/log`.
 - **Cálculo**: `GET /days`; `POST /days/recalculate {from,to}` (`INCIDENTS.AUTHORIZE`); `POST /days/:employeeId/:date/justify`; `POST /punches/manual`.
 - **Checadas**: `GET /punches` (filtros origen, revisión, sucursal); `POST /punches/:id/review {approve|reject, reason}`.

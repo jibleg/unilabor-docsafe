@@ -1,13 +1,22 @@
-import { useState } from 'react';
-import { AlertTriangle, Loader2, Save, Sparkles, Wand2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, Loader2, Save, ScanText, Sparkles, Wand2 } from 'lucide-react';
 import {
+  getAttendanceEmployee,
   getNextEmployeeNumber,
   patchAttendanceEmployee,
   type AttendanceEmployee,
+  type EmployeeOvertimeRule,
 } from '../../../api/service.api-attendance-employees';
 import type { AttendanceBranch } from '../../../api/service.api-attendance-common';
+import { getEmployeeCurp, listEmployers, type Employer } from '../../../api/service.api-attendance-employers';
 import { getApiErrorMessage } from '../../../api/service.parsers';
 import { notifySuccess } from '../../../utils/notify';
+import { useHasPermission } from '../../../utils/permissions';
+import { todayIso } from '../shared/format';
+import { CurpReaderModal } from './CurpReaderModal';
+import { OVERTIME_RULES } from './overtimeRule';
+import { suggestedEmployerStart } from './employerStart';
+import { offerPunchLink } from './linkPunches';
 import { DEVICE_NUMBER_HELP, isValidDeviceNumber, onlyDeviceDigits } from './readiness';
 import { Toggle } from '../shared/Toggle';
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from './ui';
@@ -20,16 +29,54 @@ interface Props {
   onCancel: () => void;
 }
 
-/** Formulario de datos de asistencia (habilitado, numero de empleado, sucursal, ingreso). */
+/** Formulario de datos de asistencia (habilitado, numero de empleado, sucursal, ingreso, patron y CURP). */
 export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Props) => {
   const [isEnabled, setIsEnabled] = useState(employee.is_enabled);
   const [deviceNumber, setDeviceNumber] = useState(employee.device_employee_number ?? '');
   const [branchId, setBranchId] = useState(employee.branch_id !== null ? String(employee.branch_id) : '');
   const [hireDate, setHireDate] = useState(employee.hire_date ?? '');
   const [extraIds, setExtraIds] = useState<number[]>(() => employee.device_branches.filter((b) => b.is_extra).map((b) => b.branch_id));
+  const canIdentity = useHasPermission('ATTENDANCE.IDENTITY.MANAGE');
+  const [employers, setEmployers] = useState<Employer[]>([]);
+  const [employerId, setEmployerId] = useState(employee.employer ? String(employee.employer.id) : '');
+  const [employerStart, setEmployerStart] = useState(employee.employer?.start_date ?? suggestedEmployerStart());
+  // undefined = aún no se carga: el campo queda deshabilitado y no se envía.
+  const [storedCurp, setStoredCurp] = useState<string | undefined>(undefined);
+  const [curp, setCurp] = useState('');
+  const [readingCurp, setReadingCurp] = useState(false);
+  const [overtimeRule, setOvertimeRule] = useState<EmployeeOvertimeRule>(employee.overtime_rule?.rule ?? 'global');
+  const [overtimeStart, setOvertimeStart] = useState(todayIso());
+  const overtimeChanged = overtimeRule !== (employee.overtime_rule?.rule ?? 'global');
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    listEmployers()
+      .then((list) => mounted && setEmployers(list))
+      .catch(() => mounted && setError('No se pudieron cargar los patrones.'));
+    if (canIdentity) {
+      getEmployeeCurp(employee.id)
+        .then((value) => {
+          if (!mounted) return;
+          setStoredCurp(value ?? '');
+          setCurp(value ?? '');
+        })
+        .catch(() => mounted && setError('No se pudo cargar la CURP.'));
+    }
+    return () => {
+      mounted = false;
+    };
+  }, [employee.id, canIdentity]);
+
+  const sameEmployer = employee.employer !== null && String(employee.employer?.id) === employerId;
+  const employerOptions = employers.filter((item) => item.is_active || item.id === employee.employer?.id);
+
+  const chooseEmployer = (value: string) => {
+    setEmployerId(value);
+    setEmployerStart(employee.employer && String(employee.employer.id) === value ? employee.employer.start_date : suggestedEmployerStart());
+  };
 
   const numberInvalid = deviceNumber.trim() !== '' && !isValidDeviceNumber(deviceNumber);
 
@@ -50,6 +97,11 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
     if (isEnabled && (!branchId || !deviceNumber.trim())) {
       return setError('Para habilitar necesitas sucursal y número de empleado.');
     }
+    if (storedCurp !== undefined && curp && curp.length !== 18) return setError('La CURP lleva 18 caracteres.');
+    const employerChanged = employerId !== '' && (!sameEmployer || employerStart !== employee.employer?.start_date);
+    if (employerChanged && sameEmployer && employee.employer && employerStart > employee.employer.start_date) {
+      return setError('Ya tiene ese patrón desde antes: la fecha solo se puede adelantar.');
+    }
     setSaving(true);
     setError('');
     try {
@@ -59,9 +111,13 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
         branch_id: branchId ? Number(branchId) : null,
         hire_date: hireDate || null,
         extra_branch_ids: extraIds.filter((id) => String(id) !== branchId),
+        ...(employerChanged ? { employer: { employer_id: Number(employerId), start_date: employerStart } } : {}),
+        ...(overtimeChanged ? { overtime_rule: { rule: overtimeRule, start_date: overtimeStart } } : {}),
+        ...(storedCurp !== undefined && curp !== storedCurp ? { curp: curp || null } : {}),
       });
       notifySuccess('Datos de asistencia guardados.');
-      onSaved(saved);
+      const linked = await offerPunchLink(saved);
+      onSaved(linked ? await getAttendanceEmployee(saved.id).catch(() => saved) : saved);
     } catch (err) {
       setError(getApiErrorMessage(err, 'No se pudieron guardar los datos.'));
     } finally {
@@ -125,6 +181,55 @@ export const AttendanceDataForm = ({ employee, branches, onSaved, onCancel }: Pr
               : `${DEVICE_NUMBER_HELP} No se repite entre colaboradores.`}
           </p>
         </div>
+        <div>
+          <label className={labelClass} htmlFor={`ad-employer-${employee.id}`}>Patrón</label>
+          <select id={`ad-employer-${employee.id}`} className={inputClass} value={employerId} onChange={(event) => chooseEmployer(event.target.value)}>
+            {!employee.employer ? <option value="">Sin patrón</option> : null}
+            {employerOptions.length === 0 && employee.employer ? <option value={employee.employer.id}>{employee.employer.legal_name}</option> : null}
+            {employerOptions.map((item) => <option key={item.id} value={item.id}>{item.legal_name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor={`ad-employer-start-${employee.id}`}>Patrón desde</label>
+          <DateField id={`ad-employer-start-${employee.id}`} required disabled={!employerId} inputClassName={inputClass} value={employerStart} onChange={setEmployerStart} />
+        </div>
+        <div>
+          <label className={labelClass} htmlFor={`ad-overtime-${employee.id}`}>Horas extra</label>
+          <select id={`ad-overtime-${employee.id}`} className={inputClass} value={overtimeRule} onChange={(event) => setOvertimeRule(event.target.value as EmployeeOvertimeRule)}>
+            {OVERTIME_RULES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor={`ad-overtime-start-${employee.id}`}>Regla desde</label>
+          <DateField id={`ad-overtime-start-${employee.id}`} required disabled={!overtimeChanged} min={todayIso()} inputClassName={inputClass} value={overtimeChanged ? overtimeStart : employee.overtime_rule?.start_date ?? ''} onChange={setOvertimeStart} />
+        </div>
+        {canIdentity ? (
+          <div className="sm:col-span-2">
+            <label className={labelClass} htmlFor={`ad-curp-${employee.id}`}>CURP</label>
+            <div className="flex gap-2">
+              <input
+                id={`ad-curp-${employee.id}`}
+                className={`${inputClass} font-mono`}
+                maxLength={18}
+                autoComplete="off"
+                value={curp}
+                disabled={storedCurp === undefined}
+                onChange={(event) => setCurp(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+              />
+              <button
+                type="button"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] disabled:cursor-not-allowed disabled:opacity-40"
+                title="Desde el expediente o un PDF"
+                aria-label="Obtener la CURP"
+                disabled={storedCurp === undefined || saving}
+                onClick={() => setReadingCurp(true)}
+              >
+                <ScanText size={14} aria-hidden="true" /> Obtener
+              </button>
+            </div>
+            {readingCurp ? <CurpReaderModal employeeId={employee.id} fullName={employee.full_name} onUse={setCurp} onClose={() => setReadingCurp(false)} /> : null}
+          </div>
+        ) : null}
       </div>
       <fieldset>
         <legend className={labelClass}>Registrar también en estos relojes</legend>

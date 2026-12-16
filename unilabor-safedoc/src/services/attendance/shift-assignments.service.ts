@@ -258,7 +258,7 @@ export const createAssignments = async (input: CreateAssignmentsInput, ctx: Audi
     };
   });
 
-  await recalcAfterScheduleChange(ranges);
+  await recalcAfterScheduleChange(ranges, ctx.userId);
   await registerAuditEvent({
     user_id: ctx.userId,
     action: 'ATTENDANCE_SCHEDULE_ASSIGN',
@@ -394,7 +394,7 @@ export const updateAssignment = async (id: number, input: UpdateAssignmentInput,
     };
   });
 
-  await recalcAfterScheduleChange(ranges);
+  await recalcAfterScheduleChange(ranges, ctx.userId);
   await registerAuditEvent({
     user_id: ctx.userId,
     action: 'ATTENDANCE_SCHEDULE_EDIT',
@@ -494,7 +494,7 @@ export const removeAssignment = async (
     };
   });
 
-  await recalcAfterScheduleChange(ranges);
+  await recalcAfterScheduleChange(ranges, ctx.userId);
   await registerAuditEvent({
     user_id: ctx.userId,
     action: result.action === 'end' ? 'ATTENDANCE_SCHEDULE_END' : 'ATTENDANCE_SCHEDULE_REMOVE',

@@ -1,7 +1,8 @@
-import { Power, PowerOff, Pencil, UserRound } from 'lucide-react';
+import { Check, Power, PowerOff, Pencil, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { AttendanceEmployee } from '../../../api/service.api-attendance-employees';
 import { formatDate } from '../shared/format';
+import { FaceThumb } from './FaceThumb';
 import { ReadinessIcons } from './ReadinessIcons';
 import { iconButtonClass, thClass } from './ui';
 
@@ -11,6 +12,14 @@ interface Props {
   onToggle: (employee: AttendanceEmployee) => void;
   onEdit: (employee: AttendanceEmployee) => void;
 }
+
+const CurpBadge = ({ captured }: { captured: boolean }) => (
+  <span
+    className={`inline-flex items-center gap-0.5 whitespace-nowrap rounded-full px-1.5 py-px text-[10px] font-semibold ${captured ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}
+  >
+    {captured ? <><Check size={10} aria-hidden="true" /> Con CURP</> : 'Sin CURP'}
+  </span>
+);
 
 export const EmployeesTable = ({ employees, canWrite, onToggle, onEdit }: Props) => (
   <div className="overflow-x-auto">
@@ -29,13 +38,25 @@ export const EmployeesTable = ({ employees, canWrite, onToggle, onEdit }: Props)
         {employees.map((employee) => (
           <tr key={employee.id} className={`align-top hover:bg-[color-mix(in_srgb,var(--color-brand-200)_12%,transparent)] ${employee.is_enabled ? '' : 'opacity-75'}`}>
             <td className="px-4 py-3">
-              <Link to={`/attendance/employees/${employee.id}`} className="text-sm font-semibold text-[var(--color-brand-700)] hover:underline">
-                {employee.full_name}
-              </Link>
-              <p className="text-xs text-[var(--unilabor-neutral)]">
-                {[employee.employee_code, employee.area, employee.position].filter(Boolean).join(' · ')}
-              </p>
-              {!employee.is_enabled ? <span className="badge badge-ghost badge-xs mt-1">No habilitado</span> : null}
+              <div className="flex items-start gap-3">
+                <FaceThumb employee={employee} />
+                <div className="min-w-0">
+                  <Link
+                    to={`/attendance/employees/${employee.id}`}
+                    title={employee.full_name}
+                    className="block max-w-[16rem] truncate whitespace-nowrap text-sm font-semibold text-[var(--color-brand-700)] hover:underline"
+                  >
+                    {employee.full_name}
+                  </Link>
+                  <p className="text-xs text-[var(--unilabor-neutral)]">
+                    {[employee.employee_code, employee.area, employee.position].filter(Boolean).join(' · ')}
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-1">
+                    <CurpBadge captured={employee.curp_masked !== null} />
+                    {!employee.is_enabled ? <span className="badge badge-ghost badge-xs">No habilitado</span> : null}
+                  </div>
+                </div>
+              </div>
             </td>
             <td className="px-4 py-3 text-sm">{employee.branch_name ?? <span className="text-[var(--unilabor-neutral)]">—</span>}</td>
             <td className="px-4 py-3 text-sm font-mono">{employee.device_employee_number ?? <span className="text-[var(--unilabor-neutral)]">—</span>}</td>

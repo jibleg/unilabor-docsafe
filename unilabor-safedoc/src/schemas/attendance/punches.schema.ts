@@ -18,7 +18,7 @@ export const punchesQuerySchema = z.object({
   to: dayDateSchema.optional(),
   branch_id: z.coerce.number().int().positive().optional(),
   employee_id: z.coerce.number().int().positive().optional(),
-  source: z.enum(['terminal', 'manual']).optional(),
+  source: z.enum(['terminal', 'manual', 'contingency']).optional(),
   review_status: z.enum(['none', 'pending', 'approved', 'rejected']).optional(),
   only_review: booleanFlag,
   search: optionalText,

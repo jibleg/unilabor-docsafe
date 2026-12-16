@@ -1,4 +1,4 @@
-import { PenLine, ShieldCheck } from 'lucide-react';
+import { ClockPlus, History, PenLine, ShieldCheck } from 'lucide-react';
 import type { AttendanceDay, DaySegment } from '../../../api/service.api-attendance-days';
 import { DAY_RESULT_COLOR, DAY_RESULT_LABEL } from '../shared/dayResult';
 import { formatClock, formatDateShort, formatHours, formatTime, todayIso } from '../shared/format';
@@ -42,9 +42,14 @@ interface DaysTableProps {
   canAuthorize: boolean;
   onJustify: (day: AttendanceDay) => void;
   onManualPunch: (day: AttendanceDay) => void;
+  onAuthorizeOvertime: (day: AttendanceDay) => void;
+  onHistory: (day: AttendanceDay) => void;
 }
 
-export const DaysTable = ({ days, canAuthorize, onJustify, onManualPunch }: DaysTableProps) => {
+const actionClass =
+  'rounded-lg p-1.5 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]';
+
+export const DaysTable = ({ days, canAuthorize, onJustify, onManualPunch, onAuthorizeOvertime, onHistory }: DaysTableProps) => {
   const today = todayIso();
   return (
     <div className="overflow-x-auto">
@@ -57,9 +62,9 @@ export const DaysTable = ({ days, canAuthorize, onJustify, onManualPunch }: Days
             <th className={thClass}>Entrada</th>
             <th className={thClass}>Salida</th>
             <th className={thClass}>Resultado</th>
-            <th className={`${thClass} text-right`}>Horas</th>
+            <th className={`${thClass} text-right`}>Ordinarias</th>
             <th className={`${thClass} text-right`}>Extra</th>
-            {canAuthorize ? <th className={`${thClass} text-center`}>Acciones</th> : null}
+            <th className={`${thClass} text-center`}>Acciones</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-[rgba(15,23,42,0.06)]">
@@ -67,13 +72,11 @@ export const DaysTable = ({ days, canAuthorize, onJustify, onManualPunch }: Days
             const tone = dayRowTone(day);
             const lines = toLines(day);
             const rowBg = tone === 'absent' ? 'bg-[rgba(208,59,59,0.06)]' : tone === 'review' ? 'bg-[rgba(217,139,0,0.08)]' : '';
-            const justifiable = canJustifyDay(day);
-            const manualAllowed = day.work_date <= today;
             return (
               <tr key={day.id} className={`align-top ${rowBg}`}>
                 <td className="whitespace-nowrap px-3 py-3 font-semibold capitalize text-[var(--color-brand-700)]">{formatDateShort(day.work_date)}</td>
                 <td className="px-3 py-3">
-                  <p className="font-semibold text-[var(--unilabor-ink)]">{day.employee.full_name}</p>
+                  <p className="whitespace-nowrap font-semibold text-[var(--unilabor-ink)]">{day.employee.full_name}</p>
                   <p className="text-xs text-[var(--unilabor-neutral)]">
                     {[day.employee.code, day.employee.branch_name].filter(Boolean).join(' · ') || 'Sin sucursal'}
                   </p>
@@ -102,30 +105,36 @@ export const DaysTable = ({ days, canAuthorize, onJustify, onManualPunch }: Days
                   ))}
                 </td>
                 <td className="px-3 py-3"><ResultBadge day={day} /></td>
-                <td className="whitespace-nowrap px-3 py-3 text-right text-[var(--unilabor-ink)]">{Number(day.worked_hours) > 0 ? formatHours(day.worked_hours) : '—'}</td>
-                <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-[var(--color-brand-700)]">{Number(day.overtime_hours) > 0 ? formatHours(day.overtime_hours) : '—'}</td>
-                {canAuthorize ? (
-                  <td className="whitespace-nowrap px-3 py-3 text-center">
-                    <div className="inline-flex items-center gap-1">
-                      {justifiable ? (
-                        <button type="button" title="Justificar" aria-label={`Justificar ${day.employee.full_name} ${day.work_date}`} onClick={() => onJustify(day)}
-                          className="rounded-lg p-1.5 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]">
-                          <ShieldCheck size={17} />
-                        </button>
-                      ) : (
-                        <span title="Solo se justifican faltas, retardos y salidas anticipadas" className="px-1.5 text-[var(--unilabor-neutral)]">—</span>
-                      )}
-                      {manualAllowed ? (
-                        <button type="button" title="Checada manual" aria-label={`Checada manual ${day.employee.full_name} ${day.work_date}`} onClick={() => onManualPunch(day)}
-                          className="rounded-lg p-1.5 text-[var(--color-brand-700)] transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)]">
-                          <PenLine size={17} />
-                        </button>
-                      ) : (
-                        <span title="No se permiten checadas en fechas futuras" className="px-1.5 text-[var(--unilabor-neutral)]">—</span>
-                      )}
-                    </div>
-                  </td>
-                ) : null}
+                <td className="whitespace-nowrap px-3 py-3 text-right text-[var(--unilabor-ink)]">{Number(day.ordinary_hours) > 0 ? formatHours(day.ordinary_hours) : '—'}</td>
+                <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-[var(--color-brand-700)]">
+                  {Number(day.overtime_hours) > 0 ? formatHours(day.overtime_hours) : '—'}
+                  {day.unauthorized_notice ? (
+                    <p className="text-[11px] font-bold" style={{ color: AMBER }} title="Excedente sin autorizar">+{formatHours(day.unauthorized_hours)} sin autorizar</p>
+                  ) : null}
+                </td>
+                <td className="whitespace-nowrap px-3 py-3 text-center">
+                  <div className="inline-flex items-center gap-1">
+                    {canAuthorize && day.unauthorized_notice ? (
+                      <button type="button" title="Autorizar extra" aria-label={`Autorizar extra ${day.employee.full_name} ${day.work_date}`} onClick={() => onAuthorizeOvertime(day)} className={actionClass}>
+                        <ClockPlus size={17} />
+                      </button>
+                    ) : null}
+                    {canAuthorize && canJustifyDay(day) ? (
+                      <button type="button" title="Justificar" aria-label={`Justificar ${day.employee.full_name} ${day.work_date}`} onClick={() => onJustify(day)} className={actionClass}>
+                        <ShieldCheck size={17} />
+                      </button>
+                    ) : null}
+                    {canAuthorize && day.work_date <= today ? (
+                      <button type="button" title="Checada manual" aria-label={`Checada manual ${day.employee.full_name} ${day.work_date}`} onClick={() => onManualPunch(day)} className={actionClass}>
+                        <PenLine size={17} />
+                      </button>
+                    ) : null}
+                    <button type="button" title={day.versions > 1 ? `Historial: ${day.versions} versiones` : 'Historial'} aria-label={`Historial ${day.employee.full_name} ${day.work_date}`} onClick={() => onHistory(day)} className={`${actionClass} relative`}>
+                      <History size={17} />
+                      {day.versions > 1 ? <span aria-hidden className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#b97300]" /> : null}
+                    </button>
+                  </div>
+                </td>
               </tr>
             );
           })}

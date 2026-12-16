@@ -10,6 +10,8 @@ interface DrawerShellProps {
   subtitle?: string;
   onClose: () => void;
   children: ReactNode;
+  /** Acciones fijas al pie, fuera del area de scroll (no tapan el contenido). */
+  footer?: ReactNode;
   widthClass?: string;
   /** Impide cerrar mientras se guarda. */
   busy?: boolean;
@@ -19,7 +21,7 @@ interface PanelProps extends Omit<DrawerShellProps, 'open'> {
   shown: boolean;
 }
 
-const DrawerPanel = ({ shown, title, subtitle, onClose, children, widthClass = 'max-w-xl', busy = false }: PanelProps) => {
+const DrawerPanel = ({ shown, title, subtitle, onClose, children, footer, widthClass = 'max-w-xl', busy = false }: PanelProps) => {
   useEscapeStack(onClose, busy);
   return (
     <div
@@ -43,6 +45,7 @@ const DrawerPanel = ({ shown, title, subtitle, onClose, children, widthClass = '
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
+        {footer ? <div className="flex flex-wrap justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] px-4 py-3">{footer}</div> : null}
       </div>
     </div>
   );

@@ -47,7 +47,14 @@ export interface AttendanceDay {
   late_minutes: number;
   early_departure_minutes: number;
   worked_hours: number | null;
+  ordinary_hours: number | null;
   overtime_hours: number | null;
+  /** Tiempo sobre el turno que nadie ha autorizado. */
+  unauthorized_hours: number;
+  /** El excedente alcanza el mínimo para avisar. */
+  unauthorized_notice: boolean;
+  break_minutes: number | null;
+  versions: number;
   day_result: DayResultCode;
   reason: string | null;
   incident: { id: number; code: string; name: string } | null;
@@ -63,6 +70,7 @@ export interface DaysSummary {
   early_departure: number;
   late_accumulation_absence: number;
   pending_review: number;
+  unauthorized: number;
 }
 
 export interface DaysQuery {
@@ -73,6 +81,7 @@ export interface DaysQuery {
   result?: string;
   search?: string;
   only_issues?: boolean;
+  unauthorized?: boolean;
   page?: number;
   limit?: number;
 }
@@ -92,7 +101,7 @@ export interface AttendancePunch {
   id: number;
   employee: { id: number; code: string | null; full_name: string } | null;
   device_employee_number: string | null;
-  source: 'terminal' | 'manual';
+  source: 'terminal' | 'manual' | 'contingency';
   terminal: { id: number; name: string; serial_number: string | null } | null;
   branch: { id: number; name: string } | null;
   punch_type: PunchType | null;
@@ -106,6 +115,8 @@ export interface AttendancePunch {
   manual_justification: string | null;
   registered_by_name: string | null;
   has_photo: boolean;
+  /** Captura de contingencia de la que proviene; su hoja firmada se puede abrir. */
+  contingency_id: number | null;
 }
 
 export interface PunchesQuery {
@@ -171,6 +182,48 @@ export const recalculateAttendanceDays = async (input: {
   const response = await api.post('/attendance/days/recalculate', input);
   return response.data as RecalculationResult;
 };
+
+export interface DayVersion {
+  version: number;
+  snapshot: {
+    day_result: DayResultCode;
+    reason: string | null;
+    expected_start: string | null;
+    expected_end: string | null;
+    clock_in_at: string | null;
+    clock_out_at: string | null;
+    late_minutes: number;
+    early_departure_minutes: number;
+    ordinary_hours: number | null;
+    overtime_hours: number;
+    unauthorized_hours: number;
+    break_minutes: number | null;
+    late_accumulation: boolean;
+    pending_review: boolean;
+  };
+  cause: string;
+  note: string | null;
+  created_at: string;
+  created_by_name: string | null;
+  incident_name: string | null;
+}
+
+export const listDayVersions = async (employeeId: number, date: string): Promise<DayVersion[]> =>
+  (await api.get(`/attendance/days/${employeeId}/${date}/versions`)).data.versions;
+
+export const authorizeOvertime = async (employeeId: number, date: string, body: { hours: number; reason: string }): Promise<void> => {
+  await api.post(`/attendance/days/${employeeId}/${date}/authorize-overtime`, body);
+};
+
+export interface WeekOverLimit {
+  week_start: string;
+  employee: { id: number; full_name: string; branch_name: string | null };
+  hours: number;
+  limit: number;
+}
+
+export const listWeeksOverLimit = async (params: { from: string; to: string; branch_id?: string; employee_id?: string }): Promise<WeekOverLimit[]> =>
+  (await api.get('/attendance/days/weekly-limit', { params: clean(params) })).data.weeks;
 
 /** Justifica una falta/retardo/salida anticipada (multipart; el comprobante viaja como `file`). */
 export const justifyAttendanceDay = async (

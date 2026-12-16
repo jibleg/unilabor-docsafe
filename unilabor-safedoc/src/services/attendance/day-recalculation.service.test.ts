@@ -2,6 +2,7 @@ import type { PoolClient } from 'pg';
 import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it } from 'vitest';
 import pool from '../../config/db';
 import { recalculateRange } from './day-recalculation.service';
+import { listResultVersions, type RecalculationOrigin } from './result-versions.service';
 import { DEFAULT_ATTENDANCE_SETTINGS } from './engine/settings';
 import { dateToLocalMs } from './engine/time';
 import { localMsToInstant } from './timezone';
@@ -272,5 +273,44 @@ describe('recalculateRange (BD local, con rollback)', () => {
     const emp = await newEmployee();
     await run(emp, '2026-03-02', '2026-03-02');
     expect((await results(emp)).get('2026-03-02')).toMatchObject({ day_result: 'no_schedule' });
+  });
+
+  it('historial: agrega version solo si el resultado cambio y no se puede editar', async () => {
+    const emp = await newEmployee();
+    await assign(emp, await newShift('Oficina', '09:00', '18:00', 60));
+    await punch(emp, '2026-03-02 09:00', 'in');
+    await punch(emp, '2026-03-02 20:00', 'out');
+    const recalc = (origin: RecalculationOrigin) =>
+      recalculateRange({ from: '2026-03-02', to: '2026-03-02', employeeIds: [emp], origin }, { client, settings });
+    await recalc({ cause: 'nightly' });
+    await recalc({ cause: 'nightly' });
+    expect(await listResultVersions(emp, '2026-03-02', client)).toHaveLength(1);
+
+    await newIncident(emp, 'overtime', '2026-03-02', 'authorized', 1.5);
+    await recalc({ cause: 'incident', userId: USER_ID, note: 'Inventario' });
+    const versions = await listResultVersions(emp, '2026-03-02', client);
+    expect(versions.map((v) => [v.version, v.cause, v.snapshot.overtime_hours, v.snapshot.unauthorized_hours])).toEqual([
+      [2, 'incident', 1.5, 0.5], [1, 'nightly', 0, 2],
+    ]);
+    expect(versions[0]).toMatchObject({ note: 'Inventario', created_by_name: expect.any(String) });
+
+    await client.query('SAVEPOINT guard');
+    await expect(client.query('UPDATE attendance.daily_result_versions SET note = $2 WHERE employee_id = $1', [emp, 'x'])).rejects.toThrow(/solo admite insercion/);
+    await client.query('ROLLBACK TO SAVEPOINT guard');
+  });
+
+  it('la regla de horas extra del colaborador aplica desde su fecha', async () => {
+    const emp = await newEmployee();
+    await assign(emp, await newShift('Oficina', '09:00', '18:00', 60));
+    for (const day of ['2026-03-02', '2026-03-03']) {
+      await punch(emp, `${day} 09:00`, 'in');
+      await punch(emp, `${day} 20:00`, 'out');
+    }
+    await client.query(
+      `INSERT INTO attendance.employee_overtime_rules (employee_id, overtime_rule, start_date) VALUES ($1, 'automatic', '2026-03-03')`, [emp]);
+    await run(emp, '2026-03-02', '2026-03-03');
+    const r = await results(emp);
+    expect(r.get('2026-03-02')).toMatchObject({ overtime_hours: 0 });
+    expect(r.get('2026-03-03')).toMatchObject({ overtime_hours: 2 });
   });
 });

@@ -3,7 +3,7 @@ import pool from '../../config/db';
 import { decodeSignaturePng } from '../../utils/signature-image';
 import { AttendanceError, invalid } from '../../services/attendance/attendance-errors';
 import { markApplies, selfVisibleSemesters } from '../../services/attendance/engine/vacation-rules';
-import { resolveEmployeeIdForUser } from '../../services/rh-supervision-signers.service';
+import { getPendingNotice, signNotice } from '../../services/attendance/privacy-notice.service';
 import { attendanceToday } from '../../services/attendance/vacation-periods.service';
 import { buildCalendarGrid } from '../../services/attendance/vacation-mgmt/calendar.service';
 import { evaluateEmployeeDraft, loadEmployeeVacationDays } from '../../services/attendance/vacation-mgmt/context.service';
@@ -14,6 +14,7 @@ import { renderRequestPdf } from '../../services/attendance/vacation-mgmt/pdf/re
 import { cancelOwnRequest, submitRequest } from '../../services/attendance/vacation-mgmt/requests.service';
 import { getSemester, listSemesters, loadAllotmentStatus } from '../../services/attendance/vacation-mgmt/semesters.service';
 import { certificateQuerySchema } from '../../schemas/attendance/vacation-mgmt.schema';
+import { myEmployeeId } from './self-employee';
 import { audit, handle, idParam, parseQuery, sendPdf, userIdOf } from './vacation-http';
 
 /**
@@ -22,12 +23,6 @@ import { audit, handle, idParam, parseQuery, sendPdf, userIdOf } from './vacatio
  * sale SIEMPRE de la sesion. Montado en /api/my/vacations.
  */
 
-const myEmployeeId = async (req: Request): Promise<number> => {
-  const employeeId = await resolveEmployeeIdForUser(userIdOf(req));
-  if (!employeeId) throw new AttendanceError('ATTENDANCE_FORBIDDEN', 'Tu usuario no esta vinculado a un expediente de colaborador.');
-  return employeeId;
-};
-
 export const overview = handle('No se pudieron cargar tus vacaciones', async (req, res) => {
   const employeeId = await myEmployeeId(req);
   const today = await attendanceToday();
@@ -35,9 +30,10 @@ export const overview = handle('No se pudieron cargar tus vacaciones', async (re
   const relevant = selfVisibleSemesters(await listSemesters(), today);
   const lastYear = Math.max(...relevant.map((semester) => semester.year), Number(today.slice(0, 4)));
   // En paralelo: la BD esta en otro servidor y cada consulta en serie suma su viaje de red.
-  const [file, unreadNotices, allotments] = await Promise.all([
+  const [file, unreadNotices, privacyNotice, allotments] = await Promise.all([
     getEmployeeVacationFile(employeeId),
     countMyUnreadNotices(employeeId),
+    getPendingNotice(employeeId),
     Promise.all(
       relevant.map(async (semester) => ({
         semester,
@@ -55,6 +51,8 @@ export const overview = handle('No se pudieron cargar tus vacaciones', async (re
     requests: file.requests,
     incidents: file.incidents.filter((incident) => incident.status === 'authorized'),
     unread_notices: unreadNotices,
+    // Aviso de privacidad por firmar: si `enforced`, no se puede solicitar hasta firmarlo.
+    pending_privacy_notice: privacyNotice,
   });
 });
 
@@ -64,6 +62,18 @@ export const notices = handle('No se pudieron cargar tus avisos', async (req, re
 
 export const readNotices = handle('No se pudieron marcar tus avisos', async (req, res) => {
   res.json({ updated: await markMyNoticesRead(await myEmployeeId(req)) });
+});
+
+/** Firma del aviso de privacidad vigente: quita el candado de las solicitudes. */
+export const signPrivacyNotice = handle('No se pudo firmar el aviso de privacidad', async (req, res) => {
+  const employeeId = await myEmployeeId(req);
+  const body = req.body as { notice_id: number; signature: string };
+  const signaturePng = decodeSignaturePng(body.signature) ?? invalid('Traza tu firma para continuar.');
+  const result = await signNotice({ noticeId: body.notice_id, employeeId, userId: userIdOf(req), signaturePng, ip: req.ip ?? null });
+  if (result.created) {
+    audit(req, 'attendance_privacy_notice_signed', { type: 'attendance_privacy_notice', id: body.notice_id, employeeId }, { version: result.version });
+  }
+  res.status(result.created ? 201 : 200).json({ ok: true });
 });
 
 /** Calendario del semestre con los dias bloqueados que me aplican y mis vacaciones. */

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Loader2, RefreshCw, Search, Users, Cpu } from 'lucide-react';
+import { AlertTriangle, Loader2, RefreshCw, ScanText, Search, Cpu, Building2 } from 'lucide-react';
 import {
   getEmployeeSummary,
   listAttendanceEmployees,
@@ -10,30 +10,34 @@ import {
   type EmployeeSummary,
 } from '../../api/service.api-attendance-employees';
 import { listAttendanceBranches, type AttendanceBranch } from '../../api/service.api-attendance-common';
+import { listEmployers, type Employer } from '../../api/service.api-attendance-employers';
 import { getApiErrorMessage } from '../../api/service.parsers';
 import { Pagination } from '../../components/Pagination';
 import { usePaginatedList } from '../../hooks/usePaginatedList';
 import { confirmAction } from '../../utils/confirm';
 import { notifyError, notifySuccess } from '../../utils/notify';
 import { useHasPermission } from '../../utils/permissions';
-import { BulkEnableModal } from '../../components/attendance/employees/BulkEnableModal';
+import { AssignEmployerDrawer } from '../../components/attendance/employees/AssignEmployerDrawer';
+import { CurpBatchDrawer } from '../../components/attendance/employees/CurpBatchDrawer';
 import { EmployeeQuickEditModal } from '../../components/attendance/employees/EmployeeQuickEditModal';
 import { EmployeeSummaryChips } from '../../components/attendance/employees/EmployeeSummaryChips';
 import { EmployeesTable } from '../../components/attendance/employees/EmployeesTable';
 import { DEFAULT_EMPLOYEE_SORT, EMPLOYEE_SORT_OPTIONS, parseEmployeeSort } from '../../components/attendance/employees/employeeSort';
 import { SyncDevicesModal } from '../../components/attendance/employees/SyncDevicesModal';
 import { SUMMARY_CHIP_FILTERS, type SummaryChipKey } from '../../components/attendance/employees/readiness';
-import { cardClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../components/attendance/employees/ui';
+import { cardClass, inputClass, labelClass, secondaryButtonClass } from '../../components/attendance/employees/ui';
 
 const PAGE_SIZE = 20;
-const FILTER_KEYS = ['enabled', 'sync_status', 'without_schedule', 'gap'] as const;
+/** La lectura en lote solo se ofrece con más pendientes que estos; con menos basta la ficha. */
+const CURP_BATCH_MIN = 10;
+const FILTER_KEYS = ['enabled', 'sync_status', 'without_schedule', 'gap', 'without_employer', 'without_curp', 'without_notice'] as const;
 
 const activeChip = (params: URLSearchParams): SummaryChipKey | null => {
   for (const [key, filter] of Object.entries(SUMMARY_CHIP_FILTERS) as Array<[SummaryChipKey, Record<string, string>]>) {
     if (key === 'enabled') continue;
     if (Object.entries(filter).every(([name, value]) => params.get(name) === value)) return key;
   }
-  return params.get('enabled') === 'true' && !params.get('sync_status') && !params.get('without_schedule') && !params.get('gap')
+  return params.get('enabled') === 'true' && !params.get('sync_status') && !params.get('without_schedule') && !params.get('gap') && !params.get('without_employer') && !params.get('without_curp') && !params.get('without_notice')
     ? 'enabled'
     : null;
 };
@@ -47,12 +51,21 @@ export const AttendanceEmployeesPage = () => {
   const syncStatus = params.get('sync_status') ?? '';
   const withoutSchedule = params.get('without_schedule') ?? '';
   const gap = params.get('gap') ?? '';
+  const employerId = params.get('employer_id') ?? '';
+  const withoutEmployer = params.get('without_employer') ?? '';
+  const withoutCurp = params.get('without_curp') ?? '';
+  const withoutNotice = params.get('without_notice') ?? '';
   const sort = parseEmployeeSort(params.get('sort'));
 
   const [branches, setBranches] = useState<AttendanceBranch[]>([]);
   const [summary, setSummary] = useState<EmployeeSummary | null>(null);
   const [fetchError, setFetchError] = useState('');
-  const [bulkOpen, setBulkOpen] = useState(false);
+  const [employers, setEmployers] = useState<Employer[]>([]);
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [curpOpen, setCurpOpen] = useState(false);
+  const [pendingCurp, setPendingCurp] = useState(0);
+  const canIdentity = useHasPermission('ATTENDANCE.IDENTITY.MANAGE');
+  const canExpedients = useHasPermission('RH.EMPLOYEE_DOCS.READ');
   const [syncOpen, setSyncOpen] = useState(false);
   const [editing, setEditing] = useState<AttendanceEmployee | null>(null);
 
@@ -70,8 +83,11 @@ export const AttendanceEmployeesPage = () => {
   );
 
   const filters = useMemo(
-    () => ({ branch_id: branchId, enabled, sync_status: syncStatus, without_schedule: withoutSchedule, gap, sort }),
-    [branchId, enabled, syncStatus, withoutSchedule, gap, sort],
+    () => ({
+      branch_id: branchId, enabled, sync_status: syncStatus, without_schedule: withoutSchedule, gap, sort,
+      employer_id: employerId, without_employer: withoutEmployer, without_curp: withoutCurp, without_notice: withoutNotice,
+    }),
+    [branchId, enabled, syncStatus, withoutSchedule, gap, sort, employerId, withoutEmployer, withoutCurp, withoutNotice],
   );
 
   const list = usePaginatedList<AttendanceEmployee>(
@@ -106,9 +122,10 @@ export const AttendanceEmployeesPage = () => {
   }, [search, setParam]);
 
   const loadSummary = useCallback(() => {
-    getEmployeeSummary(branchId || undefined)
-      .then(setSummary)
-      .catch(() => setSummary(null));
+    const request = getEmployeeSummary(branchId || undefined);
+    request.then(setSummary).catch(() => setSummary(null));
+    // El lote abarca todas las sucursales: su conteo no depende del filtro.
+    (branchId ? getEmployeeSummary() : request).then((data) => setPendingCurp(data.without_curp)).catch(() => setPendingCurp(0));
   }, [branchId]);
 
   useEffect(() => {
@@ -117,6 +134,7 @@ export const AttendanceEmployeesPage = () => {
 
   useEffect(() => {
     listAttendanceBranches().then(setBranches).catch(() => setBranches([]));
+    listEmployers().then(setEmployers).catch(() => setEmployers([]));
   }, []);
 
   const refresh = () => {
@@ -165,9 +183,14 @@ export const AttendanceEmployeesPage = () => {
               <Cpu size={16} aria-hidden="true" /> Sincronizar con relojes
             </button>
           ) : null}
+          {canIdentity && canExpedients && pendingCurp > CURP_BATCH_MIN ? (
+            <button type="button" className={secondaryButtonClass} title="Lee la CURP de los expedientes de RH" onClick={() => setCurpOpen(true)}>
+              <ScanText size={16} aria-hidden="true" /> Leer CURP
+            </button>
+          ) : null}
           {canWrite ? (
-            <button type="button" className={primaryButtonClass} onClick={() => setBulkOpen(true)}>
-              <Users size={16} aria-hidden="true" /> Habilitar en lote
+            <button type="button" className={secondaryButtonClass} onClick={() => setAssignOpen(true)}>
+              <Building2 size={16} aria-hidden="true" /> Asignar patrón
             </button>
           ) : null}
         </div>
@@ -175,7 +198,7 @@ export const AttendanceEmployeesPage = () => {
 
       <EmployeeSummaryChips summary={summary} active={activeChip(params)} onSelect={selectChip} />
 
-      <div className={`${cardClass} grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5`}>
+      <div className={`${cardClass} grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6`}>
         <div>
           <label className={labelClass} htmlFor="e-search">Buscar</label>
           <div className="relative">
@@ -188,6 +211,22 @@ export const AttendanceEmployeesPage = () => {
           <select id="e-branch" className={inputClass} value={branchId} onChange={(event) => setParam({ branch_id: event.target.value })}>
             <option value="">Todas</option>
             {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="e-employer">Patrón</label>
+          <select
+            id="e-employer"
+            className={inputClass}
+            value={withoutEmployer === 'true' ? 'none' : employerId}
+            onChange={(event) => {
+              const { value } = event.target;
+              setParam({ employer_id: value === 'none' ? '' : value, without_employer: value === 'none' ? 'true' : '' });
+            }}
+          >
+            <option value="">Todos</option>
+            {employers.map((employer) => <option key={employer.id} value={employer.id}>{employer.legal_name}</option>)}
+            <option value="none">Sin patrón</option>
           </select>
         </div>
         <div>
@@ -251,16 +290,17 @@ export const AttendanceEmployeesPage = () => {
         <Pagination page={list.page} totalPages={list.pagination.totalPages} total={list.pagination.total} pageSize={PAGE_SIZE} onPageChange={list.setPage} loading={list.loading} />
       </div>
 
-      {bulkOpen ? (
-        <BulkEnableModal
-          branches={branches}
-          onClose={() => setBulkOpen(false)}
-          onDone={() => {
-            setBulkOpen(false);
-            refresh();
-          }}
-        />
-      ) : null}
+      <AssignEmployerDrawer
+        open={assignOpen}
+        employers={employers}
+        branches={branches}
+        onClose={() => setAssignOpen(false)}
+        onDone={() => {
+          setAssignOpen(false);
+          refresh();
+        }}
+      />
+      <CurpBatchDrawer open={curpOpen} onClose={() => setCurpOpen(false)} onSaved={refresh} />
       {syncOpen ? <SyncDevicesModal onClose={() => setSyncOpen(false)} onSynced={refresh} /> : null}
       {editing ? (
         <EmployeeQuickEditModal

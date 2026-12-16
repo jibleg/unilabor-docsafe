@@ -13,7 +13,7 @@ export interface SettingDefinition {
   default: number | string;
   label: string;
   description: string;
-  group: 'punctuality' | 'calendar' | 'devices' | 'vacations' | 'commitment';
+  group: 'punctuality' | 'overtime' | 'weekly_limit' | 'calendar' | 'devices' | 'clarifications' | 'retention' | 'vacations' | 'commitment';
   unit?: string;
   min?: number;
   max?: number;
@@ -22,6 +22,9 @@ export interface SettingDefinition {
 
 /** Dias que se suponen laborables para quien no tiene turno programado esa semana. */
 export type DefaultWorkdays = 'mon_sat' | 'mon_fri';
+
+/** Que horas cuentan como extra: solo las autorizadas, o todo lo que exceda el turno. */
+export type OvertimeRule = 'authorized' | 'automatic';
 
 export interface AttendanceSettings {
   tolerance_min: number;
@@ -32,6 +35,16 @@ export interface AttendanceSettings {
   min_workday_hours: number;
   missing_segment_result: 'partial_absence' | 'absent';
   missing_exit_result: 'absent' | 'present';
+  overtime_rule: OvertimeRule;
+  overtime_min_minutes: number;
+  weekly_hours_2026: number;
+  weekly_hours_2027: number;
+  weekly_hours_2028: number;
+  weekly_hours_2029: number;
+  weekly_hours_2030: number;
+  clarification_days: number;
+  clarification_day_type: 'business' | 'calendar';
+  biometric_deletion_days: number;
   cutoff_time: string;
   punch_debounce_seconds: number;
   max_shifts_per_day: number;
@@ -97,6 +110,56 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     key: 'missing_exit_result', type: 'enum', default: 'absent', options: ['absent', 'present'], group: 'punctuality',
     label: 'Entrada sin salida',
     description: 'Resultado cuando hay entrada pero no salida: falta, o asistencia (queda marcada para revision).',
+  },
+  {
+    key: 'overtime_rule', type: 'enum', default: 'authorized', options: ['authorized', 'automatic'], group: 'overtime',
+    label: 'Horas extra',
+    description: 'Regla global. Aplica desde el día del cambio a quien no tenga una regla propia en su ficha; no recalcula días anteriores.',
+  },
+  {
+    key: 'overtime_min_minutes', type: 'integer', default: 30, min: 1, max: 240, unit: 'min', group: 'overtime',
+    label: 'Excedente mínimo',
+    description: 'Minutos sobre el turno a partir de los cuales se avisa un excedente sin autorizar o, con la regla automática, se cuenta hora extra.',
+  },
+  {
+    key: 'weekly_hours_2026', type: 'integer', default: 48, min: 30, max: 48, unit: 'h', group: 'weekly_limit',
+    label: 'Límite semanal 2026',
+    description: 'Horas ordinarias por semana en 2026. Las semanas que lo rebasan se avisan en Días.',
+  },
+  {
+    key: 'weekly_hours_2027', type: 'integer', default: 46, min: 30, max: 48, unit: 'h', group: 'weekly_limit',
+    label: 'Límite semanal 2027',
+    description: 'Horas ordinarias por semana en 2027. Las semanas que lo rebasan se avisan en Días.',
+  },
+  {
+    key: 'weekly_hours_2028', type: 'integer', default: 44, min: 30, max: 48, unit: 'h', group: 'weekly_limit',
+    label: 'Límite semanal 2028',
+    description: 'Horas ordinarias por semana en 2028. Las semanas que lo rebasan se avisan en Días.',
+  },
+  {
+    key: 'weekly_hours_2029', type: 'integer', default: 42, min: 30, max: 48, unit: 'h', group: 'weekly_limit',
+    label: 'Límite semanal 2029',
+    description: 'Horas ordinarias por semana en 2029. Las semanas que lo rebasan se avisan en Días.',
+  },
+  {
+    key: 'weekly_hours_2030', type: 'integer', default: 40, min: 30, max: 48, unit: 'h', group: 'weekly_limit',
+    label: 'Límite semanal 2030 en adelante',
+    description: 'Horas ordinarias por semana en 2030. Las semanas que lo rebasan se avisan en Días.',
+  },
+  {
+    key: 'clarification_days', type: 'integer', default: 15, min: 15, max: 90, unit: 'días', group: 'clarifications',
+    label: 'Plazo para pedir aclaración',
+    description: 'Días que tiene el colaborador, desde la fecha del registro, para pedir una aclaración. La norma fija un mínimo de 15.',
+  },
+  {
+    key: 'clarification_day_type', type: 'enum', default: 'business', options: ['business', 'calendar'], group: 'clarifications',
+    label: 'Tipo de días',
+    description: 'Hábiles (los días laborables del módulo, sin festivos) o naturales.',
+  },
+  {
+    key: 'biometric_deletion_days', type: 'integer', default: 30, min: 0, max: 365, unit: 'días', group: 'retention',
+    label: 'Eliminar biométricos tras la baja',
+    description: 'Días después de la baja en que se cumple el plazo para eliminar rostro y huella. RH confirma cada eliminación.',
   },
   {
     key: 'cutoff_time', type: 'time', default: '04:00', group: 'calendar',
@@ -276,6 +339,12 @@ export const validateSettingValue = (key: string, rawValue: unknown): number | s
       return rawValue.trim();
     }
   }
+};
+
+/** Horas ordinarias por semana que permite la ley en un año. */
+export const weeklyHoursLimit = (settings: AttendanceSettings, year: number): number => {
+  const bounded = Math.min(Math.max(year, 2026), 2030) as 2026 | 2027 | 2028 | 2029 | 2030;
+  return settings[`weekly_hours_${bounded}`];
 };
 
 /** Mezcla los valores guardados sobre los defaults, ignorando claves desconocidas o invalidas. */

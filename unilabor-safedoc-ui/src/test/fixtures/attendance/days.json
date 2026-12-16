@@ -24,7 +24,12 @@
    "incident": null,
    "is_late_accumulation_absence": false,
    "has_pending_review": false,
-   "segments": []
+   "segments": [],
+   "ordinary_hours": null,
+   "unauthorized_hours": 0,
+   "unauthorized_notice": false,
+   "break_minutes": null,
+   "versions": 1
   },
   {
    "id": 1472,
@@ -50,7 +55,12 @@
    "incident": null,
    "is_late_accumulation_absence": false,
    "has_pending_review": false,
-   "segments": []
+   "segments": [],
+   "ordinary_hours": null,
+   "unauthorized_hours": 0,
+   "unauthorized_notice": false,
+   "break_minutes": null,
+   "versions": 1
   },
   {
    "id": 1460,
@@ -76,7 +86,12 @@
    "incident": null,
    "is_late_accumulation_absence": false,
    "has_pending_review": false,
-   "segments": []
+   "segments": [],
+   "ordinary_hours": null,
+   "unauthorized_hours": 0,
+   "unauthorized_notice": false,
+   "break_minutes": null,
+   "versions": 1
   },
   {
    "id": 1471,
@@ -102,7 +117,12 @@
    "incident": null,
    "is_late_accumulation_absence": false,
    "has_pending_review": false,
-   "segments": []
+   "segments": [],
+   "ordinary_hours": null,
+   "unauthorized_hours": 0,
+   "unauthorized_notice": false,
+   "break_minutes": null,
+   "versions": 1
   },
   {
    "id": 1459,
@@ -143,7 +163,12 @@
      "clock_out_punch_id": null,
      "early_departure_minutes": 0
     }
-   ]
+   ],
+   "ordinary_hours": null,
+   "unauthorized_hours": 0,
+   "unauthorized_notice": false,
+   "break_minutes": null,
+   "versions": 1
   },
   {
    "id": 1470,
@@ -184,7 +209,12 @@
      "clock_out_punch_id": null,
      "early_departure_minutes": 0
     }
-   ]
+   ],
+   "ordinary_hours": null,
+   "unauthorized_hours": 0,
+   "unauthorized_notice": false,
+   "break_minutes": null,
+   "versions": 1
   },
   {
    "id": 1458,
@@ -225,7 +255,12 @@
      "clock_out_punch_id": null,
      "early_departure_minutes": 0
     }
-   ]
+   ],
+   "ordinary_hours": null,
+   "unauthorized_hours": 0,
+   "unauthorized_notice": false,
+   "break_minutes": null,
+   "versions": 1
   },
   {
    "id": 1469,
@@ -266,7 +301,12 @@
      "clock_out_punch_id": null,
      "early_departure_minutes": 0
     }
-   ]
+   ],
+   "ordinary_hours": null,
+   "unauthorized_hours": 0,
+   "unauthorized_notice": false,
+   "break_minutes": null,
+   "versions": 1
   }
  ],
  "pagination": {
@@ -281,7 +321,8 @@
   "partial_absence": 0,
   "early_departure": 0,
   "late_accumulation_absence": 0,
-  "pending_review": 0
+  "pending_review": 0,
+  "unauthorized": 0
  },
  "range": {
   "from": "2026-10-06",

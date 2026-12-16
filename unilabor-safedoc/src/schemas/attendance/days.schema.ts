@@ -49,11 +49,24 @@ export const daysQuerySchema = z.object({
   result: resultList,
   search: optionalText,
   only_issues: booleanFlag,
+  /** Solo dias con excedente sin autorizar. */
+  unauthorized: booleanFlag,
   page: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().positive().optional(),
 });
 
 export type DaysQuery = z.infer<typeof daysQuerySchema>;
+
+export const weeklyLimitQuerySchema = daysQuerySchema.pick({ from: true, to: true, branch_id: true, employee_id: true });
+export type WeeklyLimitQuery = z.infer<typeof weeklyLimitQuerySchema>;
+
+export const dayParamsSchema = z.object({ employeeId: z.coerce.number().int().positive(), date: dayDateSchema });
+
+export const authorizeOvertimeSchema = z.object({
+  hours: z.number().positive('Indica las horas.').max(24).multipleOf(0.01),
+  reason: z.string().trim().min(5, 'Escribe el motivo (mínimo 5 caracteres).').max(500),
+});
+export type AuthorizeOvertimeBody = z.infer<typeof authorizeOvertimeSchema>;
 
 export const recalculateBodySchema = z.object({
   from: dayDateSchema,

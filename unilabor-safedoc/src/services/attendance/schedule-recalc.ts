@@ -15,7 +15,7 @@ export interface RecalcRange {
   to: DateString | null;
 }
 
-export const recalcAfterScheduleChange = async (ranges: readonly RecalcRange[]): Promise<void> => {
+export const recalcAfterScheduleChange = async (ranges: readonly RecalcRange[], userId?: string): Promise<void> => {
   try {
     const settings = await getAttendanceSettings();
     const today = todayInZone(settings.timezone);
@@ -32,7 +32,7 @@ export const recalcAfterScheduleChange = async (ranges: readonly RecalcRange[]):
     }
     for (const [employeeId, range] of merged) {
       try {
-        await recalculateAffectedPastDays(employeeId, range.from, range.to);
+        await recalculateAffectedPastDays(employeeId, range.from, range.to, { cause: 'schedule', ...(userId ? { userId } : {}) });
       } catch (error) {
         console.error(`[attendance] recalculo de dias afectados fallo (colaborador ${employeeId}):`, error);
       }

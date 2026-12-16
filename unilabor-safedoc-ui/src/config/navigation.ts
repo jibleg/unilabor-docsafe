@@ -42,6 +42,7 @@ import {
   Users,
   Wrench,
   type LucideIcon,
+  FileCheck2,
   FileSignature,
 } from 'lucide-react';
 import type { ModuleCode } from '../types/models';
@@ -158,6 +159,7 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
       title: 'Mi espacio',
       items: [
         { icon: FileText, label: 'Mi expediente', path: '/rh/my-expedient', permission: 'RH.SELF.EXPEDIENT' },
+        { icon: Fingerprint, label: 'Mi asistencia', path: '/rh/my-attendance', permission: 'ATTENDANCE.SELF.RECORDS' },
         { icon: Palmtree, label: 'Mis vacaciones', path: '/rh/my-vacations', permission: 'ATTENDANCE.SELF.VACATIONS' },
         { icon: GraduationCap, label: 'Mis evaluaciones', path: '/rh/my-evaluations', permission: 'RH.SELF.EVALUATIONS', badge: 'pendingEvaluations' },
         { icon: PenLine, label: 'Sala de lectura', path: '/rh/my-acknowledgements', permission: 'RH.SELF.ACKNOWLEDGEMENTS' },
@@ -258,6 +260,7 @@ export const NAV_CONFIG: Record<ModuleCode, NavSection[]> = {
         { icon: Fingerprint, label: 'Checadas', path: '/attendance/punches', permission: 'ATTENDANCE.RECORDS.READ' },
         { icon: CalendarCheck, label: 'Incidencias', path: '/attendance/incidents', permission: 'ATTENDANCE.RECORDS.READ' },
         { icon: Palmtree, label: 'Vacaciones', path: '/attendance/vacations', permission: ['ATTENDANCE.VACATIONS.READ', 'ATTENDANCE.VACATIONS.MANAGE'] },
+        { icon: FileCheck2, label: 'Registro de jornada', path: '/attendance/labor-record', permission: 'ATTENDANCE.LABOR_RECORD.EXPORT' },
       ],
     },
     {

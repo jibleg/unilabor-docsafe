@@ -14,7 +14,7 @@ import {
 import type { AttendanceShift } from '../../../api/service.api-attendance-schedule';
 
 const shift = (name: string, start_time: string, end_time: string, break_minutes = 0): AttendanceShift => ({
-  id: 1, name, start_time, end_time, break_minutes, crosses_midnight: false, shift_type: 'fixed', color_hex: '#000000', is_active: true,
+  id: 1, name, start_time, end_time, break_minutes, break_mode: 'fixed', crosses_midnight: false, shift_type: 'fixed', color_hex: '#000000', is_active: true,
   entry_before_min: 60, entry_after_min: 120, exit_before_min: 60, exit_after_min: 120,
 });
 

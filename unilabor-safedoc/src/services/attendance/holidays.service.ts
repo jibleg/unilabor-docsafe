@@ -22,9 +22,9 @@ const HOLIDAY_COLUMNS = `id::int AS id, to_char(holiday_date, 'YYYY-MM-DD') AS h
 const DUPLICATE_MESSAGE = 'Ya existe un festivo en esa fecha.';
 
 /** Recalculo best-effort de un dia: nunca hace fallar la peticion. */
-const recalculateDateSafely = async (date: string): Promise<void> => {
+const recalculateDateSafely = async (date: string, userId: string): Promise<void> => {
   try {
-    await recalculateRange({ from: date, to: date });
+    await recalculateRange({ from: date, to: date, origin: { cause: 'holiday', userId } });
   } catch (error) {
     console.error(`[attendance] recalculo por festivo ${date} fallo:`, error);
   }
@@ -72,7 +72,7 @@ export const createHoliday = async (input: CreateHolidayInput, userId: string): 
     );
     const holiday = await getHoliday(rows[0]!.id);
     await audit(userId, 'attendance_holiday_created', holiday.id, { ...input });
-    await recalculateDateSafely(holiday.holiday_date);
+    await recalculateDateSafely(holiday.holiday_date, userId);
     return holiday;
   } catch (error) {
     if (isUniqueViolation(error)) return conflict(DUPLICATE_MESSAGE);
@@ -101,8 +101,8 @@ export const updateHoliday = async (id: number, input: UpdateHolidayInput, userI
   }
   const after = await getHoliday(id);
   await audit(userId, 'attendance_holiday_updated', id, { before, changes: { ...input } });
-  await recalculateDateSafely(before.holiday_date);
-  if (after.holiday_date !== before.holiday_date) await recalculateDateSafely(after.holiday_date);
+  await recalculateDateSafely(before.holiday_date, userId);
+  if (after.holiday_date !== before.holiday_date) await recalculateDateSafely(after.holiday_date, userId);
   return after;
 };
 
@@ -111,5 +111,5 @@ export const deleteHoliday = async (id: number, userId: string): Promise<void> =
   const before = await getHoliday(id);
   await pool.query('DELETE FROM attendance.holidays WHERE id = $1', [id]);
   await audit(userId, 'attendance_holiday_deleted', id, { ...before });
-  await recalculateDateSafely(before.holiday_date);
+  await recalculateDateSafely(before.holiday_date, userId);
 };

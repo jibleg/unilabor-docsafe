@@ -133,7 +133,9 @@ const daysColumns = (withEmployee: boolean): ColumnSpec[] => [
   { header: 'Retardo (min)', key: 'lateMinutes', width: 12, align: 'center' },
   { header: 'Salida anticipada (min)', key: 'earlyMinutes', width: 14, align: 'center' },
   { header: 'Horas', key: 'hours', width: 9, format: '0.00', align: 'center' },
+  { header: 'Ordinarias', key: 'ordinary', width: 11, format: '0.00', align: 'center' },
   { header: 'Horas extra', key: 'overtime', width: 11, format: '0.00', align: 'center' },
+  { header: 'Excedente sin autorizar', key: 'unauthorized', width: 14, format: '0.00', align: 'center' },
   { header: 'Falta por retardos', key: 'lateAbsence', width: 13, align: 'center' },
   { header: 'Revisión pendiente', key: 'pending', width: 13, align: 'center' },
   { header: 'Incidencia', key: 'incident', width: 22 },
@@ -237,7 +239,9 @@ interface DayLike {
   lateMinutes: number;
   earlyDepartureMinutes: number;
   workedHours: number | null;
+  ordinaryHours: number | null;
   overtimeHours: number;
+  unauthorizedHours: number;
   isLateAccumulationAbsence: boolean;
   hasPendingReview: boolean;
   incidentName: string | null;
@@ -249,7 +253,7 @@ const dayRow = (row: DayLike): Record<string, unknown> => ({
   expectedStart: row.expectedStart, expectedEnd: row.expectedEnd,
   clockIn: row.clockInAt, clockOut: row.clockOutAt,
   lateMinutes: row.lateMinutes, earlyMinutes: row.earlyDepartureMinutes,
-  hours: row.workedHours, overtime: row.overtimeHours,
+  hours: row.workedHours, ordinary: row.ordinaryHours, overtime: row.overtimeHours, unauthorized: row.unauthorizedHours,
   lateAbsence: yesNo(row.isLateAccumulationAbsence), pending: yesNo(row.hasPendingReview),
   incident: row.incidentName,
 });
@@ -271,7 +275,7 @@ const queryDays = async (
   const { rows } = await pool.query<{
     work_date: string; day_result: DayResult; expected_start: string | null; expected_end: string | null;
     clock_in_at: string | null; clock_out_at: string | null; late_minutes: number; early_departure_minutes: number;
-    worked_hours: string | null; overtime_hours: string; is_late_accumulation_absence: boolean;
+    worked_hours: string | null; overtime_hours: string; ordinary_hours: string | null; unauthorized_hours: string; is_late_accumulation_absence: boolean;
     has_pending_review: boolean; incident_name: string | null; code: string; full_name: string;
     area: string | null; branch_name: string | null;
   }>(
@@ -280,7 +284,7 @@ const queryDays = async (
             to_char(dr.expected_end_time, 'HH24:MI') AS expected_end,
             to_char(dr.clock_in_at AT TIME ZONE $7, 'HH24:MI') AS clock_in_at,
             to_char(dr.clock_out_at AT TIME ZONE $7, 'HH24:MI') AS clock_out_at,
-            dr.late_minutes, dr.early_departure_minutes, dr.worked_hours, dr.overtime_hours,
+            dr.late_minutes, dr.early_departure_minutes, dr.worked_hours, dr.overtime_hours, dr.ordinary_hours, dr.unauthorized_hours,
             dr.is_late_accumulation_absence, dr.has_pending_review, it.name AS incident_name,
             e.employee_code AS code, e.full_name, e.area, b.name AS branch_name
        FROM attendance.daily_results dr
@@ -303,6 +307,7 @@ const queryDays = async (
     clockInAt: row.clock_in_at, clockOutAt: row.clock_out_at, lateMinutes: row.late_minutes,
     earlyDepartureMinutes: row.early_departure_minutes,
     workedHours: row.worked_hours === null ? null : Number(row.worked_hours),
+    ordinaryHours: row.ordinary_hours === null ? null : Number(row.ordinary_hours), unauthorizedHours: Number(row.unauthorized_hours),
     overtimeHours: Number(row.overtime_hours), isLateAccumulationAbsence: row.is_late_accumulation_absence,
     hasPendingReview: row.has_pending_review, incidentName: row.incident_name, code: row.code,
     fullName: row.full_name, area: row.area, branchName: row.branch_name,

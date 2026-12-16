@@ -12,7 +12,7 @@ import type { Queryable } from '../../utils/transaction';
 export const SHIFT_COLUMNS = `s.id, s.name,
   to_char(s.start_time, 'HH24:MI') AS start_time,
   to_char(s.end_time, 'HH24:MI') AS end_time,
-  s.crosses_midnight, s.break_minutes, s.shift_type, s.color_hex, s.is_active,
+  s.crosses_midnight, s.break_minutes, s.break_mode, s.shift_type, s.color_hex, s.is_active,
   s.entry_before_min, s.entry_after_min, s.exit_before_min, s.exit_after_min`;
 
 export interface ShiftRow {
@@ -22,6 +22,7 @@ export interface ShiftRow {
   end_time: string;
   crosses_midnight: boolean;
   break_minutes: number;
+  break_mode: 'fixed' | 'punches';
   shift_type: 'fixed' | 'flexible';
   color_hex: string;
   is_active: boolean;
@@ -38,6 +39,7 @@ export interface ShiftView {
   end_time: string;
   crosses_midnight: boolean;
   break_minutes: number;
+  break_mode: 'fixed' | 'punches';
   shift_type: 'fixed' | 'flexible';
   color_hex: string;
   is_active: boolean;
@@ -54,6 +56,7 @@ export const toShiftView = (row: ShiftRow): ShiftView => ({
   end_time: row.end_time,
   crosses_midnight: row.crosses_midnight,
   break_minutes: Number(row.break_minutes),
+  break_mode: row.break_mode,
   shift_type: row.shift_type,
   color_hex: row.color_hex,
   is_active: row.is_active,
@@ -69,6 +72,7 @@ export const toEngineShift = (row: ShiftRow): EngineShift => ({
   startTime: row.start_time,
   endTime: row.end_time,
   breakMinutes: Number(row.break_minutes),
+  breakMode: row.break_mode,
   flexible: row.shift_type === 'flexible',
   isActive: row.is_active,
   entryBeforeMin: Number(row.entry_before_min),

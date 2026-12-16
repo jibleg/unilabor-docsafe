@@ -6,6 +6,7 @@ import { requireAgent } from './agents.service';
 import { conflict } from './attendance-errors';
 import { isDeviceNumber } from './device-number';
 import { refreshSyncSummary } from './device-sync-summary';
+import { noticeBlocksSql } from './privacy-notice.service';
 
 /**
  * Sincronizacion de colaboradores con el reloj de cada sucursal. Compara lo que DocSafe quiere (habilitado,
@@ -34,6 +35,7 @@ interface Row {
   has_face: boolean;
   face_status: string;
   face_attempts: number;
+  needs_notice: boolean;
 }
 
 export interface ReconcileResult {
@@ -44,6 +46,8 @@ export interface ReconcileResult {
   skipped_invalid_number: number;
   /** Colaboradores que dejaron de reintentarse solos por llegar al tope. */
   skipped_max_retries: number;
+  /** No se dan de alta (o no se envia su foto) porque no han firmado el aviso de privacidad. */
+  skipped_without_notice: number;
 }
 
 interface Options {
@@ -77,7 +81,8 @@ const loadRows = (client: PoolClient, branchId: number, employeeIds: number[] | 
       `SELECT e.id AS employee_id, e.full_name, e.is_active, e.branch_id, COALESCE(p.is_enabled, FALSE) AS is_enabled,
               p.device_employee_number AS number, r.is_extra, r.sync_status AS status, r.synced_number,
               r.sync_attempts, (p.face_photo_path IS NOT NULL) AS has_face,
-              r.face_sync_status AS face_status, r.face_sync_attempts AS face_attempts
+              r.face_sync_status AS face_status, r.face_sync_attempts AS face_attempts,
+              ${noticeBlocksSql('e.id')} AS needs_notice
          FROM attendance.employee_device_branches r
          JOIN attendance.employee_profiles p ON p.employee_id = r.employee_id
          JOIN public.employees e ON e.id = r.employee_id
@@ -110,6 +115,7 @@ export const reconcileRows = async (
 
   const result: ReconcileResult = {
     queued: 0, queued_sync: 0, queued_remove: 0, skipped_without_number: 0, skipped_invalid_number: 0, skipped_max_retries: 0,
+    skipped_without_notice: 0,
   };
   const enqueue = async (row: Row, type: OrderType, employeeNo: string, extra: Record<string, unknown> = {}): Promise<boolean> => {
     if (hasOpen.has(`${type}:${row.employee_id}`)) return false;
@@ -164,6 +170,10 @@ export const reconcileRows = async (
       continue;
     }
 
+    // Quien ya esta en el reloj sigue; solo se detienen altas y fotos nuevas.
+    if (row.needs_notice && (!onHere || (row.has_face && row.face_status !== 'synced'))) result.skipped_without_notice += 1;
+    if (row.needs_notice && !onHere) continue;
+
     const numberChanged = onHere && upper(row.synced_number) !== upper(row.number);
     const statusDue = ['pending', 'error', 'not_applicable'].includes(row.status);
     const needsSync = !onHere || numberChanged || options.all || statusDue;
@@ -192,7 +202,7 @@ export const reconcileRows = async (
     }
 
     // La foto viaja despues del alta (las ordenes se atienden en orden) o sola si la persona ya esta en el reloj.
-    if (row.has_face && personReady) {
+    if (row.has_face && personReady && !row.needs_notice) {
       const faceDue = ['pending', 'error', 'not_applicable'].includes(row.face_status) || needsSync || options.all;
       const faceCapped = options.auto && row.face_status === 'error' && row.face_attempts >= AUTO_SYNC_MAX_RETRIES && !needsSync;
       if (faceCapped) {
@@ -267,6 +277,7 @@ export const triggerEmployeeDeviceSync = async (employeeIds: number[], userId: s
 export const runDeviceSyncReconciliation = async (): Promise<ReconcileResult> => {
   const total: ReconcileResult = {
     queued: 0, queued_sync: 0, queued_remove: 0, skipped_without_number: 0, skipped_invalid_number: 0, skipped_max_retries: 0,
+    skipped_without_notice: 0,
   };
   for (const agent of await activeAgents()) {
     const result = await reconcileAgent(agent.id, agent.branch_id, { all: false, userId: null, auto: true });

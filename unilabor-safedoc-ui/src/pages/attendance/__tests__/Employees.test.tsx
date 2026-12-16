@@ -32,6 +32,22 @@ describe('Colaboradores', () => {
     expectNoBrokenText();
   });
 
+  it('miniatura: pide la foto solo de quien tiene y muestra iniciales en los demás', async () => {
+    const [withPhoto, without] = emps();
+    URL.createObjectURL = vi.fn(() => 'blob:rostro');
+    URL.revokeObjectURL = vi.fn();
+    respond('GET', '/attendance/employees', () => {
+      const body = fx<{ data: object[] }>('employees');
+      return { ...body, data: [{ ...withPhoto, has_face_photo: true }, { ...without, full_name: 'Zoe Quiroz Paz', has_face_photo: false }] };
+    });
+    respond('GET', /face-photo$/, () => new Blob(['x']));
+    await page();
+    const list = await table();
+    await waitFor(() => expect(list.querySelector('img')).toHaveAttribute('src', 'blob:rostro'));
+    expect(callsTo('GET', /face-photo$/).map((c) => c.url)).toEqual([`/attendance/employees/${withPhoto!.id}/face-photo`]);
+    expect(within(list).getByText('ZQ')).toBeInTheDocument();
+  });
+
   it('vacio', async () => {
     emptyAll(emptyBodies);
     await page();
@@ -108,63 +124,6 @@ describe('Colaboradores', () => {
     expect(callsTo('PATCH', new RegExp(`employees/${target.id}$`))[0].data).toEqual({ is_enabled: false });
   });
 
-  describe('habilitar en lote', () => {
-    const open = async () => {
-      await page();
-      await table();
-      fireEvent.click(screen.getByRole('button', { name: /Habilitar en lote/ }));
-      return screen.findByRole('dialog', { name: 'Habilitar en lote' });
-    };
-    it('valida localmente numero y sucursal por fila', async () => {
-      const dialog = await open();
-      const first = emps()[0];
-      fireEvent.click(await within(dialog).findByRole('switch', { name: `Elegir a ${first.full_name}` }));
-      const input = within(dialog).getByLabelText(`Número de empleado de ${first.full_name}`);
-      fireEvent.change(input, { target: { value: '' } });
-      fireEvent.click(within(dialog).getByRole('button', { name: /^Habilitar$/ }));
-      expect(within(dialog).getByRole('alert')).toHaveTextContent('Corrige las filas marcadas.');
-      expect(within(dialog).getByText('Falta el número de empleado.')).toBeInTheDocument();
-      // Las letras no entran al campo: solo quedan los digitos.
-      fireEvent.change(input, { target: { value: 'ab-12 c3!' } });
-      expect(input).toHaveValue('123');
-      fireEvent.change(input, { target: { value: 'ab cd!' } });
-      expect(input).toHaveValue('');
-      fireEvent.click(within(dialog).getByRole('button', { name: /^Habilitar$/ }));
-      expect(within(dialog).getByText('Falta el número de empleado.')).toBeInTheDocument();
-      expect(callsTo('POST', '/attendance/employees/bulk-enable')).toHaveLength(0);
-    });
-    it('muestra errores por fila del 400 y no cierra', async () => {
-      const [a, b] = emps();
-      respond('POST', '/attendance/employees/bulk-enable', () => { throw httpError(400, { message: 'Hay filas con errores; no se habilito a nadie.', details: { rows: [{ employee_id: b.id, message: 'El numero de empleado X se repite.' }] } }); });
-      const dialog = await open();
-      fireEvent.click(await within(dialog).findByRole('switch', { name: `Elegir a ${a.full_name}` }));
-      fireEvent.click(within(dialog).getByRole('switch', { name: `Elegir a ${b.full_name}` }));
-      for (const e of [a, b]) fireEvent.change(within(dialog).getByLabelText(`Número de empleado de ${e.full_name}`), { target: { value: `9${e.id}` } });
-      fireEvent.change(within(dialog).getByLabelText('Sucursal por defecto'), { target: { value: '1' } });
-      fireEvent.click(within(dialog).getByRole('button', { name: /^Habilitar$/ }));
-      await waitFor(() => expect(callsTo('POST', '/attendance/employees/bulk-enable')).toHaveLength(1));
-      expect(callsTo('POST', '/attendance/employees/bulk-enable')[0].data).toEqual({
-        rows: [{ employee_id: a.id, device_employee_number: `9${a.id}` }, { employee_id: b.id, device_employee_number: `9${b.id}` }],
-        default_branch_id: 1,
-      });
-      expect(await within(dialog).findByText('El numero de empleado X se repite.')).toBeInTheDocument();
-      expect(within(dialog).getByRole('alert')).toHaveTextContent('no se habilito a nadie');
-    });
-    it('exito cierra y recarga', async () => {
-      respond('POST', '/attendance/employees/bulk-enable', () => ({ enabled: 1, employee_ids: [1] }));
-      const dialog = await open();
-      const a = emps()[0];
-      fireEvent.click(await within(dialog).findByRole('switch', { name: `Elegir a ${a.full_name}` }));
-      fireEvent.change(within(dialog).getByLabelText(`Número de empleado de ${a.full_name}`), { target: { value: '91' } });
-      fireEvent.change(within(dialog).getByLabelText('Sucursal por defecto'), { target: { value: '1' } });
-      const before = listCalls().length;
-      fireEvent.click(within(dialog).getByRole('button', { name: /^Habilitar$/ }));
-      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Habilitar en lote' })).not.toBeInTheDocument());
-      await waitFor(() => expect(listCalls().length).toBeGreaterThan(before));
-      expect(notify.notifySuccess).toHaveBeenCalledWith('1 colaborador(es) habilitado(s).');
-    });
-  });
-
   describe('sincronizar con relojes', () => {
     it('sucursal sin agente deshabilitada; con agente encola y muestra resultado', async () => {
       respond('POST', /devices\/agents\/\d+\/sync/, () => ({ queued: 3, queued_sync: 2, queued_remove: 1, skipped_without_number: 1 }));
@@ -203,11 +162,10 @@ describe('Colaboradores', () => {
     });
   });
 
-  it('solo lectura: sin lote, sincronizar, editar ni habilitar', async () => {
+  it('solo lectura: sin sincronizar, editar ni habilitar', async () => {
     setAuth(ATTENDANCE_READONLY);
     await page();
     await table();
-    expect(screen.queryByRole('button', { name: /Habilitar en lote/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Sincronizar con relojes/ })).not.toBeInTheDocument();
     expect(screen.queryAllByRole('button', { name: /^(Editar|Habilitar a|Deshabilitar a) / })).toHaveLength(0);
     expect(screen.getAllByRole('link', { name: /^Ficha de / }).length).toBeGreaterThan(0);

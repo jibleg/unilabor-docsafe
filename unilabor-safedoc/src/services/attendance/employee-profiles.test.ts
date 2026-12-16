@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bulkEnableSchema, updateEmployeeProfileSchema } from '../../schemas/attendance/employees.schema';
+import { updateEmployeeProfileSchema } from '../../schemas/attendance/employees.schema';
 import { enableViolation, nextSyncStatus, suggestDeviceNumber, type ProfileState } from './employee-profiles.service';
 
 const base: ProfileState = { is_enabled: false, device_employee_number: null, branch_id: null };
@@ -36,6 +36,5 @@ describe('perfiles de colaborador', () => {
     expect(updateEmployeeProfileSchema.safeParse({ device_employee_number: 'bad number' }).success).toBe(false);
     expect(updateEmployeeProfileSchema.safeParse({ device_employee_number: null, hire_date: '2026-02-31' }).success).toBe(false);
     expect(updateEmployeeProfileSchema.safeParse({ branch_id: null, hire_date: '2024-03-01' }).success).toBe(true);
-    expect(bulkEnableSchema.safeParse({ rows: [] }).success).toBe(false);
   });
 });

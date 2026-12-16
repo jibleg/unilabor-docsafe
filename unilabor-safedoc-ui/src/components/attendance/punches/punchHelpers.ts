@@ -31,6 +31,7 @@ export const SOURCE_FILTER_OPTIONS: { value: string; label: string }[] = [
   { value: '', label: 'Todos los orígenes' },
   { value: 'terminal', label: 'Reloj' },
   { value: 'manual', label: 'Manual' },
+  { value: 'contingency', label: 'Contingencia' },
 ];
 
 export const REVIEW_LABEL: Record<ReviewStatus, string> = {
@@ -44,7 +45,7 @@ export const REVIEW_LABEL: Record<ReviewStatus, string> = {
 export const normalizeReviewParam = (value: string | null): string =>
   value === 'pending' || value === 'approved' || value === 'rejected' ? value : '';
 
-export const normalizeSourceParam = (value: string | null): string => (value === 'terminal' || value === 'manual' ? value : '');
+export const normalizeSourceParam = (value: string | null): string => (value === 'terminal' || value === 'manual' || value === 'contingency' ? value : '');
 
 export const MIN_REASON = 5;
 export const MAX_JUSTIFICATION = 500;

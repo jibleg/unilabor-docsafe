@@ -40,6 +40,8 @@ beforeEach(async (ctx) => {
   if (!agent || !otherBranch) return ctx.skip();
   client = await pool.connect();
   await client.query('BEGIN');
+  // Sin el aviso de privacidad que este publicado en la BD local: su bloqueo se prueba aparte.
+  await client.query('UPDATE attendance.privacy_notices SET withdrawn_at = NOW() WHERE withdrawn_at IS NULL');
 });
 
 afterEach(async () => {
@@ -221,6 +223,26 @@ describe('sincronizacion automatica con el reloj', () => {
     const synced = await seed({ number: '555001', photo: true, row: { status: 'synced', syncedNumber: '555001', faceStatus: 'pending' } });
     await run(synced);
     expect((await orders(synced)).map((o) => o.order_type)).toEqual(['upload_face']);
+  });
+
+  it('sin el aviso firmado no entra al reloj ni se envia su foto; quien ya esta, sigue', async () => {
+    const fresh = await seed({ photo: true });
+    const synced = await seed({ number: '555001', photo: true, row: { status: 'synced', syncedNumber: '555001', faceStatus: 'pending' } });
+    await client.query('UPDATE attendance.privacy_notices SET withdrawn_at = NOW() WHERE withdrawn_at IS NULL');
+    const notice = (from: string) =>
+      client.query(
+        `INSERT INTO attendance.privacy_notices (version, title, body, content_sha256, published_by_user_id, enforced_from)
+         SELECT COALESCE((SELECT MAX(version) FROM attendance.privacy_notices), 0) + 1, 'Aviso de prueba', repeat('Texto del aviso. ', 10),
+                repeat('a', 64), u.id, CURRENT_DATE + $1::int FROM public.users u LIMIT 1`,
+        [from],
+      );
+    await notice('0');
+    expect(await run(fresh)).toMatchObject({ queued: 0, skipped_without_notice: 1 });
+    expect(await run(synced)).toMatchObject({ queued: 0, skipped_without_notice: 1 });
+    expect([...(await orders(fresh)), ...(await orders(synced))]).toHaveLength(0);
+    // Antes de la fecha de bloqueo no se detiene nada.
+    await client.query('UPDATE attendance.privacy_notices SET enforced_from = CURRENT_DATE + 1 WHERE withdrawn_at IS NULL');
+    expect((await run(fresh)).queued_sync).toBe(1);
   });
 
   it('foto con error: respeta su propio tope', async () => {

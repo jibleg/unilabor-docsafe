@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import { unlink } from 'node:fs/promises';
 import path from 'node:path';
+import { writePhotoFile } from './photo-vault';
 import type { DetectedImage } from './punch-mapping';
 
 /**
@@ -20,9 +21,7 @@ export const resolvePunchPhotoPath = (photoPath: string): string | null => {
 
 export const savePunchPhoto = async (image: DetectedImage, now: Date = new Date()): Promise<string> => {
   const relative = `${now.toISOString().slice(0, 7)}/${randomUUID()}.${image.extension}`;
-  const full = path.join(getPunchPhotosDir(), relative);
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, image.bytes, { flag: 'wx' });
+  await writePhotoFile(path.join(getPunchPhotosDir(), relative), image.bytes);
   return relative;
 };
 

@@ -57,6 +57,8 @@ export interface DailyDetailRow extends CommitmentRow {
   clockInAt: string | null;
   clockOutAt: string | null;
   earlyDepartureMinutes: number;
+  ordinaryHours: number | null;
+  unauthorizedHours: number;
   hasPendingReview: boolean;
   incidentName: string | null;
 }
@@ -102,13 +104,13 @@ export const loadDailyRows = async (
   const { rows } = await pool.query<{
     employee_id: string; work_date: string; branch_id: string | null; day_result: DayResult;
     is_late_accumulation_absence: boolean; late_minutes: number; early_departure_minutes: number;
-    worked_hours: string | null; overtime_hours: string; has_clock_out: boolean; has_pending_review: boolean;
+    worked_hours: string | null; overtime_hours: string; ordinary_hours: string | null; unauthorized_hours: string; has_clock_out: boolean; has_pending_review: boolean;
     expected_start: string | null; expected_end: string | null;
     clock_in_at: string | null; clock_out_at: string | null; incident_name: string | null;
   }>(
     `SELECT dr.employee_id, to_char(dr.work_date, 'YYYY-MM-DD') AS work_date, dr.branch_id, dr.day_result,
             dr.is_late_accumulation_absence, dr.late_minutes, dr.early_departure_minutes,
-            dr.worked_hours, dr.overtime_hours, (dr.clock_out_at IS NOT NULL) AS has_clock_out,
+            dr.worked_hours, dr.overtime_hours, dr.ordinary_hours, dr.unauthorized_hours, (dr.clock_out_at IS NOT NULL) AS has_clock_out,
             dr.has_pending_review,
             to_char(dr.expected_start_time, 'HH24:MI') AS expected_start,
             to_char(dr.expected_end_time, 'HH24:MI') AS expected_end,
@@ -131,6 +133,8 @@ export const loadDailyRows = async (
     lateMinutes: row.late_minutes,
     workedHours: row.worked_hours === null ? null : Number(row.worked_hours),
     overtimeHours: Number(row.overtime_hours),
+    ordinaryHours: row.ordinary_hours === null ? null : Number(row.ordinary_hours),
+    unauthorizedHours: Number(row.unauthorized_hours),
     hasClockOut: row.has_clock_out,
     branchId: row.branch_id === null ? null : Number(row.branch_id),
     expectedStart: row.expected_start,

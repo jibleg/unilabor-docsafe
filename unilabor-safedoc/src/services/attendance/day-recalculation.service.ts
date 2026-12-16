@@ -1,5 +1,5 @@
 import pool from '../../config/db';
-import type { Queryable } from '../../utils/transaction';
+import { withTransaction, type Queryable } from '../../utils/transaction';
 import { getAttendanceSettings } from './attendance-settings.service';
 import {
   calculateDay,
@@ -17,7 +17,9 @@ import {
   type EngineAssignment,
   type EngineShift,
 } from './engine/schedule';
-import type { AttendanceSettings } from './engine/settings';
+import type { AttendanceSettings, OvertimeRule } from './engine/settings';
+import { loadOvertimeRules, type OvertimeRuleResolver } from './overtime-rules.service';
+import { recordResultVersions, type RecalculationOrigin } from './result-versions.service';
 import {
   addDays,
   dateToLocalMs,
@@ -41,6 +43,8 @@ export interface RecalculationScope {
   to: string;
   /** Si se omite, se recalculan todos los colaboradores habilitados. */
   employeeIds?: number[];
+  /** Que lo provoca: queda en el historial de los dias que cambien. */
+  origin?: RecalculationOrigin;
 }
 
 export interface RecalculationSummary {
@@ -63,6 +67,8 @@ interface EmployeeRow {
   id: number;
   branch_id: number | null;
   hire_date: string | null;
+  /** Ultimo dia con registro de quien causo baja; null = sigue activo. */
+  tracked_until: string | null;
 }
 
 interface ShiftRow {
@@ -71,6 +77,7 @@ interface ShiftRow {
   start_time: string;
   end_time: string;
   break_minutes: number;
+  break_mode: 'fixed' | 'punches';
   shift_type: string;
   is_active: boolean;
   entry_before_min: number;
@@ -121,7 +128,10 @@ interface ResultRow {
   lateMinutes: number;
   earlyMinutes: number;
   workedHours: number | null;
+  ordinaryHours: number | null;
   overtimeHours: number;
+  unauthorizedHours: number;
+  breakMinutes: number | null;
   incidentId: number | null;
   hasPendingReview: boolean;
   detail: Record<string, unknown>;
@@ -134,6 +144,7 @@ const toEngineShift = (row: ShiftRow): EngineShift => ({
   startTime: row.start_time,
   endTime: row.end_time,
   breakMinutes: Number(row.break_minutes),
+  breakMode: row.break_mode,
   flexible: row.shift_type === 'flexible',
   isActive: row.is_active,
   entryBeforeMin: Number(row.entry_before_min),
@@ -175,6 +186,7 @@ const buildResultRow = (
     assignmentIds: number[];
     punchesConsidered: number;
     overtimeAuthorized: number;
+    overtimeRule: OvertimeRule;
   },
 ): ResultRow => {
   const { timeZone } = context;
@@ -190,7 +202,10 @@ const buildResultRow = (
     lateMinutes: calc.lateMinutes,
     earlyMinutes: calc.earlyDepartureMinutes,
     workedHours: calc.workedHours,
+    ordinaryHours: calc.ordinaryHours,
     overtimeHours: calc.overtimeHours,
+    unauthorizedHours: calc.unauthorizedHours,
+    breakMinutes: calc.breakMinutes,
     incidentId: calc.incidentId,
     hasPendingReview: calc.hasPendingReview,
     detail: {
@@ -201,6 +216,7 @@ const buildResultRow = (
       assignment_ids: context.assignmentIds,
       punches_considered: context.punchesConsidered,
       authorized_overtime_hours: context.overtimeAuthorized,
+      overtime_rule: context.overtimeRule,
       clock_in_punch_id: calc.clockInRef,
       clock_out_punch_id: calc.clockOutRef,
       window_from: localMsToInstant(context.window.from, timeZone).toISOString(),
@@ -218,6 +234,11 @@ const buildResultRow = (
       late_minutes: segment.lateMinutes,
       early_departure_minutes: segment.earlyDepartureMinutes,
       hours: segment.hours,
+      break_minutes: segment.breakMinutes,
+      breaks: segment.breaks.map((item) => ({
+        start_at: isoOrNull(item.startAt, timeZone),
+        end_at: isoOrNull(item.endAt, timeZone),
+      })),
       has_punches: segment.hasPunches,
     })),
   };
@@ -231,18 +252,22 @@ const upsertRows = async (db: Queryable, rows: readonly ResultRow[]): Promise<vo
          (employee_id, work_date, branch_id, expected_start_time, expected_end_time,
           clock_in_at, clock_out_at, day_result, late_minutes, early_departure_minutes,
           worked_hours, overtime_hours, incident_id, is_late_accumulation_absence,
-          has_pending_review, calculation_detail, segments, calculated_at)
+          has_pending_review, calculation_detail, segments, calculated_at,
+          ordinary_hours, unauthorized_hours, break_minutes)
        SELECT t.employee_id, t.work_date, t.branch_id, t.expected_start::time, t.expected_end::time,
               t.clock_in_at, t.clock_out_at, t.day_result, t.late_minutes, t.early_minutes,
               t.worked_hours, t.overtime_hours, t.incident_id, FALSE,
-              t.has_pending_review, t.detail::jsonb, t.segments::jsonb, NOW()
+              t.has_pending_review, t.detail::jsonb, t.segments::jsonb, NOW(),
+              t.ordinary_hours, t.unauthorized_hours, t.break_minutes
          FROM unnest(
            $1::bigint[], $2::date[], $3::bigint[], $4::text[], $5::text[],
            $6::timestamptz[], $7::timestamptz[], $8::text[], $9::int[], $10::int[],
-           $11::numeric[], $12::numeric[], $13::bigint[], $14::boolean[], $15::text[], $16::text[]
+           $11::numeric[], $12::numeric[], $13::bigint[], $14::boolean[], $15::text[], $16::text[],
+           $17::numeric[], $18::numeric[], $19::smallint[]
          ) AS t(employee_id, work_date, branch_id, expected_start, expected_end,
                 clock_in_at, clock_out_at, day_result, late_minutes, early_minutes,
-                worked_hours, overtime_hours, incident_id, has_pending_review, detail, segments)
+                worked_hours, overtime_hours, incident_id, has_pending_review, detail, segments,
+                ordinary_hours, unauthorized_hours, break_minutes)
        ON CONFLICT (employee_id, work_date) DO UPDATE SET
          branch_id = EXCLUDED.branch_id,
          expected_start_time = EXCLUDED.expected_start_time,
@@ -259,6 +284,9 @@ const upsertRows = async (db: Queryable, rows: readonly ResultRow[]): Promise<vo
          has_pending_review = EXCLUDED.has_pending_review,
          calculation_detail = EXCLUDED.calculation_detail,
          segments = EXCLUDED.segments,
+         ordinary_hours = EXCLUDED.ordinary_hours,
+         unauthorized_hours = EXCLUDED.unauthorized_hours,
+         break_minutes = EXCLUDED.break_minutes,
          calculated_at = NOW()`,
       [
         chunk.map((r) => r.employeeId),
@@ -277,6 +305,9 @@ const upsertRows = async (db: Queryable, rows: readonly ResultRow[]): Promise<vo
         chunk.map((r) => r.hasPendingReview),
         chunk.map((r) => JSON.stringify(r.detail)),
         chunk.map((r) => JSON.stringify(r.segments)),
+        chunk.map((r) => r.ordinaryHours),
+        chunk.map((r) => r.unauthorizedHours),
+        chunk.map((r) => r.breakMinutes),
       ],
     );
   }
@@ -285,6 +316,7 @@ const upsertRows = async (db: Queryable, rows: readonly ResultRow[]): Promise<vo
 interface RangeData {
   shifts: Map<number, EngineShift>;
   holidays: Set<DateString>;
+  overtimeRules: OvertimeRuleResolver;
   assignments: Map<number, EngineAssignment[]>;
   incidents: Map<number, IncidentRow[]>;
   punches: Map<number, Array<EnginePunch & { local: LocalMs }>>;
@@ -298,7 +330,7 @@ const loadSharedData = async (
 ): Promise<Pick<RangeData, 'shifts' | 'holidays'>> => {
   const shiftRows = await db.query<ShiftRow>(
       `SELECT id, name, to_char(start_time, 'HH24:MI') AS start_time, to_char(end_time, 'HH24:MI') AS end_time,
-              break_minutes, shift_type, is_active,
+              break_minutes, break_mode, shift_type, is_active,
               entry_before_min, entry_after_min, exit_before_min, exit_after_min
          FROM attendance.shifts`,
   );
@@ -320,8 +352,9 @@ const loadBatchData = async (
   employeeIds: number[],
   from: DateString,
   to: DateString,
-  timeZone: string,
-): Promise<Pick<RangeData, 'assignments' | 'incidents' | 'punches'>> => {
+  settings: AttendanceSettings,
+): Promise<Pick<RangeData, 'assignments' | 'incidents' | 'punches' | 'overtimeRules'>> => {
+  const timeZone = settings.timezone;
   const scheduleFloor = addDays(from, -LOOKBACK_SCHEDULE_DAYS);
   // Margen amplio en instantes: el filtro fino lo hace la ventana de cada dia.
   const punchFrom = localMsToInstant(dateToLocalMs(addDays(from, -1)), timeZone);
@@ -382,7 +415,8 @@ const loadBatchData = async (
     });
     punches.set(Number(row.employee_id), list);
   }
-  return { assignments, incidents, punches };
+  const overtimeRules = await loadOvertimeRules(db, employeeIds, settings);
+  return { assignments, incidents, punches, overtimeRules };
 };
 
 const pickIncidents = (
@@ -422,6 +456,7 @@ const calculateEmployee = (
     const { fullDay, overtimeHours } = pickIncidents(incidents, date);
     const hasSchedule = hasScheduleOn(assignments, date, LOOKBACK_SCHEDULE_DAYS);
     const isHoliday = data.holidays.has(date);
+    const overtimeRule = data.overtimeRules(Number(employee.id), date);
 
     const calc = calculateDay({
       workDate: date,
@@ -431,6 +466,7 @@ const calculateEmployee = (
       punches: dayPunches.map(({ ref, at, type, reviewStatus }) => ({ ref, at, type, reviewStatus })),
       fullDayIncident: fullDay,
       authorizedOvertimeHours: overtimeHours,
+      overtimeRule,
       settings,
     });
     rows.push(
@@ -443,6 +479,7 @@ const calculateEmployee = (
         assignmentIds: plan.assignmentIds,
         punchesConsidered: dayPunches.length,
         overtimeAuthorized: overtimeHours,
+        overtimeRule,
       }),
     );
   }
@@ -522,14 +559,15 @@ export const recalculateRange = async (
   const settings = options.settings ?? (await getAttendanceSettings());
   const dates = listDates(from, to);
 
-  const employeeFilter = scope.employeeIds ? 'AND e.id = ANY($1::bigint[])' : '';
+  const employeeFilter = scope.employeeIds ? 'AND e.id = ANY($2::bigint[])' : '';
   const { rows: employees } = await db.query<EmployeeRow>(
-    `SELECT e.id, e.branch_id, to_char(e.hire_date, 'YYYY-MM-DD') AS hire_date
+    `SELECT e.id, e.branch_id, to_char(e.hire_date, 'YYYY-MM-DD') AS hire_date,
+            CASE WHEN e.is_active THEN NULL ELSE p.tracked_until::text END AS tracked_until
        FROM public.employees e
        JOIN attendance.employee_profiles p ON p.employee_id = e.id
-      WHERE p.is_enabled AND e.is_active ${employeeFilter}
+      WHERE ((p.is_enabled AND e.is_active) OR (NOT e.is_active AND p.tracked_until >= $1::date)) ${employeeFilter}
       ORDER BY e.id`,
-    scope.employeeIds ? [scope.employeeIds] : [],
+    scope.employeeIds ? [from, scope.employeeIds] : [from],
   );
   if (employees.length === 0) return { employees: 0, days: 0 };
 
@@ -539,13 +577,23 @@ export const recalculateRange = async (
   for (let offset = 0; offset < employees.length; offset += EMPLOYEE_BATCH_SIZE) {
     const batch = employees.slice(offset, offset + EMPLOYEE_BATCH_SIZE);
     const batchIds = batch.map((employee) => Number(employee.id));
-    const batchData = await loadBatchData(db, batchIds, from, to, settings.timezone);
-    const data: RangeData = { ...shared, ...batchData };
-
-    const rows = batch.flatMap((employee) => calculateEmployee(employee, dates, settings, data));
-    await upsertRows(db, rows);
-    await applyLateAccumulation(db, batchIds, from, to, settings);
-    totalDays += rows.length;
+    // Resultado y version se guardan juntos: no puede cambiar un dia sin dejar historial.
+    const recalculateBatch = async (client: Queryable): Promise<number> => {
+      // Serializa recalculos simultaneos de las mismas personas (siempre en orden de id).
+      await client.query('SELECT pg_advisory_xact_lock(7102, t.id) FROM (SELECT unnest($1::int[]) AS id ORDER BY 1) t', [batchIds]);
+      const data: RangeData = { ...shared, ...(await loadBatchData(client, batchIds, from, to, settings)) };
+      const rows = batch.flatMap((employee) => calculateEmployee(employee, employee.tracked_until === null ? dates : dates.filter((date) => date <= employee.tracked_until!), settings, data));
+      await upsertRows(client, rows);
+      await applyLateAccumulation(client, batchIds, from, to, settings);
+      await recordResultVersions(client, {
+        employeeIds: batchIds,
+        from: latePeriodBounds(from, settings.late_period, settings.week_start).start,
+        to: latePeriodBounds(to, settings.late_period, settings.week_start).end,
+        origin: scope.origin ?? { cause: 'system' },
+      });
+      return rows.length;
+    };
+    totalDays += options.client ? await recalculateBatch(options.client) : await withTransaction(recalculateBatch);
   }
 
   return { employees: employees.length, days: totalDays };
@@ -560,6 +608,7 @@ export const recalculateAffectedPastDays = async (
   employeeId: number,
   from: string,
   to: string,
+  origin?: RecalculationOrigin,
 ): Promise<RecalculationSummary> => {
   const settings = await getAttendanceSettings();
   const today = todayInZone(settings.timezone);
@@ -568,5 +617,5 @@ export const recalculateAffectedPastDays = async (
   const boundedTo = to > yesterday ? yesterday : to;
   const boundedFrom = from < floor ? floor : from;
   if (daysBetween(boundedFrom, boundedTo) < 0) return { employees: 0, days: 0 };
-  return recalculateRange({ from: boundedFrom, to: boundedTo, employeeIds: [employeeId] }, { settings });
+  return recalculateRange({ from: boundedFrom, to: boundedTo, employeeIds: [employeeId], ...(origin ? { origin } : {}) }, { settings });
 };

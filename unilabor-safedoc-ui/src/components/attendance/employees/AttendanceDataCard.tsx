@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Fingerprint, Loader2, Pencil, ScanFace } from 'lucide-react';
-import { enrollEmployee, type AttendanceEmployee, type EnrollMode } from '../../../api/service.api-attendance-employees';
+import { Fingerprint, Link2, Loader2, Pencil, ScanFace } from 'lucide-react';
+import { enrollEmployee, getAttendanceEmployee, type AttendanceEmployee, type EnrollMode } from '../../../api/service.api-attendance-employees';
 import type { AttendanceBranch } from '../../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../../api/service.parsers';
 import { notifyError, notifySuccess } from '../../../utils/notify';
@@ -8,6 +8,8 @@ import { formatDate, formatDateTime } from '../shared/format';
 import { AttendanceDataForm } from './AttendanceDataForm';
 import { CheckInMethods } from './CheckInMethods';
 import { FacePhotoSection } from './FacePhotoSection';
+import { offerPunchLink } from './linkPunches';
+import { overtimeRuleLabel } from './overtimeRule';
 import { ReadinessIcons } from './ReadinessIcons';
 import { SYNC_LABEL, syncBadgeClass } from './readiness';
 import { cardClass, iconButtonClass, secondaryButtonClass } from './ui';
@@ -48,6 +50,11 @@ export const AttendanceDataCard = ({ employee, branches, canWrite, canDevices, o
     }
   };
 
+  const handleLink = async () => {
+    if (!(await offerPunchLink(employee))) return;
+    await getAttendanceEmployee(employee.id).then(onChanged).catch(() => notifyError('No se pudo actualizar la ficha. Recarga la página.'));
+  };
+
   return (
     <section className={cardClass}>
       <div className="mb-4 flex items-center justify-between gap-2">
@@ -78,7 +85,37 @@ export const AttendanceDataCard = ({ employee, branches, canWrite, canDevices, o
             <Row label="Sucursal">{employee.branch_name}</Row>
             <Row label="Número de empleado"><span className="font-mono">{employee.device_employee_number}</span></Row>
             <Row label="Ingreso">{employee.hire_date ? formatDate(employee.hire_date) : null}</Row>
+            <Row label="Patrón">
+              {employee.employer ? (
+                <>
+                  <span className="block truncate" title={employee.employer.legal_name}>{employee.employer.legal_name}</span>
+                  <span className="text-xs text-[var(--unilabor-neutral)]">Desde {formatDate(employee.employer.start_date)}</span>
+                </>
+              ) : null}
+            </Row>
+            <Row label="Horas extra">
+              {overtimeRuleLabel(employee.overtime_rule?.rule ?? 'global')}
+              {employee.overtime_rule ? <span className="block text-xs text-[var(--unilabor-neutral)]">Desde {formatDate(employee.overtime_rule.start_date)}</span> : null}
+            </Row>
+            <Row label="CURP">{employee.curp_masked ? <span className="font-mono">{employee.curp_masked}</span> : null}</Row>
+            {employee.privacy_notice ? (
+              <Row label="Aviso de privacidad">
+                {employee.privacy_notice.signed_at ? `Firmado (v${employee.privacy_notice.version})` : <span className="font-semibold text-amber-700">Sin firmar</span>}
+                {employee.privacy_notice.signed_at ? <span className="block text-xs text-[var(--unilabor-neutral)]">{formatDateTime(employee.privacy_notice.signed_at)}</span> : null}
+              </Row>
+            ) : null}
+            {employee.terminated_on ? <Row label="Baja">{formatDate(employee.terminated_on)}</Row> : null}
           </dl>
+          {employee.unlinked_punches > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <span>{employee.unlinked_punches === 1 ? '1 checada anterior' : `${employee.unlinked_punches} checadas anteriores`} sin vincular</span>
+              {canWrite ? (
+                <button type="button" className={secondaryButtonClass} onClick={() => void handleLink()}>
+                  <Link2 size={15} aria-hidden="true" /> Vincular
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {employee.is_enabled ? <ReadinessIcons employee={employee} showLabel /> : null}
 
           <CheckInMethods employee={employee} />

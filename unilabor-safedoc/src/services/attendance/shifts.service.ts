@@ -46,10 +46,10 @@ export const createShift = async (input: CreateShiftInput, userId: string, ip: s
   try {
     const { rows } = await pool.query<{ id: number | string }>(
       `INSERT INTO attendance.shifts (name, start_time, end_time, break_minutes, shift_type, color_hex, is_active,
-          entry_before_min, entry_after_min, exit_before_min, exit_after_min)
-       VALUES ($1, $2::time, $3::time, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+          entry_before_min, entry_after_min, exit_before_min, exit_after_min, break_mode)
+       VALUES ($1, $2::time, $3::time, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
       [input.name, input.start_time, input.end_time, input.break_minutes, input.shift_type, input.color_hex, input.is_active ?? true,
-        input.entry_before_min, input.entry_after_min, input.exit_before_min, input.exit_after_min],
+        input.entry_before_min, input.entry_after_min, input.exit_before_min, input.exit_after_min, input.break_mode],
     );
     const id = Number(rows[0]?.id);
     const shift = (await loadShift(id)) as ShiftView;
@@ -88,6 +88,7 @@ export const updateShift = async (
   if (input.start_time !== undefined) push('start_time', input.start_time, '::time');
   if (input.end_time !== undefined) push('end_time', input.end_time, '::time');
   if (input.break_minutes !== undefined) push('break_minutes', input.break_minutes);
+  if (input.break_mode !== undefined) push('break_mode', input.break_mode);
   if (input.shift_type !== undefined) push('shift_type', input.shift_type);
   if (input.color_hex !== undefined) push('color_hex', input.color_hex);
   if (input.is_active !== undefined) push('is_active', input.is_active);
@@ -120,6 +121,7 @@ export const updateShift = async (
     before.start_time !== shift.start_time ||
     before.end_time !== shift.end_time ||
     before.break_minutes !== shift.break_minutes ||
+    before.break_mode !== shift.break_mode ||
     before.shift_type !== shift.shift_type ||
     before.is_active !== shift.is_active ||
     before.entry_before_min !== shift.entry_before_min ||
@@ -127,7 +129,7 @@ export const updateShift = async (
     before.exit_before_min !== shift.exit_before_min ||
     before.exit_after_min !== shift.exit_after_min;
   if (timingChanged) {
-    void recalcEmployeesOfShift(id);
+    void recalcEmployeesOfShift(id, userId);
   }
   return shift;
 };
@@ -156,7 +158,7 @@ export const deleteShift = async (id: number, userId: string, ip: string | null)
 };
 
 /** Cambiar horas o estado de un turno afecta a quienes lo usan: recalcula sus ultimos 60 dias (best-effort). */
-const recalcEmployeesOfShift = async (shiftId: number): Promise<void> => {
+const recalcEmployeesOfShift = async (shiftId: number, userId: string): Promise<void> => {
   try {
     const settings = await getAttendanceSettings();
     const today = todayInZone(settings.timezone);
@@ -167,6 +169,7 @@ const recalcEmployeesOfShift = async (shiftId: number): Promise<void> => {
     );
     await recalcAfterScheduleChange(
       rows.map((row) => ({ employeeId: Number(row.employee_id), from: addDays(today, -60), to: addDays(today, -1) })),
+      userId,
     );
   } catch (error) {
     console.error('[attendance] recalculo por cambio de turno fallo:', error);

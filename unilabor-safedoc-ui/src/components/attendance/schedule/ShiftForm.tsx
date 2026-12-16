@@ -5,6 +5,7 @@ import {
   createShift,
   updateShift,
   type AttendanceShift,
+  type BreakMode,
   type ShiftType,
 } from '../../../api/service.api-attendance-schedule';
 import { notifyError, notifySuccess, notifyWarning } from '../../../utils/notify';
@@ -31,6 +32,7 @@ export const ShiftForm = ({ shift, template = null, onSaved, onCancel }: ShiftFo
   const [start, setStart] = useState(source?.start_time.slice(0, 5) ?? '08:00');
   const [end, setEnd] = useState(source?.end_time.slice(0, 5) ?? '17:00');
   const [breakMinutes, setBreakMinutes] = useState(source?.break_minutes ?? 0);
+  const [breakFromPunches, setBreakFromPunches] = useState(source?.break_mode === 'punches');
   const [shiftType, setShiftType] = useState<ShiftType>(source?.shift_type ?? 'fixed');
   const [color, setColor] = useState(source?.color_hex ?? PALETTE[0] ?? '#034898');
   const [active, setActive] = useState(source?.is_active ?? true);
@@ -57,7 +59,7 @@ export const ShiftForm = ({ shift, template = null, onSaved, onCancel }: ShiftFo
     setSaving(true);
     try {
       const payload = {
-        name: trimmed, start_time: start, end_time: end, break_minutes: breakMinutes, shift_type: shiftType, color_hex: color,
+        name: trimmed, start_time: start, end_time: end, break_minutes: breakMinutes, break_mode: (breakFromPunches ? 'punches' : 'fixed') as BreakMode, shift_type: shiftType, color_hex: color,
         entry_before_min: entryBefore, entry_after_min: entryAfter, exit_before_min: exitBefore, exit_after_min: exitAfter,
       };
       const saved = shift
@@ -91,6 +93,11 @@ export const ShiftForm = ({ shift, template = null, onSaved, onCancel }: ShiftFo
           <label className={labelClass} htmlFor="shift-break">Descanso (min)</label>
           <input id="shift-break" type="number" min={0} max={480} className={inputClass} value={breakMinutes} onChange={(e) => setBreakMinutes(Number(e.target.value))} />
         </div>
+      </div>
+
+      <div>
+        <Toggle checked={breakFromPunches} onChange={setBreakFromPunches} label="Tomar el descanso de sus checadas" />
+        {breakFromPunches ? <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">Si no checa su descanso se descuentan los {breakMinutes} min fijos. El reloj debe enviar inicio y fin de descanso.</p> : null}
       </div>
 
       <div>
@@ -138,7 +145,7 @@ export const ShiftForm = ({ shift, template = null, onSaved, onCancel }: ShiftFo
             ))}
           </div>
           <p className="mt-1.5 text-xs text-[var(--unilabor-neutral)]">
-            La primera checada en la ventana de entrada es la entrada; la última en la ventana de salida es la salida. Fuera de ellas no cuentan.
+            La primera checada en la ventana de entrada es la entrada; la última en la ventana de salida es la salida. Si sale después, se registra como excedente.
           </p>
         </div>
       )}

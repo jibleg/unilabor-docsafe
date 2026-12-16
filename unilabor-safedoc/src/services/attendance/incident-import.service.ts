@@ -452,7 +452,7 @@ export const importIncidents = async (buffer: Buffer, userId: string) => {
       if (created.authorized) {
         await applyIncidentEffects({
           employeeId: parsed.employeeId, startDate: parsed.startDate, endDate: created.endDate,
-          deductsVacation: created.deductsVacation,
+          deductsVacation: created.deductsVacation, userId, note: 'Importada de Excel',
         });
         await notifyIncidentAuthorized(created.id);
       }

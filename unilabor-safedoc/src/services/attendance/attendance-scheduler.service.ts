@@ -4,12 +4,13 @@ import { getAttendanceSettings } from './attendance-settings.service';
 import { recalculateRange, type RecalculationSummary } from './day-recalculation.service';
 import { runDeviceSyncReconciliation } from './device-reconcile.service';
 import { addDays } from './engine/time';
+import { encryptLegacyPhotos } from './retention.service';
 import { todayInZone } from './timezone';
 import { openVacationPeriodsForAll } from './vacation-periods.service';
 
 /**
  * Proceso nocturno del Control de Asistencias: recalcula los ultimos 3 dias
- * (hasta ayer) y abre los periodos de vacaciones por aniversario. Idempotente.
+ * (hasta ayer) abre los periodos de vacaciones por aniversario y cifra las fotos que sigan en claro. Idempotente.
  * ATTENDANCE_ENABLED=false lo apaga; ATTENDANCE_CRON define el horario.
  */
 
@@ -39,7 +40,7 @@ export const runAttendanceNightlyJob = async (now: Date = new Date()): Promise<N
   const to = addDays(today, -1);
   const from = addDays(to, -(RECALCULATION_DAYS - 1));
 
-  const recalculation = await recalculateRange({ from, to });
+  const recalculation = await recalculateRange({ from, to, origin: { cause: 'nightly' } });
 
   let vacationPeriods: number | null = null;
   try {
@@ -47,6 +48,12 @@ export const runAttendanceNightlyJob = async (now: Date = new Date()): Promise<N
   } catch (error) {
     console.error('Asistencias: fallo la apertura de periodos de vacaciones:', error);
   }
+
+  const encryptedPhotos = await encryptLegacyPhotos().catch((error) => {
+    console.error('Asistencias: fallo el cifrado de fotos anteriores:', error);
+    return 0;
+  });
+  if (encryptedPhotos > 0) console.log(`Asistencias: ${encryptedPhotos} foto(s) anteriores cifradas.`);
 
   console.log(
     `Asistencias: recalculo nocturno ${from}..${to} -> ${recalculation.employees} colaborador(es), ` +

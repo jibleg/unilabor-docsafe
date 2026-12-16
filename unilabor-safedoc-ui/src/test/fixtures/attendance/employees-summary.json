@@ -5,6 +5,9 @@
   "without_device_number": 0,
   "pending_sync": 2,
   "without_schedule": 1,
-  "sync_error": 0
+  "sync_error": 0,
+  "without_employer": 2,
+  "without_curp": 4,
+  "without_notice": 0
  }
 }

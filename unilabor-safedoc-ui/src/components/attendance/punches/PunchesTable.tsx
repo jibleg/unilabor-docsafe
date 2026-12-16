@@ -1,8 +1,9 @@
 import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Check, ChevronsLeft, ChevronsRight, CreditCard, Fingerprint, HelpCircle, KeyRound, Link2, PenLine, ScanFace, X, type LucideIcon } from 'lucide-react';
+import { Camera, Check, ChevronsLeft, ChevronsRight, CreditCard, FileText, Fingerprint, HelpCircle, KeyRound, Link2, PenLine, ScanFace, X, type LucideIcon } from 'lucide-react';
 import type { AttendancePunch, VerificationMethod } from '../../../api/service.api-attendance-days';
 import { openAttendanceFile } from '../../../api/service.api-attendance-common';
+import { openContingencyFile } from '../../../api/service.api-attendance-contingencies';
 import { notifyError } from '../../../utils/notify';
 import { formatDateTime } from '../shared/format';
 import { deviceTimeDiffers, groupPunchesByDay, methodLabel, punchTypeLabel } from './punchHelpers';
@@ -174,17 +175,22 @@ export const PunchesTable = ({ punches, canAuthorize, busyId, onApprove, onRejec
             const reviewed = list.filter((punch) => punch.review_status !== 'none' && punch.review_status !== 'pending');
             const withPhoto = list.filter((punch) => punch.has_photo);
             const origins = unique(
-              list.map((punch) => (punch.source === 'manual' ? 'Manual' : [punch.terminal?.name, punch.branch?.name].filter(Boolean).join(' · ') || 'Reloj')),
+              list.map((punch) => (punch.source === 'manual' ? 'Manual' : punch.source === 'contingency' ? 'Contingencia' : [punch.terminal?.name, punch.branch?.name].filter(Boolean).join(' · ') || 'Reloj')),
             );
+            const sheets = [...new Set(list.map((punch) => punch.contingency_id).filter((id): id is number => id != null))];
             return (
               <tr key={key} className={`align-top ${pendingList.length > 0 ? 'bg-[rgba(217,139,0,0.07)]' : ''}`}>
                 <td className="px-3 py-3">
                   {first.employee ? (
                     <>
-                      <Link to={`/attendance/employees/${first.employee.id}`} className="font-semibold text-[var(--color-brand-700)] hover:underline">
+                      <Link
+                        to={`/attendance/employees/${first.employee.id}`}
+                        title={first.employee.full_name}
+                        className="block max-w-[16rem] truncate whitespace-nowrap font-semibold text-[var(--color-brand-700)] hover:underline"
+                      >
                         {first.employee.full_name}
                       </Link>
-                      <p className="text-xs text-[var(--unilabor-neutral)]">
+                      <p className="whitespace-nowrap text-xs text-[var(--unilabor-neutral)]">
                         {first.employee.code ?? ''}
                         {first.device_employee_number ? (
                           <span title="Número de empleado" className="ml-1.5 rounded bg-[color-mix(in_srgb,var(--color-brand-200)_40%,transparent)] px-1.5 py-0.5 font-mono font-semibold text-[var(--color-brand-700)]">
@@ -209,6 +215,12 @@ export const PunchesTable = ({ punches, canAuthorize, busyId, onApprove, onRejec
                 </td>
                 <td className="px-3 py-3 text-xs text-[var(--unilabor-ink)]">
                   {origins.map((origin) => <p key={origin}>{origin}</p>)}
+                  {sheets.map((id) => (
+                    <button key={id} type="button" className="mt-1 inline-flex items-center gap-1 whitespace-nowrap font-semibold text-[var(--color-brand-700)] hover:underline"
+                      onClick={() => void openContingencyFile(id).catch(() => notifyError('No se pudo abrir la hoja.'))}>
+                      <FileText size={13} aria-hidden /> Ver hoja
+                    </button>
+                  ))}
                 </td>
                 <td className="px-3 py-3 text-[var(--unilabor-ink)]">
                   {unique(list.map((punch) => methodLabel(punch.verification_method))).join(', ')}

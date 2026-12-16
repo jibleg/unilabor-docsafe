@@ -9,13 +9,14 @@ import {
 } from '../../schemas/attendance/punches.schema';
 import {
   createManualPunch,
-  getPunchPhotoFile,
+  getPunchPhoto,
   linkPunchEmployee,
   listPunches,
   reviewPunch,
 } from '../../services/attendance/punches.service';
 import { handleAttendanceError } from './attendance-http';
 import { parseInput } from './days-punches-http';
+import { audit } from './vacation-http';
 
 /** GET /attendance/punches */
 export const listPunchesController = async (req: AuthRequest, res: Response) => {
@@ -67,11 +68,12 @@ export const getPunchPhotoController = async (req: AuthRequest, res: Response) =
   const params = parseInput(res, punchIdParamsSchema, req.params);
   if (!params) return res;
   try {
-    const { filePath, mime } = await getPunchPhotoFile(params.id);
+    const { bytes, mime, employeeId } = await getPunchPhoto(params.id);
+    audit(req, 'attendance_punch_photo_viewed', { type: 'attendance_punch', id: params.id, employeeId });
     res.setHeader('Content-Type', mime);
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('Content-Disposition', 'inline');
-    return res.sendFile(filePath);
+    return res.send(bytes);
   } catch (error) {
     return handleAttendanceError(res, error, 'No se pudo cargar la foto de la checada.');
   }

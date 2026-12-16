@@ -21,6 +21,7 @@ export const REASON_LABEL: Record<string, string> = {
   no_entry_in_window: 'Sin checada de entrada en su ventana',
   excessive_late: 'Retardo excesivo',
   missing_exit: 'Falta checada de salida',
+  exit_after_window: 'Salida posterior a su ventana, sin autorizar',
   workday_incomplete: 'Jornada incompleta',
   missing_segment: 'Falta un bloque de la jornada',
   missing_exit_tolerated: 'Salida omitida (tolerada)',

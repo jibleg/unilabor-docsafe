@@ -185,6 +185,7 @@ export const copySchedule = async (input: CopyScheduleInput, ctx: AuditContext):
 
   await recalcAfterScheduleChange(
     [...outcome.touched].map(([employeeId, info]) => ({ employeeId, from: info.first, to: info.last })),
+    ctx.userId,
   );
   await registerAuditEvent({
     user_id: ctx.userId,

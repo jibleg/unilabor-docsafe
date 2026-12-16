@@ -9,6 +9,7 @@ import { conflict, invalid, notFound } from './attendance-errors';
 import type { AuthenticatedAgent } from './agent-auth.service';
 import { isoTs } from './device-sql';
 import { requireAgent } from './agents.service';
+import { assertBiometricsAllowed } from './privacy-notice.service';
 
 /** Cola de ordenes: encolado desde el panel y consumo por el agente. */
 
@@ -74,6 +75,7 @@ export const queueEnrollOrder = async (employeeId: number, mode: 'fingerprint' |
   if (employee.status !== 'synced') {
     return invalid('Sincroniza primero al colaborador con el reloj de su sucursal.');
   }
+  await assertBiometricsAllowed(employeeId);
   const agent = await pool.query<{ id: string; is_active: boolean; terminal_id: string | null }>(
     `SELECT a.id, a.is_active,
             (SELECT t.id FROM attendance.terminals t WHERE t.agent_id = a.id AND t.is_active = TRUE ORDER BY t.id LIMIT 1) AS terminal_id

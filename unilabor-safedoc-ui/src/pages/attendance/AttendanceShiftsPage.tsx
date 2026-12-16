@@ -114,7 +114,7 @@ export const AttendanceShiftsPage = () => {
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">{shift.start_time.slice(0, 5)}–{shift.end_time.slice(0, 5)}</td>
                   <td className="px-3 py-2.5 tabular-nums">{formatHoursValue(netHours(shift.start_time, shift.end_time, shift.break_minutes))}</td>
-                  <td className="px-3 py-2.5 tabular-nums">{shift.break_minutes} min</td>
+                  <td className="px-3 py-2.5 tabular-nums">{shift.break_mode === 'punches' ? 'Por checadas' : `${shift.break_minutes} min`}</td>
                   <td className="px-3 py-2.5 tabular-nums">{shift.assignments_count ?? 0}</td>
                   <td className="px-3 py-2.5 text-right">
                     <button type="button" className="rounded-lg p-1.5 text-[var(--color-brand-700)] hover:bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)]" aria-label={`Editar ${shift.name}`} title="Editar turno" onClick={() => openDrawer({ shift })}>

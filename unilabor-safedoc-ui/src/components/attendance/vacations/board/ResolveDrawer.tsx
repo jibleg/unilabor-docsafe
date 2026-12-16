@@ -68,9 +68,23 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
     }
   };
 
+  const footer = editable ? (
+    <>
+      <button type="button" className={secondaryButtonClass} disabled={saving} onClick={() => void save(false)} title="No aprobar ningún día (escribe el motivo)">
+        <X size={15} aria-hidden="true" /> No aprobar
+      </button>
+      <button type="button" className={secondaryButtonClass} disabled={saving} onClick={() => void save(null)} title="Guardar la decisión día por día">
+        <Save size={15} aria-hidden="true" /> Guardar decisión
+      </button>
+      <button type="button" className={primaryButtonClass} disabled={saving} onClick={() => void save(true)} title="Aprobar todos los días">
+        {saving ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <CheckCheck size={15} aria-hidden="true" />} Aprobar todo
+      </button>
+    </>
+  ) : null;
+
   return (
-    <DrawerShell open={requestId !== null} title={detail?.folio ?? 'Solicitud'} subtitle={detail ? `${detail.kind_label} · ${detail.employee.full_name}` : undefined} onClose={onClose} busy={saving} widthClass="max-w-2xl">
-      <div className="space-y-4 pb-2 text-sm">
+    <DrawerShell open={requestId !== null} title={detail?.folio ?? 'Solicitud'} subtitle={detail ? `${detail.kind_label} · ${detail.employee.full_name}` : undefined} onClose={onClose} busy={saving} widthClass="max-w-2xl" footer={footer}>
+      <div className="space-y-4 text-sm">
         {!detail && !error ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : null}
         {error ? <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</p> : null}
         {detail ? (
@@ -111,18 +125,19 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
             {detail.competitors.length > 0 ? (
               <div>
                 <h3 className="mb-1 text-xs font-bold uppercase text-[var(--color-brand-700)]">Mismo puesto principal (todas las sucursales): orden de preferencia</h3>
-                <table className="w-full text-xs">
-                  <thead className="text-left text-[10px] uppercase text-[var(--unilabor-neutral)]">
+                <table className="w-full text-xs max-sm:block sm:[&_:is(td,th)]:pr-2">
+                  <thead className="text-left text-[10px] max-sm:hidden uppercase text-[var(--unilabor-neutral)]">
                     <tr><th className="py-1">#</th><th>Colaborador</th><th>Ingreso</th><th>Entrega</th><th>Días que se cruzan</th><th>Estado</th></tr>
                   </thead>
-                  <tbody>
+                  {/* En celular cada fila se apila: seis columnas no caben sin desplazamiento horizontal. */}
+                  <tbody className="max-sm:block">
                     {detail.competitors.map((row) => (
-                      <tr key={row.request_id} className={row.is_current ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] font-semibold' : ''}>
-                        <td className="py-1">{row.rank}{row.tie ? ' =' : ''}</td>
+                      <tr key={row.request_id} className={`max-sm:flex max-sm:flex-wrap max-sm:gap-x-2 max-sm:px-1 max-sm:py-1 ${row.is_current ? 'bg-[color-mix(in_srgb,var(--color-brand-200)_30%,transparent)] font-semibold' : ''}`}>
+                        <td className="sm:py-1">{row.rank}{row.tie ? ' =' : ''}</td>
                         <td>{row.employee_name}</td>
-                        <td>{fmtDate(row.hire_date)}</td>
+                        <td><span className="sm:hidden">Ingreso </span>{fmtDate(row.hire_date)}</td>
                         <td title={new Date(row.submitted_at).toLocaleString('es-MX')}>{TIER_LABELS[row.tier]} · {fmtDate(row.submitted_at)}</td>
-                        <td>{row.overlap_days.map(fmtDate).join(', ')}</td>
+                        <td><span className="sm:hidden">Se cruzan: </span>{row.overlap_days.map(fmtDate).join(', ')}</td>
                         <td>{STATUS_LABELS[row.status]}</td>
                       </tr>
                     ))}
@@ -182,19 +197,6 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
           </>
         ) : null}
       </div>
-      {editable ? (
-        <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap justify-end gap-2 border-t border-[rgba(15,23,42,0.08)] bg-white px-4 py-3">
-          <button type="button" className={secondaryButtonClass} disabled={saving} onClick={() => void save(false)} title="No aprobar ningún día (escribe el motivo)">
-            <X size={15} aria-hidden="true" /> No aprobar
-          </button>
-          <button type="button" className={secondaryButtonClass} disabled={saving} onClick={() => void save(null)} title="Guardar la decisión día por día">
-            <Save size={15} aria-hidden="true" /> Guardar decisión
-          </button>
-          <button type="button" className={primaryButtonClass} disabled={saving} onClick={() => void save(true)} title="Aprobar todos los días">
-            {saving ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <CheckCheck size={15} aria-hidden="true" />} Aprobar todo
-          </button>
-        </div>
-      ) : null}
     </DrawerShell>
   );
 };

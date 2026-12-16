@@ -1,11 +1,18 @@
 import type { AttendanceSetting, VacationPolicyRow } from '../../../api/service.api-attendance-settings';
+import { addDaysIso, todayIso } from '../shared/format';
 
 /** Utilidades puras de la pantalla de Parametros. */
 
-export const GROUP_ORDER = ['punctuality', 'calendar', 'devices', 'vacations', 'commitment'] as const;
+export const GROUP_ORDER = ['punctuality', 'overtime', 'weekly_limit', 'clarifications', 'calendar', 'devices', 'vacations', 'commitment'] as const;
+
+/** Se edita en su propia pestaña (Conservación), no en Reglas. */
+export const RETENTION_GROUP = 'retention';
 
 const GROUP_LABELS: Record<string, string> = {
   punctuality: 'Puntualidad',
+  overtime: 'Horas extra',
+  weekly_limit: 'Límite semanal',
+  clarifications: 'Aclaraciones',
   calendar: 'Calendario',
   devices: 'Relojes',
   vacations: 'Vacaciones',
@@ -30,6 +37,10 @@ const OPTION_LABELS: Record<string, string> = {
   allow: 'Permitir',
   never: 'Nunca (se conservan)',
   validity: 'Al terminar la vigencia',
+  authorized: 'Solo autorizadas',
+  automatic: 'Automáticas',
+  business: 'Hábiles',
+  calendar: 'Naturales',
 };
 
 export const optionLabel = (option: string): string => OPTION_LABELS[option] ?? option;
@@ -111,3 +122,8 @@ export const isValidIsoDate = (value: string): boolean => {
   const date = new Date(y!, m! - 1, d!);
   return date.getFullYear() === y && date.getMonth() === m! - 1 && date.getDate() === d;
 };
+
+/** Plazo sugerido para firmar antes de que el aviso bloquee. */
+const SUGGESTED_DAYS = 15;
+
+export const suggestedEnforcement = (): string => addDaysIso(todayIso(), SUGGESTED_DAYS);

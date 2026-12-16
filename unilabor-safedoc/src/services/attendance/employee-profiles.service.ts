@@ -1,7 +1,6 @@
 import type { PoolClient } from 'pg';
 import pool from '../../config/db';
 import type {
-  BulkEnableInput,
   EmployeesQuery,
   UpdateEmployeeProfileInput,
 } from '../../schemas/attendance/employees.schema';
@@ -12,7 +11,12 @@ import { resyncDraftSignersQuietly } from '../rh-supervision-signers.service';
 import { conflict, invalid, notFound } from './attendance-errors';
 import { triggerEmployeeDeviceSync } from './device-reconcile.service';
 import { isDeviceNumber } from './device-number';
+import { getAttendanceSettings } from './attendance-settings.service';
+import { OVERTIME_RULE_SELECT, setEmployeeOvertimeRule, type EmployeeOvertimeRule } from './overtime-rules.service';
+import { assignEmployerTo } from './employers.service';
 import { EMPLOYEE_ORDER_BY } from './employee-sort';
+import { maskCurp } from './identity';
+import { UNLINKED_PUNCHES_COUNT } from './unlinked-punches.service';
 import { syncVacationPeriodsForEmployee } from './vacation-periods.service';
 import { recomputeEmployeeAllotments } from './vacation-mgmt/semesters.service';
 
@@ -47,6 +51,18 @@ export interface AttendanceEmployee {
   device_branches: DeviceBranchView[];
   /** Con que metodos biometricos puede checar (por lo registrado en DocSafe y las checadas que ya hizo). */
   biometrics: { fingerprint: boolean; face: boolean };
+  /** Patron actual (o el proximo, si su fecha aun no llega). */
+  employer: { id: number; legal_name: string; start_date: string } | null;
+  /** CURP parcialmente oculta; la completa requiere ATTENDANCE.IDENTITY.MANAGE. */
+  curp_masked: string | null;
+  /** Aviso de privacidad vigente y su firma; null = no hay aviso vigente. */
+  privacy_notice: { version: number; signed_at: string | null } | null;
+  /** Fecha de baja en RH. */
+  terminated_on: string | null;
+  /** Regla propia de horas extra (la ultima capturada); null = usa la global. */
+  overtime_rule: { rule: EmployeeOvertimeRule; start_date: string } | null;
+  /** Checadas de su numero que llegaron antes de asignarselo y siguen sin dueño. */
+  unlinked_punches: number;
 }
 
 export interface DeviceBranchView {
@@ -98,6 +114,13 @@ const SCHEDULE_EXISTS = `EXISTS (
    WHERE sa.employee_id = e.id AND sa.shift_id IS NOT NULL
      AND (sa.end_date IS NULL OR sa.end_date >= CURRENT_DATE))`;
 
+const HAS_EMPLOYER = 'EXISTS (SELECT 1 FROM attendance.employee_employers ee WHERE ee.employee_id = e.id AND ee.end_date IS NULL)';
+
+const PENDING_NOTICE = `EXISTS (
+  SELECT 1 FROM attendance.privacy_notices pn
+   WHERE pn.withdrawn_at IS NULL
+     AND NOT EXISTS (SELECT 1 FROM attendance.privacy_notice_signatures ps WHERE ps.notice_id = pn.id AND ps.employee_id = e.id))`;
+
 const EMPLOYEE_SELECT = `
   SELECT e.id::int AS id, e.employee_code, e.full_name, e.email, e.area, e.position, e.is_active,
          e.branch_id::int AS branch_id, b.name AS branch_name, e.hire_date::text AS hire_date,
@@ -129,6 +152,16 @@ const EMPLOYEE_SELECT = `
           OR EXISTS (SELECT 1 FROM attendance.punches pu
                       WHERE pu.employee_id = e.id AND pu.verification_method = 'face')) AS has_face,
          ${SCHEDULE_EXISTS} AS has_schedule,
+         ${OVERTIME_RULE_SELECT} AS overtime_rule,
+         p.terminated_on::text AS terminated_on,
+         (SELECT json_build_object('version', pn.version, 'signed_at', ps.signed_at)
+            FROM attendance.privacy_notices pn
+            LEFT JOIN attendance.privacy_notice_signatures ps ON ps.notice_id = pn.id AND ps.employee_id = e.id
+           WHERE pn.withdrawn_at IS NULL) AS privacy_notice,
+         p.curp, ${UNLINKED_PUNCHES_COUNT} AS unlinked_punches,
+         (SELECT json_build_object('id', em.id, 'legal_name', em.legal_name, 'start_date', ee.start_date::text)
+            FROM attendance.employee_employers ee JOIN attendance.employers em ON em.id = ee.employer_id
+           WHERE ee.employee_id = e.id AND ee.end_date IS NULL) AS employer,
          (p.device_employee_number IS NOT NULL AND EXISTS (
            SELECT 1 FROM attendance.punches pu
             WHERE pu.employee_id = e.id OR UPPER(pu.device_employee_number) = UPPER(p.device_employee_number)
@@ -137,14 +170,16 @@ const EMPLOYEE_SELECT = `
     LEFT JOIN public.helpdesk_asset_units b ON b.id = e.branch_id
     LEFT JOIN attendance.employee_profiles p ON p.employee_id = e.id`;
 
-type EmployeeRow = Omit<AttendanceEmployee, 'suggested_device_number' | 'biometrics'> & {
+type EmployeeRow = Omit<AttendanceEmployee, 'suggested_device_number' | 'biometrics' | 'curp_masked'> & {
+  curp: string | null;
   has_fingerprint: boolean;
   has_face: boolean;
 };
 
-const withSuggestion = ({ has_fingerprint, has_face, ...row }: EmployeeRow): AttendanceEmployee => ({
+const withSuggestion = ({ has_fingerprint, has_face, curp, ...row }: EmployeeRow): AttendanceEmployee => ({
   ...row,
   suggested_device_number: suggestDeviceNumber(row.employee_code),
+  curp_masked: maskCurp(curp),
   biometrics: { fingerprint: Boolean(has_fingerprint), face: Boolean(has_face) },
 });
 
@@ -164,6 +199,12 @@ const buildFilters = (query: EmployeesQuery): { where: string; values: unknown[]
     add((n) => `COALESCE(p.device_sync_status, 'not_applicable') = $${n}`, query.sync_status);
   }
   if (query.without_schedule) conditions.push(`COALESCE(p.is_enabled, FALSE) AND NOT ${SCHEDULE_EXISTS}`);
+  if (query.employer_id !== undefined) {
+    add((n) => `EXISTS (SELECT 1 FROM attendance.employee_employers ee WHERE ee.employee_id = e.id AND ee.end_date IS NULL AND ee.employer_id = $${n})`, query.employer_id);
+  }
+  if (query.without_employer) conditions.push(`NOT ${HAS_EMPLOYER}`);
+  if (query.without_curp) conditions.push('p.curp IS NULL');
+  if (query.without_notice) conditions.push(PENDING_NOTICE);
   if (query.search) {
     add(
       (n) => `(public.f_unaccent(e.full_name) LIKE public.f_unaccent($${n}) OR public.f_unaccent(e.employee_code) LIKE public.f_unaccent($${n}) OR public.f_unaccent(p.device_employee_number) LIKE public.f_unaccent($${n}))`,
@@ -197,6 +238,14 @@ export const getAttendanceEmployee = async (id: number, db: Queryable = pool): P
   return row ? withSuggestion(row) : notFound('Colaborador no encontrado.');
 };
 
+export const getEmployeeCurp = async (id: number): Promise<string | null> => {
+  const { rows } = await pool.query<{ curp: string | null }>(
+    'SELECT p.curp FROM public.employees e LEFT JOIN attendance.employee_profiles p ON p.employee_id = e.id WHERE e.id = $1',
+    [id],
+  );
+  return rows[0] ? rows[0].curp : notFound('Colaborador no encontrado.');
+};
+
 export interface EmployeesSummary {
   enabled: number;
   without_branch: number;
@@ -204,6 +253,11 @@ export interface EmployeesSummary {
   pending_sync: number;
   without_schedule: number;
   sync_error: number;
+  /** Datos obligatorios del registro de jornada: cuentan a todo el personal activo, habilitado o no. */
+  without_employer: number;
+  without_curp: number;
+  /** Personal activo sin firmar el aviso vigente (0 sin aviso vigente). */
+  without_notice: number;
 }
 
 export const getEmployeesSummary = async (branchId?: number): Promise<EmployeesSummary> => {
@@ -214,15 +268,18 @@ export const getEmployeesSummary = async (branchId?: number): Promise<EmployeesS
     branchFilter = 'AND e.branch_id = $1';
   }
   const { rows } = await pool.query(
-    `SELECT COUNT(*)::int AS enabled,
-            COUNT(*) FILTER (WHERE e.branch_id IS NULL)::int AS without_branch,
-            COUNT(*) FILTER (WHERE p.device_employee_number IS NULL)::int AS without_device_number,
-            COUNT(*) FILTER (WHERE p.device_sync_status = 'pending')::int AS pending_sync,
-            COUNT(*) FILTER (WHERE NOT ${SCHEDULE_EXISTS})::int AS without_schedule,
-            COUNT(*) FILTER (WHERE p.device_sync_status = 'error')::int AS sync_error
+    `SELECT COUNT(*) FILTER (WHERE p.is_enabled)::int AS enabled,
+            COUNT(*) FILTER (WHERE p.is_enabled AND e.branch_id IS NULL)::int AS without_branch,
+            COUNT(*) FILTER (WHERE p.is_enabled AND p.device_employee_number IS NULL)::int AS without_device_number,
+            COUNT(*) FILTER (WHERE p.is_enabled AND p.device_sync_status = 'pending')::int AS pending_sync,
+            COUNT(*) FILTER (WHERE p.is_enabled AND NOT ${SCHEDULE_EXISTS})::int AS without_schedule,
+            COUNT(*) FILTER (WHERE p.is_enabled AND p.device_sync_status = 'error')::int AS sync_error,
+            COUNT(*) FILTER (WHERE NOT ${HAS_EMPLOYER})::int AS without_employer,
+            COUNT(*) FILTER (WHERE p.curp IS NULL)::int AS without_curp,
+            COUNT(*) FILTER (WHERE ${PENDING_NOTICE})::int AS without_notice
        FROM public.employees e
-       JOIN attendance.employee_profiles p ON p.employee_id = e.id
-      WHERE p.is_enabled AND e.is_active ${branchFilter}`,
+       LEFT JOIN attendance.employee_profiles p ON p.employee_id = e.id
+      WHERE e.is_active ${branchFilter}`,
     values,
   );
   return rows[0] as EmployeesSummary;
@@ -387,12 +444,25 @@ export const updateAttendanceEmployee = async (
       if (input.extra_branch_ids !== undefined) {
         await applyExtraBranches(client, employeeId, input.extra_branch_ids, after.branch_id);
       }
+      if (input.curp !== undefined) {
+        await client.query('UPDATE attendance.employee_profiles SET curp = $2 WHERE employee_id = $1', [employeeId, input.curp]);
+      }
+      if (input.overtime_rule) await setEmployeeOvertimeRule(client, employeeId, input.overtime_rule, await getAttendanceSettings(), userId);
+      if (input.employer) await assignEmployerTo(client, employeeId, input.employer, userId);
     });
   } catch (error) {
-    if (isUniqueViolation(error)) return conflict('Ese numero de empleado ya lo usa otro colaborador.');
+    if (isUniqueViolation(error)) {
+      return conflict(
+        (error as { constraint?: string }).constraint === 'ux_attendance_employee_profiles_curp'
+          ? 'Esa CURP ya la tiene otro colaborador.'
+          : 'Ese numero de empleado ya lo usa otro colaborador.',
+      );
+    }
     throw error;
   }
-  await auditEmployee(userId, 'attendance_employee_updated', employeeId, { ...input });
+  // La CURP no se copia a la bitacora: solo que cambio.
+  const { curp, ...audited } = input;
+  await auditEmployee(userId, 'attendance_employee_updated', employeeId, { ...audited, ...(curp !== undefined ? { curp_changed: true } : {}) });
   // Vacaciones: con la fecha de ingreso nueva sus periodos (dias de ley) se ven al momento.
   if (hireDateChanged) await syncVacationPeriodsQuietly(employeeId, userId);
   // La sucursal de la ficha decide el Responsable del Area de sus listas ANA-REG-060 en borrador.
@@ -421,100 +491,6 @@ const syncVacationPeriodsQuietly = async (employeeId: number, userId: string): P
     if (semesters.length > 0) await auditEmployee(userId, 'attendance_vacation_allotments_recomputed', employeeId, { semester_ids: semesters });
   } catch (error) {
     console.error(`Vacaciones: no se pudo recalcular el cupo del colaborador ${employeeId}:`, error);
-  }
-};
-
-export interface BulkRowError {
-  employee_id: number;
-  message: string;
-}
-
-/** Resuelve las filas del lote a un cambio por colaborador, juntando todos los errores. */
-const validateBulkRows = async (db: Queryable, input: BulkEnableInput) => {
-  const errors: BulkRowError[] = [];
-  const planned: Array<{ id: number; before: StoredEmployee; after: StoredEmployee }> = [];
-  const seenNumbers = new Map<string, number>();
-  const seenEmployees = new Set<number>();
-
-  for (const row of input.rows) {
-    const fail = (message: string) => errors.push({ employee_id: row.employee_id, message });
-    if (seenEmployees.has(row.employee_id)) {
-      fail('El colaborador aparece repetido en el lote.');
-      continue;
-    }
-    seenEmployees.add(row.employee_id);
-    const numberKey = row.device_employee_number.toUpperCase();
-    const duplicateOf = seenNumbers.get(numberKey);
-    if (duplicateOf !== undefined) {
-      fail(`El numero de empleado ${row.device_employee_number} se repite con el colaborador ${duplicateOf}.`);
-      continue;
-    }
-    seenNumbers.set(numberKey, row.employee_id);
-
-    const { rows } = await db.query('SELECT 1 FROM public.employees WHERE id = $1', [row.employee_id]);
-    if (rows.length === 0) {
-      fail('Colaborador no encontrado.');
-      continue;
-    }
-    const before = await loadStoredState(db, row.employee_id, true);
-    const branchId = row.branch_id ?? input.default_branch_id ?? before.branch_id;
-    const after: StoredEmployee = {
-      ...before,
-      is_enabled: true,
-      device_employee_number: row.device_employee_number,
-      branch_id: branchId,
-    };
-    const problem =
-      (!before.is_active ? 'El colaborador esta inactivo.' : null) ??
-      (before.is_enabled ? 'El colaborador ya esta habilitado; editalo desde su ficha.' : null) ??
-      enableViolation(after);
-    if (problem) {
-      fail(problem);
-      continue;
-    }
-    try {
-      if (branchId !== null) await assertBranchExists(db, branchId);
-      await assertDeviceNumberFree(db, row.employee_id, row.device_employee_number);
-    } catch (error) {
-      fail((error as { publicMessage?: string }).publicMessage ?? 'Fila invalida.');
-      continue;
-    }
-    planned.push({ id: row.employee_id, before, after });
-  }
-  return { errors, planned };
-};
-
-class BulkValidationAbort extends Error {
-  constructor(readonly rowErrors: BulkRowError[]) {
-    super('bulk validation failed');
-  }
-}
-
-export const bulkEnableEmployees = async (input: BulkEnableInput, userId: string) => {
-  try {
-    const planned = await withTransaction(async (client) => {
-      const result = await validateBulkRows(client, input);
-      if (result.errors.length > 0) throw new BulkValidationAbort(result.errors);
-      for (const item of result.planned) await writeEmployeeAndProfile(client, item.id, item.before, item.after);
-      return result.planned;
-    });
-    for (const item of planned) {
-      await auditEmployee(userId, 'attendance_employee_bulk_enabled', item.id, {
-        device_employee_number: item.after.device_employee_number,
-        branch_id: item.after.branch_id,
-      });
-    }
-    await triggerEmployeeDeviceSync(planned.map((item) => item.id), userId);
-    // El alta en lote puede fijar la sucursal de la ficha (ver updateEmployeeProfile).
-    const moved = planned.filter((item) => item.before.branch_id !== item.after.branch_id).map((item) => item.id);
-    if (moved.length > 0) await resyncDraftSignersQuietly({ employeeIds: moved });
-    return { enabled: planned.length, employee_ids: planned.map((item) => item.id) };
-  } catch (error) {
-    if (error instanceof BulkValidationAbort) {
-      return invalid('Hay filas con errores; no se habilito a nadie.', { rows: error.rowErrors });
-    }
-    if (isUniqueViolation(error)) return conflict('Un numero de empleado del lote ya lo usa otro colaborador.');
-    throw error;
   }
 };
 

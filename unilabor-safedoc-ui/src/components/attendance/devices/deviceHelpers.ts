@@ -61,7 +61,8 @@ export const clockDriftLabel = (seconds: number | null | undefined): string => {
 /** Mensaje de exito para el resultado de encolar sincronizaciones. */
 export const syncResultMessage = (result: SyncResult): string => {
   const invalid = result.skipped_invalid_number ?? 0;
-  if (result.queued === 0 && result.skipped_without_number === 0 && invalid === 0) return 'No hay nada pendiente de sincronizar.';
+  const withoutNotice = result.skipped_without_notice ?? 0;
+  if (result.queued === 0 && result.skipped_without_number === 0 && invalid === 0 && withoutNotice === 0) return 'No hay nada pendiente de sincronizar.';
   const parts = [`${result.queued_sync} alta(s)`, `${result.queued_remove} baja(s)`];
   let text = `Se encolaron ${parts.join(' y ')}.`;
   if (result.skipped_without_number > 0) {
@@ -69,6 +70,9 @@ export const syncResultMessage = (result: SyncResult): string => {
   }
   if (invalid > 0) {
     text += ` ${invalid} con número no válido para el reloj (solo dígitos) se omitieron.`;
+  }
+  if (withoutNotice > 0) {
+    text += ` ${withoutNotice} sin el aviso de privacidad firmado se omitieron.`;
   }
   return text;
 };

@@ -96,6 +96,7 @@ export interface SyncResult {
   queued_remove: number;
   skipped_without_number: number;
   skipped_invalid_number?: number;
+  skipped_without_notice?: number;
 }
 
 export const getDevicesOverview = async (): Promise<DevicesOverview> => {

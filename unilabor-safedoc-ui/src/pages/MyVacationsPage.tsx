@@ -7,6 +7,7 @@ import { DrawerShell } from '../components/attendance/schedule/DrawerShell';
 import { AnnualSummaryCard } from '../components/attendance/vacations/my/AnnualSummaryCard';
 import { MySection } from '../components/attendance/vacations/my/MySection';
 import { MyVacationsHero } from '../components/attendance/vacations/my/MyVacationsHero';
+import { PrivacyNoticeCard } from '../components/attendance/vacations/my/PrivacyNoticeCard';
 import { RequestLauncher } from '../components/attendance/vacations/my/RequestLauncher';
 import { RequestWizard } from '../components/attendance/vacations/my/wizard/RequestWizard';
 import { requestPeriod } from '../components/attendance/vacations/my/wizard/wizardLogic';
@@ -116,6 +117,9 @@ export const MyVacationsPage = () => {
         onRefresh={() => void load()}
       />
 
+      {overview.pending_privacy_notice ? (
+        <PrivacyNoticeCard key={overview.pending_privacy_notice.id} notice={overview.pending_privacy_notice} onSigned={load} />
+      ) : null}
       <RequestLauncher overview={overview} onStart={() => setRequesting(true)} />
       {requesting ? (
         <RequestWizard

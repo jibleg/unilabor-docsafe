@@ -4,7 +4,7 @@ import type { AuthenticatedAgent } from './agent-auth.service';
 import { notFound } from './attendance-errors';
 import { getAttendanceSettings } from './attendance-settings.service';
 import { discardPunchPhoto, savePunchPhoto } from './attendance-photos';
-import { decodePhoto, evaluateClockDrift, mapAttendanceStatus, mapVerificationMethod, parseDeviceTime } from './punch-mapping';
+import { decodePhoto, evaluateClockDrift, mapAttendanceStatus, mapVerificationMethod, parseDeviceTime, punchReviewReason, UNKNOWN_EMPLOYEE_REASON } from './punch-mapping';
 
 /** Ingesta idempotente de checadas enviadas por el agente. No recalcula dias. */
 
@@ -15,7 +15,6 @@ export interface IngestResult {
   invalidSerials: string[];
 }
 
-const UNKNOWN_EMPLOYEE_REASON = 'Numero de empleado sin colaborador';
 
 export const ingestPunches = async (
   agent: AuthenticatedAgent,
@@ -63,8 +62,8 @@ export const ingestPunches = async (
   for (const event of events) {
     const employeeId = employeeByNumber.get(event.employeeNo.toUpperCase()) ?? null;
     const drift = evaluateClockDrift(event.at, now, settings.clock_drift_max_min);
-    const reviewReason = employeeId === null ? UNKNOWN_EMPLOYEE_REASON : drift.reason;
-    const needsReview = employeeId === null || drift.needsReview;
+    const method = mapVerificationMethod(event.method);
+    const reviewReason = employeeId === null ? UNKNOWN_EMPLOYEE_REASON : punchReviewReason(method, drift);
     const photo = decodePhoto(event.photo);
     const photoPath = photo ? await savePunchPhoto(photo, now) : null;
 
@@ -79,8 +78,8 @@ export const ingestPunches = async (
        RETURNING id`,
       [
         employeeId, event.employeeNo.slice(0, 20), terminalId, terminalRow.branch_id,
-        mapAttendanceStatus(event.status), event.at.toISOString(), mapVerificationMethod(event.method),
-        event.serial, photoPath, needsReview ? 'pending' : 'none', needsReview ? reviewReason : null,
+        mapAttendanceStatus(event.status), event.at.toISOString(), method,
+        event.serial, photoPath, reviewReason ? 'pending' : 'none', reviewReason,
       ],
     );
     if (inserted.rowCount) {

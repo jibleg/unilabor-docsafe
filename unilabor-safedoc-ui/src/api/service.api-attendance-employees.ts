@@ -4,6 +4,8 @@ import api from './axios';
 
 export type DeviceSyncStatus = 'not_applicable' | 'pending' | 'synced' | 'error';
 
+export type EmployeeOvertimeRule = 'global' | 'authorized' | 'automatic';
+
 export interface AttendanceEmployee {
   id: number;
   employee_code: string | null;
@@ -33,6 +35,18 @@ export interface AttendanceEmployee {
   device_branches: DeviceBranchView[];
   /** Metodos biometricos con los que puede checar (lo registrado en DocSafe y las checadas ya hechas). */
   biometrics: { fingerprint: boolean; face: boolean };
+  /** Patrón actual, o el próximo si su fecha aún no llega. */
+  employer: { id: number; legal_name: string; start_date: string } | null;
+  /** CURP parcialmente oculta. */
+  curp_masked: string | null;
+  /** Aviso de privacidad vigente y su firma; null = no hay aviso vigente. */
+  privacy_notice: { version: number; signed_at: string | null } | null;
+  /** Fecha de baja en RH. */
+  terminated_on: string | null;
+  /** Regla propia de horas extra; null = usa la global. */
+  overtime_rule: { rule: EmployeeOvertimeRule; start_date: string } | null;
+  /** Checadas de su número que llegaron antes de asignárselo y siguen sin dueño. */
+  unlinked_punches: number;
 }
 
 export interface DeviceBranchView {
@@ -55,6 +69,10 @@ export interface EmployeeListParams {
   search?: string;
   sync_status?: string;
   without_schedule?: string;
+  employer_id?: string;
+  without_employer?: string;
+  without_curp?: string;
+  without_notice?: string;
   include_inactive?: string;
   /** Lo aplica el servidor sobre toda la lista; sin valor, nombre A–Z. */
   sort?: EmployeeSort;
@@ -74,6 +92,10 @@ export interface EmployeeSummary {
   pending_sync: number;
   without_schedule: number;
   sync_error: number;
+  /** Cuentan a todo el personal activo, habilitado o no. */
+  without_employer: number;
+  without_curp: number;
+  without_notice: number;
 }
 
 const cleanParams = (params: Record<string, string | number | undefined>) =>
@@ -101,6 +123,10 @@ export interface EmployeePatch {
   hire_date?: string | null;
   /** Sucursales adicionales a la base donde tambien se registra (ej. choferes). */
   extra_branch_ids?: number[];
+  overtime_rule?: { rule: EmployeeOvertimeRule; start_date: string };
+  /** Requiere ATTENDANCE.IDENTITY.MANAGE. */
+  curp?: string | null;
+  employer?: { employer_id: number; start_date: string };
 }
 
 export const patchAttendanceEmployee = async (id: number, patch: EmployeePatch): Promise<AttendanceEmployee> => {
@@ -112,34 +138,6 @@ export const patchAttendanceEmployee = async (id: number, patch: EmployeePatch):
 export const getNextEmployeeNumber = async (id: number, branchId: string): Promise<string> => {
   const response = await api.get(`/attendance/employees/${id}/next-number`, { params: { branch_id: branchId } });
   return (response.data as { number: string }).number;
-};
-
-export interface BulkEnableRow {
-  employee_id: number;
-  device_employee_number: string;
-  branch_id?: number;
-}
-
-export const bulkEnableEmployees = async (
-  rows: BulkEnableRow[],
-  defaultBranchId?: number,
-): Promise<{ enabled: number; employee_ids: number[] }> => {
-  const response = await api.post('/attendance/employees/bulk-enable', {
-    rows,
-    ...(defaultBranchId ? { default_branch_id: defaultBranchId } : {}),
-  });
-  return response.data as { enabled: number; employee_ids: number[] };
-};
-
-/** Extrae los errores por fila de un 400 de bulk-enable: { details: { rows: [{employee_id, message}] } }. */
-export const extractBulkRowErrors = (error: unknown): Record<number, string> => {
-  const data = (error as { response?: { data?: { details?: { rows?: Array<{ employee_id: number; message: string }> } } } })
-    ?.response?.data;
-  const result: Record<number, string> = {};
-  for (const row of data?.details?.rows ?? []) {
-    result[row.employee_id] = row.message;
-  }
-  return result;
 };
 
 // ---------- Vacaciones ----------
@@ -269,6 +267,8 @@ export interface SyncResult {
   queued_remove: number;
   skipped_without_number: number;
   skipped_invalid_number?: number;
+  /** Sin el aviso de privacidad firmado no entran al reloj. */
+  skipped_without_notice?: number;
 }
 
 export const syncAgent = async (agentId: number, all = false): Promise<SyncResult> => {
@@ -292,9 +292,12 @@ export const sendFacePhoto = async (employeeId: number): Promise<AttendanceEmplo
   return (response.data as { employee: AttendanceEmployee }).employee;
 };
 
-/** Descarga la fotografía vigente como URL de objeto (liberar con URL.revokeObjectURL). */
-export const fetchFacePhotoUrl = async (employeeId: number): Promise<string> => {
-  const response = await api.get(`/attendance/employees/${employeeId}/face-photo`, { responseType: 'blob' });
+/**
+ * Descarga la fotografía vigente como URL de objeto (liberar con URL.revokeObjectURL).
+ * Abrirla queda en la bitácora, salvo las miniaturas de las listas (`thumb`).
+ */
+export const fetchFacePhotoUrl = async (employeeId: number, thumb = false): Promise<string> => {
+  const response = await api.get(`/attendance/employees/${employeeId}/face-photo`, { responseType: 'blob', ...(thumb ? { params: { thumb: 1 } } : {}) });
   return URL.createObjectURL(response.data as Blob);
 };
 

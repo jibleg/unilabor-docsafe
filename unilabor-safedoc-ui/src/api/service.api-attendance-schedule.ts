@@ -3,6 +3,7 @@ import axios from 'axios';
 
 // Cliente del contrato /api/attendance (turnos, calendario semanal, asignaciones, copia y bitacora).
 
+export type BreakMode = 'fixed' | 'punches';
 export type ShiftType = 'fixed' | 'flexible';
 
 export interface AttendanceShift {
@@ -12,6 +13,8 @@ export interface AttendanceShift {
   end_time: string;
   crosses_midnight: boolean;
   break_minutes: number;
+  /** 'punches': el descanso se toma de sus checadas; sin ellas se descuenta el fijo. */
+  break_mode: BreakMode;
   shift_type: ShiftType;
   color_hex: string;
   is_active: boolean;
@@ -29,6 +32,7 @@ export interface ShiftInput {
   start_time: string;
   end_time: string;
   break_minutes: number;
+  break_mode?: BreakMode;
   shift_type: ShiftType;
   color_hex: string;
   is_active?: boolean;

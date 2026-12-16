@@ -97,6 +97,8 @@ const registerDefaults = () => {
     [/^\/attendance\/holidays$/, 'holidays'],
     [/^\/attendance\/incident-types$/, (c) => fx(c.params?.include_inactive ? 'incident-types-all' : 'incident-types')],
     [/^\/attendance\/vacation-policy$/, 'vacation-policy'],
+    [/^\/attendance\/clarifications\/pending-count$/, () => ({ pending: 0 })],
+    [/^\/attendance\/employers$/, () => ({ employers: [] })],
   ];
   for (const [re, h] of gets) respond('GET', re, typeof h === 'string' ? () => fx(h) : h);
 };

@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+import { Briefcase, Building2, CalendarClock, FileSignature, Hash, IdCard, Power, RefreshCw, TriangleAlert, type LucideIcon } from 'lucide-react';
 import type { EmployeeSummary } from '../../../api/service.api-attendance-employees';
 import type { SummaryChipKey } from './readiness';
 
@@ -7,39 +9,46 @@ interface Props {
   onSelect: (key: SummaryChipKey | null) => void;
 }
 
-const CHIPS: Array<{ key: SummaryChipKey; label: string; tone: 'neutral' | 'warn' | 'bad' }> = [
-  { key: 'enabled', label: 'Habilitados', tone: 'neutral' },
-  { key: 'without_branch', label: 'Sin sucursal', tone: 'warn' },
-  { key: 'without_device_number', label: 'Sin número de empleado', tone: 'warn' },
-  { key: 'pending_sync', label: 'Por sincronizar', tone: 'warn' },
-  { key: 'without_schedule', label: 'Sin horario', tone: 'warn' },
-  { key: 'sync_error', label: 'Con error', tone: 'bad' },
+/** Un color por filtro: pinta el icono y la cuenta, y rellena el boton cuando esta aplicado. */
+const FILTERS: Array<{ key: SummaryChipKey; label: string; title?: string; icon: LucideIcon; color: string }> = [
+  { key: 'enabled', label: 'Habilitados', icon: Power, color: '#047857' },
+  { key: 'without_branch', label: 'Sin sucursal', icon: Building2, color: '#1d4ed8' },
+  { key: 'without_device_number', label: 'Sin número', title: 'Sin número de empleado', icon: Hash, color: '#7c3aed' },
+  { key: 'pending_sync', label: 'Por sincronizar', icon: RefreshCw, color: '#a16207' },
+  { key: 'without_schedule', label: 'Sin horario', icon: CalendarClock, color: '#0e7490' },
+  { key: 'without_employer', label: 'Sin patrón', icon: Briefcase, color: '#a21caf' },
+  { key: 'without_curp', label: 'Sin CURP', icon: IdCard, color: '#c2410c' },
+  { key: 'without_notice', label: 'Sin aviso firmado', icon: FileSignature, color: '#334155' },
+  { key: 'sync_error', label: 'Con error', title: 'Con error de sincronización', icon: TriangleAlert, color: '#b91c1c' },
 ];
 
-const TONE_CLASS = {
-  neutral: 'border-[rgba(15,23,42,0.14)] text-[var(--color-brand-700)]',
-  warn: 'border-amber-300 text-amber-900',
-  bad: 'border-red-300 text-red-800',
-} as const;
-
+/** Grupo de filtros rapidos a todo el ancho; volver a pulsar el aplicado lo quita. */
 export const EmployeeSummaryChips = ({ summary, active, onSelect }: Props) => (
-  <div className="flex flex-wrap gap-2" role="group" aria-label="Resumen de colaboradores">
-    {CHIPS.map((chip) => {
-      const count = summary ? summary[chip.key] : null;
-      const isActive = active === chip.key;
-      const dim = chip.tone !== 'neutral' && count === 0;
+  <div
+    className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-[rgba(15,23,42,0.1)] bg-[rgba(15,23,42,0.1)] shadow-sm lg:grid-cols-9"
+    role="group"
+    aria-label="Resumen de colaboradores"
+  >
+    {FILTERS.map(({ key, label, title, icon: Icon, color }) => {
+      const isActive = active === key;
       return (
         <button
-          key={chip.key}
+          key={key}
           type="button"
+          title={title}
           aria-pressed={isActive}
-          onClick={() => onSelect(isActive ? null : chip.key)}
-          className={`inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs font-semibold transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_28%,transparent)] ${TONE_CLASS[chip.tone]} ${
-            isActive ? 'ring-2 ring-[var(--color-brand-500)]' : ''
-          } ${dim ? 'opacity-60' : ''}`}
+          onClick={() => onSelect(isActive ? null : key)}
+          style={{ '--filter': color } as CSSProperties}
+          className={`flex min-w-0 flex-col items-center gap-0.5 px-1 py-2.5 transition focus-visible:outline-2 focus-visible:-outline-offset-4 ${
+            isActive
+              ? 'bg-[var(--filter)] text-white focus-visible:outline-white'
+              : 'bg-white text-[var(--filter)] hover:bg-[color-mix(in_srgb,var(--filter)_10%,white)] focus-visible:outline-[var(--filter)]'
+          }`}
         >
-          {chip.label}
-          <span className="rounded-full bg-[rgba(15,23,42,0.08)] px-2 py-0.5">{count ?? '—'}</span>
+          <span className="flex items-center gap-1.5 text-lg font-bold leading-6">
+            <Icon size={16} aria-hidden="true" /> {summary ? summary[key] : '—'}
+          </span>
+          <span className={`w-full truncate text-center text-xs font-semibold ${isActive ? '' : 'text-[var(--unilabor-ink)]'}`}>{label}</span>
         </button>
       );
     })}

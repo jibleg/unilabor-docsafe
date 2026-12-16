@@ -1,4 +1,4 @@
-import type { AttendanceSettings } from './settings';
+import type { AttendanceSettings, OvertimeRule } from './settings';
 import { segmentHours, type DayPlan, type DaySegment } from './schedule';
 import {
   MS_PER_HOUR,
@@ -53,7 +53,14 @@ export interface DayInput {
   fullDayIncident: FullDayIncident | null;
   /** Horas extra autorizadas por incidencias de tipo horas para este dia. */
   authorizedOvertimeHours: number;
+  /** Regla de horas extra vigente ese dia para el colaborador; si falta, la global de los ajustes. */
+  overtimeRule?: OvertimeRule;
   settings: AttendanceSettings;
+}
+
+export interface BreakInterval {
+  startAt: LocalMs;
+  endAt: LocalMs;
 }
 
 export interface SegmentDetail {
@@ -68,6 +75,8 @@ export interface SegmentDetail {
   lateMinutes: number;
   earlyDepartureMinutes: number;
   hours: number | null;
+  breakMinutes: number | null;
+  breaks: BreakInterval[];
   hasPunches: boolean;
 }
 
@@ -84,7 +93,12 @@ export interface DayCalculation {
   lateMinutes: number;
   earlyDepartureMinutes: number;
   workedHours: number | null;
+  /** workedHours = ordinaryHours + overtimeHours + unauthorizedHours. */
+  ordinaryHours: number | null;
   overtimeHours: number;
+  /** Tiempo sobre el turno que la regla vigente no reconoce como extra. */
+  unauthorizedHours: number;
+  breakMinutes: number | null;
   incidentId: number | null;
   hasPendingReview: boolean;
   /** Motivo legible del resultado, util para depurar y mostrar. */
@@ -140,6 +154,8 @@ export const normalizePunches = (
 export interface PunchPair {
   entry: EnginePunch | null;
   exit: EnginePunch | null;
+  /** La salida es posterior a la ventana de salida del turno. */
+  exitAfterWindow?: boolean;
 }
 
 /**
@@ -202,8 +218,10 @@ export const splitBySegment = (
  *  - entrada = primera checada (sin tipo o 'in') en [inicio - antes, inicio + despues];
  *  - salida  = ultima checada (sin tipo o 'out') en [fin - antes, fin + despues],
  *    estrictamente posterior a la entrada si la hay.
- * Las checadas fuera de ambas ventanas no cuentan. Un tramo flexible (sin horas
- * fijas) conserva la regla general primera/ultima.
+ * Si nadie salio dentro de la ventana pero hay una checada posterior, esa es la
+ * salida real: se registra y se marca `exitAfterWindow`. Las demas checadas fuera
+ * de las ventanas no cuentan. Un tramo flexible (sin horas fijas) conserva la
+ * regla general primera/ultima.
  */
 export const pairForSegment = (
   group: readonly EnginePunch[],
@@ -226,7 +244,60 @@ export const pairForSegment = (
   const exits = ordered.filter(
     (punch) => (punch.type === 'out' || punch.type === null) && punch.at >= exitFrom && punch.at <= exitTo && (!entry || punch.at > entry.at),
   );
-  return { entry, exit: exits[exits.length - 1] ?? null };
+  const exit = exits[exits.length - 1] ?? null;
+  if (exit || !entry) return { entry, exit };
+  const later = ordered.filter((punch) => (punch.type === 'out' || punch.type === null) && punch.at > exitTo && punch.at > entry.at);
+  const lateExit = later[later.length - 1] ?? null;
+  return lateExit ? { entry, exit: lateExit, exitAfterWindow: true } : { entry, exit: null };
+};
+
+/**
+ * Descansos checados (inicio/fin) dentro de la estancia. Un inicio sin fin, o al
+ * reves, no se puede medir: `incomplete`.
+ */
+export const pairBreaks = (
+  group: readonly EnginePunch[],
+  from: LocalMs,
+  to: LocalMs,
+): { breaks: BreakInterval[]; incomplete: boolean } => {
+  const ordered = group
+    .filter((punch) => (punch.type === 'break_start' || punch.type === 'break_end') && punch.at > from && punch.at < to)
+    .slice()
+    .sort((a, b) => a.at - b.at);
+  const breaks: BreakInterval[] = [];
+  let start: EnginePunch | null = null;
+  let incomplete = false;
+  for (const punch of ordered) {
+    if (punch.type === 'break_start') {
+      if (start) incomplete = true;
+      start = punch;
+    } else if (start) {
+      breaks.push({ startAt: start.at, endAt: punch.at });
+      start = null;
+    } else {
+      incomplete = true;
+    }
+  }
+  return { breaks, incomplete: incomplete || start !== null };
+};
+
+/** Reparte las horas trabajadas en ordinarias, extra y excedente sin autorizar. Siempre suman lo trabajado. */
+export const splitHours = (
+  worked: number | null,
+  expected: number,
+  authorized: number,
+  rule: OvertimeRule,
+  minimumMinutes: number,
+): { ordinary: number | null; overtime: number; unauthorized: number } => {
+  if (worked === null) return { ordinary: null, overtime: 0, unauthorized: 0 };
+  const surplus = roundTo(Math.max(0, worked - expected), 2);
+  const automatic = rule === 'automatic' && surplus * 60 >= minimumMinutes;
+  const overtime = automatic ? surplus : roundTo(Math.min(authorized, surplus), 2);
+  return {
+    ordinary: roundTo(worked - surplus, 2),
+    overtime,
+    unauthorized: roundTo(surplus - overtime, 2),
+  };
 };
 
 const formatMinute = (minute: number): string => {
@@ -249,7 +320,10 @@ const baseCalculation = (input: DayInput): DayCalculation => {
     lateMinutes: 0,
     earlyDepartureMinutes: 0,
     workedHours: null,
+    ordinaryHours: null,
     overtimeHours: 0,
+    unauthorizedHours: 0,
+    breakMinutes: null,
     incidentId: null,
     hasPendingReview: false,
     reason: '',
@@ -257,8 +331,18 @@ const baseCalculation = (input: DayInput): DayCalculation => {
   };
 };
 
+/** Codigos de incidencia que autorizan el trabajo del dia completo (p. ej. festivo trabajado). */
+const WORK_AUTHORIZING_INCIDENTS = new Set(['holiday_worked']);
+
 export const calculateDay = (input: DayInput): DayCalculation => {
   const { settings } = input;
+  const overtimeRule = input.overtimeRule ?? settings.overtime_rule;
+  const applyHours = (expectedHours: number): void => {
+    const hours = splitHours(result.workedHours, expectedHours, input.authorizedOvertimeHours, overtimeRule, settings.overtime_min_minutes);
+    result.ordinaryHours = hours.ordinary;
+    result.overtimeHours = hours.overtime;
+    result.unauthorizedHours = hours.unauthorized;
+  };
   const result = baseCalculation(input);
   const punches = normalizePunches(input.punches, settings.punch_debounce_seconds);
   result.hasPendingReview = punches.some((punch) => punch.reviewStatus === 'pending');
@@ -282,11 +366,15 @@ export const calculateDay = (input: DayInput): DayCalculation => {
     result.workedHours = roundTo(Math.max(0, (overall.exit.at - overall.entry.at) / MS_PER_HOUR), 2);
   }
 
+  const plannedHours = input.isHoliday ? 0 : input.plan.segments.reduce((sum, segment) => sum + segmentHours(segment), 0);
+
   // 1. Incidencia autorizada de dia completo: gana sobre todo lo demas.
   if (input.fullDayIncident) {
     result.dayResult = 'incident';
     result.incidentId = input.fullDayIncident.id;
     result.reason = `incident:${input.fullDayIncident.code}`;
+    const authorizesWork = WORK_AUTHORIZING_INCIDENTS.has(input.fullDayIncident.code);
+    applyHours(authorizesWork ? Math.max(0, (result.workedHours ?? 0) - input.authorizedOvertimeHours) : plannedHours);
     return result;
   }
 
@@ -294,6 +382,7 @@ export const calculateDay = (input: DayInput): DayCalculation => {
   if (!input.hasSchedule) {
     result.dayResult = 'no_schedule';
     result.reason = 'no_schedule';
+    applyHours(Math.max(0, (result.workedHours ?? 0) - input.authorizedOvertimeHours));
     return result;
   }
 
@@ -301,11 +390,13 @@ export const calculateDay = (input: DayInput): DayCalculation => {
   if (input.isHoliday) {
     result.dayResult = 'holiday';
     result.reason = overall.entry ? 'holiday_worked' : 'holiday';
+    applyHours(0);
     return result;
   }
   if (input.plan.segments.length === 0) {
     result.dayResult = input.plan.isRestDay ? 'rest_day' : 'no_schedule';
     result.reason = input.plan.isRestDay ? 'rest_day' : 'no_shift_for_day';
+    applyHours(0);
     return result;
   }
 
@@ -322,15 +413,15 @@ export const calculateDay = (input: DayInput): DayCalculation => {
   let totalEarly = 0;
   let worked = 0;
   let hasWorked = false;
-  let expectedHours = 0;
   let maxRawLate = 0;
   let missingSegments = 0;
   let missingExit = false;
+  let exitAfterWindow = false;
+  let totalBreak = 0;
   const details: SegmentDetail[] = [];
 
   input.plan.segments.forEach((segment, index) => {
     const pair = segmentPairs[index] ?? { entry: null, exit: null };
-    expectedHours += segmentHours(segment);
     if (!pair.entry) {
       missingSegments += 1;
       details.push(emptySegmentDetail(segment));
@@ -352,10 +443,25 @@ export const calculateDay = (input: DayInput): DayCalculation => {
       earlyMinutes = rawEarly > settings.early_exit_min ? rawEarly : 0;
     }
     let hours: number | null = null;
+    let breakMinutes: number | null = null;
+    let breaks: BreakInterval[] = [];
     if (pair.entry && pair.exit) {
-      hours = Math.max(0, (pair.exit.at - pair.entry.at) / MS_PER_HOUR - segment.breakMinutes / 60);
+      breakMinutes = segment.breakMinutes;
+      if (segment.breakFromPunches) {
+        const punched = pairBreaks(groups[index] ?? [], pair.entry.at, pair.exit.at);
+        breaks = punched.breaks;
+        if (punched.incomplete) result.hasPendingReview = true;
+        else if (breaks.length > 0) breakMinutes = Math.round(breaks.reduce((sum, item) => sum + item.endAt - item.startAt, 0) / MS_PER_MINUTE);
+      }
+      hours = Math.max(0, (pair.exit.at - pair.entry.at) / MS_PER_HOUR - breakMinutes / 60);
       worked += hours;
+      totalBreak += breakMinutes;
       hasWorked = true;
+      // Quedarse despues de la ventana solo vale como salida si la regla reconoce ese tiempo extra.
+      if (pair.exitAfterWindow && input.authorizedOvertimeHours <= 0 && overtimeRule !== 'automatic') {
+        missingExit = true;
+        exitAfterWindow = true;
+      }
     } else if (pair.entry && !pair.exit) {
       missingExit = true;
     }
@@ -375,6 +481,8 @@ export const calculateDay = (input: DayInput): DayCalculation => {
       lateMinutes,
       earlyDepartureMinutes: earlyMinutes,
       hours: hours === null ? null : roundTo(hours, 2),
+      breakMinutes,
+      breaks,
       hasPunches: true,
     });
   });
@@ -384,14 +492,9 @@ export const calculateDay = (input: DayInput): DayCalculation => {
   result.earlyDepartureMinutes = totalEarly;
   if (hasWorked) {
     result.workedHours = roundTo(worked, 2);
+    result.breakMinutes = totalBreak;
   }
-
-  if (input.authorizedOvertimeHours > 0 && result.workedHours !== null) {
-    result.overtimeHours = roundTo(
-      Math.min(input.authorizedOvertimeHours, Math.max(0, result.workedHours - expectedHours)),
-      2,
-    );
-  }
+  applyHours(plannedHours);
 
   // 6. Resultado final por prioridad.
   if (maxRawLate > settings.late_until_min) {
@@ -399,7 +502,7 @@ export const calculateDay = (input: DayInput): DayCalculation => {
     result.reason = 'excessive_late';
   } else if (missingExit && settings.missing_exit_result === 'absent') {
     result.dayResult = 'absent';
-    result.reason = 'missing_exit';
+    result.reason = exitAfterWindow ? 'exit_after_window' : 'missing_exit';
   } else if (result.workedHours !== null && result.workedHours < settings.min_workday_hours) {
     result.dayResult = 'absent';
     result.reason = 'workday_incomplete';
@@ -414,7 +517,7 @@ export const calculateDay = (input: DayInput): DayCalculation => {
     result.reason = 'early_exit';
   } else {
     result.dayResult = 'present';
-    result.reason = missingExit ? 'missing_exit_tolerated' : 'on_time';
+    result.reason = missingExit ? (exitAfterWindow ? 'exit_after_window' : 'missing_exit_tolerated') : 'on_time';
     if (missingExit) {
       result.hasPendingReview = true;
     }
@@ -435,5 +538,7 @@ const emptySegmentDetail = (segment: DaySegment): SegmentDetail => ({
   lateMinutes: 0,
   earlyDepartureMinutes: 0,
   hours: null,
+  breakMinutes: null,
+  breaks: [],
   hasPunches: false,
 });

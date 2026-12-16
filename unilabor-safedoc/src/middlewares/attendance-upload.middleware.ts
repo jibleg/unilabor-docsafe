@@ -15,6 +15,7 @@ const MB = 1024 * 1024;
 export const INCIDENT_FILE_MAX_BYTES = 5 * MB;
 export const INCIDENT_FILE_MAX_COUNT = 3;
 export const IMPORT_FILE_MAX_BYTES = 2 * MB;
+export const LABOR_RECORD_MAX_BYTES = 50 * MB;
 export const FACE_PHOTO_MAX_BYTES = 400 * 1024;
 
 const ALLOWED_MIME_EXTENSIONS: Record<string, string> = {
@@ -68,6 +69,11 @@ const facePhotoUpload = multer({
   },
 }).single('photo');
 
+const laborRecordUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: LABOR_RECORD_MAX_BYTES, files: 1 },
+}).single('file');
+
 const translateUploadError = (error: unknown, fileLimit: string): string => {
   if (error instanceof multer.MulterError) {
     if (error.code === 'LIMIT_FILE_SIZE') return `El archivo excede el tamano maximo permitido (${fileLimit}).`;
@@ -99,6 +105,9 @@ export const uploadImportWorkbook: RequestHandler = wrap(importUpload, '2 MB');
 
 /** Fotografia de rostro (JPEG ya recortado en el navegador): campo `photo`, hasta 400 KB, en memoria. */
 export const uploadFacePhoto: RequestHandler = wrap(facePhotoUpload, '400 KB');
+
+/** Documento del registro de jornada por verificar: campo `file`, hasta 50 MB, en memoria. */
+export const uploadLaborRecordFile: RequestHandler = wrap(laborRecordUpload, '50 MB');
 
 /** Aplana los archivos subidos por `uploadIncidentFiles`. */
 export const collectUploadedFiles = (req: Request): Express.Multer.File[] => {

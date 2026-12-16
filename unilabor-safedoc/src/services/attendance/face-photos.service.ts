@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import pool from '../../config/db';
 import { registerAuditEvent } from '../audit.service';
@@ -8,6 +7,8 @@ import { isDeviceNumber } from './device-number';
 import { triggerEmployeeDeviceSync } from './device-reconcile.service';
 import { FACE_PHOTO_MAX_BYTES } from '../../middlewares/attendance-upload.middleware';
 import { getFacePhotosDir, resolveFacePhotoPath } from './face-photo-files';
+import { readPhotoFile, writePhotoFile } from './photo-vault';
+import { assertBiometricsAllowed } from './privacy-notice.service';
 
 /**
  * Fotografia de rostro del colaborador (cargada y recortada en DocSafe) y su envio al reloj.
@@ -69,6 +70,7 @@ export const queueFacePhotoOrder = async (employeeId: number, userId: string): P
   if (!target.number) return invalid('El colaborador no tiene numero de empleado asignado.');
   if (!isDeviceNumber(target.number)) return invalid(`El numero de empleado ${target.number} no es valido para el reloj (solo digitos).`);
   if (!target.on_device) return invalid('Sincroniza primero al colaborador con el reloj de su sucursal.');
+  await assertBiometricsAllowed(employeeId);
   if ((await openFaceOrders(employeeId)) > 0) return conflict('Ya hay un envío de la fotografía en curso.');
 
   await markFacePending(employeeId);
@@ -98,11 +100,10 @@ export const saveEmployeeFacePhoto = async (
   if (!isJpeg(bytes)) invalid('La fotografía debe ser una imagen JPEG.');
   if (bytes.length > FACE_PHOTO_MAX_BYTES) invalid('La fotografía excede 400 KB; reduce su tamaño.');
   await loadTarget(employeeId);
+  await assertBiometricsAllowed(employeeId);
 
   const relative = `${employeeId}/${randomUUID()}.jpg`;
-  const full = path.join(getFacePhotosDir(), relative);
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, bytes, { flag: 'wx' });
+  await writePhotoFile(path.join(getFacePhotosDir(), relative), bytes);
 
   await pool.query(
     `INSERT INTO attendance.employee_profiles (employee_id, face_photo_path, face_photo_updated_at, face_sync_status)
@@ -127,10 +128,10 @@ export const saveEmployeeFacePhoto = async (
   return { queued: (await openFaceOrders(employeeId)) > 0 };
 };
 
-/** Ruta absoluta de la foto vigente del colaborador. */
-export const getEmployeeFacePhotoFile = async (employeeId: number): Promise<string> => {
+/** Foto vigente del colaborador (JPEG). */
+export const getEmployeeFacePhoto = async (employeeId: number): Promise<Buffer> => {
   const target = await loadTarget(employeeId);
   const full = target.photo_path ? resolveFacePhotoPath(target.photo_path) : null;
   if (!full) return notFound('El colaborador no tiene fotografía.');
-  return full;
+  return (await readPhotoFile(full)) ?? notFound('La fotografía no está disponible.');
 };

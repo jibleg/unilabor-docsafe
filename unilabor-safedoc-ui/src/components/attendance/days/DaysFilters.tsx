@@ -12,6 +12,7 @@ export interface DaysFilterValues {
   branch: string;
   employee: string;
   result: string;
+  unauthorized: string;
 }
 
 interface DaysFiltersProps {
@@ -50,12 +51,16 @@ export const DaysFilters = ({ values, branches, rangeError, onChange }: DaysFilt
         </select>
       </label>
     </div>
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
       <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[var(--unilabor-ink)]">
         <Toggle checked={values.result === 'incident'} onChange={(next) => onChange({ result: next ? 'incident' : '' })} />
         Solo con incidencias
       </label>
-      {rangeError ? <p role="alert" className="text-xs font-semibold text-[#d03b3b]">{rangeError}</p> : null}
+      <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[var(--unilabor-ink)]">
+        <Toggle checked={values.unauthorized === '1'} onChange={(next) => onChange({ unauthorized: next ? '1' : '' })} />
+        Solo con excedente sin autorizar
+      </label>
+      {rangeError ? <p role="alert" className="ml-auto text-xs font-semibold text-[#d03b3b]">{rangeError}</p> : null}
     </div>
   </div>
 );

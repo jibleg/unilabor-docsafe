@@ -126,14 +126,8 @@ export const create = async (req: Request, res: Response) => {
         },
         files,
         userIdOf(req),
+        { ip: req.ip ?? null },
       );
-    audit(req, 'attendance_incident_created', created.incident.id, body.employee_id, {
-      type: created.incident.type.code,
-      start_date: created.incident.start_date,
-      end_date: created.incident.end_date,
-      status: created.incident.status,
-      attachments: created.incident.attachments_count,
-    });
     return res.status(201).json({ incident: created.incident, warnings: created.warnings });
   } catch (error) {
     await cleanupUnregisteredFiles(files);
@@ -141,26 +135,21 @@ export const create = async (req: Request, res: Response) => {
   }
 };
 
-const transition = (action: IncidentAction, auditAction: string, failure: string) =>
+const transition = (action: IncidentAction, failure: string) =>
   async (req: Request, res: Response) => {
     try {
       const id = idParam(req.params.id, 'Incidencia');
       const { notes } = parseInput(transitionIncidentSchema, req.body);
-      const result = await transitionIncident(id, action, notes, userIdOf(req));
-      audit(req, auditAction, id, result.incident.employee.id, {
-        from: result.previousStatus,
-        to: result.incident.status,
-        notes: notes ?? null,
-      });
+      const result = await transitionIncident(id, action, notes, userIdOf(req), req.ip ?? null);
       return res.json({ incident: result.incident, warnings: result.warnings });
     } catch (error) {
       return handleAttendanceError(res, error, failure);
     }
   };
 
-export const authorize = transition('authorize', 'attendance_incident_authorized', 'No se pudo autorizar la incidencia');
-export const reject = transition('reject', 'attendance_incident_rejected', 'No se pudo rechazar la incidencia');
-export const cancel = transition('cancel', 'attendance_incident_cancelled', 'No se pudo cancelar la incidencia');
+export const authorize = transition('authorize', 'No se pudo autorizar la incidencia');
+export const reject = transition('reject', 'No se pudo rechazar la incidencia');
+export const cancel = transition('cancel', 'No se pudo cancelar la incidencia');
 
 export const downloadAttachment = async (req: Request, res: Response) => {
   try {
@@ -221,8 +210,7 @@ export const justify = async (req: Request, res: Response) => {
     const employeeId = idParam(req.params.employeeId, 'Colaborador');
     const date = parseInput(dateString, req.params.date);
     const { reason } = parseInput(justifyAbsenceSchema, req.body);
-    const created = await justifyAbsence(employeeId, date, reason, files, userIdOf(req));
-    audit(req, 'attendance_absence_justified', created.incident.id, employeeId, { date, reason });
+    const created = await justifyAbsence(employeeId, date, reason, files, userIdOf(req), req.ip ?? null);
     return res.status(201).json({ incident: created.incident, warnings: created.warnings });
   } catch (error) {
     await cleanupUnregisteredFiles(files);

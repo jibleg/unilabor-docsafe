@@ -65,7 +65,7 @@ export const isReadyToPunch = (employee: AttendanceEmployee): boolean =>
   employee.is_enabled && computeReadiness(employee).every((item) => item.ok);
 
 /** Chips del resumen -> filtros de la URL que aplican. */
-export type SummaryChipKey = 'enabled' | 'without_branch' | 'without_device_number' | 'pending_sync' | 'without_schedule' | 'sync_error';
+export type SummaryChipKey = 'enabled' | 'without_branch' | 'without_device_number' | 'pending_sync' | 'without_schedule' | 'sync_error' | 'without_employer' | 'without_curp' | 'without_notice';
 
 export const SUMMARY_CHIP_FILTERS: Record<SummaryChipKey, Record<string, string>> = {
   enabled: { enabled: 'true' },
@@ -75,6 +75,10 @@ export const SUMMARY_CHIP_FILTERS: Record<SummaryChipKey, Record<string, string>
   pending_sync: { enabled: 'true', sync_status: 'pending' },
   without_schedule: { enabled: 'true', without_schedule: 'true' },
   sync_error: { enabled: 'true', sync_status: 'error' },
+  // Obligatorios para todo el personal activo, habilitado o no.
+  without_employer: { without_employer: 'true' },
+  without_curp: { without_curp: 'true' },
+  without_notice: { without_notice: 'true' },
 };
 
 /** Valida el ajuste manual de vacaciones. Devuelve error o null. */

@@ -59,6 +59,16 @@ export interface DriftVerdict {
   reason: string | null;
 }
 
+/** Motivo de revision de una checada cuyo numero aun no tiene colaborador. */
+export const UNKNOWN_EMPLOYEE_REASON = 'Numero de empleado sin colaborador';
+
+/** El registro es solo biometrico: tarjeta y PIN no prueban quien checo. */
+const NON_BIOMETRIC_REASON = 'Checada con tarjeta o PIN: el registro debe ser con rostro o huella';
+
+/** Por que una checada requiere revision; null si no la requiere. */
+export const punchReviewReason = (method: VerificationMethod | string, drift: DriftVerdict): string | null =>
+  method === 'card' || method === 'pin' ? NON_BIOMETRIC_REASON : drift.needsReview ? drift.reason : null;
+
 /**
  * Desfase entre la hora del reloj y la del servidor. Pasa del umbral y menos de
  * 1 h => revision; mas de 1 h se considera evento historico (recuperacion) y no se marca.

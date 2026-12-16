@@ -10,7 +10,8 @@
    "shift_type": "fixed",
    "color_hex": "#2563eb",
    "is_active": true,
-   "assignments_count": 2
+   "assignments_count": 2,
+   "break_mode": "fixed"
   },
   {
    "id": 118,
@@ -22,7 +23,8 @@
    "shift_type": "fixed",
    "color_hex": "#d97706",
    "is_active": true,
-   "assignments_count": 0
+   "assignments_count": 0,
+   "break_mode": "fixed"
   },
   {
    "id": 117,
@@ -34,7 +36,8 @@
    "shift_type": "fixed",
    "color_hex": "#7c3aed",
    "is_active": true,
-   "assignments_count": 0
+   "assignments_count": 0,
+   "break_mode": "fixed"
   }
  ]
 }

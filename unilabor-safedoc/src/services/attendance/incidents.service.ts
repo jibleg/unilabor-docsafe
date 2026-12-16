@@ -2,6 +2,7 @@ import pool from '../../config/db';
 import { withTransaction, type Queryable } from '../../utils/transaction';
 import { sendEmailNotification } from '../notification.service';
 import { conflict, invalid, notFound } from './attendance-errors';
+import { insertAuditEvent } from '../audit.service';
 import { recalculateRange } from './day-recalculation.service';
 import { evaluateVacationRequest } from './vacation-balance.service';
 import { recalculateVacationDaysTaken } from './vacation-periods.service';
@@ -179,6 +180,11 @@ export interface CreateIncidentInput {
 export interface CreateIncidentOptions {
   /** Importacion Excel: el comprobante se adjunta despues, la incidencia queda capturada. */
   allowMissingAttachment?: boolean;
+  /** Accion que queda en la bitacora (por defecto, incidencia creada). */
+  auditAction?: string;
+  /** Horas extra: se pueden sumar varias autorizaciones en un mismo dia. */
+  allowDuplicate?: boolean;
+  ip?: string | null;
 }
 
 interface TypeRow {
@@ -230,7 +236,7 @@ export const createIncidentTx = async (
         AND incident_status IN ('captured', 'authorized')`,
     [input.employeeId, input.incidentTypeId, input.startDate, endDate],
   );
-  if (duplicate.rows.length > 0) return conflict('Ya existe una incidencia igual (mismo colaborador, tipo y fechas).');
+  if (duplicate.rows.length > 0 && !options.allowDuplicate) return conflict('Ya existe una incidencia igual (mismo colaborador, tipo y fechas).');
 
   const days = type.is_hourly
     ? null
@@ -268,6 +274,20 @@ export const createIncidentTx = async (
   );
   const id = Number(inserted.rows[0]?.id);
   await insertAttachments(client, id, files, userId);
+  // En la misma transaccion: sin constancia de quien la capturo, no se guarda.
+  await insertAuditEvent(client, {
+    user_id: userId,
+    action: options.auditAction ?? 'attendance_incident_created',
+    ip_address: options.ip ?? null,
+    module_code: 'ATTENDANCE',
+    entity_type: 'attendance_incident',
+    entity_id: id,
+    employee_id: input.employeeId,
+    metadata: {
+      type: type.code, start_date: input.startDate, end_date: endDate, hours: type.is_hourly ? input.hours : null,
+      status: authorized ? 'authorized' : 'captured', reason: input.reason ?? null, attachments: files.length,
+    },
+  });
   return { id, warnings, authorized, deductsVacation: type.deducts_vacation && !type.is_hourly, endDate };
 };
 
@@ -276,12 +296,23 @@ export interface IncidentChangeEffects {
   startDate: string;
   endDate: string;
   deductsVacation: boolean;
+  userId?: string | undefined;
+  note?: string | undefined;
 }
 
 /** Recalculo de dias y vacaciones tras tocar una incidencia autorizada. Best-effort: nunca rompe la peticion. */
 export const applyIncidentEffects = async (effects: IncidentChangeEffects): Promise<void> => {
   try {
-    await recalculateRange({ from: effects.startDate, to: effects.endDate, employeeIds: [effects.employeeId] });
+    await recalculateRange({
+      from: effects.startDate,
+      to: effects.endDate,
+      employeeIds: [effects.employeeId],
+      origin: {
+        cause: 'incident',
+        ...(effects.userId ? { userId: effects.userId } : {}),
+        ...(effects.note ? { note: effects.note } : {}),
+      },
+    });
   } catch (error) {
     console.error('[attendance] recalculateRange tras cambio de incidencia:', error);
   }
@@ -333,15 +364,18 @@ export const createIncident = async (
   input: CreateIncidentInput,
   files: readonly Express.Multer.File[],
   userId: string,
+  options: Pick<CreateIncidentOptions, 'auditAction' | 'allowDuplicate' | 'ip'> = {},
 ): Promise<CreatedIncident> => {
   assertUploadedFilesAreValid(files);
-  const created = await withTransaction((client) => createIncidentTx(client, input, files, userId));
+  const created = await withTransaction((client) => createIncidentTx(client, input, files, userId, options));
   if (created.authorized) {
     await applyIncidentEffects({
       employeeId: input.employeeId,
       startDate: input.startDate,
       endDate: created.endDate,
       deductsVacation: created.deductsVacation,
+      userId,
+      note: input.reason,
     });
     await notifyIncidentAuthorized(created.id);
   }
@@ -369,6 +403,7 @@ export const transitionIncident = async (
   action: IncidentAction,
   notes: string | undefined,
   userId: string,
+  ip: string | null = null,
 ): Promise<TransitionResult> => {
   const rule = ALLOWED_TRANSITIONS[action];
   const outcome = await withTransaction(async (client) => {
@@ -423,6 +458,16 @@ export const transitionIncident = async (
         WHERE id = $1`,
       [id, rule.to, decides, userId, notes ?? null],
     );
+    await insertAuditEvent(client, {
+      user_id: userId,
+      action: `attendance_incident_${rule.to}`,
+      ip_address: ip,
+      module_code: 'ATTENDANCE',
+      entity_type: 'attendance_incident',
+      entity_id: id,
+      employee_id: Number(row.employee_id),
+      metadata: { from: row.incident_status, to: rule.to, notes: notes ?? null },
+    });
     return { row, warnings };
   });
 
@@ -433,6 +478,8 @@ export const transitionIncident = async (
       startDate: row.start_date,
       endDate: row.end_date,
       deductsVacation: row.deducts_vacation && !row.is_hourly,
+      userId,
+      note: notes ?? { authorize: 'Incidencia autorizada', reject: 'Incidencia rechazada', cancel: 'Incidencia cancelada' }[action],
     });
   }
   if (action === 'authorize') await notifyIncidentAuthorized(id);
@@ -449,6 +496,7 @@ export const justifyAbsence = async (
   reason: string,
   files: readonly Express.Multer.File[],
   userId: string,
+  ip: string | null = null,
 ): Promise<CreatedIncident> => {
   const type = await pool.query<{ id: string; is_active: boolean }>(
     "SELECT id::text, is_active FROM attendance.incident_types WHERE code = 'justified_absence'",
@@ -467,5 +515,33 @@ export const justifyAbsence = async (
     },
     files,
     userId,
+    { auditAction: 'attendance_absence_justified', ip },
+  );
+};
+
+/** Autoriza como hora extra el excedente de un dia ya calculado; el dia se recalcula y deja version. */
+export const authorizeOvertime = async (
+  employeeId: number,
+  date: string,
+  input: { hours: number; reason: string },
+  userId: string,
+  ip: string | null = null,
+): Promise<CreatedIncident> => {
+  const { rows } = await pool.query<{ type_id: string | null; is_active: boolean | null; unauthorized: number | null }>(
+    `SELECT t.id::text AS type_id, t.is_active, d.unauthorized_hours::float8 AS unauthorized
+       FROM (SELECT 1) x
+       LEFT JOIN attendance.incident_types t ON t.code = 'overtime'
+       LEFT JOIN attendance.daily_results d ON d.employee_id = $1 AND d.work_date = $2::date`,
+    [employeeId, date],
+  );
+  const row = rows[0];
+  if (!row?.type_id || !row.is_active) return invalid('El tipo "Horas extra" no está disponible.');
+  if (!row.unauthorized) return conflict('Ese día no tiene excedente por autorizar.');
+  if (input.hours > row.unauthorized) return invalid(`El excedente de ese día es de ${row.unauthorized} h.`);
+  return createIncident(
+    { employeeId, incidentTypeId: Number(row.type_id), startDate: date, hours: input.hours, reason: input.reason, authorize: true },
+    [],
+    userId,
+    { auditAction: 'attendance_overtime_authorized', allowDuplicate: true, ip },
   );
 };

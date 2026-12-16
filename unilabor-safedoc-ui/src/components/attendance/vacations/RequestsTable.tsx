@@ -6,6 +6,7 @@ import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate } from './vacationF
 interface RequestsTableProps {
   items: VacationRequestItem[];
   showEmployee?: boolean;
+  /** Abre el detalle: con él, el folio y el nombre también son botones. */
   onOpen?: (item: VacationRequestItem) => void;
   onPdf?: (item: VacationRequestItem) => void;
   onCancel?: (item: VacationRequestItem) => void;
@@ -13,6 +14,9 @@ interface RequestsTableProps {
   /** Sin la columna de fecha de recepcion (paneles angostos). */
   compact?: boolean;
 }
+
+const openLinkClass =
+  'rounded-sm text-left hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-700)]';
 
 /** Tabla de solicitudes y cambios (bandeja de RH, ficha del colaborador y Mis vacaciones). */
 export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCancel, empty = 'Sin solicitudes.', compact = false }: RequestsTableProps) => (
@@ -22,6 +26,7 @@ export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCa
         <tr>
           <th className={thClass}>Folio</th>
           {showEmployee ? <th className={thClass}>Colaborador</th> : null}
+          {showEmployee ? <th className={thClass} title="Fecha de inicio laboral">Ingreso</th> : null}
           <th className={thClass}>Trámite</th>
           <th className={thClass}>Fechas</th>
           <th className={thClass}>Días</th>
@@ -33,22 +38,43 @@ export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCa
       <tbody>
         {items.length === 0 ? (
           <tr>
-            <td colSpan={(showEmployee ? 8 : 7) - (compact ? 1 : 0)} className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">
+            <td colSpan={(showEmployee ? 9 : 7) - (compact ? 1 : 0)} className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">
               {empty}
             </td>
           </tr>
         ) : null}
         {items.map((item) => (
           <tr key={item.id} className="border-b border-[rgba(15,23,42,0.05)] align-top">
-            <td className="whitespace-nowrap px-4 py-2 font-mono text-xs">{item.folio ?? '—'}</td>
+            <td className="whitespace-nowrap px-4 py-2 font-mono text-xs">
+              {onOpen && item.folio ? (
+                <button type="button" className={openLinkClass} title="Abrir solicitud" aria-label={`Abrir solicitud ${item.folio}`} onClick={() => onOpen(item)}>
+                  {item.folio}
+                </button>
+              ) : (
+                item.folio ?? '—'
+              )}
+            </td>
             {showEmployee ? (
               <td className="px-4 py-2">
-                <p className="font-semibold text-[var(--unilabor-ink)]">{item.employee.full_name}</p>
+                {onOpen ? (
+                  <button
+                    type="button"
+                    className={`block max-w-[16rem] truncate font-semibold text-[var(--unilabor-ink)] ${openLinkClass}`}
+                    title={item.employee.full_name}
+                    aria-label={`Abrir solicitud de ${item.employee.full_name}`}
+                    onClick={() => onOpen(item)}
+                  >
+                    {item.employee.full_name}
+                  </button>
+                ) : (
+                  <p className="max-w-[16rem] truncate font-semibold text-[var(--unilabor-ink)]" title={item.employee.full_name}>{item.employee.full_name}</p>
+                )}
                 <p className="text-xs text-[var(--unilabor-neutral)]">
                   {[item.employee.position, item.employee.branch_name].filter(Boolean).join(' · ')}
                 </p>
               </td>
             ) : null}
+            {showEmployee ? <td className="whitespace-nowrap px-4 py-2 text-xs">{fmtDate(item.employee.hire_date)}</td> : null}
             <td className="px-4 py-2 text-xs">
               {item.kind_label}
               {item.is_extemporaneous ? <span className="ml-1 rounded bg-slate-100 px-1 text-[10px]">fuera de ventana</span> : null}
@@ -67,7 +93,7 @@ export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCa
               {item.warnings ? <span className="ml-1 text-amber-600" title={`${item.warnings} aviso(s)`}>⚠</span> : null}
             </td>
             <td className="px-4 py-2">
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_CLASSES[item.status]}`}>{STATUS_LABELS[item.status]}</span>
+              <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_CLASSES[item.status]}`}>{STATUS_LABELS[item.status]}</span>
               {item.status === 'submitted' && item.waiting_days > 0 ? (
                 <p className="mt-0.5 text-[10px] text-[var(--unilabor-neutral)]">{item.waiting_days} día(s) esperando</p>
               ) : null}

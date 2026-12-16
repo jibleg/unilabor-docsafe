@@ -23,10 +23,10 @@ describe('Parametros', () => {
     expect(screen.getByText('Cargando reglas…')).toBeInTheDocument();
   });
 
-  it('4 pestanas y ?tab= selecciona la activa; tab invalido cae en Reglas', async () => {
+  it('pestanas y ?tab= selecciona la activa; tab invalido cae en Reglas', async () => {
     await page('?tab=vacations');
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Reglas', 'Festivos', 'Tipos de incidencia', 'Vacaciones']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Reglas', 'Festivos', 'Tipos de incidencia', 'Vacaciones', 'Patrones', 'Privacidad', 'Conservación']);
     expect(screen.getByRole('tab', { name: 'Vacaciones' })).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByText(/Igual a la Ley|Personalizada/)).toBeInTheDocument();
   });

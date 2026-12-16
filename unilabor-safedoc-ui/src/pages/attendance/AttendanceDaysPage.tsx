@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle, CalendarDays, Clock, FileSpreadsheet, Loader2, RefreshCw, RotateCw } from 'lucide-react';
+import { AlertTriangle, CalendarDays, Clock, FileSpreadsheet, Gauge, Loader2, RefreshCw, RotateCw } from 'lucide-react';
 import { Pagination } from '../../components/Pagination';
 import { listAttendanceBranches, type AttendanceBranch } from '../../api/service.api-attendance-common';
 import {
@@ -16,6 +16,9 @@ import { useHasPermission } from '../../utils/permissions';
 import { notifyError } from '../../utils/notify';
 import { DaysFilters, type DaysFilterValues } from '../../components/attendance/days/DaysFilters';
 import { DaysTable } from '../../components/attendance/days/DaysTable';
+import { AuthorizeOvertimeDrawer } from '../../components/attendance/days/AuthorizeOvertimeDrawer';
+import { DayHistoryDrawer } from '../../components/attendance/days/DayHistoryDrawer';
+import { WeeklyLimitDrawer } from '../../components/attendance/days/WeeklyLimitDrawer';
 import { JustifyModal } from '../../components/attendance/days/JustifyModal';
 import { RecalculateModal } from '../../components/attendance/days/RecalculateModal';
 import { ManualPunchModal } from '../../components/attendance/punches/ManualPunchModal';
@@ -35,6 +38,7 @@ export const AttendanceDaysPage = () => {
     branch: params.get('branch') ?? '',
     employee: params.get('employee') ?? '',
     result: params.get('result') ?? '',
+    unauthorized: params.get('unauthorized') ?? '',
   };
   const page = Math.max(1, Number(params.get('page')) || 1);
   const rangeError = validateRange(values.from, values.to);
@@ -47,6 +51,9 @@ export const AttendanceDaysPage = () => {
   const [exporting, setExporting] = useState<'days' | 'overtime' | null>(null);
   const [justifyDay, setJustifyDay] = useState<AttendanceDay | null>(null);
   const [manualDay, setManualDay] = useState<AttendanceDay | null>(null);
+  const [overtimeDay, setOvertimeDay] = useState<AttendanceDay | null>(null);
+  const [historyDay, setHistoryDay] = useState<AttendanceDay | null>(null);
+  const [weeksOpen, setWeeksOpen] = useState(false);
   const [recalcOpen, setRecalcOpen] = useState(false);
 
   const updateParams = useCallback(
@@ -67,7 +74,7 @@ export const AttendanceDaysPage = () => {
     void listAttendanceBranches().then(setBranches).catch(() => setBranches([]));
   }, []);
 
-  const { from, to, branch, employee, result } = values;
+  const { from, to, branch, employee, result, unauthorized } = values;
   useEffect(() => {
     if (validateRange(from, to)) return;
     let active = true;
@@ -78,6 +85,7 @@ export const AttendanceDaysPage = () => {
       ...(branch ? { branch_id: branch } : {}),
       ...(employee ? { employee_id: employee } : {}),
       ...resultFilterToQuery(result),
+      ...(unauthorized ? { unauthorized: true } : {}),
     })
       .then((data) => active && setResponse(data))
       .catch((err) => active && setError(getApiErrorMessage(err, 'No se pudieron cargar los días.')))
@@ -85,7 +93,7 @@ export const AttendanceDaysPage = () => {
     return () => {
       active = false;
     };
-  }, [from, to, branch, employee, result, page, reloadKey]);
+  }, [from, to, branch, employee, result, unauthorized, page, reloadKey]);
 
   const reload = () => setReloadKey((key) => key + 1);
 
@@ -136,6 +144,11 @@ export const AttendanceDaysPage = () => {
                   · {summary.partial_absence} faltas parciales · {summary.early_departure} salidas anticipadas · {summary.pending_review} en revisión
                 </span>
               ) : null}
+              {summary && summary.unauthorized > 0 ? (
+                <button type="button" className="ml-2 font-semibold text-[#b97300] hover:underline" onClick={() => updateParams({ unauthorized: '1' })}>
+                  · {summary.unauthorized} con excedente sin autorizar
+                </button>
+              ) : null}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -144,6 +157,9 @@ export const AttendanceDaysPage = () => {
             </button>
             <button type="button" className={secondaryButtonClass} disabled={Boolean(rangeError) || exporting !== null} onClick={() => void exportFile('overtime')}>
               {exporting === 'overtime' ? <Loader2 size={16} className="animate-spin" /> : <Clock size={16} />} Horas extra
+            </button>
+            <button type="button" className={secondaryButtonClass} disabled={Boolean(rangeError)} onClick={() => setWeeksOpen(true)}>
+              <Gauge size={16} /> Límite semanal
             </button>
             {canAuthorize ? (
               <button type="button" className={secondaryButtonClass} disabled={Boolean(rangeError)} onClick={() => setRecalcOpen(true)}>
@@ -180,7 +196,7 @@ export const AttendanceDaysPage = () => {
           </p>
         ) : (
           <div className={loading ? 'opacity-60 transition' : 'transition'}>
-            <DaysTable days={days} canAuthorize={canAuthorize} onJustify={setJustifyDay} onManualPunch={setManualDay} />
+            <DaysTable days={days} canAuthorize={canAuthorize} onJustify={setJustifyDay} onManualPunch={setManualDay} onAuthorizeOvertime={setOvertimeDay} onHistory={setHistoryDay} />
           </div>
         )}
         {pagination && days.length > 0 ? (
@@ -195,6 +211,9 @@ export const AttendanceDaysPage = () => {
         ) : null}
       </div>
 
+      <AuthorizeOvertimeDrawer day={overtimeDay} onClose={() => setOvertimeDay(null)} onDone={() => { setOvertimeDay(null); reload(); }} />
+      <DayHistoryDrawer day={historyDay} onClose={() => setHistoryDay(null)} />
+      <WeeklyLimitDrawer open={weeksOpen} from={from} to={to} branchId={branch} employeeId={employee} onClose={() => setWeeksOpen(false)} />
       {justifyDay ? (
         <JustifyModal day={justifyDay} onClose={() => setJustifyDay(null)} onDone={() => { setJustifyDay(null); reload(); }} />
       ) : null}
