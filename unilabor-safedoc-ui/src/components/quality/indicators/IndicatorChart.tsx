@@ -2,12 +2,10 @@ import { useState } from 'react';
 import type { BoardItem, PeriodItem } from '../../../api/service.api-quality-indicators';
 import { useElementWidth } from '../../../hooks/useElementWidth';
 import { niceTicks } from '../../analytical/dashboard/analyteYearModel';
-import { QUALITY } from '../ui/qualityStyles';
-import { LIGHTS, numberText, periodLabel, targetText, valueText } from './indicatorFormat';
+import { numberText, periodLabel, targetText, valueText } from './indicatorFormat';
 
 const H = 230;
 const PAD = { top: 24, right: 12, bottom: 24, left: 44 };
-const DOT = { GREEN: '#059669', YELLOW: '#f59e0b', RED: '#e11d48' } as const;
 
 const shortLabel = (item: BoardItem, period: string) => periodLabel(item.frequency, period).slice(0, item.frequency === 'QUARTERLY' ? 2 : 3);
 
@@ -19,16 +17,16 @@ export interface ChartSeries {
 
 interface Props {
   item: BoardItem;
-  /** Una línea por unidad; sin ella, la del propio indicador con su semáforo en cada punto. */
-  series?: ChartSeries[];
+  /** Una línea por unidad. */
+  series: ChartSeries[];
 }
 
-/** Resultado de cada periodo (línea) contra su meta (línea discontinua), como en la ficha. */
+/** Resultado de cada unidad por periodo contra la meta (línea discontinua). */
 export const IndicatorChart = ({ item, series: given }: Props) => {
   const { ref, width: W } = useElementWidth();
   const [active, setActive] = useState<number | null>(null);
   const { periods } = item;
-  const series = (given ?? [{ label: 'Resultado', color: QUALITY.to, periods }]).map((line) => ({ ...line, values: line.periods.map((period) => period.result?.value ?? null) }));
+  const series = given.map((line) => ({ ...line, values: line.periods.map((period) => period.result?.value ?? null) }));
   const targets = periods.map((period, i) => (series.every((line) => line.periods[i]!.state === 'BEFORE_START') ? null : period.target));
   const all = [...series.flatMap((line) => line.values), ...targets].filter((value): value is number => value !== null);
   const low = Math.min(...all);
@@ -75,8 +73,7 @@ export const IndicatorChart = ({ item, series: given }: Props) => {
               {series.map((line) => {
                 const value = line.values[i];
                 if (value === null || value === undefined) return null;
-                const light = line.periods[i]!.light;
-                return <circle key={line.label} cx={x(i)} cy={y(value)} r={active === i ? 6 : 5} fill={given ? line.color : light ? DOT[light] : '#94a3b8'} stroke="#fff" strokeWidth="2" />;
+                return <circle key={line.label} cx={x(i)} cy={y(value)} r={active === i ? 6 : 5} fill={line.color} stroke="#fff" strokeWidth="2" />;
               })}
             </g>
           ))}
@@ -91,13 +88,12 @@ export const IndicatorChart = ({ item, series: given }: Props) => {
               const result = line.periods[active!]!.result;
               return (
                 <p key={line.label} className="mt-1 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5">{given && <span className="h-0.5 w-3 rounded-full" style={{ background: line.color }} aria-hidden />} {line.label}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-3 rounded-full" style={{ background: line.color }} aria-hidden /> {line.label}</span>
                   <span className="font-semibold text-slate-900">{result ? valueText(item.kind, item.unit, result.value) : 'Sin dato'}</span>
                 </p>
               );
             })}
             <p className="mt-1 flex justify-between"><span>Meta</span><span className="text-slate-900">{targetText(item, shown.target)}</span></p>
-            {!given && shown.light && <p className="mt-1">{LIGHTS[shown.light].label}</p>}
           </div>
         )}
       </div>

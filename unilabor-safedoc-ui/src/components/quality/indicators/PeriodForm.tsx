@@ -93,15 +93,14 @@ export const PeriodForm = ({ item, period, canUnlock, onSaved, onDirtyChange, on
         if (!saving && dirty && !blocked) void submit();
       }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h3 className="text-base font-semibold text-slate-900">{periodLabel(item.frequency, period.period)}</h3>
-        <div className="flex items-center gap-2 text-xs text-slate-600">
-          {due && <span className={period.unlock ? 'font-medium text-sky-800' : ''} title={period.unlock?.reason}>{due}</span>}
+      {due && (
+        <p className="flex items-center gap-2 text-sm text-slate-600">
+          <span className={period.unlock ? 'font-medium text-sky-800' : ''} title={period.unlock?.reason}>{due}</span>
           {period.unlock && canUnlock && (
             <button type="button" className="font-semibold text-sky-800 hover:underline" onClick={onEndUnlock}>Terminar</button>
           )}
-        </div>
-      </div>
+        </p>
+      )}
 
       <div className={`grid items-end gap-4 ${hasDenominator ? 'sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_220px]' : 'sm:grid-cols-[minmax(0,1fr)_220px]'}`}>
         <Field label={item.numerator_label}>

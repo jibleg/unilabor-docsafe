@@ -48,7 +48,7 @@ const DrawerPanel = ({ shown, icon: Icon, title, subtitle, eyebrow = 'Calidad ·
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">{eyebrow}</p>
-              <h2 className="truncate text-lg font-semibold tracking-tight">{title}</h2>
+              <h2 className="line-clamp-2 text-lg font-semibold tracking-tight">{title}</h2>
               {subtitle && <div className="mt-0.5 text-sm text-white/80">{subtitle}</div>}
             </div>
             <button

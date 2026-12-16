@@ -12,7 +12,7 @@ import { CaptureList } from '../../components/quality/indicators/CaptureList';
 import { EmptyNote } from '../../components/quality/indicators/IndicatorParts';
 import { FREQUENCY_LABEL, initialPeriod } from '../../components/quality/indicators/indicatorFormat';
 import { PeriodForm } from '../../components/quality/indicators/PeriodForm';
-import { PeriodTable } from '../../components/quality/indicators/PeriodTable';
+import { PeriodSelect } from '../../components/quality/indicators/PeriodSelect';
 import { ResultHistoryModal } from '../../components/quality/indicators/ResultHistoryModal';
 import { UnitYearBar } from '../../components/quality/indicators/UnitYearBar';
 import { UnlockModal } from '../../components/quality/indicators/UnlockModal';
@@ -31,7 +31,7 @@ interface Selection {
 
 const selectionOf = (item: CaptureItem): Selection => ({ id: item.branch_indicator_id, period: initialPeriod(item) });
 
-/** Captura de indicadores: a la izquierda los de la unidad; a la derecha, el periodo elegido y el año completo. */
+/** Captura de indicadores: a la izquierda los de la unidad; a la derecha, el periodo que se captura. */
 const IndicatorCapturePage = () => {
   const canUnlock = useHasPermission('QUALITY.INDICATORS.UNLOCK');
   const canManage = useHasPermission('QUALITY.INDICATORS.MANAGE');
@@ -115,7 +115,10 @@ const IndicatorCapturePage = () => {
           <CaptureList items={items} selectedId={item.branch_indicator_id} onSelect={(next) => next !== item && void leave(() => setSelection(selectionOf(next)))} />
           <article className={`${qCard} min-w-0 overflow-hidden`}>
             <header className="space-y-2 px-5 pt-5">
-              <h2 className="text-lg font-semibold leading-snug text-slate-900">{item.name}</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="min-w-0 flex-1 basis-64 text-lg font-semibold leading-snug text-slate-900">{item.name}</h2>
+                <PeriodSelect item={item} selected={period.period} onSelect={(next) => next !== period.period && void leave(() => setSelection({ id: item.branch_indicator_id, period: next }))} />
+              </div>
               <p className="text-sm text-slate-600">
                 {FREQUENCY_LABEL[item.frequency]} · {item.formula} · {item.responsibles.map((person) => person.full_name).join(', ') || 'Sin responsable asignado'}
               </p>
@@ -147,7 +150,6 @@ const IndicatorCapturePage = () => {
                 }}
               />
             </div>
-            <PeriodTable item={item} selected={period.period} onSelect={(next) => next !== period.period && void leave(() => setSelection({ id: item.branch_indicator_id, period: next }))} />
           </article>
         </div>
       )}

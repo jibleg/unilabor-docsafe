@@ -1,4 +1,4 @@
-import { FileText, Gauge } from 'lucide-react';
+import { BarChart3, FileText, Gauge, Table2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import {
   getIndicatorBoard,
@@ -8,12 +8,15 @@ import {
   type IndicatorBranch,
 } from '../../api/service.api-quality-indicators';
 import { getApiErrorMessage } from '../../api/service.parsers';
+import { BoardDetail } from '../../components/quality/indicators/BoardDetail';
 import { BoardMatrix } from '../../components/quality/indicators/BoardMatrix';
 import { CELL, countGroups, groupOf, type BoardGroup } from '../../components/quality/indicators/boardModel';
 import { EmptyNote } from '../../components/quality/indicators/IndicatorParts';
-import { IndicatorSheetModal } from '../../components/quality/indicators/IndicatorSheetModal';
+import { IndicatorChartModal } from '../../components/quality/indicators/IndicatorChartModal';
+import { IndicatorDetailDrawer } from '../../components/quality/indicators/IndicatorDetailDrawer';
 import { UnitYearBar } from '../../components/quality/indicators/UnitYearBar';
 import { QualityPageHeader } from '../../components/quality/ui/QualityPageHeader';
+import { QualitySegmented } from '../../components/quality/ui/QualitySegmented';
 import { qCard, qGhostButton } from '../../components/quality/ui/qualityStyles';
 import { staleProps, useKeyedData } from '../../hooks/useKeyedData';
 import { notifyError } from '../../utils/notify';
@@ -30,8 +33,12 @@ const IndicatorBoardPage = () => {
   const [branches, setBranches] = useState<IndicatorBranch[] | null>(null);
   const [branchId, setBranchId] = useState('');
   const [year, setYear] = useState(() => new Date().getFullYear());
+  const [view, setView] = useState<'chart' | 'table'>('chart');
   const [group, setGroup] = useState<BoardGroup | null>(null);
-  const [open, setOpen] = useState<BoardItem | null>(null);
+  // Por número de ficha: al cambiar de unidad o de año se sigue viendo el mismo indicador.
+  const [selected, setSelected] = useState<number | null>(null);
+  const [chartOpen, setChartOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
   const [opening, setOpening] = useState(false);
   const [branchesFailed, setBranchesFailed] = useState(false);
 
@@ -63,9 +70,13 @@ const IndicatorBoardPage = () => {
     }
   };
 
+  const branchName = branches?.find((branch) => String(branch.id) === branchId)?.name ?? '';
   const stale = staleProps(ready);
   const counts = countGroups(items ?? []);
   const shown = group ? (items ?? []).filter((item) => groupOf(item) === group) : (items ?? []);
+  const item = shown.find((entry) => entry.number === selected) ?? shown[0];
+  const select = (next: BoardItem) => setSelected(next.number);
+  const openItemPdf = () => void openPdf(item?.branch_indicator_id);
 
   return (
     <div className="space-y-5">
@@ -82,13 +93,25 @@ const IndicatorBoardPage = () => {
         }
       >
         {branches && branches.length > 0 && (
-          <UnitYearBar
-            branches={branches}
-            branchId={branchId}
-            year={year}
-            onBranch={setBranchId}
-            onYear={setYear}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <UnitYearBar
+              branches={branches}
+              branchId={branchId}
+              year={year}
+              onBranch={setBranchId}
+              onYear={setYear}
+            />
+            <QualitySegmented
+              size="field"
+              ariaLabel="Vista"
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'chart', label: 'GRÁFICA', icon: BarChart3 },
+                { value: 'table', label: 'TABLA', icon: Table2 },
+              ]}
+            />
+          </div>
         )}
       </QualityPageHeader>
 
@@ -113,22 +136,47 @@ const IndicatorBoardPage = () => {
               </button>
             ))}
           </div>
-          {shown.length > 0 ? (
-            <BoardMatrix items={shown} onOpen={setOpen} />
+          {item ? (
+            view === 'chart' ? (
+              <BoardDetail items={shown} item={item} year={year} opening={opening} onSelect={select} onPdf={openItemPdf} onDetail={() => setDetailOpen(true)} />
+            ) : (
+              <BoardMatrix
+                items={shown}
+                onOpen={(next) => {
+                  select(next);
+                  // Sin datos no hay qué graficar: va directo al detalle.
+                  if (next.accumulated) setChartOpen(true);
+                  else setDetailOpen(true);
+                }}
+              />
+            )
           ) : (
             <p className={`${qCard} px-6 py-10 text-center text-sm text-slate-600`}>{group ? 'Ningún indicador de esta unidad está en ese grupo.' : 'No hay indicadores en esta unidad.'}</p>
           )}
         </div>
       )}
 
-      {open && (
-        <IndicatorSheetModal
-          item={open}
-          branchName={branches?.find((branch) => String(branch.id) === branchId)?.name ?? ''}
+      {chartOpen && item?.accumulated && (
+        <IndicatorChartModal
+          item={item}
+          accumulated={item.accumulated}
+          branchName={branchName}
           year={year}
           opening={opening}
-          onPdf={() => void openPdf(open.branch_indicator_id)}
-          onClose={() => setOpen(null)}
+          onPdf={openItemPdf}
+          onDetail={() => setDetailOpen(true)}
+          onClose={() => setChartOpen(false)}
+        />
+      )}
+      {item && (
+        <IndicatorDetailDrawer
+          open={detailOpen}
+          item={item}
+          branchName={branchName}
+          year={year}
+          opening={opening}
+          onPdf={openItemPdf}
+          onClose={() => setDetailOpen(false)}
         />
       )}
     </div>

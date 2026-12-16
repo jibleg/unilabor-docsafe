@@ -78,3 +78,29 @@ export const coverage = (item: BoardItem): { captured: number; due: number } => 
 /** Color fijo de cada unidad en las gráficas, por su lugar en la lista; orden validado para daltonismo. */
 const UNIT_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
 export const unitColor = (index: number): string => UNIT_COLORS[index] ?? '#64748b';
+
+/** Color de cada resultado en las gráficas. */
+const FILL: Record<Light, string> = { GREEN: '#059669', YELLOW: '#f59e0b', RED: '#e11d48' };
+export const fillOf = (light: Light | null): string => (light ? FILL[light] : '#94a3b8');
+
+/** Ancho por periodo desde el que cabe el valor de todos los meses. */
+export const LABEL_SLOT = 44;
+
+/** El borde blanco mantiene legible el número cuando cruza la línea de la meta. */
+export const HALO = { paintOrder: 'stroke', stroke: '#fff', strokeWidth: 4, strokeLinejoin: 'round' } as const;
+
+/** Cuánto mejor (+) o peor (−) que la meta de ese periodo, sea la meta un mínimo o un máximo. */
+export const goalGap = (item: BoardItem, period: PeriodItem): number | null => {
+  const value = period.result?.value ?? null;
+  if (value === null || period.target === null) return null;
+  const gap = item.direction === 'HIGHER' ? value - period.target : period.target - value;
+  // Un decimal, como se muestra y se evalúa; «+ 0» evita el −0.
+  return Math.round(gap * 10) / 10 + 0;
+};
+
+/** «4.4 puntos mejor que la meta». */
+export const gapText = (item: BoardItem, gap: number): string => {
+  if (gap === 0) return 'Justo en la meta';
+  const unit = item.kind === 'PERCENT' ? 'puntos' : item.unit;
+  return `${[Math.abs(gap).toLocaleString('es-MX'), unit].filter(Boolean).join(' ')} ${gap > 0 ? 'mejor' : 'peor'} que la meta`;
+};

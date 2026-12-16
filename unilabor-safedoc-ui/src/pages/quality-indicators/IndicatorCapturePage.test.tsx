@@ -32,12 +32,18 @@ it('al guardar se queda en el periodo y al cambiar de unidad no se vacía la pá
   await userEvent.type(screen.getByLabelText('Total'), '100');
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
   await waitFor(() => expect(screen.getByRole('button', { name: /Historial/ })).toBeInTheDocument());
-  expect(screen.getByRole('heading', { name: 'T1 · ene–mar' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Periodo')).toHaveTextContent('T1 · ene–mar');
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByLabelText('Periodo'));
+  await userEvent.click(screen.getByRole('button', { name: /T3 · jul–sep\s*Pendiente/ }));
+  expect(screen.getByLabelText('Periodo')).toHaveTextContent('T3 · jul–sep');
+  expect(screen.getByLabelText('Casos')).toHaveValue('');
 
   await userEvent.click(within(screen.getByRole('group', { name: 'Unidad' })).getByRole('button', { name: 'CIDE' }));
   // Sigue a la vista lo de Centro, pero sin poder capturarse.
   expect(screen.getByRole('heading', { name: 'De Centro' }).closest('[inert]')).not.toBeNull();
   arrive([item(22, 'De CIDE', [98, null, null, null])]);
   expect((await screen.findByRole('heading', { name: 'De CIDE' })).closest('[inert]')).toBeNull();
-  expect(screen.getByRole('heading', { name: 'T2 · abr–jun' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Periodo')).toHaveTextContent('T2 · abr–jun');
 });

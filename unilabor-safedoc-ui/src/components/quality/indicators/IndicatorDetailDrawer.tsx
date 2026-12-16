@@ -1,13 +1,14 @@
 import { FileText, Gauge } from 'lucide-react';
 import type { BoardItem } from '../../../api/service.api-quality-indicators';
-import { QualityModal } from '../ui/QualityModal';
+import { QualityDrawer } from '../ui/QualityDrawer';
 import { QualityPrimaryButton } from '../ui/QualityPageHeader';
 import { qCard, qGhostButton } from '../ui/qualityStyles';
-import { IndicatorChart } from './IndicatorChart';
-import { EYEBROW, FREQUENCY_LABEL, LIGHTS, numberText, periodLabel, targetText, valueText } from './indicatorFormat';
+import { AccumulatedSummary } from './IndicatorParts';
+import { EYEBROW, FREQUENCY_LABEL, periodLabel } from './indicatorFormat';
 import { PeriodTable } from './PeriodTable';
 
 interface Props {
+  open: boolean;
   item: BoardItem;
   branchName: string;
   year: number;
@@ -16,8 +17,8 @@ interface Props {
   onClose: () => void;
 }
 
-/** Ficha del indicador en pantalla: lo mismo que sale en el PDF. Solo consulta. */
-export const IndicatorSheetModal = ({ item, branchName, year, opening, onPdf, onClose }: Props) => {
+/** Detalle del indicador: periodos, observaciones y ficha técnica. Solo consulta. */
+export const IndicatorDetailDrawer = ({ open, item, branchName, year, opening, onPdf, onClose }: Props) => {
   const { accumulated } = item;
   const notes = item.periods.filter((period) => period.result?.notes);
   const facts: Array<[string, string]> = [
@@ -31,15 +32,14 @@ export const IndicatorSheetModal = ({ item, branchName, year, opening, onPdf, on
   ];
 
   return (
-    <QualityModal
+    <QualityDrawer
+      open={open}
       icon={Gauge}
       eyebrow={EYEBROW}
       title={`${item.number}. ${item.name}`}
       subtitle={`${branchName} · ${year} · ${item.process} · ${FREQUENCY_LABEL[item.frequency]}`}
       onClose={onClose}
-      closeOnBackdrop
-      widthClass="max-w-4xl"
-      heightClass="h-[min(860px,92vh)]"
+      widthClass="max-w-3xl"
       footer={
         <>
           <button type="button" className={qGhostButton} onClick={onClose}>Cerrar</button>
@@ -49,22 +49,10 @@ export const IndicatorSheetModal = ({ item, branchName, year, opening, onPdf, on
     >
       <div className="space-y-6">
         {accumulated ? (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <p className="text-3xl font-semibold tabular-nums text-slate-900">{valueText(item.kind, item.unit, accumulated.value)}</p>
-            <div className="text-sm text-slate-600">
-              <p className="font-medium text-slate-800">Acumulado del año</p>
-              <p className="tabular-nums">
-                {numberText(accumulated.numerator)}{accumulated.denominator !== null && ` / ${numberText(accumulated.denominator)}`}
-                {accumulated.target !== null && ` · Meta ${targetText(item, accumulated.target)}`}
-              </p>
-            </div>
-            {accumulated.light && <span className={`rounded-full px-3 py-1 text-sm font-medium ${LIGHTS[accumulated.light].chip}`}>{LIGHTS[accumulated.light].label}</span>}
-          </div>
+          <AccumulatedSummary item={item} accumulated={accumulated} />
         ) : (
           <p className="text-sm text-slate-600">Sin resultados capturados en {year}.</p>
         )}
-
-        {accumulated && item.periods.length > 1 && <IndicatorChart item={item} />}
 
         <div className={`${qCard} overflow-hidden`}><PeriodTable item={item} /></div>
 
@@ -91,6 +79,6 @@ export const IndicatorSheetModal = ({ item, branchName, year, opening, onPdf, on
           ))}
         </dl>
       </div>
-    </QualityModal>
+    </QualityDrawer>
   );
 };
