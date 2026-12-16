@@ -17,8 +17,9 @@ import {
 
 const router = Router();
 
-// Consulta de catálogo paginado (autenticados)
-router.get('/', verifyToken, requirePermission('QUALITY.CATEGORIES.READ'), listCategories);
+// Catálogo paginado. También lo usa Administración > Personal para asignar categorías,
+// aunque quien administra las cuentas no tenga un rol de Calidad.
+router.get('/', verifyToken, requirePermission(['QUALITY.CATEGORIES.READ', 'ADMIN.USERS.READ']), listCategories);
 router.get('/:id', verifyToken, requirePermission('QUALITY.CATEGORIES.READ'), getCategoryById);
 
 // CRUD de catálogo (requiere escritura de categorías)
