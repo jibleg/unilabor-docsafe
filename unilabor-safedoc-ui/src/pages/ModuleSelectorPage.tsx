@@ -1,10 +1,12 @@
-import { ArrowUpRight, LogOut, Sparkles } from 'lucide-react';
+import { History, LogOut } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
 import { AuroraBackground } from '../components/brand/AuroraBackground';
-import { moduleGradient, moduleVisuals } from '../components/brand/moduleVisuals';
+import { BrandWordmark } from '../components/brand/BrandWordmark';
+import { MODULE_ORDER, moduleVisuals } from '../components/brand/moduleVisuals';
 import type { ModuleAccess, ModuleCode } from '../types/models';
+import { prefetchModule } from '../utils/modulePrefetch';
 import { getModuleHomePath } from '../utils/modules';
 import { confirmAction } from '../utils/confirm';
 
@@ -15,96 +17,61 @@ const greeting = (date: Date): string => {
   return 'Buenas noches';
 };
 
-const ModuleCard = ({
-  moduleAccess,
-  index,
-  lastUsed,
-  reduce,
-  onSelect,
-}: {
+interface CardProps {
   moduleAccess: ModuleAccess;
   index: number;
   lastUsed: boolean;
   reduce: boolean;
   onSelect: (moduleCode: ModuleCode) => void;
-}) => {
+}
+
+/** Tarjeta compacta: icono, título y nombre del módulo, en su color. */
+const ModuleCard = ({ moduleAccess, index, lastUsed, reduce, onSelect }: CardProps) => {
   const visual = moduleVisuals[moduleAccess.code];
   const Icon = visual.icon;
-  const gradient = moduleGradient(visual);
+  const name = visual.name ?? moduleAccess.name;
+  const gradient = `linear-gradient(135deg, ${visual.from}, ${visual.to})`;
+  const prefetch = () => prefetchModule(moduleAccess.code);
 
   return (
     <motion.button
       type="button"
       onClick={() => onSelect(moduleAccess.code)}
-      initial={reduce ? false : { opacity: 0, y: 28, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.5, delay: reduce ? 0 : 0.12 + index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={reduce ? undefined : { y: -6 }}
-      whileTap={{ scale: 0.98 }}
-      className="group relative flex min-h-[15.5rem] w-full flex-col overflow-hidden rounded-3xl border border-white/70 bg-white/75 p-6 text-left shadow-[0_18px_50px_-20px_rgba(15,23,42,0.35)] backdrop-blur-xl transition-shadow duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[rgba(30,115,180,0.35)]"
-      style={{ ['--glow' as string]: visual.glow }}
-      aria-label={`Entrar a ${visual.name ?? moduleAccess.name}`}
+      onMouseEnter={prefetch}
+      onFocus={prefetch}
+      onTouchStart={prefetch}
+      initial={reduce ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: reduce ? 0 : index * 0.04, ease: [0.22, 1, 0.36, 1] }}
+      className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--mod)_22%,white)] bg-white p-3 pb-4 text-left focus:outline-none focus-visible:border-[var(--mod)] focus-visible:ring-4 focus-visible:ring-[color-mix(in_srgb,var(--mod)_25%,transparent)] sm:p-4 sm:pb-5"
+      style={{ ['--mod' as string]: visual.to }}
+      aria-label={`Entrar a ${name}`}
     >
-      {/* Barra de color superior y resplandor al pasar el raton */}
-      <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: gradient }} aria-hidden="true" />
-      <span
-        className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-40 blur-3xl transition-opacity duration-500 group-hover:opacity-80"
-        style={{ background: visual.glow }}
-        aria-hidden="true"
-      />
-      {/* Icono grande decorativo */}
+      {/* Tinte desde la esquina, icono de fondo (trazo de 2 px reales, sin escalar) y barra que se llena al señalar la tarjeta. */}
+      <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_110%_at_100%_0%,color-mix(in_srgb,var(--mod)_26%,white)_0%,transparent_68%)] opacity-70 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
       <Icon
-        className="pointer-events-none absolute -bottom-6 -right-4 h-36 w-36 opacity-[0.06] transition-transform duration-700 group-hover:-rotate-6 group-hover:scale-110"
-        style={{ color: visual.to }}
-        strokeWidth={1.5}
+        className="pointer-events-none absolute -bottom-5 -right-4 h-24 w-24 text-[var(--mod)] opacity-[0.12] transition duration-500 group-hover:-rotate-12 group-hover:scale-110 group-hover:opacity-25 motion-reduce:transform-none [&_*]:[vector-effect:non-scaling-stroke] sm:h-28 sm:w-28"
+        strokeWidth={2}
         aria-hidden="true"
       />
-      {/* Reflejo que cruza el card */}
-      {!reduce ? (
-        <span
-          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/60 to-transparent opacity-0 transition-all duration-700 group-hover:left-[120%] group-hover:opacity-100"
-          aria-hidden="true"
-        />
-      ) : null}
+      <span
+        className="pointer-events-none absolute bottom-0 left-0 h-1 w-12 rounded-tr-full transition-[width] duration-500 ease-out group-hover:w-full group-focus-visible:w-full"
+        style={{ background: gradient }}
+        aria-hidden="true"
+      />
 
-      <div className="relative flex items-start justify-between gap-3">
-        <motion.span
-          className="flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-lg"
-          style={{ background: gradient, boxShadow: `0 12px 28px -8px ${visual.glow}` }}
-          whileHover={reduce ? undefined : { rotate: [0, -8, 8, 0], transition: { duration: 0.5 } }}
-        >
-          <Icon size={26} strokeWidth={2} aria-hidden="true" />
-        </motion.span>
-        <div className="flex flex-col items-end gap-1.5">
-          {lastUsed ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(15,23,42,0.08)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-700)]">
-              <Sparkles size={11} aria-hidden="true" /> Último usado
-            </span>
-          ) : null}
-          <span className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white" style={{ background: gradient }}>
-            {moduleAccess.role}
-          </span>
-        </div>
-      </div>
-
-      <p className="relative mt-5 text-[11px] font-bold uppercase tracking-[0.24em]" style={{ color: visual.to }}>
-        {visual.eyebrow}
-      </p>
-      <h2 className="relative mt-1.5 text-2xl font-black leading-tight text-[var(--unilabor-ink)]">{visual.name ?? moduleAccess.name}</h2>
-      <p className="relative mt-2.5 text-sm leading-6 text-[var(--unilabor-neutral)]">{visual.description}</p>
-
-      <div className="relative mt-auto flex items-center justify-between pt-5">
-        <span className="text-sm font-semibold" style={{ color: visual.to }}>
-          Entrar al módulo
-        </span>
-        <span
-          className="flex h-10 w-10 items-center justify-center rounded-full text-white shadow-md transition-transform duration-300 group-hover:rotate-45 group-hover:scale-110"
-          style={{ background: gradient }}
-          aria-hidden="true"
-        >
-          <ArrowUpRight size={18} />
-        </span>
-      </div>
+      <span
+        className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11"
+        style={{ background: gradient, boxShadow: `0 8px 18px -6px ${visual.glow}` }}
+        aria-hidden="true"
+      >
+        <Icon size={22} />
+      </span>
+      <span className="relative mt-4 flex items-center gap-1.5 text-base font-semibold leading-tight text-slate-900">
+        {visual.shortTitle ?? visual.eyebrow}
+        {lastUsed ? <span title="Último usado" className="text-slate-500"><History size={14} aria-hidden="true" /></span> : null}
+      </span>
+      <span className="relative mt-1 block text-sm leading-snug text-slate-600">{name}</span>
     </motion.button>
   );
 };
@@ -157,48 +124,38 @@ export const ModuleSelectorPage = () => {
     if (confirmed) logout();
   };
 
+  const modules = [...availableModules].sort((a, b) => MODULE_ORDER.indexOf(a.code) - MODULE_ORDER.indexOf(b.code));
+
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(160deg,#f8fbfd_0%,#eef4fb_45%,#e6eef8_100%)] px-6 py-10 text-[var(--unilabor-ink)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[linear-gradient(160deg,#f8fbfd_0%,#eef4fb_45%,#e6eef8_100%)] px-3 py-5 text-slate-900 sm:px-6">
       <AuroraBackground reduce={reduce} />
-
-      <div className="relative mx-auto max-w-6xl">
-        <motion.header
-          initial={reduce ? false : { opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between"
+      <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
+        <BrandWordmark reduce={reduce} />
+        <button
+          type="button"
+          onClick={() => void handleLogout()}
+          title="Cerrar sesión"
+          aria-label="Cerrar sesión"
+          className="group relative inline-flex h-[42px] items-center gap-2.5 overflow-hidden rounded-full border border-rose-200 bg-white pl-1.5 pr-4 text-sm font-semibold text-rose-800 transition-colors duration-300 hover:border-rose-600 hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/30"
         >
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-3">
-              <img src="/icono-UNILABOR.png" alt="UNILABOR" className="h-11 w-11 rounded-2xl bg-white p-1.5 shadow-md" />
-              <p className="text-xs font-bold uppercase tracking-[0.28em] text-[var(--color-brand-500)]">SafeDoc · UNILABOR</p>
-            </div>
-            <h1 className="mt-6 text-4xl font-black leading-tight sm:text-5xl">
-              <span className="text-[var(--color-brand-700)]">{greeting(now)}, </span>
-              <span className="bg-gradient-to-r from-[#1e73b4] via-[#8b5cf6] to-[#ec4899] bg-clip-text text-transparent">{firstName}</span>
-            </h1>
-            <p className="mt-3 text-base leading-7 text-[var(--unilabor-neutral)]">
-              Elige el espacio de trabajo con el que deseas continuar.
-            </p>
-          </div>
-          <div className="flex items-stretch gap-3">
-            <div className="rounded-2xl border border-white/70 bg-white/70 px-4 py-3 text-right shadow-sm backdrop-blur">
-              <p className="text-xs font-semibold text-[var(--unilabor-neutral)]">{today}</p>
-              <p className="mt-0.5 text-sm font-bold text-[var(--color-brand-700)]">{availableModules.length} módulos disponibles</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              className="group inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-br from-rose-500 to-red-600 px-5 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(225,29,72,0.65)] transition duration-200 hover:-translate-y-0.5 hover:from-rose-600 hover:to-red-700 hover:shadow-[0_16px_32px_-10px_rgba(225,29,72,0.75)] focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500/35 active:translate-y-0"
-            >
-              <LogOut size={18} strokeWidth={2.4} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-              Cerrar sesión
-            </button>
-          </div>
-        </motion.header>
+          {/* Al señalarlo, el color del icono se extiende a todo el botón. */}
+          <span className="absolute left-1.5 h-[30px] w-[30px] rounded-full bg-gradient-to-br from-rose-500 to-rose-700 transition-transform duration-500 ease-out group-hover:scale-[12] motion-reduce:transition-none" aria-hidden="true" />
+          <span className="relative flex h-[30px] w-[30px] items-center justify-center text-white" aria-hidden="true">
+            <LogOut size={15} strokeWidth={2.4} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+          </span>
+          <span className="relative">Cerrar</span>
+        </button>
+      </header>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {availableModules.map((moduleAccess, index) => (
+      <main className="relative mx-auto my-auto w-full max-w-5xl py-8">
+        <p className="text-sm text-slate-600">{today}</p>
+        <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-4xl">
+          <span className="text-[var(--color-brand-700)]">{greeting(now)}, </span>
+          <span className="bg-gradient-to-r from-[#1e73b4] via-[#8b5cf6] to-[#ec4899] bg-clip-text text-transparent">{firstName}</span>
+        </h1>
+        <p className="mt-1.5 text-sm text-slate-600">Elige el espacio de trabajo con el que deseas continuar.</p>
+        <div className="mt-6 grid gap-2 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          {modules.map((moduleAccess, index) => (
             <ModuleCard
               key={moduleAccess.code}
               moduleAccess={moduleAccess}
@@ -209,7 +166,7 @@ export const ModuleSelectorPage = () => {
             />
           ))}
         </div>
-      </div>
+      </main>
     </div>
   );
 };

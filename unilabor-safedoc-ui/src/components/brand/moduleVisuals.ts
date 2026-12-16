@@ -8,6 +8,8 @@ import type { ModuleCode } from '../../types/models';
 export interface ModuleVisual {
   icon: LucideIcon;
   eyebrow: string;
+  /** Título de la tarjeta del selector cuando `eyebrow` repetiría el nombre del módulo. */
+  shortTitle?: string;
   description: string;
   /** Nombre a mostrar; si se define prevalece sobre el de la BD (titulo mas corto). */
   name?: string;
@@ -29,6 +31,7 @@ export const moduleVisuals: Record<ModuleCode, ModuleVisual> = {
   RH: {
     icon: UsersRound,
     eyebrow: 'Recursos Humanos',
+    shortTitle: 'RH',
     description: 'Expediente digital del colaborador, inducción, competencia y gestión de personal.',
     from: '#8b5cf6',
     to: '#6d28d9',
@@ -73,6 +76,7 @@ export const moduleVisuals: Record<ModuleCode, ModuleVisual> = {
   ANALYTICAL: {
     icon: FlaskConical,
     eyebrow: 'Desempeño analítico',
+    shortTitle: 'Analítico',
     name: 'Desempeño Analítico',
     description: 'Indicadores de desempeño analítico (ANA-REG-053): CV, sesgo, sigma y reglas de control por sucursal.',
     from: '#65a30d',

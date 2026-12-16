@@ -70,7 +70,7 @@ describe('modulos', () => {
         </Routes>
       </MemoryRouter>,
     );
-    const card = screen.getByRole('heading', { name: 'Control de Asistencias' }).closest('button') as HTMLButtonElement;
+    const card = screen.getByRole('button', { name: 'Entrar a Control de Asistencias' });
     expect(card).toBeInTheDocument();
     expect(screen.getByText('Asistencias')).toBeInTheDocument();
     card.click();
