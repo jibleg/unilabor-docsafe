@@ -30,6 +30,7 @@ export interface AttendanceEmployee {
   full_name: string;
   email: string | null;
   area: string | null;
+  /** Puesto principal (Vacaciones > Colaboradores); si no tiene, el texto del expediente de RH. */
   position: string | null;
   is_active: boolean;
   branch_id: number | null;
@@ -128,7 +129,7 @@ const AFTER_WITHDRAWAL = `> COALESCE((SELECT MAX(bc.created_at) FROM attendance.
                                 WHERE bc.employee_id = e.id AND bc.event = 'withdrawn'), '-infinity')`;
 
 const EMPLOYEE_SELECT = `
-  SELECT e.id::int AS id, e.employee_code, e.full_name, e.email, e.area, e.position, e.is_active,
+  SELECT e.id::int AS id, e.employee_code, e.full_name, e.email, e.area, COALESCE(pp.name, e.position) AS position, e.is_active,
          e.branch_id::int AS branch_id, b.name AS branch_name, e.hire_date::text AS hire_date,
          COALESCE(p.is_enabled, FALSE) AS is_enabled, p.device_employee_number,
          COALESCE(p.device_sync_status, 'not_applicable') AS device_sync_status,
@@ -174,6 +175,7 @@ const EMPLOYEE_SELECT = `
          )) AS number_locked
     FROM public.employees e
     LEFT JOIN public.helpdesk_asset_units b ON b.id = e.branch_id
+    LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
     LEFT JOIN attendance.employee_profiles p ON p.employee_id = e.id`;
 
 type EmployeeRow = Omit<AttendanceEmployee, 'suggested_device_number' | 'biometrics' | 'curp_masked'> & {
