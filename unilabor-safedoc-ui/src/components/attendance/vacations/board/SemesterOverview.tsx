@@ -26,7 +26,13 @@ export const SemesterOverview = ({ months, people, overQuota, focused, onDayClic
         </span>
       ))}
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-3 w-3 rounded-full bg-rose-600" aria-hidden="true" /> Rebasa el cupo de un puesto
+        <span className="h-3 w-3 rounded-full bg-emerald-600" aria-hidden="true" /> Autorizadas
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="h-3 w-3 rounded-full bg-amber-500" aria-hidden="true" /> Pendientes de autorizar
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="h-3 w-3 rounded border-2 border-rose-600" aria-hidden="true" /> Rebasa el cupo de un puesto
       </span>
       <span>Clic en el nombre del mes para verlo completo.</span>
     </div>
@@ -56,9 +62,12 @@ export const SemesterOverview = ({ months, people, overQuota, focused, onDayClic
               ))}
               {days.map((day) => {
                 const tone = toneOf(day);
-                const onLeave = (people[day.date] ?? []).filter((person) => person.status !== 'collective').length;
+                const approved = (people[day.date] ?? []).filter((person) => person.status === 'approved').length;
+                const pending = (people[day.date] ?? []).filter((person) => person.status === 'pending').length;
                 const over = overQuota.has(day.date);
-                const label = [dayTooltip(day), onLeave ? `${onLeave} persona(s) de vacaciones` : ''].filter(Boolean).join(' · ');
+                const label = [dayTooltip(day), approved ? `${approved} autorizada(s)` : '', pending ? `${pending} pendiente(s) de autorizar` : '', over ? 'un puesto rebasa su cupo' : '']
+                  .filter(Boolean)
+                  .join(' · ');
                 return (
                   <button
                     key={day.date}
@@ -69,18 +78,17 @@ export const SemesterOverview = ({ months, people, overQuota, focused, onDayClic
                       weekColumn(day.date) === 0 ? 'text-rose-600' : ''
                     }`}
                     style={{
-                      borderColor: 'rgba(15,23,42,0.08)',
+                      borderColor: over ? '#e11d48' : 'rgba(15,23,42,0.08)',
+                      ...(over ? { borderWidth: 2 } : {}),
                       ...(focused === day.date ? { boxShadow: `0 0 0 2px ${color}` } : {}),
                     }}
                   >
                     {Number(day.date.slice(8, 10))}
-                    {onLeave ? (
-                      <span
-                        className={`absolute -right-1 -top-1 min-w-[16px] rounded-full px-1 text-[9px] font-bold leading-4 text-white ${over ? 'bg-rose-600' : ''}`}
-                        style={over ? undefined : { backgroundColor: color }}
-                      >
-                        {onLeave}
-                      </span>
+                    {approved ? (
+                      <span className="absolute -right-1 -top-1 min-w-[16px] rounded-full bg-emerald-600 px-1 text-[9px] font-bold leading-4 text-white">{approved}</span>
+                    ) : null}
+                    {pending ? (
+                      <span className="absolute -left-1 -top-1 min-w-[16px] rounded-full bg-amber-500 px-1 text-[9px] font-bold leading-4 text-white">{pending}</span>
                     ) : null}
                   </button>
                 );

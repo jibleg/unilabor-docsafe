@@ -1,7 +1,7 @@
 import { Eye, FileText, Undo2 } from 'lucide-react';
 import type { VacationRequestItem } from '../../../types/vacations';
 import { iconButtonClass, thClass } from '../employees/ui';
-import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate } from './vacationFormat';
+import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate, seniorityText } from './vacationFormat';
 
 interface RequestsTableProps {
   items: VacationRequestItem[];
@@ -13,13 +13,15 @@ interface RequestsTableProps {
   empty?: string;
   /** Sin la columna de fecha de recepcion (paneles angostos). */
   compact?: boolean;
+  /** Hoy ('YYYY-MM-DD'): con el y `showEmployee` se muestra la antigüedad en años. */
+  today?: string;
 }
 
 const openLinkClass =
   'rounded-sm text-left hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-700)]';
 
 /** Tabla de solicitudes y cambios (bandeja de RH, ficha del colaborador y Mis vacaciones). */
-export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCancel, empty = 'Sin solicitudes.', compact = false }: RequestsTableProps) => (
+export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCancel, empty = 'Sin solicitudes.', compact = false, today }: RequestsTableProps) => (
   <div className="overflow-x-auto">
     <table className="w-full text-left text-sm">
       <thead className="border-b border-[rgba(15,23,42,0.08)]">
@@ -27,6 +29,7 @@ export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCa
           <th className={thClass}>Folio</th>
           {showEmployee ? <th className={thClass}>Colaborador</th> : null}
           {showEmployee ? <th className={thClass} title="Fecha de inicio laboral">Ingreso</th> : null}
+          {showEmployee && today ? <th className={thClass} title="Años cumplidos desde la fecha de ingreso">Antigüedad</th> : null}
           <th className={thClass}>Trámite</th>
           <th className={thClass}>Fechas</th>
           <th className={thClass}>Días</th>
@@ -38,7 +41,7 @@ export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCa
       <tbody>
         {items.length === 0 ? (
           <tr>
-            <td colSpan={(showEmployee ? 9 : 7) - (compact ? 1 : 0)} className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">
+            <td colSpan={(showEmployee ? 9 : 7) + (showEmployee && today ? 1 : 0) - (compact ? 1 : 0)} className="px-4 py-6 text-center text-sm text-[var(--unilabor-neutral)]">
               {empty}
             </td>
           </tr>
@@ -75,6 +78,7 @@ export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCa
               </td>
             ) : null}
             {showEmployee ? <td className="whitespace-nowrap px-4 py-2 text-xs">{fmtDate(item.employee.hire_date)}</td> : null}
+            {showEmployee && today ? <td className="whitespace-nowrap px-4 py-2 text-xs font-semibold">{item.employee.hire_date ? seniorityText(item.employee.hire_date, today) : '—'}</td> : null}
             <td className="px-4 py-2 text-xs">
               {item.kind_label}
               {item.is_extemporaneous ? <span className="ml-1 rounded bg-slate-100 px-1 text-[10px]">fuera de ventana</span> : null}

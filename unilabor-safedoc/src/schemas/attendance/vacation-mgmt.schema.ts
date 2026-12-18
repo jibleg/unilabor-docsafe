@@ -62,6 +62,7 @@ export const listRequestsQuerySchema = z.object({
   branch_id: optional(positiveId),
   employee_id: optional(positiveId),
   search: optional(z.string().trim().max(100)),
+  sort: optional(z.enum(['name_asc', 'name_desc', 'seniority_asc', 'seniority_desc'])),
   page,
   limit,
 });

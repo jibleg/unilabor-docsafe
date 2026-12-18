@@ -102,6 +102,23 @@ export const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio
 
 export const fmtDate = (date: string | null | undefined): string => (date ? date.slice(0, 10).split('-').reverse().join('/') : '—');
 
+/** Años cumplidos de antigüedad a la fecha `today` ('YYYY-MM-DD'); null sin fecha de ingreso. */
+export const seniorityYears = (hireDate: string | null | undefined, today: string): number | null => {
+  if (!hireDate) return null;
+  const years = Number(today.slice(0, 4)) - Number(hireDate.slice(0, 4)) - (today.slice(5, 10) < hireDate.slice(5, 10) ? 1 : 0);
+  return Math.max(0, years);
+};
+
+export const seniorityText = (hireDate: string | null | undefined, today: string): string => {
+  const years = seniorityYears(hireDate, today);
+  if (years === null) return 'Sin fecha de ingreso';
+  return years === 0 ? 'menos de 1 año' : `${years} ${years === 1 ? 'año' : 'años'}`;
+};
+
+/** Mayor antigüedad primero (ingreso más antiguo); sin fecha de ingreso al final. */
+export const bySeniority = <T extends { hire_date: string | null; full_name: string }>(a: T, b: T): number =>
+  (a.hire_date ?? '9999').localeCompare(b.hire_date ?? '9999') || a.full_name.localeCompare(b.full_name, 'es');
+
 /** Rangos legibles de una lista de fechas: "12/04/2027 al 14/04/2027, 19/04/2027". */
 export const describeDates = (dates: string[]): string => {
   const sorted = [...new Set(dates)].sort();

@@ -59,7 +59,7 @@ describe('Solicitudes de vacaciones', () => {
   ])('clic en %s abre el drawer con la solicitud y sus acciones', async (_caso, label) => {
     respond('GET', '/attendance/vacation-mgmt/requests', { data: [item], pagination: { page: 1, limit: 30, total: 1, pages: 1 } });
     respond('GET', '/attendance/vacation-mgmt/requests/7', detail);
-    await renderPage(<RequestsTab semesterId={1} branchId="" canManage reloadKey={0} onChanged={vi.fn()} />, '/attendance/vacations');
+    await renderPage(<RequestsTab semesterId={1} branchId="" canManage reloadKey={0} today="2026-12-18" onChanged={vi.fn()} />, '/attendance/vacations');
 
     const button = await screen.findByRole('button', { name: label });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -74,6 +74,23 @@ describe('Solicitudes de vacaciones', () => {
 
     fireEvent.click(within(drawer).getByRole('button', { name: 'Cerrar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('muestra la antigüedad en años y ordena por antigüedad descendente por omisión', async () => {
+    respond('GET', '/attendance/vacation-mgmt/requests', { data: [item], pagination: { page: 1, limit: 30, total: 1, pages: 1 } });
+    await renderPage(<RequestsTab semesterId={1} branchId="" canManage reloadKey={0} today="2026-12-18" onChanged={vi.fn()} />, '/attendance/vacations');
+
+    expect(await screen.findByRole('cell', { name: '6 años' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Antigüedad' })).toBeInTheDocument();
+    const sort = screen.getByRole('combobox', { name: 'Ordenar por' });
+    expect(sort).toHaveValue('seniority_desc');
+    expect(within(sort).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Antigüedad descendente', 'Antigüedad ascendente', 'Nombre ascendente', 'Nombre descendente',
+    ]);
+    expect(callsTo('GET', '/attendance/vacation-mgmt/requests').at(-1)?.params).toMatchObject({ sort: 'seniority_desc' });
+
+    fireEvent.change(sort, { target: { value: 'name_asc' } });
+    await waitFor(() => expect(callsTo('GET', '/attendance/vacation-mgmt/requests').at(-1)?.params).toMatchObject({ sort: 'name_asc', page: 1 }));
   });
 
   it('sin handler el folio y el nombre son solo texto', () => {

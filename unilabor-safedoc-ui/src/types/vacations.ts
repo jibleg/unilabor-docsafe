@@ -320,6 +320,11 @@ export interface CalendarPerson {
   branch_name: string | null;
   position: string | null;
   status: 'approved' | 'pending' | 'collective';
+  /** null = sin fecha de ingreso capturada. */
+  hire_date: string | null;
+  /** Solicitud que origina el dia; null en colectivos y en vacaciones capturadas sin solicitud. */
+  request_id: number | null;
+  folio: string | null;
 }
 
 export interface SemesterCalendarView {

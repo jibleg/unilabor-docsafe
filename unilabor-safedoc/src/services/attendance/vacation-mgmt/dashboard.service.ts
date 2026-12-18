@@ -317,6 +317,11 @@ export interface CalendarPerson {
   branch_name: string | null;
   position: string | null;
   status: 'approved' | 'pending' | 'collective';
+  /** Para ordenar por antiguedad; null = sin fecha de ingreso capturada. */
+  hire_date: string | null;
+  /** Solicitud que origina el dia; null en colectivos y en vacaciones capturadas sin solicitud. */
+  request_id: number | null;
+  folio: string | null;
 }
 
 export interface CalendarView {
@@ -331,12 +336,13 @@ export const getSemesterCalendar = async (semesterId: number, branchId: number |
   const days = await buildCalendarGrid(semester.start_date, semester.end_date);
   const { rows } = await pool.query<{
     day: string; employee_id: string; full_name: string; branch_id: string | null; branch_name: string | null; position: string | null;
-    position_code: string | null; status: CalendarPerson['status'];
+    position_code: string | null; status: CalendarPerson['status']; hire_date: string | null; request_id: string | null; folio: string | null;
   }>(
     `SELECT x.day, x.employee_id::text, e.full_name, e.branch_id::text, u.name AS branch_name, ${POSITION_LABEL_SQL} AS position,
-            pp.code AS position_code, x.status FROM (
+            pp.code AS position_code, x.status, e.hire_date::text AS hire_date, x.request_id::text, vr.folio FROM (
        SELECT d::date::text AS day, i.employee_id,
-              CASE WHEN r.kind = 'collective' OR t.code = 'company_rest' THEN 'collective' ELSE 'approved' END AS status
+              CASE WHEN r.kind = 'collective' OR t.code = 'company_rest' THEN 'collective' ELSE 'approved' END AS status,
+              i.vacation_request_id AS request_id
          FROM attendance.incidents i
          JOIN attendance.incident_types t ON t.id = i.incident_type_id
          LEFT JOIN attendance.vacation_requests r ON r.id = i.vacation_request_id
@@ -344,14 +350,15 @@ export const getSemesterCalendar = async (semesterId: number, branchId: number |
         WHERE i.incident_status = 'authorized' AND (t.deducts_vacation OR t.code = 'company_rest') AND NOT t.is_hourly
           AND i.start_date <= $2::date AND i.end_date >= $1::date
        UNION
-       SELECT d.day_date::text, r.employee_id, 'pending'
+       SELECT d.day_date::text, r.employee_id, 'pending', r.id
          FROM attendance.vacation_request_days d JOIN attendance.vacation_requests r ON r.id = d.request_id
         WHERE r.status = 'submitted' AND d.operation = 'add' AND d.day_date BETWEEN $1::date AND $2::date
      ) x
      JOIN public.employees e ON e.id = x.employee_id AND e.is_active
      ${PRIMARY_POSITION_JOIN}
      LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
-     ORDER BY x.day, e.full_name`,
+     LEFT JOIN attendance.vacation_requests vr ON vr.id = x.request_id
+     ORDER BY x.day, e.hire_date NULLS LAST, e.full_name`,
     [semester.start_date, semester.end_date],
   );
   // El cupo por puesto es global: se cuenta en todas las sucursales aunque se filtre la vista por una.
@@ -378,6 +385,9 @@ export const getSemesterCalendar = async (semesterId: number, branchId: number |
       branch_name: row.branch_name,
       position: row.position,
       status: row.status,
+      hire_date: row.hire_date,
+      request_id: row.request_id === null ? null : Number(row.request_id),
+      folio: row.folio,
     });
   }
   const overQuota: Record<string, string[]> = {};

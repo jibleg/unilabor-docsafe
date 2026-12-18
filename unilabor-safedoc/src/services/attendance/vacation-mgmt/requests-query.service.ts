@@ -40,9 +40,22 @@ export interface ListRequestsFilter {
   branch_id?: number | undefined;
   employee_id?: number | undefined;
   search?: string | undefined;
+  /** Sin orden: por resolver primero y en orden de llegada. */
+  sort?: RequestSort | undefined;
   page: number;
   limit: number;
 }
+
+export type RequestSort = 'name_asc' | 'name_desc' | 'seniority_asc' | 'seniority_desc';
+
+/** Mayor antiguedad = ingreso mas antiguo; sin fecha de ingreso siempre al final. */
+export const REQUEST_ORDER_BY: Record<RequestSort | 'default', string> = {
+  default: "(r.status = 'submitted') DESC, r.submitted_at ASC, r.id ASC",
+  name_asc: 'public.f_unaccent(e.full_name) ASC, r.submitted_at ASC, r.id ASC',
+  name_desc: 'public.f_unaccent(e.full_name) DESC, r.submitted_at ASC, r.id ASC',
+  seniority_asc: 'e.hire_date DESC NULLS LAST, public.f_unaccent(e.full_name) ASC, r.submitted_at ASC, r.id ASC',
+  seniority_desc: 'e.hire_date ASC NULLS LAST, public.f_unaccent(e.full_name) ASC, r.submitted_at ASC, r.id ASC',
+};
 
 interface ListRow {
   id: string; folio: string | null; kind: VacationRequestKind | 'collective'; status: RequestStatus; employee_id: string;
@@ -114,7 +127,7 @@ export const listRequests = async (filter: ListRequestsFilter) => {
   params.push(filter.limit, (filter.page - 1) * filter.limit);
   const { rows } = await pool.query<ListRow>(
     `${SELECT_LIST} ${whereSql}
-      ORDER BY (r.status = 'submitted') DESC, r.submitted_at ASC, r.id ASC
+      ORDER BY ${REQUEST_ORDER_BY[filter.sort ?? 'default']}
       LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params,
   );

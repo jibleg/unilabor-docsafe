@@ -78,8 +78,10 @@ export const getEmployeeFile = async (employeeId: number): Promise<EmployeeVacat
 export const getCalendar = async (semesterId: number, branchId?: string, positionKey?: string): Promise<SemesterCalendarView> =>
   (await api.get(`${BASE}/calendar`, { params: clean({ semester_id: semesterId, branch_id: branchId, position_key: positionKey }) })).data;
 
+export type RequestSort = 'name_asc' | 'name_desc' | 'seniority_asc' | 'seniority_desc';
+
 export const listRequests = async (params: {
-  semester_id?: number; status?: string; kind?: string; branch_id?: string; search?: string; employee_id?: number; page: number; limit: number;
+  semester_id?: number; status?: string; kind?: string; branch_id?: string; search?: string; employee_id?: number; sort?: RequestSort; page: number; limit: number;
 }): Promise<Paged<VacationRequestItem>> => (await api.get(`${BASE}/requests`, { params: clean(params) })).data;
 
 export const getRequest = async (id: number): Promise<VacationRequestDetail> => (await api.get(`${BASE}/requests/${id}`)).data;

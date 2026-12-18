@@ -6,7 +6,8 @@ import { SearchableSelect } from '../../../SearchableSelect';
 import type { SemesterCalendarView } from '../../../../types/vacations';
 import { notifyError } from '../../../../utils/notify';
 import { cardClass } from '../../employees/ui';
-import { MONTH_COLORS, MONTH_NAMES, dayTooltip, fmtDate, groupByMonth } from '../vacationFormat';
+import { MONTH_COLORS, MONTH_NAMES, groupByMonth } from '../vacationFormat';
+import { DayRequestsPanel } from './DayRequestsPanel';
 import { MonthButtonGroup, MonthCalendar } from './MonthCalendar';
 import { SemesterOverview } from './SemesterOverview';
 
@@ -14,16 +15,19 @@ interface CalendarTabProps {
   semesterId: number;
   branchId: string;
   reloadKey: number;
+  /** Hoy ('YYYY-MM-DD'), para los años de antigüedad. */
+  today: string;
+  canManage: boolean;
   onOpenEmployee: (employeeId: number) => void;
+  onOpenRequest: (requestId: number) => void;
+  onChanged: () => void;
 }
-
-const STATUS_TEXT = { approved: 'Aprobada', pending: 'En análisis', collective: 'Colectivo' } as const;
 
 /**
  * REH-REG-014 vivo por mes: botones de colores con los meses del semestre y el
  * mes elegido completo (colores del catalogo, festivos, quien sale cada dia).
  */
-export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }: CalendarTabProps) => {
+export const CalendarTab = ({ semesterId, branchId, reloadKey, today, canManage, onOpenEmployee, onOpenRequest, onChanged }: CalendarTabProps) => {
   const [view, setView] = useState<SemesterCalendarView | null>(null);
   const [positions, setPositions] = useState<Array<{ value: string; label: string; hint?: string }>>([]);
   const [position, setPosition] = useState('');
@@ -96,7 +100,7 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }:
   const people = focused ? view?.people[focused] ?? [] : [];
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+    <div className="grid items-start gap-4 xl:grid-cols-[1fr_360px]">
       <div className={cardClass}>
         {shownMonth ? (
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -120,7 +124,7 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }:
             <SearchableSelect value={position} options={positions} onChange={setPosition} placeholder="Todos los puestos" emptyLabel="Todos los puestos" />
           </div>
           {loading ? <Loader2 size={16} className="animate-spin text-[var(--unilabor-neutral)]" aria-hidden="true" /> : null}
-          <span className="text-[11px] text-[var(--unilabor-neutral)]">El número indica personas de vacaciones; en rojo, un puesto rebasa su cupo.</span>
+          <span className="text-[11px] text-[var(--unilabor-neutral)]">Verde: autorizadas. Ámbar: pendientes de autorizar. Punto rojo: un puesto rebasa su cupo.</span>
         </div>
         {view && showAll ? (
           <SemesterOverview
@@ -143,26 +147,17 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, onOpenEmployee }:
           />
         ) : null}
       </div>
-      <div className={cardClass}>
-        <h2 className="text-sm font-bold text-[var(--color-brand-700)]">{focused ? fmtDate(focused) : 'Elige un día'}</h2>
-        {day && dayTooltip(day) ? <p className="mt-1 text-xs text-[var(--unilabor-neutral)]">{dayTooltip(day)}</p> : null}
-        {focused && view?.over_quota[focused]?.length ? (
-          <p className="mt-2 rounded-lg bg-rose-50 px-2 py-1 text-xs text-rose-700">Rebasan su cupo: {view.over_quota[focused]!.join(', ')}</p>
-        ) : null}
-        <ul className="mt-2 space-y-1">
-          {focused && people.length === 0 ? <li className="text-sm text-[var(--unilabor-neutral)]">Nadie de vacaciones.</li> : null}
-          {people.map((person) => (
-            <li key={`${person.employee_id}-${person.status}`}>
-              <button type="button" className="w-full rounded-lg px-2 py-1 text-left hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]" onClick={() => onOpenEmployee(person.employee_id)}>
-                <span className="block text-sm font-semibold">{person.full_name}</span>
-                <span className="block text-xs text-[var(--unilabor-neutral)]">
-                  {[person.position, person.branch_name].filter(Boolean).join(' · ')} · {STATUS_TEXT[person.status]}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <DayRequestsPanel
+        date={focused}
+        day={day}
+        people={people}
+        overQuota={focused ? view?.over_quota[focused] ?? [] : []}
+        today={today}
+        canManage={canManage}
+        onOpenEmployee={onOpenEmployee}
+        onOpenRequest={onOpenRequest}
+        onChanged={onChanged}
+      />
     </div>
   );
 };

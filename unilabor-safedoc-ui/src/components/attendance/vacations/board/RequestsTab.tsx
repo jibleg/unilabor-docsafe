@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { listRequests, VACATION_PATHS } from '../../../../api/service.api-vacations';
+import { listRequests, VACATION_PATHS, type RequestSort } from '../../../../api/service.api-vacations';
 import { openAttendanceFile } from '../../../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import { MultiSelectFilter } from '../../../MultiSelectFilter';
@@ -17,8 +17,17 @@ interface RequestsTabProps {
   branchId: string;
   canManage: boolean;
   reloadKey: number;
+  /** Hoy ('YYYY-MM-DD'), para los años de antigüedad. */
+  today: string;
   onChanged: () => void;
 }
+
+const SORT_OPTIONS: Array<{ value: RequestSort; label: string }> = [
+  { value: 'seniority_desc', label: 'Antigüedad descendente' },
+  { value: 'seniority_asc', label: 'Antigüedad ascendente' },
+  { value: 'name_asc', label: 'Nombre ascendente' },
+  { value: 'name_desc', label: 'Nombre descendente' },
+];
 
 const STATUS_OPTIONS = Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label }));
 const KIND_OPTIONS = Object.entries(KIND_LABELS)
@@ -26,11 +35,12 @@ const KIND_OPTIONS = Object.entries(KIND_LABELS)
   .map(([value, label]) => ({ value, label }));
 const PAGE_SIZES = [30, 50, 70];
 
-/** Bandeja de RH: solicitudes y cambios del semestre, por resolver primero y en orden de llegada. */
-export const RequestsTab = ({ semesterId, branchId, canManage, reloadKey, onChanged }: RequestsTabProps) => {
+/** Bandeja de RH: solicitudes y cambios del semestre; por omisión, la mayor antigüedad primero. */
+export const RequestsTab = ({ semesterId, branchId, canManage, reloadKey, today, onChanged }: RequestsTabProps) => {
   const [status, setStatus] = useState<string[]>(['submitted']);
   const [kind, setKind] = useState<string[]>(KIND_OPTIONS.map((option) => option.value));
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<RequestSort>('seniority_desc');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(30);
   const [result, setResult] = useState<Paged<VacationRequestItem> | null>(null);
@@ -53,7 +63,7 @@ export const RequestsTab = ({ semesterId, branchId, canManage, reloadKey, onChan
     let active = true;
     const handle = window.setTimeout(() => {
       setLoading(true);
-      listRequests({ semester_id: semesterId, branch_id: branchId, status: status.join(','), kind: kind.length === KIND_OPTIONS.length ? '' : kind.join(','), search: search.trim(), page, limit })
+      listRequests({ semester_id: semesterId, branch_id: branchId, status: status.join(','), kind: kind.length === KIND_OPTIONS.length ? '' : kind.join(','), search: search.trim(), sort, page, limit })
         .then((data) => active && setResult(data))
         .catch((err) => active && notifyError(getApiErrorMessage(err, 'No se pudieron cargar las solicitudes.')))
         .finally(() => active && setLoading(false));
@@ -62,7 +72,7 @@ export const RequestsTab = ({ semesterId, branchId, canManage, reloadKey, onChan
       active = false;
       window.clearTimeout(handle);
     };
-  }, [semesterId, branchId, status, kind, search, page, limit, reloadKey, localReload]);
+  }, [semesterId, branchId, status, kind, search, sort, page, limit, reloadKey, localReload]);
 
   return (
     <div className={cardClass}>
@@ -74,11 +84,25 @@ export const RequestsTab = ({ semesterId, branchId, canManage, reloadKey, onChan
         <div className="w-56">
           <MultiSelectFilter values={kind} options={KIND_OPTIONS} onChange={withReset(setKind)} defaultValues={KIND_OPTIONS.map((option) => option.value)} allLabel="Todos los trámites" />
         </div>
+        <select
+          className={`${inputClass} !w-56`}
+          aria-label="Ordenar por"
+          title="Ordenar por"
+          value={sort}
+          onChange={(event) => withReset(setSort)(event.target.value as RequestSort)}
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
         {loading ? <Loader2 size={16} className="animate-spin text-[var(--unilabor-neutral)]" aria-hidden="true" /> : null}
       </div>
       <RequestsTable
         items={result?.data ?? []}
         showEmployee
+        today={today}
         onOpen={(item) => setOpenId(item.id)}
         onPdf={(item) => void openAttendanceFile(VACATION_PATHS.requestPdf(item.id)).catch((err) => notifyError(getApiErrorMessage(err, 'No se pudo abrir el PDF.')))}
         empty="Sin solicitudes con estos filtros."

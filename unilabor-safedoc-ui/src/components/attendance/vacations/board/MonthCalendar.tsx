@@ -6,7 +6,7 @@ const MAX_NAMES = 3;
 
 const PERSON_CLASSES: Record<CalendarPerson['status'], string> = {
   approved: 'bg-emerald-100 text-emerald-900',
-  pending: 'border border-dashed border-amber-500 bg-amber-50 text-amber-900',
+  pending: 'bg-amber-200 text-amber-950',
   collective: 'bg-sky-100 text-sky-900',
 };
 
@@ -100,13 +100,13 @@ export const MonthCalendar = ({ days, people, overQuota, focused, accent, onDayC
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded bg-emerald-100" aria-hidden="true" /> Aprobada
+          <span className="h-3 w-3 rounded bg-emerald-600" aria-hidden="true" /> Autorizada
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border border-dashed border-amber-500 bg-amber-50" aria-hidden="true" /> En análisis
+          <span className="h-3 w-3 rounded bg-amber-500" aria-hidden="true" /> Pendiente de autorizar
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded bg-rose-600" aria-hidden="true" /> Rebasa el cupo de un puesto
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-600" aria-hidden="true" /> Rebasa el cupo de un puesto
         </span>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase" style={{ color: accent }}>
@@ -121,15 +121,17 @@ export const MonthCalendar = ({ days, people, overQuota, focused, accent, onDayC
         {days.map((day) => {
           const tone = toneOf(day);
           const list = people[day.date] ?? [];
-          const onLeave = list.filter((person) => person.status !== 'collective').length;
+          const approved = list.filter((person) => person.status === 'approved').length;
+          const pending = list.filter((person) => person.status === 'pending').length;
           const label = dayTooltip(day);
+          const over = overQuota.has(day.date);
           const sunday = weekColumn(day.date) === 0;
           return (
             <button
               key={day.date}
               type="button"
               onClick={() => onDayClick(day.date)}
-              title={[label, onLeave ? `${onLeave} persona(s) de vacaciones` : ''].filter(Boolean).join(' · ') || undefined}
+              title={[label, approved ? `${approved} autorizada(s)` : '', pending ? `${pending} pendiente(s) de autorizar` : '', over ? 'un puesto rebasa su cupo' : ''].filter(Boolean).join(' · ') || undefined}
               className={`flex min-h-[104px] flex-col gap-0.5 rounded-lg border p-1 text-left transition hover:brightness-95 ${
                 tone ? TONE_CLASSES[tone] : 'bg-white'
               }`}
@@ -137,14 +139,11 @@ export const MonthCalendar = ({ days, people, overQuota, focused, accent, onDayC
             >
               <span className="flex items-center justify-between">
                 <span className={`text-sm font-bold ${sunday ? 'text-rose-600' : 'text-[var(--unilabor-ink)]'}`}>{Number(day.date.slice(8, 10))}</span>
-                {onLeave ? (
-                  <span
-                    className={`min-w-[18px] rounded-full px-1 text-center text-[10px] font-bold leading-4 text-white ${overQuota.has(day.date) ? 'bg-rose-600' : ''}`}
-                    style={overQuota.has(day.date) ? undefined : { backgroundColor: accent }}
-                  >
-                    {onLeave}
-                  </span>
-                ) : null}
+                <span className="flex items-center gap-0.5">
+                  {over ? <span className="h-2 w-2 rounded-full bg-rose-600" aria-hidden="true" /> : null}
+                  {approved ? <span className="min-w-[18px] rounded-full bg-emerald-600 px-1 text-center text-[10px] font-bold leading-4 text-white">{approved}</span> : null}
+                  {pending ? <span className="min-w-[18px] rounded-full bg-amber-500 px-1 text-center text-[10px] font-bold leading-4 text-white">{pending}</span> : null}
+                </span>
               </span>
               {label ? <span className="truncate text-[10px] font-semibold text-[var(--unilabor-neutral)]">{label}</span> : null}
               {list.slice(0, MAX_NAMES).map((person) => (
