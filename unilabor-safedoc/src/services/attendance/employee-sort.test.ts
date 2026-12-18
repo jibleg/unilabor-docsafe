@@ -46,4 +46,16 @@ describe('orden en PostgreSQL', () => {
   ])('%s', async (sort, expected) => {
     expect(await sortedIds(sort)).toEqual(expected);
   });
+
+  it.each<[EmployeeSort, number[]]>([
+    ['seniority_desc', [2, 3, 1, 4]],
+    ['seniority_asc', [1, 3, 2, 4]],
+  ])('%s: sin fecha de ingreso al final', async (sort, expected) => {
+    const { rows } = await pool.query<{ id: number }>(
+      `WITH e(id, full_name, hire_date) AS (VALUES
+         (1, 'Ana', DATE '2024-05-01'), (2, 'Beto', DATE '2010-01-15'), (3, 'Caro', DATE '2018-09-30'), (4, 'Dora', NULL::date))
+       SELECT e.id FROM e ORDER BY ${EMPLOYEE_ORDER_BY[sort]}`,
+    );
+    expect(rows.map((row) => row.id)).toEqual(expected);
+  });
 });

@@ -12,7 +12,7 @@ export const deviceNumberSchema = z
 const boolText = z.enum(['true', 'false']).transform((text) => text === 'true');
 
 /** Ordenes permitidos en la lista; su SQL vive en services/attendance/employee-sort.ts. */
-export const EMPLOYEE_SORTS = ['name_asc', 'name_desc', 'number_asc', 'number_desc'] as const;
+export const EMPLOYEE_SORTS = ['name_asc', 'name_desc', 'number_asc', 'number_desc', 'seniority_asc', 'seniority_desc'] as const;
 export type EmployeeSort = (typeof EMPLOYEE_SORTS)[number];
 
 export const employeesQuerySchema = z.object({

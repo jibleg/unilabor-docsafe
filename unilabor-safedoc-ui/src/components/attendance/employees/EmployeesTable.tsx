@@ -2,6 +2,7 @@ import { Check, Power, PowerOff, Pencil, UserRound } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import type { AttendanceEmployee } from '../../../api/service.api-attendance-employees';
 import { formatDate } from '../shared/format';
+import { seniorityText } from '../vacations/vacationFormat';
 import { FaceThumb } from './FaceThumb';
 import { ReadinessIcons } from './ReadinessIcons';
 import { iconButtonClass, thClass } from './ui';
@@ -11,7 +12,11 @@ interface Props {
   canWrite: boolean;
   onToggle: (employee: AttendanceEmployee) => void;
   onEdit: (employee: AttendanceEmployee) => void;
+  /** Hoy ('YYYY-MM-DD') para los años de antigüedad; por omisión, la fecha de México. */
+  today?: string;
 }
+
+const todayInMexico = (): string => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
 
 const CurpBadge = ({ captured }: { captured: boolean }) => (
   <span
@@ -21,19 +26,20 @@ const CurpBadge = ({ captured }: { captured: boolean }) => (
   </span>
 );
 
-export const EmployeesTable = ({ employees, canWrite, onToggle, onEdit }: Props) => {
+export const EmployeesTable = ({ employees, canWrite, onToggle, onEdit, today = todayInMexico() }: Props) => {
   // La ficha recibe los filtros de la lista para volver a ella tal como estaba.
   const { search } = useLocation();
   const fromList = { listSearch: search };
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[820px] text-left">
+      <table className="w-full min-w-[900px] text-left">
         <thead className="border-b border-[rgba(15,23,42,0.08)] bg-[rgba(241,245,249,0.96)]">
           <tr>
             <th className={thClass}>Colaborador</th>
             <th className={thClass}>Sucursal</th>
             <th className={thClass}>N.º empleado</th>
             <th className={thClass}>Ingreso</th>
+            <th className={thClass} title="Años cumplidos desde la fecha de ingreso">Antigüedad</th>
             <th className={thClass}>Listo para checar</th>
             <th className={`${thClass} text-right`}>Acciones</th>
           </tr>
@@ -66,6 +72,9 @@ export const EmployeesTable = ({ employees, canWrite, onToggle, onEdit }: Props)
               <td className="px-4 py-3 text-sm">{employee.branch_name ?? <span className="text-[var(--unilabor-neutral)]">—</span>}</td>
               <td className="px-4 py-3 text-sm font-mono">{employee.device_employee_number ?? <span className="text-[var(--unilabor-neutral)]">—</span>}</td>
               <td className="whitespace-nowrap px-4 py-3 text-sm">{formatDate(employee.hire_date)}</td>
+              <td className="whitespace-nowrap px-4 py-3 text-sm">
+                {employee.hire_date ? seniorityText(employee.hire_date, today) : <span className="text-[var(--unilabor-neutral)]">—</span>}
+              </td>
               <td className="px-4 py-3">
                 {employee.is_enabled ? <ReadinessIcons employee={employee} /> : <span className="text-xs text-[var(--unilabor-neutral)]">Sin habilitar</span>}
               </td>

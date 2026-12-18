@@ -63,7 +63,7 @@ export interface DeviceBranchView {
   on_device: boolean;
 }
 
-export type EmployeeSort = 'name_asc' | 'name_desc' | 'number_asc' | 'number_desc';
+export type EmployeeSort = 'name_asc' | 'name_desc' | 'number_asc' | 'number_desc' | 'seniority_asc' | 'seniority_desc';
 
 export interface EmployeeListParams {
   branch_id?: string;

@@ -23,4 +23,7 @@ export const EMPLOYEE_ORDER_BY: Record<EmployeeSort, string> = {
   name_desc: `${NAME_KEY} DESC, e.id`,
   number_asc: byNumber('ASC'),
   number_desc: byNumber('DESC'),
+  // Menor antiguedad = ingreso mas reciente. Sin fecha de ingreso, al final en ambos sentidos.
+  seniority_asc: `e.hire_date DESC NULLS LAST, ${NAME_KEY}, e.id`,
+  seniority_desc: `e.hire_date ASC NULLS LAST, ${NAME_KEY}, e.id`,
 };
