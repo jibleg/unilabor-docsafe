@@ -6,7 +6,7 @@ const employee: AttendanceEmployee = {
   id: 1, employee_code: 'E1', full_name: 'Ana', email: null, area: null, position: null, is_active: true,
   branch_id: 1, branch_name: 'Centro', hire_date: null, is_enabled: true, device_employee_number: '1001',
   suggested_device_number: '1001', device_sync_status: 'synced', device_sync_error: null, device_synced_at: null, has_schedule: true,
-  number_locked: false, has_face_photo: false, face_photo_updated_at: null, face_sync_status: 'not_applicable', face_sync_error: null, device_branches: [], biometrics: { fingerprint: false, face: false }, employer: null, curp_masked: null, overtime_rule: null, privacy_notice: null, terminated_on: null, unlinked_punches: 0,
+  number_locked: false, has_face_photo: false, face_photo_updated_at: null, face_sync_status: 'not_applicable', face_sync_error: null, device_branches: [], biometrics: { fingerprint: false, face: false }, employer: null, curp_masked: null, overtime_rule: null, privacy_notice: null, biometrics_withdrawn_at: null, terminated_on: null, unlinked_punches: 0,
 };
 
 describe('readiness', () => {

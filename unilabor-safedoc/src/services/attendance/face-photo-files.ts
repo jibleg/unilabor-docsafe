@@ -1,3 +1,4 @@
+import { readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import pool from '../../config/db';
 import { readPhotoFile } from './photo-vault';
@@ -13,6 +14,16 @@ export const resolveFacePhotoPath = (relative: string): string | null => {
   const full = path.resolve(base, relative);
   return full.startsWith(base + path.sep) ? full : null;
 };
+
+/** Todas las versiones guardadas de su foto de rostro. */
+export const listFaceFiles = (employeeId: number): Promise<string[]> =>
+  readdir(resolveFacePhotoPath(String(employeeId))!).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+
+export const removeFaceFiles = (employeeId: number): Promise<void> =>
+  rm(resolveFacePhotoPath(String(employeeId))!, { recursive: true, force: true });
 
 /** Foto vigente en base64 para la orden del agente; null si no hay o no se puede leer. */
 export const loadFacePhotoBase64 = async (employeeId: number): Promise<string | null> => {

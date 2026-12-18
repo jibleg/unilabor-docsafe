@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, Loader2, RefreshCw } from 'lucide-react';
 import { getAttendanceEmployee, type AttendanceEmployee } from '../../api/service.api-attendance-employees';
 import { listAttendanceBranches, type AttendanceBranch } from '../../api/service.api-attendance-common';
@@ -13,9 +13,12 @@ import { secondaryButtonClass } from '../../components/attendance/employees/ui';
 
 export const AttendanceEmployeeDetailPage = () => {
   const { id } = useParams();
+  // Filtros y página de la lista de donde viene; vacío si llegó por otro camino.
+  const listSearch = (useLocation().state as { listSearch?: string } | null)?.listSearch ?? '';
   const employeeId = Number(id);
   const canWrite = useHasPermission('ATTENDANCE.SCHEDULES.WRITE');
   const canDevices = useHasPermission('ATTENDANCE.DEVICES.MANAGE');
+  const canWithdraw = useHasPermission('ATTENDANCE.SETTINGS.MANAGE');
   const canAuthorize = useHasPermission('ATTENDANCE.INCIDENTS.AUTHORIZE');
   const [employee, setEmployee] = useState<AttendanceEmployee | null>(null);
   const [branches, setBranches] = useState<AttendanceBranch[]>([]);
@@ -48,7 +51,7 @@ export const AttendanceEmployeeDetailPage = () => {
   }, []);
 
   const back = (
-    <Link to="/attendance/employees" className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-brand-700)] hover:underline">
+    <Link to={`/attendance/employees${listSearch}`} className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-brand-700)] hover:underline">
       <ArrowLeft size={15} aria-hidden="true" /> Colaboradores
     </Link>
   );
@@ -81,7 +84,7 @@ export const AttendanceEmployeeDetailPage = () => {
         </p>
       </div>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <AttendanceDataCard employee={employee} branches={branches} canWrite={canWrite} canDevices={canDevices} onChanged={setEmployee} />
+        <AttendanceDataCard employee={employee} branches={branches} canWrite={canWrite} canDevices={canDevices} canWithdraw={canWithdraw} onChanged={setEmployee} />
         <VacationsCard employeeId={employee.id} canAuthorize={canAuthorize} reloadKey={employee.hire_date} />
       </div>
       <ScheduleCard employeeId={employee.id} />

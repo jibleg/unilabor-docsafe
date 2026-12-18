@@ -2,6 +2,7 @@ import type { Request } from 'express';
 import pool from '../../config/db';
 import { decodeSignaturePng } from '../../utils/signature-image';
 import { AttendanceError, invalid } from '../../services/attendance/attendance-errors';
+import { getMyPrivacy, getMySignedNotice, grantConsent } from '../../services/attendance/biometric-consent.service';
 import { markApplies, selfVisibleSemesters } from '../../services/attendance/engine/vacation-rules';
 import { getPendingNotice, signNotice } from '../../services/attendance/privacy-notice.service';
 import { attendanceToday } from '../../services/attendance/vacation-periods.service';
@@ -30,10 +31,11 @@ export const overview = handle('No se pudieron cargar tus vacaciones', async (re
   const relevant = selfVisibleSemesters(await listSemesters(), today);
   const lastYear = Math.max(...relevant.map((semester) => semester.year), Number(today.slice(0, 4)));
   // En paralelo: la BD esta en otro servidor y cada consulta en serie suma su viaje de red.
-  const [file, unreadNotices, privacyNotice, allotments] = await Promise.all([
+  const [file, unreadNotices, privacyNotice, privacy, allotments] = await Promise.all([
     getEmployeeVacationFile(employeeId),
     countMyUnreadNotices(employeeId),
     getPendingNotice(employeeId),
+    getMyPrivacy(employeeId),
     Promise.all(
       relevant.map(async (semester) => ({
         semester,
@@ -53,6 +55,7 @@ export const overview = handle('No se pudieron cargar tus vacaciones', async (re
     unread_notices: unreadNotices,
     // Aviso de privacidad por firmar: si `enforced`, no se puede solicitar hasta firmarlo.
     pending_privacy_notice: privacyNotice,
+    privacy,
   });
 });
 
@@ -74,6 +77,20 @@ export const signPrivacyNotice = handle('No se pudo firmar el aviso de privacida
     audit(req, 'attendance_privacy_notice_signed', { type: 'attendance_privacy_notice', id: body.notice_id, employeeId }, { version: result.version });
   }
   res.status(result.created ? 201 : 200).json({ ok: true });
+});
+
+/** El aviso que firme, para volver a leerlo. */
+export const signedPrivacyNotice = handle('No se pudo abrir tu aviso de privacidad', async (req, res) => {
+  res.json(await getMySignedNotice(await myEmployeeId(req)));
+});
+
+/** Vuelvo a autorizar el uso de mis biometricos tras haber retirado mi consentimiento. */
+export const grantBiometricConsent = handle('No se pudo guardar tu autorización', async (req, res) => {
+  const employeeId = await myEmployeeId(req);
+  const signaturePng = decodeSignaturePng((req.body as { signature: string }).signature) ?? invalid('Traza tu firma para continuar.');
+  await grantConsent({ employeeId, userId: userIdOf(req), signaturePng, ip: req.ip ?? null });
+  audit(req, 'attendance_biometric_consent_granted', { type: 'attendance_employee_profile', id: employeeId, employeeId });
+  res.status(201).json({ ok: true });
 });
 
 /** Calendario del semestre con los dias bloqueados que me aplican y mis vacaciones. */

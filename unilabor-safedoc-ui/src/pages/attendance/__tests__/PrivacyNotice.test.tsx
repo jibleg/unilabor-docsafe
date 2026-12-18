@@ -4,6 +4,7 @@ import { AttendanceSettingsPage } from '../AttendanceSettingsPage';
 import { MyVacationsPage } from '../../MyVacationsPage';
 import { ConfirmHost } from '../../../components/ConfirmHost';
 import { addDaysIso, todayIso } from '../../../components/attendance/shared/format';
+import type { MyPrivacy } from '../../../api/service.api-attendance-privacy';
 import * as notify from '../../../utils/notify';
 import { callsTo, httpError, installHarness, renderPage, respond } from './harness';
 
@@ -17,7 +18,8 @@ vi.mock('../../../components/helpdesk/SignaturePad', () => ({
 installHarness();
 
 const notice = { id: 7, version: 2, title: 'Aviso de privacidad', body: 'Texto completo del aviso. '.repeat(6), enforced_from: '2026-12-01' as string | null, enforced: true };
-const overview = (pending: typeof notice | null) => ({
+const overview = (pending: typeof notice | null, privacy: MyPrivacy = { signed_at: null, biometrics_withdrawn_at: null }) => ({
+  privacy,
   today: '2026-12-16',
   profile: { id: 1, full_name: 'Ana López' },
   year_summaries: { current_year: 2027, years: [] },
@@ -70,6 +72,51 @@ describe('Mis vacaciones · aviso de privacidad', () => {
     await open(null);
     expect(await screen.findByRole('button', { name: /Solicitar vacaciones/ })).toBeEnabled();
     expect(screen.queryByText('Texto del aviso')).not.toBeInTheDocument();
+  });
+});
+
+describe('Mis vacaciones · mi aviso firmado', () => {
+  const SIGNED = '2026-12-20T18:00:00Z';
+  const open = async (privacy: MyPrivacy) => {
+    let current = privacy;
+    respond('GET', '/my/vacations', () => overview(null, current));
+    respond('GET', '/my/vacations/notices', []);
+    respond('GET', '/my/vacations/privacy-notice', { ...notice, signed_at: SIGNED, is_current: true });
+    respond('POST', '/my/vacations/biometric-consent', () => { current = { ...current, biometrics_withdrawn_at: null }; return { ok: true }; });
+    await renderPage(<MyVacationsPage />, '/rh/my-vacations');
+    await screen.findByRole('button', { name: /Solicitar vacaciones/ });
+  };
+
+  it('sin firma no se ofrece; firmado se puede volver a leer', async () => {
+    await open({ signed_at: null, biometrics_withdrawn_at: null });
+    expect(screen.queryByRole('button', { name: 'Mi aviso de privacidad' })).not.toBeInTheDocument();
+  });
+
+  it('abre el texto firmado, sin pedir otra firma', async () => {
+    await open({ signed_at: SIGNED, biometrics_withdrawn_at: null });
+    expect(callsTo('GET', '/my/vacations/privacy-notice')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Mi aviso de privacidad' }));
+    expect(await screen.findByText(/Texto completo del aviso/)).toBeInTheDocument();
+    expect(screen.getByText(/Versión 2 · Firmado el/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Volver a autorizar' })).not.toBeInTheDocument();
+  });
+
+  it('quien retiro su consentimiento puede volver a autorizarlo con su firma', async () => {
+    await open({ signed_at: SIGNED, biometrics_withdrawn_at: '2027-01-05T18:00:00Z' });
+    fireEvent.click(screen.getByRole('button', { name: 'Mi aviso de privacidad' }));
+    const grant = await screen.findByRole('button', { name: 'Volver a autorizar' });
+    expect(grant).toBeDisabled();
+    fireEvent.click(screen.getByText('trazar'));
+    fireEvent.click(grant);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Volver a autorizar' })).not.toBeInTheDocument());
+    expect(callsTo('POST', '/my/vacations/biometric-consent')[0].data).toEqual({ signature: 'data:image/png;base64,firma' });
+  });
+
+  it('error al abrir el aviso -> Reintentar', async () => {
+    await open({ signed_at: SIGNED, biometrics_withdrawn_at: null });
+    respond('GET', '/my/vacations/privacy-notice', () => { throw httpError(500); });
+    fireEvent.click(screen.getByRole('button', { name: 'Mi aviso de privacidad' }));
+    expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });
 });
 

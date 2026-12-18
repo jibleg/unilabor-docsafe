@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AttendanceEmployeeDetailPage } from '../AttendanceEmployeeDetailPage';
 import { AttendanceEmployeesPage } from '../AttendanceEmployeesPage';
 import { ConfirmHost } from '../../../components/ConfirmHost';
 import * as notify from '../../../utils/notify';
@@ -15,6 +17,47 @@ const listCalls = () => callsTo('GET', '/attendance/employees');
 const lastList = () => listCalls().at(-1)?.params;
 type Emp = { id: number; full_name: string; is_enabled: boolean; branch_id: number | null; device_employee_number: string | null };
 const emps = () => fx<{ data: Emp[] }>('employees').data;
+
+describe('Colaboradores · volver de la ficha', () => {
+  const open = (qs: string) =>
+    act(async () => {
+      render(
+        <MemoryRouter initialEntries={[`/attendance/employees${qs}`]}>
+          <Routes>
+            <Route path="/attendance/employees" element={<AttendanceEmployeesPage />} />
+            <Route path="/attendance/employees/:id" element={<AttendanceEmployeeDetailPage />} />
+          </Routes>
+        </MemoryRouter>,
+      );
+    });
+
+  it('conserva filtros, busqueda y pagina', async () => {
+    respond('GET', '/attendance/employees', () => ({ ...fx<object>('employees'), pagination: { page: 2, limit: 20, total: 45, totalPages: 3 } }));
+    respond('GET', /^\/attendance\/employees\/\d+$/, () => fx('employee-detail'));
+    await open('?branch_id=1&without_curp=true&search=ana&page=2');
+    const expected = { branch_id: '1', without_curp: 'true', search: 'ana', page: 2 };
+    await table();
+    expect(lastList()).toMatchObject(expected);
+    fireEvent.click(screen.getAllByRole('link', { name: /^Ficha de/ })[0]);
+    const before = listCalls().length;
+    fireEvent.click(await screen.findByRole('link', { name: 'Colaboradores' }));
+    await table();
+    expect(listCalls().length).toBeGreaterThan(before);
+    expect(lastList()).toMatchObject(expected);
+    expect(screen.getByLabelText('Buscar')).toHaveValue('ana');
+  });
+
+  it('si la pagina guardada quedo vacia, muestra la ultima que existe', async () => {
+    const data = fx<{ data: object[] }>('employees').data;
+    respond('GET', '/attendance/employees', (config: { params?: { page?: number } }) => {
+      const current = Number(config.params?.page);
+      return { data: current > 1 ? [] : data, pagination: { page: current, limit: 20, total: data.length, totalPages: 1 } };
+    });
+    await open('?page=2');
+    await table();
+    expect(lastList()).toMatchObject({ page: 1 });
+  });
+});
 
 describe('Colaboradores', () => {
   it('cargando', async () => {

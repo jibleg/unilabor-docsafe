@@ -41,6 +41,8 @@ export interface AttendanceEmployee {
   curp_masked: string | null;
   /** Aviso de privacidad vigente y su firma; null = no hay aviso vigente. */
   privacy_notice: { version: number; signed_at: string | null } | null;
+  /** Desde cuándo retiró su consentimiento biométrico; null = vigente. */
+  biometrics_withdrawn_at: string | null;
   /** Fecha de baja en RH. */
   terminated_on: string | null;
   /** Regla propia de horas extra; null = usa la global. */

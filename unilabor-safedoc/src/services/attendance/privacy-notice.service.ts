@@ -83,8 +83,13 @@ export const noticeBlocksSql = (employeeId: string): string => `EXISTS (
    WHERE n.withdrawn_at IS NULL AND n.enforced_from <= CURRENT_DATE
      AND NOT EXISTS (SELECT 1 FROM attendance.privacy_notice_signatures s WHERE s.notice_id = n.id AND s.employee_id = ${employeeId}))`;
 
-/** Rostro y huella solo se toman con el aviso firmado, desde la fecha de bloqueo que fija RH. */
+/** Rostro y huella: nunca si retiro su consentimiento; y con el aviso firmado desde la fecha de bloqueo que fija RH. */
 export const assertBiometricsAllowed = async (employeeId: number, db: Queryable = pool): Promise<void> => {
+  const { rows } = await db.query<{ withdrawn: boolean }>(
+    'SELECT (biometrics_withdrawn_at IS NOT NULL) AS withdrawn FROM attendance.employee_profiles WHERE employee_id = $1',
+    [employeeId],
+  );
+  if (rows[0]?.withdrawn) conflict('El colaborador retiró su consentimiento: no se pueden registrar ni enviar sus biométricos.', { consent: 'withdrawn' });
   if ((await getPendingNotice(employeeId, db))?.enforced) {
     conflict('El colaborador aún no firma el aviso de privacidad: no se pueden registrar ni enviar sus biométricos.', { privacy_notice: 'pending' });
   }

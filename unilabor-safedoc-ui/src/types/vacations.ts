@@ -1,6 +1,6 @@
 // Tipos de la gestion de vacaciones (tablero de RH y Mis vacaciones).
 
-import type { PrivacyNotice } from '../api/service.api-attendance-privacy';
+import type { MyPrivacy, PrivacyNotice } from '../api/service.api-attendance-privacy';
 
 export type VacationKind = 'request' | 'privileged_change' | 'force_majeure' | 'authority_move' | 'direct_assignment' | 'collective';
 export type VacationStatus = 'submitted' | 'approved' | 'partially_approved' | 'rejected' | 'cancelled' | 'applied';
@@ -485,6 +485,7 @@ export interface MyVacationsOverview {
   unread_notices: number;
   /** Aviso de privacidad por firmar; con `enforced` no se puede solicitar hasta firmarlo. */
   pending_privacy_notice: PrivacyNotice | null;
+  privacy: MyPrivacy;
 }
 
 export interface MyCalendar {

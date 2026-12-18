@@ -1,8 +1,10 @@
 import type { z } from 'zod';
 import type { noticeEnforcementSchema, publishNoticeSchema } from '../../schemas/attendance/privacy-notice.schema';
+import { withdrawConsent } from '../../services/attendance/biometric-consent.service';
+import { getAttendanceEmployee } from '../../services/attendance/employee-profiles.service';
 import { getNoticeAdminView, publishNotice, setNoticeEnforcement, withdrawNotice } from '../../services/attendance/privacy-notice.service';
 import { withTransaction } from '../../utils/transaction';
-import { audit, handle, userIdOf } from './vacation-http';
+import { audit, handle, idParam, userIdOf } from './vacation-http';
 
 /** Administracion del aviso de privacidad (Parametros · Privacidad). */
 
@@ -34,4 +36,11 @@ export const withdrawPrivacyNotice = handle('No se pudo retirar el aviso de priv
   const notice = await withdrawNotice(userIdOf(req));
   audit(req, 'attendance_privacy_notice_withdrawn', { type: 'attendance_privacy_notice', id: notice.id }, { version: notice.version });
   res.json(await getNoticeAdminView());
+});
+
+/** RH registra que un colaborador activo retiro su consentimiento biometrico. */
+export const withdrawBiometricConsent = handle('No se pudo registrar el retiro', async (req, res) => {
+  const employeeId = idParam(req);
+  await withdrawConsent(employeeId, (req.body as { reason: string }).reason, userIdOf(req));
+  res.json({ employee: await getAttendanceEmployee(employeeId) });
 });

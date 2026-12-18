@@ -57,6 +57,8 @@ export interface AttendanceEmployee {
   curp_masked: string | null;
   /** Aviso de privacidad vigente y su firma; null = no hay aviso vigente. */
   privacy_notice: { version: number; signed_at: string | null } | null;
+  /** Desde cuando retiro su consentimiento biometrico; null = vigente. */
+  biometrics_withdrawn_at: string | null;
   /** Fecha de baja en RH. */
   terminated_on: string | null;
   /** Regla propia de horas extra (la ultima capturada); null = usa la global. */
@@ -121,6 +123,10 @@ const PENDING_NOTICE = `EXISTS (
    WHERE pn.withdrawn_at IS NULL
      AND NOT EXISTS (SELECT 1 FROM attendance.privacy_notice_signatures ps WHERE ps.notice_id = pn.id AND ps.employee_id = e.id))`;
 
+/** Al retirar su consentimiento se borro del reloj lo registrado antes: ya no cuenta como metodo para checar. */
+const AFTER_WITHDRAWAL = `> COALESCE((SELECT MAX(bc.created_at) FROM attendance.biometric_consent_events bc
+                                WHERE bc.employee_id = e.id AND bc.event = 'withdrawn'), '-infinity')`;
+
 const EMPLOYEE_SELECT = `
   SELECT e.id::int AS id, e.employee_code, e.full_name, e.email, e.area, e.position, e.is_active,
          e.branch_id::int AS branch_id, b.name AS branch_name, e.hire_date::text AS hire_date,
@@ -142,18 +148,18 @@ const EMPLOYEE_SELECT = `
              JOIN public.helpdesk_asset_units rb ON rb.id = r.branch_id
             WHERE r.employee_id = e.id), '[]'::json) AS device_branches,
          (EXISTS (SELECT 1 FROM attendance.agent_orders o
-                   WHERE o.employee_id = e.id AND o.order_type = 'enroll_fingerprint' AND o.order_status = 'done')
+                   WHERE o.employee_id = e.id AND o.order_type = 'enroll_fingerprint' AND o.order_status = 'done' AND o.finished_at ${AFTER_WITHDRAWAL})
           OR EXISTS (SELECT 1 FROM attendance.punches pu
-                      WHERE pu.employee_id = e.id AND pu.verification_method = 'fingerprint')) AS has_fingerprint,
+                      WHERE pu.employee_id = e.id AND pu.verification_method = 'fingerprint' AND pu.punched_at ${AFTER_WITHDRAWAL})) AS has_fingerprint,
          (EXISTS (SELECT 1 FROM attendance.employee_device_branches fr
                    WHERE fr.employee_id = e.id AND fr.face_sync_status = 'synced')
           OR EXISTS (SELECT 1 FROM attendance.agent_orders o
-                      WHERE o.employee_id = e.id AND o.order_type = 'enroll_face' AND o.order_status = 'done')
+                      WHERE o.employee_id = e.id AND o.order_type = 'enroll_face' AND o.order_status = 'done' AND o.finished_at ${AFTER_WITHDRAWAL})
           OR EXISTS (SELECT 1 FROM attendance.punches pu
-                      WHERE pu.employee_id = e.id AND pu.verification_method = 'face')) AS has_face,
+                      WHERE pu.employee_id = e.id AND pu.verification_method = 'face' AND pu.punched_at ${AFTER_WITHDRAWAL})) AS has_face,
          ${SCHEDULE_EXISTS} AS has_schedule,
          ${OVERTIME_RULE_SELECT} AS overtime_rule,
-         p.terminated_on::text AS terminated_on,
+         p.biometrics_withdrawn_at, p.terminated_on::text AS terminated_on,
          (SELECT json_build_object('version', pn.version, 'signed_at', ps.signed_at)
             FROM attendance.privacy_notices pn
             LEFT JOIN attendance.privacy_notice_signatures ps ON ps.notice_id = pn.id AND ps.employee_id = e.id
@@ -180,7 +186,7 @@ const withSuggestion = ({ has_fingerprint, has_face, curp, ...row }: EmployeeRow
   ...row,
   suggested_device_number: suggestDeviceNumber(row.employee_code),
   curp_masked: maskCurp(curp),
-  biometrics: { fingerprint: Boolean(has_fingerprint), face: Boolean(has_face) },
+  biometrics: { fingerprint: has_fingerprint && !row.biometrics_withdrawn_at, face: has_face && !row.biometrics_withdrawn_at },
 });
 
 const buildFilters = (query: EmployeesQuery): { where: string; values: unknown[] } => {

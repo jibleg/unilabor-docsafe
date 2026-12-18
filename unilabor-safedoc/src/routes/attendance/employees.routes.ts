@@ -11,12 +11,14 @@ import {
   uploadFacePhotoController,
 } from '../../controllers/attendance/employees.controller';
 import * as employers from '../../controllers/attendance/employers.controller';
+import { withdrawBiometricConsent } from '../../controllers/attendance/privacy-notice.controller';
 import { requirePermission } from '../../middlewares/auth.middleware';
 import { uploadFacePhoto } from '../../middlewares/attendance-upload.middleware';
 import { validate } from '../../middlewares/validate.middleware';
 import { curpBatchSchema } from '../../schemas/attendance/curp-batch.schema';
 import { assignEmployerSchema, employerSchema } from '../../schemas/attendance/employers.schema';
 import { updateEmployeeProfileSchema } from '../../schemas/attendance/employees.schema';
+import { withdrawConsentSchema } from '../../schemas/attendance/privacy-notice.schema';
 
 /** Sucursales y colaboradores del control de asistencia. Montadas bajo /api/attendance. */
 const router = Router();
@@ -48,5 +50,7 @@ router.put('/employers/:id', requirePermission('ATTENDANCE.SETTINGS.MANAGE'), va
 router.get('/employees/:id/face-photo', READ, getFacePhotoController);
 router.post('/employees/:id/face-photo', WRITE, uploadFacePhoto, uploadFacePhotoController);
 router.post('/employees/:id/face-photo/send', WRITE, sendFacePhotoController);
+// Retiro del consentimiento: elimina su foto de rostro y lo quita de los relojes.
+router.post('/employees/:id/withdraw-consent', requirePermission('ATTENDANCE.SETTINGS.MANAGE'), validate(withdrawConsentSchema), withdrawBiometricConsent);
 
 export default router;

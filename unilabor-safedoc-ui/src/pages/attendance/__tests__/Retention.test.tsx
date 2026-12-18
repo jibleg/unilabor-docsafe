@@ -55,3 +55,27 @@ describe('Colaboradores · aviso de privacidad', () => {
     expect(screen.getByText('Sin firmar')).toBeInTheDocument();
   });
 });
+
+describe('Ficha · retiro del consentimiento biometrico', () => {
+  const detail = () => fx<{ employee: object }>('employee-detail').employee;
+
+  it('pide motivo, avisa lo que elimina y deja la ficha sin capturas', async () => {
+    const withdrawn = { ...detail(), biometrics_withdrawn_at: '2027-01-05T18:00:00Z', has_face_photo: false, device_branches: [] };
+    respond('GET', /^\/attendance\/employees\/3$/, () => ({ employee: detail() }));
+    respond('POST', '/attendance/employees/3/withdraw-consent', () => ({ employee: withdrawn }));
+    await renderPage(<AttendanceEmployeeDetailPage />, '/attendance/employees/3', '/attendance/employees/:id');
+    expect(await screen.findByText('Métodos para checar')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Retirar consentimiento biométrico' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Retirar consentimiento biométrico' });
+    expect(within(drawer).getByText('No se puede deshacer.')).toBeInTheDocument();
+    expect(within(drawer).getByRole('button', { name: 'Registrar retiro' })).toBeDisabled();
+    fireEvent.change(within(drawer).getByLabelText('Motivo'), { target: { value: 'Solicitud por escrito' } });
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Registrar retiro' }));
+    expect(await screen.findByText(/Retiró su consentimiento biométrico el/)).toBeInTheDocument();
+    expect(callsTo('POST', '/attendance/employees/3/withdraw-consent')[0].data).toEqual({ reason: 'Solicitud por escrito' });
+    expect(screen.getByText('Retirado')).toBeInTheDocument();
+    expect(screen.queryByText('Métodos para checar')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Capturar rostro' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retirar consentimiento biométrico' })).not.toBeInTheDocument();
+  });
+});

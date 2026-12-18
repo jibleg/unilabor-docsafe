@@ -1,10 +1,9 @@
-import { readdir, rm } from 'node:fs/promises';
 import pool from '../../config/db';
 import { withTransaction, type Queryable } from '../../utils/transaction';
 import { insertAuditEvent } from '../audit.service';
 import { conflict, notFound } from './attendance-errors';
 import { getAttendanceSettings } from './attendance-settings.service';
-import { getFacePhotosDir, resolveFacePhotoPath } from './face-photo-files';
+import { getFacePhotosDir, listFaceFiles, removeFaceFiles } from './face-photo-files';
 import { getPunchPhotosDir } from './attendance-photos';
 import { encryptStoredPhotos } from './photo-vault';
 import { todayInZone } from './timezone';
@@ -72,11 +71,7 @@ export const deleteBiometricsIn = async (db: Queryable, employeeId: number, reas
   if (row.state === 'on_device') conflict('Aún está dado de alta en un reloj. Espera a que se retire para eliminar sus biométricos.');
   if (row.state === 'waiting') conflict('El plazo para eliminar sus biométricos aún no se cumple.');
 
-  const directory = resolveFacePhotoPath(String(employeeId))!;
-  const files = await readdir(directory).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT') return [];
-    throw error;
-  });
+  const files = await listFaceFiles(employeeId);
   await db.query(
     `INSERT INTO attendance.biometric_deletions (employee_id, terminated_on, due_on, face_files, reason, deleted_by_user_id)
      VALUES ($1, $2, $3, $4, $5, $6)`,
@@ -98,7 +93,7 @@ export const deleteBiometricsIn = async (db: Queryable, employeeId: number, reas
     metadata: { terminated_on: row.terminated_on, due_on: row.due_on, face_files: files.length, reason },
   });
   // Al final: si algo de lo anterior falla, los archivos siguen ahi.
-  await rm(directory, { recursive: true, force: true });
+  await removeFaceFiles(employeeId);
   return (await loadRows(db, employeeId))[0]!;
 };
 

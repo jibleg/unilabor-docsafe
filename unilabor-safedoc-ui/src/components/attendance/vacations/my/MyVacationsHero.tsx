@@ -15,6 +15,8 @@ interface MyVacationsHeroProps {
   nextVacation: string | null;
   unreadNotices: number;
   loading: boolean;
+  /** Abre el aviso de privacidad firmado; sin firma no se ofrece. */
+  onPrivacy?: () => void;
   onNotices: () => void;
   onCertificate: () => void;
   onRefresh: () => void;
@@ -33,6 +35,7 @@ export const MyVacationsHero = ({
   nextVacation,
   unreadNotices,
   loading,
+  onPrivacy,
   onNotices,
   onCertificate,
   onRefresh,
@@ -81,6 +84,11 @@ export const MyVacationsHero = ({
           <button type="button" className={glassButton} title={`Constancia anual de vacaciones ${year} (art. 81)`} aria-label="Constancia anual" onClick={onCertificate}>
             <FileBadge size={18} aria-hidden="true" />
           </button>
+          {onPrivacy ? (
+            <button type="button" className={glassButton} title="Mi aviso de privacidad" aria-label="Mi aviso de privacidad" onClick={onPrivacy}>
+              <ShieldCheck size={18} aria-hidden="true" />
+            </button>
+          ) : null}
           <button type="button" className={glassButton} title="Actualizar" aria-label="Actualizar" onClick={onRefresh}>
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
           </button>

@@ -26,6 +26,7 @@
    "employer": null,
    "curp_masked": null,
    "privacy_notice": null,
+   "biometrics_withdrawn_at": null,
    "terminated_on": null,
    "unlinked_punches": 0,
    "overtime_rule": null
@@ -56,6 +57,7 @@
    "employer": null,
    "curp_masked": null,
    "privacy_notice": null,
+   "biometrics_withdrawn_at": null,
    "terminated_on": null,
    "unlinked_punches": 0,
    "overtime_rule": null
@@ -86,6 +88,7 @@
    "employer": null,
    "curp_masked": null,
    "privacy_notice": null,
+   "biometrics_withdrawn_at": null,
    "terminated_on": null,
    "unlinked_punches": 0,
    "overtime_rule": null
@@ -116,6 +119,7 @@
    "employer": null,
    "curp_masked": null,
    "privacy_notice": null,
+   "biometrics_withdrawn_at": null,
    "terminated_on": null,
    "unlinked_punches": 0,
    "overtime_rule": null
@@ -146,6 +150,7 @@
    "employer": null,
    "curp_masked": null,
    "privacy_notice": null,
+   "biometrics_withdrawn_at": null,
    "terminated_on": null,
    "unlinked_punches": 0,
    "overtime_rule": null
@@ -176,6 +181,7 @@
    "employer": null,
    "curp_masked": null,
    "privacy_notice": null,
+   "biometrics_withdrawn_at": null,
    "terminated_on": null,
    "unlinked_punches": 0,
    "overtime_rule": null
@@ -206,6 +212,7 @@
    "employer": null,
    "curp_masked": null,
    "privacy_notice": null,
+   "biometrics_withdrawn_at": null,
    "terminated_on": null,
    "unlinked_punches": 0,
    "overtime_rule": null
@@ -236,6 +243,7 @@
    "employer": null,
    "curp_masked": null,
    "privacy_notice": null,
+   "biometrics_withdrawn_at": null,
    "terminated_on": null,
    "unlinked_punches": 0,
    "overtime_rule": null

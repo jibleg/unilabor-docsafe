@@ -13,7 +13,7 @@ export const refreshSyncSummary = async (db: Queryable, employeeIds: readonly nu
     `WITH rows AS (
        SELECT p.employee_id,
               r.sync_status, r.sync_error, r.synced_number, r.synced_at, r.face_sync_status, r.face_sync_error,
-              (p.is_enabled AND e.is_active AND (e.branch_id = r.branch_id OR r.is_extra)) AS wanted
+              (p.is_enabled AND e.is_active AND p.biometrics_withdrawn_at IS NULL AND (e.branch_id = r.branch_id OR r.is_extra)) AS wanted
          FROM attendance.employee_profiles p
          JOIN public.employees e ON e.id = p.employee_id
          LEFT JOIN attendance.employee_device_branches r ON r.employee_id = p.employee_id

@@ -12,7 +12,12 @@ export const publishNoticeSchema = z.object({
   enforced_from: enforcedFrom,
 });
 
-export const signNoticeSchema = z.object({
-  notice_id: positiveId,
-  signature: z.string().min(100, 'Traza tu firma').max(3_000_000),
+const signature = z.string().min(100, 'Traza tu firma').max(3_000_000);
+
+export const signNoticeSchema = z.object({ notice_id: positiveId, signature });
+
+export const grantConsentSchema = z.object({ signature });
+
+export const withdrawConsentSchema = z.object({
+  reason: z.string().trim().min(5, 'Indica el motivo (mínimo 5 caracteres).').max(500),
 });

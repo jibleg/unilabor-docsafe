@@ -110,16 +110,24 @@ export const AttendanceEmployeesPage = () => {
     {
       pageSize: PAGE_SIZE,
       filters,
+      initialPage: Math.max(1, Number.parseInt(params.get('page') ?? '', 10) || 1),
       initialSearch: params.get('search') ?? '',
       onError: (err) => setFetchError(getApiErrorMessage(err, 'No se pudieron cargar los colaboradores.')),
     },
   );
 
-  // La busqueda tambien vive en la URL.
-  const { search } = list;
+  // La busqueda y la pagina tambien viven en la URL: al volver de una ficha la lista queda igual.
+  const { search, page, setPage } = list;
   useEffect(() => {
-    setParam({ search: search.trim() });
-  }, [search, setParam]);
+    setParam({ search: search.trim(), page: page > 1 ? String(page) : '' });
+  }, [search, page, setParam]);
+
+  // Si la ultima pagina se vacio (alguien salio del filtro), pasa a la ultima que existe.
+  const { total, totalPages } = list.pagination;
+  const emptied = !list.loading && list.items.length === 0 && total > 0 && page > totalPages;
+  useEffect(() => {
+    if (emptied) setPage(totalPages);
+  }, [emptied, totalPages, setPage]);
 
   const loadSummary = useCallback(() => {
     const request = getEmployeeSummary(branchId || undefined);

@@ -7,6 +7,7 @@ import { DrawerShell } from '../components/attendance/schedule/DrawerShell';
 import { AnnualSummaryCard } from '../components/attendance/vacations/my/AnnualSummaryCard';
 import { MySection } from '../components/attendance/vacations/my/MySection';
 import { MyVacationsHero } from '../components/attendance/vacations/my/MyVacationsHero';
+import { MyPrivacyDrawer } from '../components/attendance/vacations/my/MyPrivacyDrawer';
 import { PrivacyNoticeCard } from '../components/attendance/vacations/my/PrivacyNoticeCard';
 import { RequestLauncher } from '../components/attendance/vacations/my/RequestLauncher';
 import { RequestWizard } from '../components/attendance/vacations/my/wizard/RequestWizard';
@@ -28,6 +29,7 @@ export const MyVacationsPage = () => {
   const [overview, setOverview] = useState<MyVacationsOverview | null>(null);
   const [notices, setNotices] = useState<VacationNotice[]>([]);
   const [noticesOpen, setNoticesOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [calendar, setCalendar] = useState<MyCalendar | null>(null);
   const [loading, setLoading] = useState(true);
@@ -108,6 +110,7 @@ export const MyVacationsPage = () => {
         nextVacation={nextVacation}
         unreadNotices={overview.unread_notices}
         loading={loading}
+        onPrivacy={overview.privacy.signed_at ? () => setPrivacyOpen(true) : undefined}
         onNotices={() => void openNotices()}
         onCertificate={() =>
           void downloadAttendanceFile(VACATION_PATHS.myCertificate, { year }, `Constancia-vacaciones-${year}.pdf`).catch((err) =>
@@ -149,6 +152,8 @@ export const MyVacationsPage = () => {
           empty="Aún no envías solicitudes."
         />
       </MySection>
+
+      <MyPrivacyDrawer open={privacyOpen} withdrawnAt={overview.privacy.biometrics_withdrawn_at} onClose={() => setPrivacyOpen(false)} onGranted={load} />
 
       <DrawerShell open={noticesOpen} title="Avisos de Recursos Humanos" onClose={() => setNoticesOpen(false)}>
         <div className="space-y-2">

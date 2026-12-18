@@ -36,6 +36,8 @@ interface Row {
   face_status: string;
   face_attempts: number;
   needs_notice: boolean;
+  /** Retiro su consentimiento biometrico: no va en ningun reloj. */
+  consent_withdrawn: boolean;
 }
 
 export interface ReconcileResult {
@@ -69,7 +71,7 @@ const ensureBaseRows = (client: PoolClient, branchId: number, employeeIds: numbe
      SELECT e.id, $1, CASE WHEN p.face_photo_path IS NULL THEN 'not_applicable' ELSE 'pending' END
        FROM public.employees e
        JOIN attendance.employee_profiles p ON p.employee_id = e.id
-      WHERE e.branch_id = $1 AND p.is_enabled AND e.is_active
+      WHERE e.branch_id = $1 AND p.is_enabled AND e.is_active AND p.biometrics_withdrawn_at IS NULL
         AND ($2::bigint[] IS NULL OR e.id = ANY($2::bigint[]))
      ON CONFLICT (employee_id, branch_id) DO NOTHING`,
     [branchId, employeeIds ?? null],
@@ -82,7 +84,7 @@ const loadRows = (client: PoolClient, branchId: number, employeeIds: number[] | 
               p.device_employee_number AS number, r.is_extra, r.sync_status AS status, r.synced_number,
               r.sync_attempts, (p.face_photo_path IS NOT NULL) AS has_face,
               r.face_sync_status AS face_status, r.face_sync_attempts AS face_attempts,
-              ${noticeBlocksSql('e.id')} AS needs_notice
+              ${noticeBlocksSql('e.id')} AS needs_notice, (p.biometrics_withdrawn_at IS NOT NULL) AS consent_withdrawn
          FROM attendance.employee_device_branches r
          JOIN attendance.employee_profiles p ON p.employee_id = r.employee_id
          JOIN public.employees e ON e.id = r.employee_id
@@ -94,8 +96,8 @@ const loadRows = (client: PoolClient, branchId: number, employeeIds: number[] | 
 
 /**
  * Encola lo necesario para UN reloj (agente / sucursal); exportada para pruebas. Debe correr dentro de una
- * transaccion que ya bloqueo al agente. Un colaborador va a este reloj si esta habilitado, activo y esta sucursal es
- * su base o fue elegida como adicional (is_extra).
+ * transaccion que ya bloqueo al agente. Un colaborador va a este reloj si esta habilitado, activo, no ha retirado su
+ * consentimiento biometrico y esta sucursal es su base o fue elegida como adicional (is_extra).
  */
 export const reconcileRows = async (
   client: PoolClient,
@@ -134,7 +136,7 @@ export const reconcileRows = async (
 
   for (const row of rows) {
     const here = row.branch_id !== null && Number(row.branch_id) === branchId;
-    const wantsHere = row.is_enabled && row.is_active && (here || row.is_extra);
+    const wantsHere = row.is_enabled && row.is_active && !row.consent_withdrawn && (here || row.is_extra);
     const onHere = row.synced_number !== null;
 
     if (!wantsHere) {
@@ -145,7 +147,8 @@ export const reconcileRows = async (
         }
         continue;
       }
-      // Baja: se deshabilito, dejo de estar activo, cambio de sucursal base o se quito este reloj de sus accesos.
+      // Baja: se deshabilito, dejo de estar activo, cambio de sucursal base o se quito este reloj de sus accesos,
+      // o retiro su consentimiento biometrico.
       const removeCapped = options.auto && row.status === 'error' && row.sync_attempts >= AUTO_SYNC_MAX_RETRIES;
       if (removeCapped) {
         result.skipped_max_retries += 1;
@@ -217,7 +220,7 @@ export const reconcileRows = async (
       }
     }
   }
-  await refreshSyncSummary(client, [...new Set(rows.map((row) => Number(row.employee_id)))]);
+  await refreshSyncSummary(client, [...new Set([...(options.employeeIds ?? []), ...rows.map((row) => Number(row.employee_id))])]);
   result.queued = result.queued_sync + result.queued_remove;
   return result;
 };
