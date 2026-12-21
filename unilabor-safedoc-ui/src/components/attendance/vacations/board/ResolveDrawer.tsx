@@ -8,7 +8,7 @@ import { notifyError, notifySuccess, notifyWarning } from '../../../../utils/not
 import { DrawerShell } from '../../schedule/DrawerShell';
 import { Toggle } from '../../shared/Toggle';
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../employees/ui';
-import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate } from '../vacationFormat';
+import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate, sameRoleText } from '../vacationFormat';
 
 interface ResolveDrawerProps {
   requestId: number | null;
@@ -159,7 +159,7 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                         <span className={day.operation === 'remove' ? 'text-rose-700' : ''}>{day.operation === 'remove' ? 'Quitar ' : ''}{fmtDate(day.date)}</span>
                         {!day.working ? <span className="ml-1 text-[10px] text-[var(--unilabor-neutral)]">(no laborable)</span> : null}
                         {detail.same_role[day.date]?.length ? (
-                          <span className="ml-1 text-[10px] text-amber-700" title={detail.same_role[day.date]!.join(', ')}>· {detail.same_role[day.date]!.length} del puesto fuera</span>
+                          <span className="ml-1 text-[10px] text-amber-700" title={detail.same_role[day.date]!.join(', ')}>· {sameRoleText(detail.same_role[day.date]!.length)}</span>
                         ) : null}
                       </span>
                       <Toggle

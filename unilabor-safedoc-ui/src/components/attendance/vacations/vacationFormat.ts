@@ -153,3 +153,7 @@ export const toggleInSet = (set: Set<string>, value: string): Set<string> => {
 /** Supuesto de dias laborables para quien no tiene turno, en texto: «lunes a sábado». */
 export const defaultWorkdaysText = (value: DefaultWorkdays | null | undefined): string =>
   value === 'mon_fri' ? 'lunes a viernes' : 'lunes a sábado';
+
+/** Leyenda del dia que tambien pidio (o ya tiene) alguien del mismo puesto principal. */
+export const sameRoleText = (count: number): string =>
+  count === 1 ? 'Otro colaborador ya solicitó ese día' : `Otros ${count} colaboradores ya solicitaron ese día`;

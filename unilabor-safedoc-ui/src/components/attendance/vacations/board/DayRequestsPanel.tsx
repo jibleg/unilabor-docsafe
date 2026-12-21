@@ -3,11 +3,11 @@ import { Check, FileText, Loader2, X } from 'lucide-react';
 import { getRequest, resolveRequest } from '../../../../api/service.api-vacations';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import type { CalendarPerson, GridDay } from '../../../../types/vacations';
-import { confirmAction } from '../../../../utils/confirm';
-import { notifyError, notifySuccess, notifyWarning } from '../../../../utils/notify';
+import { notifySuccess, notifyWarning } from '../../../../utils/notify';
 import { cardClass, iconButtonClass } from '../../employees/ui';
 import { ReasonModal } from '../ReasonModal';
-import { bySeniority, dayTooltip, describeDates, fmtDate, seniorityText } from '../vacationFormat';
+import { bySeniority, dayTooltip, fmtDate, seniorityText } from '../vacationFormat';
+import { AuthorizeDaysModal } from './AuthorizeDaysModal';
 
 interface DayRequestsPanelProps {
   date: string | null;
@@ -31,48 +31,34 @@ const actionClass = 'inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs
 
 /**
  * Solicitudes del dia elegido en el calendario: pendientes y autorizadas, cada
- * grupo por antiguedad (la mayor primero). RH autoriza o rechaza la solicitud
- * completa desde aqui; el detalle dia por dia sigue en el drawer.
+ * grupo por antiguedad (la mayor primero). Autorizar abre un modal con los dias
+ * de la solicitud (todos o solo algunos); rechazar aplica a la solicitud completa.
  */
 export const DayRequestsPanel = ({ date, day, people, overQuota, today, canManage, onOpenEmployee, onOpenRequest, onChanged }: DayRequestsPanelProps) => {
   const [busy, setBusy] = useState<number | null>(null);
   const [rejecting, setRejecting] = useState<CalendarPerson | null>(null);
+  const [authorizing, setAuthorizing] = useState<CalendarPerson | null>(null);
 
-  /** Resuelve la solicitud completa; devuelve un mensaje de error o null. */
-  const resolveAll = async (person: CalendarPerson, approve: boolean, notes?: string): Promise<string | null> => {
+  /** Rechaza la solicitud completa; devuelve un mensaje de error o null. */
+  const rejectAll = async (person: CalendarPerson, notes: string): Promise<string | null> => {
     if (!person.request_id) return 'El día no viene de una solicitud.';
     setBusy(person.request_id);
     try {
       const detail = await getRequest(person.request_id);
-      if (approve) {
-        const dates = detail.days.filter((item) => item.operation === 'add').map((item) => item.date);
-        const ok = await confirmAction(
-          'Autorizar solicitud',
-          `${person.full_name}: se autoriza la solicitud completa${detail.folio ? ` ${detail.folio}` : ''}, ${dates.length} día(s): ${describeDates(dates)}.`,
-          'Autorizar',
-          'primary',
-        );
-        if (!ok) return null;
-      }
       const result = await resolveRequest(detail.id, {
-        decisions: detail.days.map((item) => ({ date: item.date, operation: item.operation, approve })),
+        decisions: detail.days.map((item) => ({ date: item.date, operation: item.operation, approve: false })),
         notes,
         advance: false,
       });
-      notifySuccess(result.status === 'approved' ? 'Solicitud autorizada.' : result.status === 'rejected' ? 'Solicitud rechazada.' : 'Solicitud autorizada de forma parcial.');
+      notifySuccess('Solicitud rechazada.');
       result.warnings.forEach((warning) => notifyWarning(warning));
       onChanged();
       return null;
     } catch (err) {
-      return getApiErrorMessage(err, approve ? 'No se pudo autorizar la solicitud.' : 'No se pudo rechazar la solicitud.');
+      return getApiErrorMessage(err, 'No se pudo rechazar la solicitud.');
     } finally {
       setBusy(null);
     }
-  };
-
-  const approve = async (person: CalendarPerson) => {
-    const message = await resolveAll(person, true);
-    if (message) notifyError(message);
   };
 
   return (
@@ -112,8 +98,8 @@ export const DayRequestsPanel = ({ date, day, people, overQuota, today, canManag
                               type="button"
                               className={`${actionClass} bg-emerald-600 text-white hover:bg-emerald-700`}
                               disabled={busy !== null}
-                              title="Autorizar la solicitud completa"
-                              onClick={() => void approve(person)}
+                              title="Ver los días solicitados y autorizarlos todos o solo algunos"
+                              onClick={() => setAuthorizing(person)}
                             >
                               {working ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <Check size={13} aria-hidden="true" />} Autorizar
                             </button>
@@ -152,10 +138,11 @@ export const DayRequestsPanel = ({ date, day, people, overQuota, today, canManag
           title="Rechazar solicitud"
           description={`${rejecting.full_name}: se rechaza la solicitud completa${rejecting.folio ? ` ${rejecting.folio}` : ''}. El colaborador verá el motivo.`}
           confirmLabel="Rechazar"
-          onConfirm={(reason) => resolveAll(rejecting, false, reason)}
+          onConfirm={(reason) => rejectAll(rejecting, reason)}
           onClose={() => setRejecting(null)}
         />
       ) : null}
+      {authorizing ? <AuthorizeDaysModal person={authorizing} focusedDate={date} today={today} onClose={() => setAuthorizing(null)} onResolved={onChanged} /> : null}
     </div>
   );
 };

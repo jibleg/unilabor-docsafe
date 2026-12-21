@@ -7,7 +7,6 @@ import { DayRequestsPanel } from './DayRequestsPanel';
 
 const api = vi.hoisted(() => ({ getRequest: vi.fn(), resolveRequest: vi.fn() }));
 vi.mock('../../../../api/service.api-vacations', () => api);
-vi.mock('../../../../utils/confirm', () => ({ confirmAction: vi.fn().mockResolvedValue(true) }));
 
 const person = (over: Partial<CalendarPerson>): CalendarPerson => ({
   employee_id: 1, full_name: 'Ana', branch_name: 'CENTRO', position: 'Analista', status: 'pending', hire_date: '2020-03-10', request_id: 10, folio: 'VAC-10', ...over,
@@ -42,7 +41,11 @@ describe('antigüedad', () => {
 
 describe('DayRequestsPanel', () => {
   beforeEach(() => {
-    api.getRequest.mockReset().mockResolvedValue({ id: 11, folio: 'VAC-11', days: [{ date: '2027-01-12', operation: 'add' }, { date: '2027-01-13', operation: 'add' }] });
+    api.getRequest.mockReset().mockResolvedValue({
+      id: 11, folio: 'VAC-11', status: 'submitted', allotment: null, same_role: { '2027-01-13': ['Eva Colega'] },
+      competitors: [{ request_id: 20, folio: 'VAC-20', employee_name: 'Eva Colega', hire_date: '2012-05-02', status: 'submitted', overlap_days: ['2027-01-13'], is_current: false }],
+      days: [{ date: '2027-01-12', operation: 'add', working: true, decision: 'pending' }, { date: '2027-01-13', operation: 'add', working: true, decision: 'pending' }],
+    });
     api.resolveRequest.mockReset().mockResolvedValue({ status: 'approved', approved_days: 2, warnings: [] });
   });
 
@@ -58,16 +61,59 @@ describe('DayRequestsPanel', () => {
     expect(within(approved).queryByRole('button', { name: /Autorizar/ })).toBeNull();
   });
 
-  it('autoriza la solicitud completa', async () => {
+  it('autorizar abre el modal con los días y autoriza todos', async () => {
     const { onChanged } = renderPanel();
     await userEvent.click(screen.getAllByRole('button', { name: /^Autorizar$/ })[0]!);
+    const dialog = await screen.findByRole('dialog', { name: 'Autorizar días' });
     expect(api.getRequest).toHaveBeenCalledWith(11);
+    expect(await within(dialog).findAllByRole('switch', { name: /\/2027$/ })).toHaveLength(2);
+    expect(within(dialog).getByText('día elegido')).toBeInTheDocument();
+    expect(api.resolveRequest).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Autorizar todo' }));
     expect(api.resolveRequest).toHaveBeenCalledWith(11, {
       decisions: [{ date: '2027-01-12', operation: 'add', approve: true }, { date: '2027-01-13', operation: 'add', approve: true }],
       notes: undefined,
       advance: false,
     });
     expect(onChanged).toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('autoriza solo algunos días y exige el motivo', async () => {
+    api.resolveRequest.mockResolvedValue({ status: 'partially_approved', approved_days: 1, warnings: [] });
+    renderPanel();
+    await userEvent.click(screen.getAllByRole('button', { name: /^Autorizar$/ })[0]!);
+    const dialog = await screen.findByRole('dialog', { name: 'Autorizar días' });
+    await userEvent.click(await within(dialog).findByRole('switch', { name: /13\/01\/2027/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Autorizar 1 de 2' }));
+    expect(api.resolveRequest).not.toHaveBeenCalled();
+    expect(within(dialog).getByText(/Escribe el motivo/)).toBeInTheDocument();
+    await userEvent.type(within(dialog).getByLabelText('Motivo de los días no autorizados'), 'Ese día el puesto queda sin cubrir');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Autorizar 1 de 2' }));
+    expect(api.resolveRequest).toHaveBeenCalledWith(11, {
+      decisions: [{ date: '2027-01-12', operation: 'add', approve: true }, { date: '2027-01-13', operation: 'add', approve: false }],
+      notes: 'Ese día el puesto queda sin cubrir',
+      advance: false,
+    });
+  });
+
+  it('muestra en un tooltip quién más del puesto pidió el día', async () => {
+    renderPanel();
+    await userEvent.click(screen.getAllByRole('button', { name: /^Autorizar$/ })[0]!);
+    const dialog = await screen.findByRole('dialog', { name: 'Autorizar días' });
+    await userEvent.hover(await within(dialog).findByText('Otro colaborador ya solicitó ese día'));
+    const tip = screen.getByRole('tooltip');
+    expect(tip).toHaveTextContent('Eva Colega');
+    expect(tip).toHaveTextContent('Pendiente de autorizar · VAC-20');
+    expect(tip).toHaveTextContent('Ingreso 02/05/2012 · 14 años de antigüedad');
+  });
+
+  it('sin días encendidos no deja autorizar', async () => {
+    renderPanel();
+    await userEvent.click(screen.getAllByRole('button', { name: /^Autorizar$/ })[0]!);
+    const dialog = await screen.findByRole('dialog', { name: 'Autorizar días' });
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'Ninguno' }));
+    expect(within(dialog).getByRole('button', { name: 'Autorizar todo' })).toBeDisabled();
   });
 
   it('rechaza con motivo', async () => {
