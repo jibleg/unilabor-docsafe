@@ -104,7 +104,7 @@ export const calendar = handle('No se pudo cargar el calendario', async (req, re
   const mine = await loadEmployeeVacationDays(employeeId, semester.start_date, semester.end_date);
   const pending = await pool.query<{ day: string }>(
     `SELECT d.day_date::text AS day FROM attendance.vacation_request_days d JOIN attendance.vacation_requests r ON r.id = d.request_id
-      WHERE r.employee_id = $1 AND r.status = 'submitted' AND d.operation = 'add'`,
+      WHERE r.employee_id = $1 AND r.status = 'submitted' AND d.operation = 'add' AND d.decision = 'pending'`,
     [employeeId],
   );
   res.json({

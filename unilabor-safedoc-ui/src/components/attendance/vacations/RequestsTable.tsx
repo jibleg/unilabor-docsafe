@@ -1,7 +1,7 @@
 import { Eye, FileText, Undo2 } from 'lucide-react';
 import type { VacationRequestItem } from '../../../types/vacations';
 import { iconButtonClass, thClass } from '../employees/ui';
-import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate, seniorityText } from './vacationFormat';
+import { TIER_LABELS, fmtDate, seniorityText, statusClass, statusLabel } from './vacationFormat';
 
 interface RequestsTableProps {
   items: VacationRequestItem[];
@@ -97,7 +97,7 @@ export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCa
               {item.warnings ? <span className="ml-1 text-amber-600" title={`${item.warnings} aviso(s)`}>⚠</span> : null}
             </td>
             <td className="px-4 py-2">
-              <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_CLASSES[item.status]}`}>{STATUS_LABELS[item.status]}</span>
+              <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusClass(item)}`}>{statusLabel(item)}</span>
               {item.status === 'submitted' && item.waiting_days > 0 ? (
                 <p className="mt-0.5 text-[10px] text-[var(--unilabor-neutral)]">{item.waiting_days} día(s) esperando</p>
               ) : null}
@@ -115,7 +115,7 @@ export const RequestsTable = ({ items, showEmployee = false, onOpen, onPdf, onCa
                     <FileText size={15} aria-hidden="true" />
                   </button>
                 ) : null}
-                {onCancel && item.status === 'submitted' ? (
+                {onCancel && item.status === 'submitted' && !item.partially_resolved ? (
                   <button type="button" className={iconButtonClass} title="Retirar la solicitud" onClick={() => onCancel(item)}>
                     <Undo2 size={15} aria-hidden="true" />
                   </button>

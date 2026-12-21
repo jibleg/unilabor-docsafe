@@ -83,9 +83,13 @@ export const resolve = handle('No se pudo resolver la solicitud', async (req, re
   const body = req.body as { decisions: Array<{ date: string; operation: 'add' | 'remove'; approve: boolean }>; notes?: string; advance: boolean };
   const result = await resolveRequest({ requestId: id, decisions: body.decisions, notes: body.notes ?? null, advance: body.advance, userId: userIdOf(req) });
   const detail = await getRequestDetail(id);
-  audit(req, `attendance_vacation_request_${result.status}`, { type: 'attendance_vacation_request', id, employeeId: detail.employee.id }, {
+  // 'submitted' = quedan dias pendientes: se audita como resolucion en curso, no como envio.
+  const action = result.status === 'submitted' ? 'attendance_vacation_request_days_resolved' : `attendance_vacation_request_${result.status}`;
+  audit(req, action, { type: 'attendance_vacation_request', id, employeeId: detail.employee.id }, {
     folio: detail.folio,
+    decisions: body.decisions,
     approved_days: result.approved_days,
+    pending_days: result.pending_days,
     advance: body.advance,
     notes: body.notes ?? null,
   });

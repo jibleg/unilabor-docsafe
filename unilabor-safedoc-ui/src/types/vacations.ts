@@ -129,6 +129,8 @@ export interface VacationRequestItem {
   captured_on_behalf: boolean;
   warnings: number;
   waiting_days: number;
+  /** RH ya resolvio algunos dias y otros siguen pendientes (la solicitud sigue abierta). */
+  partially_resolved?: boolean;
 }
 
 export interface Competitor {

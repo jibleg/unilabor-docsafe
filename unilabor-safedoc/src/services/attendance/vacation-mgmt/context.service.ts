@@ -15,6 +15,7 @@ import { roundTo } from '../engine/time';
 import { getWorkingDaySet } from '../working-days.service';
 import { listCalendarMarks, loadAdjacentBlocks, loadHolidayMap } from './calendar.service';
 import { ensureSemesterFor, getEmployeeAllotment, type AllotmentStatus, type SemesterView } from './semesters.service';
+import { pendingDaysSql } from './pending-days.sql';
 import { loadYearSummaries } from './year-summary.service';
 import { attendanceToday } from '../vacation-periods.service';
 
@@ -126,7 +127,7 @@ const loadPendingDays = async (employeeId: number, excludeRequestId: number | nu
   const { rows } = await db.query<{ day: string }>(
     `SELECT d.day_date::text AS day FROM attendance.vacation_request_days d
        JOIN attendance.vacation_requests r ON r.id = d.request_id
-      WHERE r.employee_id = $1 AND r.status = 'submitted' AND d.operation = 'add'
+      WHERE r.employee_id = $1 AND r.status = 'submitted' AND d.operation = 'add' AND d.decision = 'pending'
         AND ($2::bigint IS NULL OR r.id <> $2)`,
     [employeeId, excludeRequestId],
   );
@@ -177,7 +178,7 @@ export const loadSameRoleAbsences = async (
        UNION
        SELECT r.employee_id, d.day_date::text
          FROM attendance.vacation_request_days d JOIN attendance.vacation_requests r ON r.id = d.request_id
-        WHERE r.employee_id = ANY($1::bigint[]) AND r.status = 'submitted' AND d.operation = 'add'
+        WHERE r.employee_id = ANY($1::bigint[]) AND r.status = 'submitted' AND d.operation = 'add' AND d.decision = 'pending'
           AND d.day_date BETWEEN $2::date AND $3::date
      ) x JOIN public.employees e ON e.id = x.employee_id`,
     [ids, from, to],
@@ -256,7 +257,7 @@ export const evaluateEmployeeDraft = async (draft: DraftRequest, db: Queryable =
   const legalAvailable = yearSummary?.available_days ?? 0;
   const pendingSelf = draft.excludeRequestId
     ? await db.query<{ requested_days: number }>(
-        'SELECT GREATEST(requested_days, 0)::float8 AS requested_days FROM attendance.vacation_requests WHERE id = $1 AND status = $2',
+        `SELECT ${pendingDaysSql('r')}::float8 AS requested_days FROM attendance.vacation_requests r WHERE r.id = $1 AND r.status = $2`,
         [draft.excludeRequestId, 'submitted'],
       )
     : null;

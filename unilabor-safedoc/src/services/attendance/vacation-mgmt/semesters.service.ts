@@ -8,6 +8,7 @@ import { roundTo } from '../engine/time';
 import { attendanceToday, loadVacationPolicy } from '../vacation-periods.service';
 import { loadCollectiveCounts, type CollectiveCount } from './collective-days.service';
 import { notifyMany } from './notices.service';
+import { pendingDaysSql } from './pending-days.sql';
 
 /**
  * Semestres de vacaciones (ene-jun, jul-dic) y su ventana de solicitud, que abre
@@ -338,7 +339,7 @@ export const loadAllotmentStatus = async (
                        WHERE i.employee_id = a.employee_id AND i.incident_status = 'authorized'
                          AND t.deducts_vacation AND NOT t.is_hourly
                          AND i.start_date BETWEEN s.start_date AND s.end_date), 0)::float8 AS used,
-            COALESCE((SELECT SUM(GREATEST(r.requested_days, 0)) FROM attendance.vacation_requests r
+            COALESCE((SELECT SUM(${pendingDaysSql('r')}) FROM attendance.vacation_requests r
                        WHERE r.employee_id = a.employee_id AND r.semester_id = s.id AND r.status = 'submitted'), 0)::float8 AS pending
        FROM attendance.vacation_allotments a
        JOIN attendance.vacation_semesters s ON s.id = a.semester_id

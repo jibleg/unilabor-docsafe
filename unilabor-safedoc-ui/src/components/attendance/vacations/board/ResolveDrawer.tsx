@@ -10,7 +10,7 @@ import { DrawerShell } from '../../schedule/DrawerShell';
 import { SameRoleDetail } from './SameRoleDetail';
 import { Toggle } from '../../shared/Toggle';
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../employees/ui';
-import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate, sameRoleText } from '../vacationFormat';
+import { STATUS_LABELS, TIER_LABELS, fmtDate, sameRoleText, statusClass, statusLabel } from '../vacationFormat';
 
 interface ResolveDrawerProps {
   requestId: number | null;
@@ -21,7 +21,16 @@ interface ResolveDrawerProps {
 
 const keyOf = (operation: string, date: string) => `${operation}:${date}`;
 
-/** Detalle de una solicitud: cupo, avisos, orden por antiguedad y decision de RH dia por dia. */
+const DECISION_CHIPS = {
+  approved: { label: 'Autorizado', className: 'bg-emerald-100 text-emerald-800' },
+  rejected: { label: 'Rechazado', className: 'bg-rose-100 text-rose-800' },
+} as const;
+
+/**
+ * Detalle de una solicitud: cupo, avisos, orden por antiguedad y decision de RH
+ * dia por dia. Los dias ya resueltos en una ronda anterior quedan fijos; aqui
+ * se resuelven todos los que siguen pendientes.
+ */
 export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: ResolveDrawerProps) => {
   const [detail, setDetail] = useState<VacationRequestDetail | null>(null);
   const [decisions, setDecisions] = useState<Record<string, boolean>>({});
@@ -45,17 +54,18 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
   }, [requestId]);
 
   const editable = canManage && detail?.status === 'submitted';
-  const approvedCount = useMemo(() => Object.values(decisions).filter(Boolean).length, [decisions]);
-  const allApproved = detail ? approvedCount === detail.days.length : false;
+  const openDays = useMemo(() => (detail?.days ?? []).filter((day) => day.decision === 'pending'), [detail]);
+  const allApproved = openDays.every((day) => decisions[keyOf(day.operation, day.date)]);
+  const partlyResolved = detail?.status === 'submitted' && openDays.length < (detail?.days.length ?? 0);
 
   const save = async (all: boolean | null) => {
     if (!detail) return;
-    const final = all === null ? decisions : Object.fromEntries(detail.days.map((day) => [keyOf(day.operation, day.date), all]));
+    const final = all === null ? decisions : Object.fromEntries(openDays.map((day) => [keyOf(day.operation, day.date), all]));
     setSaving(true);
     setError('');
     try {
       const result = await resolveRequest(detail.id, {
-        decisions: detail.days.map((day) => ({ date: day.date, operation: day.operation, approve: Boolean(final[keyOf(day.operation, day.date)]) })),
+        decisions: openDays.map((day) => ({ date: day.date, operation: day.operation, approve: Boolean(final[keyOf(day.operation, day.date)]) })),
         notes: notes.trim() || undefined,
         advance,
       });
@@ -72,13 +82,13 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
 
   const footer = editable ? (
     <>
-      <button type="button" className={secondaryButtonClass} disabled={saving} onClick={() => void save(false)} title="No aprobar ningún día (escribe el motivo)">
+      <button type="button" className={secondaryButtonClass} disabled={saving} onClick={() => void save(false)} title="No aprobar ningún día pendiente (escribe el motivo)">
         <X size={15} aria-hidden="true" /> No aprobar
       </button>
       <button type="button" className={secondaryButtonClass} disabled={saving} onClick={() => void save(null)} title="Guardar la decisión día por día">
         <Save size={15} aria-hidden="true" /> Guardar decisión
       </button>
-      <button type="button" className={primaryButtonClass} disabled={saving} onClick={() => void save(true)} title="Aprobar todos los días">
+      <button type="button" className={primaryButtonClass} disabled={saving} onClick={() => void save(true)} title="Aprobar todos los días pendientes">
         {saving ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <CheckCheck size={15} aria-hidden="true" />} Aprobar todo
       </button>
     </>
@@ -92,7 +102,9 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
         {detail ? (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_CLASSES[detail.status]}`}>{STATUS_LABELS[detail.status]}</span>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass({ status: detail.status, partially_resolved: partlyResolved })}`}>
+                {statusLabel({ status: detail.status, partially_resolved: partlyResolved })}
+              </span>
               <span className="text-xs text-[var(--unilabor-neutral)]">
                 Recibida {new Date(detail.submitted_at).toLocaleString('es-MX')} {detail.captured_on_behalf ? `· capturada por ${detail.submitted_by_name ?? 'RH'}` : ''}
               </span>
@@ -155,6 +167,8 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                 {detail.days.map((day) => {
                   const key = keyOf(day.operation, day.date);
                   const on = Boolean(decisions[key]);
+                  // Resuelto en una ronda anterior de una solicitud que sigue abierta: ya no se cambia.
+                  const chip = detail.status === 'submitted' && day.decision !== 'pending' ? DECISION_CHIPS[day.decision] : null;
                   return (
                     <label key={key} className="flex items-center justify-between gap-2 rounded-lg border border-[rgba(15,23,42,0.08)] px-2 py-1 text-xs">
                       <span>
@@ -166,17 +180,35 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                           </HoverTip>
                         ) : null}
                       </span>
-                      <Toggle
-                        checked={on}
-                        disabled={!editable}
-                        title={on ? 'Se aprueba (clic para no aprobar)' : 'No se aprueba (clic para aprobar)'}
-                        onChange={() => setDecisions((current) => ({ ...current, [key]: !on }))}
-                      />
+                      {chip ? (
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${chip.className}`}>{chip.label}</span>
+                      ) : (
+                        <Toggle
+                          checked={on}
+                          disabled={!editable}
+                          title={on ? 'Se aprueba (clic para no aprobar)' : 'No se aprueba (clic para aprobar)'}
+                          onChange={() => setDecisions((current) => ({ ...current, [key]: !on }))}
+                        />
+                      )}
                     </label>
                   );
                 })}
               </div>
+              {editable ? (
+                <p className="mt-1 text-[11px] text-[var(--unilabor-neutral)]">
+                  Aquí se resuelven todos los días pendientes: los apagados quedan rechazados. Para dejar días pendientes usa «Resolver» en el calendario.
+                </p>
+              ) : null}
             </div>
+
+            {detail.resolved_at ? (
+              <p className="rounded-lg bg-[rgba(248,250,252,0.95)] px-3 py-2 text-xs">
+                {partlyResolved ? 'Última resolución:' : 'Resolvió'} {detail.resolved_by_name ?? 'RH'} el {fmtDate(detail.resolved_at)}. Días autorizados: {detail.approved_days ?? 0}.
+                {partlyResolved ? ` Pendientes: ${openDays.length}.` : ''}
+                {detail.resolution_notes ? ` Motivo: ${detail.resolution_notes}` : ''}
+                {detail.advance_authorized ? ' · Adelanto autorizado.' : ''}
+              </p>
+            ) : null}
 
             {editable ? (
               <>
@@ -191,12 +223,6 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                   </span>
                 </label>
               </>
-            ) : detail.resolved_at ? (
-              <p className="rounded-lg bg-[rgba(248,250,252,0.95)] px-3 py-2 text-xs">
-                Resolvió {detail.resolved_by_name ?? 'RH'} el {fmtDate(detail.resolved_at)}. Días autorizados: {detail.approved_days ?? 0}.
-                {detail.resolution_notes ? ` Motivo: ${detail.resolution_notes}` : ''}
-                {detail.advance_authorized ? ' · Adelanto autorizado.' : ''}
-              </p>
             ) : null}
           </>
         ) : null}

@@ -30,6 +30,8 @@ export interface RequestListItem {
   is_privileged: boolean;
   captured_on_behalf: boolean;
   warnings: number;
+  /** RH ya resolvio algunos dias y otros siguen pendientes (la solicitud sigue abierta). */
+  partially_resolved: boolean;
   waiting_days: number;
 }
 
@@ -62,7 +64,7 @@ interface ListRow {
   full_name: string; employee_code: string; position: string | null; branch_name: string | null; hire_date: string | null;
   semester_id: string | null; submitted_at: Date; resolved_at: Date | null; first_day: string | null; last_day: string | null;
   requested_days: number; approved_days: number | null; is_extemporaneous: boolean; window_tier: 1 | 2 | null;
-  is_privileged: boolean; captured_on_behalf: boolean; warnings: number; waiting_days: number;
+  is_privileged: boolean; captured_on_behalf: boolean; warnings: number; waiting_days: number; partially_resolved: boolean;
 }
 
 const toItem = (row: ListRow): RequestListItem => ({
@@ -88,6 +90,7 @@ const toItem = (row: ListRow): RequestListItem => ({
   captured_on_behalf: row.captured_on_behalf,
   warnings: row.warnings,
   waiting_days: row.waiting_days,
+  partially_resolved: row.partially_resolved,
 });
 
 const SELECT_LIST = `
@@ -97,7 +100,9 @@ const SELECT_LIST = `
          (SELECT MAX(d.day_date)::text FROM attendance.vacation_request_days d WHERE d.request_id = r.id) AS last_day,
          r.requested_days::float8, r.approved_days::float8, r.is_extemporaneous, r.window_tier, r.is_privileged, r.captured_on_behalf,
          COALESCE(jsonb_array_length(r.evaluation -> 'warnings'), 0)::int AS warnings,
-         CASE WHEN r.status = 'submitted' THEN (CURRENT_DATE - r.submitted_at::date) ELSE 0 END::int AS waiting_days
+         CASE WHEN r.status = 'submitted' THEN (CURRENT_DATE - r.submitted_at::date) ELSE 0 END::int AS waiting_days,
+         (r.status = 'submitted' AND EXISTS (SELECT 1 FROM attendance.vacation_request_days d
+                                              WHERE d.request_id = r.id AND d.decision <> 'pending')) AS partially_resolved
     FROM attendance.vacation_requests r
     JOIN public.employees e ON e.id = r.employee_id
     ${PRIMARY_POSITION_JOIN}
@@ -213,8 +218,9 @@ export const getRequestDetail = async (id: number): Promise<RequestDetail> => {
       const context = await evaluateEmployeeDraft({
         employeeId: item.employee.id,
         kind: item.kind,
-        addDays: days.filter((day) => day.operation === 'add').map((day) => day.date),
-        removeDays: days.filter((day) => day.operation === 'remove').map((day) => day.date),
+        // Solo lo que falta resolver: los dias ya autorizados son vacaciones vigentes.
+        addDays: days.filter((day) => day.operation === 'add' && day.decision === 'pending').map((day) => day.date),
+        removeDays: days.filter((day) => day.operation === 'remove' && day.decision === 'pending').map((day) => day.date),
         excludeRequestId: id,
       });
       currentWarnings = [...context.evaluation.errors, ...context.evaluation.warnings];
@@ -260,14 +266,14 @@ const loadCompetitors = async (item: RequestListItem, days: RequestDayView[]): P
             r.submitted_at, r.window_tier, r.status,
             ARRAY(SELECT d.day_date::text FROM attendance.vacation_request_days d
                    WHERE d.request_id = r.id AND d.operation = 'add' AND d.day_date = ANY($2::date[])
-                     AND (r.status = 'submitted' OR d.decision = 'approved') ORDER BY d.day_date) AS overlap
+                     AND (d.decision = 'approved' OR (r.status = 'submitted' AND d.decision = 'pending')) ORDER BY d.day_date) AS overlap
        FROM attendance.vacation_requests r
        JOIN public.employees e ON e.id = r.employee_id AND e.is_active
       WHERE r.status IN ('submitted', 'approved', 'partially_approved', 'applied') AND r.kind <> 'collective'
         AND e.primary_position_id = (SELECT primary_position_id FROM public.employees WHERE id = $1)
         AND EXISTS (SELECT 1 FROM attendance.vacation_request_days d
                      WHERE d.request_id = r.id AND d.operation = 'add' AND d.day_date = ANY($2::date[])
-                       AND (r.status = 'submitted' OR d.decision = 'approved'))`,
+                       AND (d.decision = 'approved' OR (r.status = 'submitted' AND d.decision = 'pending')))`,
     [item.employee.id, addDates],
   );
   const sameRole = rows.filter((row) => row.overlap.length > 0);

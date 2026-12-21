@@ -5,6 +5,7 @@ import { aniosCumplidos, diasPorAntiguedad } from '../engine/vacations';
 import { semesterQuota, semesterRange } from '../engine/vacation-rules';
 import { roundTo } from '../engine/time';
 import { attendanceToday, loadVacationPolicy } from '../vacation-periods.service';
+import { pendingDaysSql } from './pending-days.sql';
 import { loadAllotmentStatus, semesterLabel, type WindowStatus } from './semesters.service';
 
 /**
@@ -65,7 +66,7 @@ const loadUsage = async (
                        WHERE i.employee_id = e.id AND i.incident_status = 'authorized'
                          AND t.deducts_vacation AND NOT t.is_hourly
                          AND i.start_date BETWEEN $1::date AND $2::date), 0)::float8 AS used,
-            COALESCE((SELECT SUM(GREATEST(r.requested_days, 0)) FROM attendance.vacation_requests r
+            COALESCE((SELECT SUM(${pendingDaysSql('r')}) FROM attendance.vacation_requests r
                        WHERE r.employee_id = e.id AND r.semester_id = $3 AND r.status = 'submitted'), 0)::float8 AS pending
        FROM public.employees e
       WHERE e.is_active AND ($4::bigint IS NULL OR e.id = $4)`,

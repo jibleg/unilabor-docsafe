@@ -1,13 +1,9 @@
 import { useState } from 'react';
-import { Check, FileText, Loader2, X } from 'lucide-react';
-import { getRequest, resolveRequest } from '../../../../api/service.api-vacations';
-import { getApiErrorMessage } from '../../../../api/service.parsers';
+import { FileText, ListChecks } from 'lucide-react';
 import type { CalendarPerson, GridDay } from '../../../../types/vacations';
-import { notifySuccess, notifyWarning } from '../../../../utils/notify';
 import { cardClass, iconButtonClass } from '../../employees/ui';
-import { ReasonModal } from '../ReasonModal';
 import { bySeniority, dayTooltip, fmtDate, seniorityText } from '../vacationFormat';
-import { AuthorizeDaysModal } from './AuthorizeDaysModal';
+import { ResolveDaysModal } from './ResolveDaysModal';
 
 interface DayRequestsPanelProps {
   date: string | null;
@@ -31,35 +27,11 @@ const actionClass = 'inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs
 
 /**
  * Solicitudes del dia elegido en el calendario: pendientes y autorizadas, cada
- * grupo por antiguedad (la mayor primero). Autorizar abre un modal con los dias
- * de la solicitud (todos o solo algunos); rechazar aplica a la solicitud completa.
+ * grupo por antiguedad (la mayor primero). Resolver abre un modal con los dias
+ * de la solicitud: cada uno se autoriza, se rechaza o se deja pendiente.
  */
 export const DayRequestsPanel = ({ date, day, people, overQuota, today, canManage, onOpenEmployee, onOpenRequest, onChanged }: DayRequestsPanelProps) => {
-  const [busy, setBusy] = useState<number | null>(null);
-  const [rejecting, setRejecting] = useState<CalendarPerson | null>(null);
-  const [authorizing, setAuthorizing] = useState<CalendarPerson | null>(null);
-
-  /** Rechaza la solicitud completa; devuelve un mensaje de error o null. */
-  const rejectAll = async (person: CalendarPerson, notes: string): Promise<string | null> => {
-    if (!person.request_id) return 'El día no viene de una solicitud.';
-    setBusy(person.request_id);
-    try {
-      const detail = await getRequest(person.request_id);
-      const result = await resolveRequest(detail.id, {
-        decisions: detail.days.map((item) => ({ date: item.date, operation: item.operation, approve: false })),
-        notes,
-        advance: false,
-      });
-      notifySuccess('Solicitud rechazada.');
-      result.warnings.forEach((warning) => notifyWarning(warning));
-      onChanged();
-      return null;
-    } catch (err) {
-      return getApiErrorMessage(err, 'No se pudo rechazar la solicitud.');
-    } finally {
-      setBusy(null);
-    }
-  };
+  const [resolving, setResolving] = useState<CalendarPerson | null>(null);
 
   return (
     <div className={cardClass}>
@@ -79,7 +51,6 @@ export const DayRequestsPanel = ({ date, day, people, overQuota, today, canManag
             </h3>
             <ul className="mt-1 space-y-1.5">
               {list.map((person) => {
-                const working = busy !== null && busy === person.request_id;
                 return (
                   <li key={`${person.employee_id}-${person.status}-${person.request_id ?? 0}`} className={`rounded-lg border px-2 py-1.5 ${group.card}`}>
                     <button type="button" className="block w-full text-left hover:underline" title="Abrir la ficha del colaborador" onClick={() => onOpenEmployee(person.employee_id)}>
@@ -93,26 +64,13 @@ export const DayRequestsPanel = ({ date, day, people, overQuota, today, canManag
                     {person.request_id && group.status !== 'collective' ? (
                       <div className="mt-1 flex flex-wrap items-center gap-1">
                         {group.status === 'pending' && canManage ? (
-                          <>
-                            <button
-                              type="button"
-                              className={`${actionClass} bg-emerald-600 text-white hover:bg-emerald-700`}
-                              disabled={busy !== null}
-                              title="Ver los días solicitados y autorizarlos todos o solo algunos"
-                              onClick={() => setAuthorizing(person)}
-                            >
-                              {working ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <Check size={13} aria-hidden="true" />} Autorizar
-                            </button>
-                            <button
-                              type="button"
-                              className={`${actionClass} border border-rose-300 bg-white text-rose-700 hover:bg-rose-50`}
-                              disabled={busy !== null}
-                              title="Rechazar la solicitud completa (pide el motivo)"
-                              onClick={() => setRejecting(person)}
-                            >
-                              <X size={13} aria-hidden="true" /> Rechazar
-                            </button>
-                          </>
+                          <button
+                            type="button"
+                            className={`${actionClass} bg-[var(--color-brand-700)] text-white hover:opacity-90`}
+                            onClick={() => setResolving(person)}
+                          >
+                            <ListChecks size={13} aria-hidden="true" /> Resolver
+                          </button>
                         ) : null}
                         <button
                           type="button"
@@ -133,16 +91,9 @@ export const DayRequestsPanel = ({ date, day, people, overQuota, today, canManag
         );
       })}
 
-      {rejecting ? (
-        <ReasonModal
-          title="Rechazar solicitud"
-          description={`${rejecting.full_name}: se rechaza la solicitud completa${rejecting.folio ? ` ${rejecting.folio}` : ''}. El colaborador verá el motivo.`}
-          confirmLabel="Rechazar"
-          onConfirm={(reason) => rejectAll(rejecting, reason)}
-          onClose={() => setRejecting(null)}
-        />
+      {resolving ? (
+        <ResolveDaysModal person={resolving} focusedDate={date} today={today} onClose={() => setResolving(null)} onResolved={onChanged} />
       ) : null}
-      {authorizing ? <AuthorizeDaysModal person={authorizing} focusedDate={date} today={today} onClose={() => setAuthorizing(null)} onResolved={onChanged} /> : null}
     </div>
   );
 };

@@ -29,6 +29,13 @@ export const STATUS_CLASSES: Record<VacationStatus, string> = {
   applied: 'bg-indigo-100 text-indigo-800',
 };
 
+type StatusOwner = { status: VacationStatus; partially_resolved?: boolean };
+const partlyOpen = (item: StatusOwner): boolean => item.status === 'submitted' && Boolean(item.partially_resolved);
+
+/** Etiqueta del estado; una solicitud abierta con dias ya resueltos se distingue de una sin tocar. */
+export const statusLabel = (item: StatusOwner): string => (partlyOpen(item) ? 'Parcial · en proceso' : STATUS_LABELS[item.status]);
+export const statusClass = (item: StatusOwner): string => (partlyOpen(item) ? 'bg-sky-100 text-sky-800' : STATUS_CLASSES[item.status]);
+
 export const MARK_LABELS: Record<MarkKind, string> = {
   collective: 'Colectivo (vacación obligatoria)',
   blocked: 'Bloqueado',

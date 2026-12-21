@@ -352,7 +352,7 @@ export const getSemesterCalendar = async (semesterId: number, branchId: number |
        UNION
        SELECT d.day_date::text, r.employee_id, 'pending', r.id
          FROM attendance.vacation_request_days d JOIN attendance.vacation_requests r ON r.id = d.request_id
-        WHERE r.status = 'submitted' AND d.operation = 'add' AND d.day_date BETWEEN $1::date AND $2::date
+        WHERE r.status = 'submitted' AND d.operation = 'add' AND d.decision = 'pending' AND d.day_date BETWEEN $1::date AND $2::date
      ) x
      JOIN public.employees e ON e.id = x.employee_id AND e.is_active
      ${PRIMARY_POSITION_JOIN}

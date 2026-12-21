@@ -89,7 +89,7 @@ export const getRequest = async (id: number): Promise<VacationRequestDetail> => 
 export const resolveRequest = async (
   id: number,
   body: { decisions: Array<{ date: string; operation: 'add' | 'remove'; approve: boolean }>; notes?: string; advance: boolean },
-) => (await api.post(`${BASE}/requests/${id}/resolve`, body)).data as { status: string; approved_days: number; warnings: string[] };
+) => (await api.post(`${BASE}/requests/${id}/resolve`, body)).data as { status: string; approved_days: number; pending_days: number; warnings: string[] };
 
 export const previewForEmployee = async (body: { employee_id: number; kind: string; add_days: string[]; remove_days: string[] }): Promise<DraftEvaluation> =>
   (await api.post(`${BASE}/preview`, body)).data;

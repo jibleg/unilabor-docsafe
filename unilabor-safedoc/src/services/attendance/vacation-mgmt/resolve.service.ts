@@ -5,22 +5,20 @@ import { applyEffects, createVacationIncidents, loadTypeIds, removeVacationDays,
 import { evaluateEmployeeDraft, loadEmployeeVacationDays } from './context.service';
 import { notify } from './notices.service';
 import { KIND_LABELS } from './requests.service';
+import { planResolution, type DayDecision, type ResolutionDay, type ResolutionStatus } from './resolve-plan';
 import { attendanceToday } from '../vacation-periods.service';
 
 /**
- * Resolucion de RH de una solicitud o cambio: aprueba completa, aprueba parcial
- * (dia por dia) o rechaza. La resolucion de RH es final (el DG firma solo la
+ * Resolucion de RH de una solicitud o cambio, dia por dia y en una o varias
+ * rondas: cada ronda autoriza o rechaza algunos dias; los que no se indican
+ * siguen pendientes y la solicitud sigue abierta ('submitted') hasta que no
+ * quede ninguno. La decision de cada dia es final (el DG firma solo la
  * calendarizacion). Exceder el cupo del semestre exige marcarlo como adelanto.
  */
 
-export interface DayDecision {
-  date: string;
-  operation: 'add' | 'remove';
-  approve: boolean;
-}
-
 export interface ResolveInput {
   requestId: number;
+  /** Solo los dias que se resuelven en esta ronda. */
   decisions: DayDecision[];
   notes: string | null;
   advance: boolean;
@@ -28,8 +26,12 @@ export interface ResolveInput {
 }
 
 export interface ResolveResult {
-  status: 'approved' | 'partially_approved' | 'rejected';
+  /** 'submitted' = quedan dias pendientes; la solicitud sigue abierta. */
+  status: ResolutionStatus;
+  /** Dias laborables autorizados en total (todas las rondas). */
   approved_days: number;
+  /** Dias de la solicitud que siguen sin resolver. */
+  pending_days: number;
   warnings: string[];
 }
 
@@ -40,12 +42,6 @@ interface RequestRow {
   semester_id: string | null;
   kind: VacationRequestKind;
   status: string;
-}
-
-interface DayRow {
-  day_date: string;
-  operation: 'add' | 'remove';
-  is_working_day: boolean;
 }
 
 export const resolveRequest = async (input: ResolveInput): Promise<ResolveResult> => {
@@ -63,22 +59,18 @@ export const resolveRequest = async (input: ResolveInput): Promise<ResolveResult
     const employeeId = Number(request.employee_id);
     await client.query('SELECT pg_advisory_xact_lock(7102, $1::int)', [employeeId]);
 
-    const daysResult = await client.query<DayRow>(
-      'SELECT day_date::text, operation, is_working_day FROM attendance.vacation_request_days WHERE request_id = $1 ORDER BY day_date',
+    const daysResult = await client.query<ResolutionDay>(
+      'SELECT day_date::text, operation, is_working_day, decision FROM attendance.vacation_request_days WHERE request_id = $1 ORDER BY day_date',
       [input.requestId],
     );
     const days = daysResult.rows;
-    const decisionOf = new Map(input.decisions.map((decision) => [`${decision.operation}:${decision.date}`, decision.approve]));
-    const missing = days.filter((day) => !decisionOf.has(`${day.operation}:${day.day_date}`));
-    if (missing.length) invalid('Decide cada dia de la solicitud (aprobar o no aprobar).');
-
-    const approvedAdds = days.filter((day) => day.operation === 'add' && decisionOf.get(`add:${day.day_date}`));
-    const approvedRemoves = days.filter((day) => day.operation === 'remove' && decisionOf.get(`remove:${day.day_date}`));
+    const plan = planResolution(days, input.decisions);
+    if (plan.unknown > 0) invalid('Algun dia no es de la solicitud o ya fue resuelto: actualiza la pantalla y vuelve a intentarlo.');
+    if (plan.decided.length === 0) invalid('Indica al menos un dia para autorizar o rechazar.');
+    const { approvedAdds, approvedRemoves, status } = plan;
     const approvedCount = approvedAdds.length + approvedRemoves.length;
-    const status: ResolveResult['status'] =
-      approvedCount === 0 ? 'rejected' : approvedCount === days.length ? 'approved' : 'partially_approved';
-    if (status !== 'approved' && (!notes || notes.length < 5)) {
-      invalid('Escribe el motivo de la resolucion (minimo 5 caracteres) cuando no se aprueba todo.');
+    if (plan.rejected.length > 0 && (!notes || notes.length < 5)) {
+      invalid('Escribe el motivo de los dias que no se autorizan (minimo 5 caracteres).');
     }
 
     const today = await attendanceToday();
@@ -108,37 +100,35 @@ export const resolveRequest = async (input: ResolveInput): Promise<ResolveResult
         client,
       );
       const net = context.evaluation.net_days;
-      // available_days ya descuenta lo pendiente, incluida esta misma solicitud: se suma de vuelta.
-      const selfPending = await client.query<{ requested_days: number }>(
-        'SELECT GREATEST(requested_days, 0)::float8 AS requested_days FROM attendance.vacation_requests WHERE id = $1',
-        [input.requestId],
-      );
-      const free = context.allotment.available_days + (selfPending.rows[0]?.requested_days ?? 0);
+      // available_days ya descuenta lo pendiente, incluidos los dias aun sin resolver de esta solicitud: se suman de vuelta.
+      const free = context.allotment.available_days + plan.pendingWorkingBefore;
       if (net > free && !input.advance) {
         conflict(`Lo aprobado (${net} dias) excede el cupo disponible del semestre (${Math.max(0, free)}): marca "Autorizar como adelanto" para continuar.`);
       }
       warnings.push(...context.evaluation.warnings.filter((warning) => !warning.includes('cupo disponible del semestre')));
     }
 
-    const approvedWorking =
-      approvedAdds.filter((day) => day.is_working_day).length - approvedRemoves.filter((day) => day.is_working_day).length;
     await client.query(
       `UPDATE attendance.vacation_request_days d SET decision = CASE WHEN v.approve THEN 'approved' ELSE 'rejected' END
          FROM unnest($2::date[], $3::text[], $4::boolean[]) AS v(day, op, approve)
         WHERE d.request_id = $1 AND d.day_date = v.day AND d.operation = v.op`,
       [
         input.requestId,
-        days.map((day) => day.day_date),
-        days.map((day) => day.operation),
-        days.map((day) => Boolean(decisionOf.get(`${day.operation}:${day.day_date}`))),
+        plan.decided.map((item) => item.day.day_date),
+        plan.decided.map((item) => item.day.operation),
+        plan.decided.map((item) => item.approve),
       ],
     );
+    // Los motivos de cada ronda se acumulan: no se pierde el de una ronda anterior.
     await client.query(
       `UPDATE attendance.vacation_requests
-          SET status = $2, approved_days = $3, resolved_by_user_id = $4, resolved_at = NOW(), resolution_notes = $5,
-              advance_authorized = $6, updated_at = NOW()
+          SET status = $2, approved_days = $3, resolved_by_user_id = $4, resolved_at = NOW(),
+              resolution_notes = CASE WHEN $5::text IS NULL THEN resolution_notes
+                                      WHEN resolution_notes IS NULL THEN $5::text
+                                      ELSE resolution_notes || ' | ' || $5::text END,
+              advance_authorized = advance_authorized OR $6, updated_at = NOW()
         WHERE id = $1`,
-      [input.requestId, status, approvedWorking, input.userId, notes, input.advance],
+      [input.requestId, status, plan.approvedWorkingTotal, input.userId, notes, input.advance],
     );
 
     if (approvedRemoves.length) {
@@ -154,23 +144,30 @@ export const resolveRequest = async (input: ResolveInput): Promise<ResolveResult
       });
       ranges.push({ employeeId, from: dates[0]!, to: dates[dates.length - 1]! });
     }
-    return { status, approvedWorking, warnings, employeeId, request };
+    return { status, plan, warnings, employeeId, request };
   });
 
   await applyEffects(ranges);
   const label = KIND_LABELS[outcome.request.kind].toLowerCase();
-  const verdict =
-    outcome.status === 'approved' ? 'fue aprobada' : outcome.status === 'rejected' ? 'no fue aprobada' : 'fue aprobada de forma parcial';
+  const { plan } = outcome;
+  const open = outcome.status === 'submitted';
+  const verdict = open
+    ? 'tiene días resueltos'
+    : outcome.status === 'approved' ? 'fue aprobada' : outcome.status === 'rejected' ? 'no fue aprobada' : 'fue aprobada de forma parcial';
+  const approvedNow = plan.approvedAdds.length + plan.approvedRemoves.length;
   await notify({
     employeeId: outcome.employeeId,
     requestId: input.requestId,
     semesterId: outcome.request.semester_id === null ? null : Number(outcome.request.semester_id),
     kind: outcome.request.kind === 'request' ? 'request_resolved' : 'change_resolved',
     title: `Tu ${label} ${outcome.request.folio} ${verdict}`,
-    body:
-      `Recursos Humanos resolvió tu ${label} ${outcome.request.folio}: ${verdict}.` +
-      (outcome.status !== 'rejected' ? ` Días autorizados: ${outcome.approvedWorking}.` : '') +
-      (notes ? ` Motivo: ${notes}.` : ''),
+    body: open
+      ? `Recursos Humanos resolvió parte de tu ${label} ${outcome.request.folio}: ${approvedNow} día(s) autorizados y ${plan.rejected.length} no autorizados. ` +
+        `Siguen en revisión ${plan.remaining} día(s).` +
+        (notes ? ` Motivo: ${notes}.` : '')
+      : `Recursos Humanos resolvió tu ${label} ${outcome.request.folio}: ${verdict}.` +
+        (outcome.status !== 'rejected' ? ` Días autorizados: ${plan.approvedWorkingTotal}.` : '') +
+        (notes ? ` Motivo: ${notes}.` : ''),
   });
-  return { status: outcome.status, approved_days: outcome.approvedWorking, warnings: outcome.warnings };
+  return { status: outcome.status, approved_days: plan.approvedWorkingTotal, pending_days: plan.remaining, warnings: outcome.warnings };
 };

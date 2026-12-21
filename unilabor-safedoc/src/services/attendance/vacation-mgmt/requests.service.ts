@@ -154,10 +154,11 @@ export const cancelOwnRequest = async (requestId: number, employeeId: number, us
   const { rowCount } = await pool.query(
     `UPDATE attendance.vacation_requests
         SET status = 'cancelled', cancelled_at = NOW(), cancelled_by_user_id = $3, updated_at = NOW()
-      WHERE id = $1 AND employee_id = $2 AND status = 'submitted'`,
+      WHERE id = $1 AND employee_id = $2 AND status = 'submitted'
+        AND NOT EXISTS (SELECT 1 FROM attendance.vacation_request_days d WHERE d.request_id = $1 AND d.decision <> 'pending')`,
     [requestId, employeeId, userId],
   );
-  if (!rowCount) conflict('Solo se puede retirar una solicitud que RH aun no resuelve.');
+  if (!rowCount) conflict('Solo se puede retirar una solicitud que RH aun no empieza a resolver.');
 };
 
 export interface AuthorityInput {

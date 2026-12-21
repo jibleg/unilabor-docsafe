@@ -120,7 +120,7 @@ const loadDays = async (employeeIds: number[], year: number) => {
     `SELECT r.employee_id::text, d.day_date::text, r.folio, r.id::text AS request_id
        FROM attendance.vacation_request_days d
        JOIN attendance.vacation_requests r ON r.id = d.request_id
-      WHERE r.employee_id = ANY($1::bigint[]) AND r.status = 'submitted' AND d.operation = 'add' AND d.is_working_day
+      WHERE r.employee_id = ANY($1::bigint[]) AND r.status = 'submitted' AND d.operation = 'add' AND d.decision = 'pending' AND d.is_working_day
         AND d.day_date BETWEEN $2::date AND $3::date
       ORDER BY d.day_date`,
     [employeeIds, from, to],
