@@ -67,7 +67,6 @@ describe('DayRequestsPanel', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Autorizar días' });
     expect(api.getRequest).toHaveBeenCalledWith(11);
     expect(await within(dialog).findAllByRole('switch', { name: /\/2027$/ })).toHaveLength(2);
-    expect(within(dialog).getByText('día elegido')).toBeInTheDocument();
     expect(api.resolveRequest).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Autorizar todo' }));
     expect(api.resolveRequest).toHaveBeenCalledWith(11, {

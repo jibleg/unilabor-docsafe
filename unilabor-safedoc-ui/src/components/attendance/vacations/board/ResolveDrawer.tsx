@@ -5,7 +5,9 @@ import { openAttendanceFile } from '../../../../api/service.api-attendance-commo
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import type { VacationRequestDetail } from '../../../../types/vacations';
 import { notifyError, notifySuccess, notifyWarning } from '../../../../utils/notify';
+import { HoverTip } from '../../../HoverTip';
 import { DrawerShell } from '../../schedule/DrawerShell';
+import { SameRoleDetail } from './SameRoleDetail';
 import { Toggle } from '../../shared/Toggle';
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../employees/ui';
 import { STATUS_CLASSES, STATUS_LABELS, TIER_LABELS, fmtDate, sameRoleText } from '../vacationFormat';
@@ -159,7 +161,9 @@ export const ResolveDrawer = ({ requestId, canManage, onClose, onResolved }: Res
                         <span className={day.operation === 'remove' ? 'text-rose-700' : ''}>{day.operation === 'remove' ? 'Quitar ' : ''}{fmtDate(day.date)}</span>
                         {!day.working ? <span className="ml-1 text-[10px] text-[var(--unilabor-neutral)]">(no laborable)</span> : null}
                         {detail.same_role[day.date]?.length ? (
-                          <span className="ml-1 text-[10px] text-amber-700" title={detail.same_role[day.date]!.join(', ')}>· {sameRoleText(detail.same_role[day.date]!.length)}</span>
+                          <HoverTip className="ml-1 text-[10px] text-amber-700" content={<SameRoleDetail names={detail.same_role[day.date]!} date={day.date} detail={detail} />}>
+                            {sameRoleText(detail.same_role[day.date]!.length)}
+                          </HoverTip>
                         ) : null}
                       </span>
                       <Toggle
