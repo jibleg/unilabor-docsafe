@@ -40,9 +40,14 @@ export const SemesterCalendar = ({
             <span className={`h-3 w-3 rounded ${TONE_CLASSES[tone]}`} aria-hidden="true" /> {label}
           </span>
         ))}
-        {approved || collective ? (
+        {approved ? (
           <span className="inline-flex items-center gap-1.5">
             <span className="h-3 w-3 rounded bg-emerald-500" aria-hidden="true" /> Vacaciones aprobadas
+          </span>
+        ) : null}
+        {collective ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded bg-sky-500" aria-hidden="true" /> Día colectivo registrado (no se quita)
           </span>
         ) : null}
         {pending ? (
@@ -82,19 +87,22 @@ export const SemesterCalendar = ({
                   const tone = toneOf(day);
                   const isAdd = addSelected?.has(day.date);
                   const isRemove = removeSelected?.has(day.date);
-                  const isApproved = approved?.has(day.date) || collective?.has(day.date);
+                  const isCollective = collective?.has(day.date);
+                  const isApproved = !isCollective && approved?.has(day.date);
                   const isPending = pending?.has(day.date);
                   const past = minDate ? day.date <= minDate : false;
                   const base = isRemove
                     ? 'bg-rose-500 text-white line-through'
                     : isAdd
                       ? 'bg-[var(--color-brand-700)] text-white'
-                      : isApproved
-                        ? 'bg-emerald-500 text-white'
-                        : tone
-                          ? TONE_CLASSES[tone]
-                          : 'bg-white';
-                  const tooltip = [dayTooltip(day), isApproved ? 'Vacaciones' : '', isPending ? 'En análisis' : '']
+                      : isCollective
+                        ? 'bg-sky-500 text-white'
+                        : isApproved
+                          ? 'bg-emerald-500 text-white'
+                          : tone
+                            ? TONE_CLASSES[tone]
+                            : 'bg-white';
+                  const tooltip = [dayTooltip(day), isCollective ? 'Día colectivo: no se puede quitar' : '', isApproved ? 'Vacaciones' : '', isPending ? 'En análisis' : '']
                     .filter(Boolean)
                     .join(' · ');
                   return (
@@ -107,7 +115,7 @@ export const SemesterCalendar = ({
                       className={`relative flex h-8 items-center justify-center rounded-md border text-xs transition ${base} ${
                         isPending ? 'border-2 border-dashed border-amber-500' : 'border-[rgba(15,23,42,0.08)]'
                       } ${
-                        weekColumn(day.date) === 0 && !isAdd && !isApproved ? 'text-rose-600' : ''
+                        weekColumn(day.date) === 0 && !isAdd && !isApproved && !isCollective ? 'text-rose-600' : ''
                       } ${onDayClick && !past ? 'hover:brightness-95' : 'cursor-default'} ${past ? 'opacity-50' : ''}`}
                     >
                       {Number(day.date.slice(8, 10))}

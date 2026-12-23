@@ -93,6 +93,9 @@ export const TONE_LEGEND: Array<[Exclude<DayTone, null>, string]> = [
   ['dg', 'Bloqueo de Dirección General'],
 ];
 
+/** Por que un toque en un dia colectivo ya registrado no hace nada. */
+export const COLLECTIVE_DAY_MESSAGE = 'Es un día colectivo (el laboratorio no abre): no se puede quitar ni mover desde aquí.';
+
 /** El dia esta bloqueado por instruccion del Director General. */
 export const isDgBlocked = (day: GridDay): boolean => day.marks.some((mark) => mark.kind === 'dg_blocked');
 

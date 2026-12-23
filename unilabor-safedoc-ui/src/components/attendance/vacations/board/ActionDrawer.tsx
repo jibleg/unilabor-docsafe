@@ -9,7 +9,7 @@ import { DrawerShell } from '../../schedule/DrawerShell';
 import { inputClass, labelClass, primaryButtonClass } from '../../employees/ui';
 import { EvaluationBox } from '../EvaluationBox';
 import { SemesterCalendar } from '../SemesterCalendar';
-import { describeDates, toggleInSet } from '../vacationFormat';
+import { COLLECTIVE_DAY_MESSAGE, describeDates, toggleInSet } from '../vacationFormat';
 
 export type ActionMode = 'authority_move' | 'direct_assignment' | 'on_behalf';
 type PaperKind = 'request' | 'privileged_change' | 'force_majeure';
@@ -106,9 +106,19 @@ export const ActionDrawer = ({ mode, employee, semesters, initialSemesterId, inc
   }, [mode, kind, employee.id, addList, removeList]);
 
   const onDayClick = (date: string) => {
-    if (collective.has(date)) return;
+    if (collective.has(date)) {
+      notifyWarning(`${COLLECTIVE_DAY_MESSAGE} Si la persona trabajará ese día, se cancela en Asistencias › Incidencias.`);
+      return;
+    }
     if (approved.has(date)) {
-      if (kind === 'direct_assignment' || kind === 'request') return;
+      if (kind === 'direct_assignment' || kind === 'request') {
+        notifyWarning(
+          mode === 'on_behalf'
+            ? 'Ese día ya es vacaciones aprobadas: para quitarlo elige un trámite de cambio.'
+            : 'Ese día ya es vacaciones aprobadas: para quitarlo usa «Mover vacaciones por autoridad».',
+        );
+        return;
+      }
       setRemoveDays((set) => toggleInSet(set, date));
       return;
     }

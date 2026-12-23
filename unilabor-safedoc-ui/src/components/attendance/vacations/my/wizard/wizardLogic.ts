@@ -1,6 +1,6 @@
 import { CalendarDays, CalendarRange, ClipboardCheck, PenLine, Send, type LucideIcon } from 'lucide-react';
 import type { DraftEvaluation, GridDay, Semester } from '../../../../../types/vacations';
-import { fmtDate, isDgBlocked } from '../../vacationFormat';
+import { COLLECTIVE_DAY_MESSAGE, fmtDate, isDgBlocked } from '../../vacationFormat';
 
 export type MyKind = 'request' | 'privileged_change' | 'force_majeure';
 
@@ -109,7 +109,8 @@ export const dayClickAction = (
   day: GridDay,
   context: { kind: MyKind; privileged: boolean; approved: ReadonlySet<string>; collective: ReadonlySet<string>; pending: ReadonlySet<string> },
 ): DayClickAction => {
-  if (context.collective.has(date) || context.pending.has(date)) return { type: 'ignore' };
+  if (context.collective.has(date)) return { type: 'error', message: COLLECTIVE_DAY_MESSAGE };
+  if (context.pending.has(date)) return { type: 'ignore' };
   const approved = context.approved.has(date);
   if (isDgBlocked(day) && !approved && !context.privileged) {
     return { type: 'error', message: 'Día bloqueado por Dirección General: solo un colaborador con privilegio puede solicitarlo.' };

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ClipboardList, Layers, Loader2, PieChart } from 'lucide-react';
+import { CalendarCheck2, ClipboardList, Layers, Loader2, PieChart } from 'lucide-react';
 import { cancelMine, getMyCalendar, getMyNotices, getMyVacations, readMyNotices, VACATION_PATHS } from '../api/service.api-vacations';
 import { downloadAttendanceFile, openAttendanceFile } from '../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../api/service.parsers';
 import { DrawerShell } from '../components/attendance/schedule/DrawerShell';
 import { AnnualSummaryCard } from '../components/attendance/vacations/my/AnnualSummaryCard';
+import { AuthorizedDaysPanel } from '../components/attendance/vacations/my/AuthorizedDaysPanel';
 import { MySection } from '../components/attendance/vacations/my/MySection';
 import { MyVacationsHero } from '../components/attendance/vacations/my/MyVacationsHero';
 import { MyPrivacyDrawer } from '../components/attendance/vacations/my/MyPrivacyDrawer';
@@ -97,6 +98,7 @@ export const MyVacationsPage = () => {
   // Constancia del año de vacaciones vigente (desde el arranque; hoy 2027).
   const year = overview.year_summaries.current_year;
   const currentYear = overview.year_summaries.years.find((item) => item.year === overview.year_summaries.current_year);
+  const semesters = overview.semesters.map((item) => item.semester);
   const nextVacation = [...approved].filter((date) => date > overview.today).sort()[0] ?? null;
 
   return (
@@ -143,6 +145,10 @@ export const MyVacationsPage = () => {
           <YearSemestersTable years={overview.year_summaries.years} currentYear={overview.year_summaries.current_year} />
         </MySection>
       </div>
+
+      <MySection icon={CalendarCheck2} colors={['#38bdf8', '#0284c7']} title="Mis días autorizados" delay={470}>
+        <AuthorizedDaysPanel incidents={overview.incidents} semesters={semesters} initialSemesterId={semesterId} today={overview.today} />
+      </MySection>
 
       <MySection icon={ClipboardList} colors={['#fbbf24', '#ea580c']} title="Mis solicitudes" subtitle={`${overview.requests.length} en total`} delay={500}>
         <RequestsTable

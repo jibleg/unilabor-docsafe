@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DraftEvaluation, GridDay } from '../../../../../types/vacations';
 import type { Semester } from '../../../../../types/vacations';
+import { COLLECTIVE_DAY_MESSAGE } from '../../vacationFormat';
 import { closedNotice, dayClickAction, furthestReachable, reasonIsValid, requestPeriod, stepIssue, type WizardState } from './wizardLogic';
 
 const evaluation = (errors: string[] = []): DraftEvaluation => ({ errors, warnings: [] }) as unknown as DraftEvaluation;
@@ -63,8 +64,11 @@ describe('furthestReachable', () => {
 });
 
 describe('dayClickAction', () => {
-  it('ignora colectivos y días en análisis', () => {
-    expect(dayClickAction('2027-01-04', day('2027-01-04'), context({ collective: new Set(['2027-01-04']) }))).toEqual({ type: 'ignore' });
+  it('explica por qué no se toca un colectivo e ignora los días en análisis', () => {
+    expect(dayClickAction('2027-01-04', day('2027-01-04'), context({ collective: new Set(['2027-01-04']), kind: 'force_majeure' }))).toEqual({
+      type: 'error',
+      message: COLLECTIVE_DAY_MESSAGE,
+    });
     expect(dayClickAction('2027-01-04', day('2027-01-04'), context({ pending: new Set(['2027-01-04']) }))).toEqual({ type: 'ignore' });
   });
 
