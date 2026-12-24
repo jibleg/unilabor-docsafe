@@ -43,7 +43,9 @@ export const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const validation = useNativeFormValidation();
-  const canSubmit = email.trim().length > 0 && password.trim().length > 0 && !loading;
+  // No depende de email/password: Chrome autocompleta sin avisar a React hasta
+  // el primer clic o tecla. Los campos vacios los detiene la validacion nativa.
+  const canSubmit = !loading;
 
   const emailError = validation.getFieldError('email');
   const passwordError = validation.getFieldError('password');
@@ -61,13 +63,19 @@ export const LoginPage = () => {
     };
   }, []);
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Se leen del formulario por si el autocompletado no actualizo el estado.
+    const formData = new FormData(event.currentTarget);
+    const credentials = {
+      email: String(formData.get('email') ?? ''),
+      password: String(formData.get('password') ?? ''),
+    };
     setLoading(true);
     setError('');
 
     try {
-      const { token, user, availableModules, permissions } = await login({ email, password });
+      const { token, user, availableModules, permissions } = await login(credentials);
       setAuth(token, user, availableModules, permissions);
 
       // replace: /login no debe quedar en el historial; el boton "atras" del
