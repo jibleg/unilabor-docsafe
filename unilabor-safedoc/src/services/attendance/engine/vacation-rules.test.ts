@@ -244,6 +244,24 @@ describe('selfVisibleSemesters', () => {
   });
 });
 
+describe('evaluateDraft · descanso obligatorio por ley', () => {
+  const message = /Son descanso obligatorio por ley .*: 15\/03\/2027\./;
+
+  it.each<[string, Partial<DraftInput>]>([
+    ['colaborador', {}],
+    ['colaborador con privilegio', { privileged: true }],
+    ['asignación directa de RH', { kind: 'direct_assignment' }],
+  ])('no deja pedir un festivo: %s', (_name, overrides) => {
+    const result = evaluateDraft(base({ addDays: ['2027-03-15', '2027-03-17'], ...overrides }));
+    expect(result.errors.some((error) => message.test(error))).toBe(true);
+  });
+
+  it('las vacaciones alrededor de un festivo se pueden pedir y siguen siendo un solo periodo', () => {
+    const result = evaluateDraft(base({ addDays: ['2027-03-13', '2027-03-16'] }));
+    expect(result.errors.join()).not.toMatch(/descanso obligatorio|solo el sabado/);
+  });
+});
+
 describe('evaluateDraft · límite de colaboradores por día', () => {
   // Lunes 5 y martes 6 de abril de 2027.
   const days = ['2027-04-05', '2027-04-06'];

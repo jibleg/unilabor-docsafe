@@ -78,6 +78,18 @@ describe('dayClickAction', () => {
     expect(dayClickAction('2027-01-04', day('2027-01-04', true), context({ privileged: true }))).toEqual({ type: 'toggleAdd' });
   });
 
+  it('un festivo no se elige, ni con privilegio; si ya estaba aprobado sí se puede quitar', () => {
+    const date = '2027-03-15';
+    const holiday = { ...day(date), holiday: 'Natalicio de Benito Juárez' };
+    for (const privileged of [false, true]) {
+      expect(dayClickAction(date, holiday, context({ privileged }))).toEqual({
+        type: 'error',
+        message: 'Natalicio de Benito Juárez: es descanso obligatorio por ley, no necesitas pedirlo.',
+      });
+    }
+    expect(dayClickAction(date, holiday, context({ approved: new Set([date]), kind: 'force_majeure' }))).toEqual({ type: 'toggleRemove' });
+  });
+
   it('un día aprobado solo se quita en un cambio', () => {
     const approved = new Set(['2027-01-04']);
     expect(dayClickAction('2027-01-04', day('2027-01-04'), context({ approved })).type).toBe('error');

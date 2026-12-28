@@ -328,6 +328,9 @@ export const evaluateDraft = (input: DraftInput): DraftEvaluation => {
   if (outside.length) {
     errors.push(`Las fechas deben estar dentro del semestre (${formatShort(input.semester.start)} al ${formatShort(input.semester.end)}): ${listDates(outside)}.`);
   }
+  // Ni con privilegio ni por RH: el festivo ya es descanso y no parte el periodo.
+  const holidayAdds = addDates.filter((date) => input.holidays.has(date));
+  if (holidayAdds.length) errors.push(`Son descanso obligatorio por ley y no se piden como vacaciones: ${listDates(holidayAdds)}.`);
   if (collective.length) errors.push(`Ya son dias colectivos de vacaciones: ${listDates(collective)}.`);
   if (overlaps.length) errors.push(`Ya tienes vacaciones aprobadas o solicitadas en: ${listDates([...new Set(overlaps)].sort())}.`);
   if (rejectedAgain.length) {

@@ -105,7 +105,7 @@ export const ActionDrawer = ({ mode, employee, semesters, initialSemesterId, inc
     };
   }, [mode, kind, employee.id, addList, removeList]);
 
-  const onDayClick = (date: string) => {
+  const onDayClick = (date: string, day: GridDay) => {
     if (collective.has(date)) {
       notifyWarning(`${COLLECTIVE_DAY_MESSAGE} Si la persona trabajará ese día, se cancela en Asistencias › Incidencias.`);
       return;
@@ -120,6 +120,10 @@ export const ActionDrawer = ({ mode, employee, semesters, initialSemesterId, inc
         return;
       }
       setRemoveDays((set) => toggleInSet(set, date));
+      return;
+    }
+    if (day.holiday) {
+      notifyWarning(`${day.holiday}: es descanso obligatorio por ley, no se registra como vacaciones.`);
       return;
     }
     setAddDays((set) => toggleInSet(set, date));

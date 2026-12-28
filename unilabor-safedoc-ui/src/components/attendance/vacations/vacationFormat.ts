@@ -99,6 +99,9 @@ export const fullDayMessage = (max: number): string => `Este día ya alcanzó el
 /** Dia que llega al limite solo contando las solicitudes por resolver: se puede pedir. */
 export const requestedDayMessage = (max: number): string => `Con las solicitudes por resolver, este día llega al límite de ${max} ${max === 1 ? 'colaborador' : 'colaboradores'}.`;
 
+/** Por que no se elige un festivo. */
+export const holidayMessage = (name: string): string => `${name}: es descanso obligatorio por ley, no necesitas pedirlo.`;
+
 /** Por que un toque en un dia colectivo ya registrado no hace nada. */
 export const COLLECTIVE_DAY_MESSAGE = 'Es un día colectivo (el laboratorio no abre): no se puede quitar ni mover desde aquí.';
 
