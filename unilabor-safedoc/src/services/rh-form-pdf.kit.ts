@@ -74,6 +74,12 @@ export interface CellOptions {
   maxLines?: number;
 }
 
+/** Letra y altura del pie; sin indicarlo, el de siempre. */
+export interface FooterStyle {
+  size: number;
+  y: number;
+}
+
 export interface FormPdfKit {
   doc: PDFDocument;
   pageW: number;
@@ -102,7 +108,7 @@ export interface FormPdfKit {
   /** Imagen PNG ajustada y centrada dentro de la caja. */
   image: (png: PDFImage, x: number, top: number, w: number, h: number, pad?: number) => void;
   /** Pie de pagina en todas las paginas: codigo, sello de generacion y paginacion. */
-  footer: (formCode: string, generatedAt: Date) => void;
+  footer: (formCode: string, generatedAt: Date, style?: FooterStyle) => void;
 }
 
 export const createFormPdfKit = async (title: string, orientation: 'landscape' | 'portrait' = 'landscape'): Promise<FormPdfKit> => {
@@ -171,12 +177,12 @@ export const createFormPdfKit = async (title: string, orientation: 'landscape' |
     const drawH = png.height * scale;
     page.drawImage(png, { x: x + (w - drawW) / 2, y: top - h + (h - drawH) / 2, width: drawW, height: drawH });
   };
-  const footer = (formCode: string, generatedAt: Date) => {
+  const footer = (formCode: string, generatedAt: Date, { size, y: baseline }: FooterStyle = { size: 5.5, y: FORM_MARGIN - 4 }) => {
     const pages = doc.getPages();
     const stamp = formatFormStamp(generatedAt);
     pages.forEach((current, index) => {
       const text = safe(`${formCode} · Generado por SafeDoc el ${stamp} · Página ${index + 1} de ${pages.length}`);
-      current.drawText(text, { x: pageW - FORM_MARGIN - regular.widthOfTextAtSize(text, 5.5), y: FORM_MARGIN - 4, size: 5.5, font: regular, color: FORM_COLORS.MUTED });
+      current.drawText(text, { x: pageW - FORM_MARGIN - regular.widthOfTextAtSize(text, size), y: baseline, size, font: regular, color: FORM_COLORS.MUTED });
     });
   };
 

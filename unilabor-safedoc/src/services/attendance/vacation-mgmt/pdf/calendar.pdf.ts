@@ -1,31 +1,34 @@
-import { rgb } from 'pdf-lib';
+import { rgb, type PDFImage } from 'pdf-lib';
 import { readSignaturePng } from '../../../../utils/signature-image';
 import {
-  FORM_BOTTOM,
   FORM_COLORS,
   FORM_CONTENT_W,
   FORM_MARGIN,
   columnLayout,
   createFormPdfKit,
   drawFormHeader,
-  drawFormSignatures,
   formatFormDate,
-  type CapturedFormSigner,
   type FormPdfKit,
 } from '../../../rh-form-pdf.kit';
 import { addDays, isoWeekday } from '../../engine/time';
-import { getDocument, previewDocument, type DocType, type DocumentSnapshot, type PreviewDays, type PreviewVacationRow } from '../documents.service';
+import { getDocument, previewDocument, type DocType, type DocumentSnapshot, type PreviewDays, type PreviewOptions, type PreviewVacationRow } from '../documents.service';
 import type { MonthGridDay } from '../calendar.service';
 
 /**
  * REH-REG-014 Calendarizacion de vacaciones del personal (Rev. 1, vigente desde
  * el 24/07/2026): los seis meses del semestre a hoja completa, con los colores del
  * formato y las iniciales de quien sale cada dia; en las hojas siguientes, la
- * lista de vacaciones autorizadas por colaborador y la firma del Director
- * General. La adenda usa el mismo encabezado con la tabla de cambios.
+ * lista de vacaciones autorizadas por colaborador. Todas las hojas llevan al pie
+ * las firmas de Recursos Humanos y del Director General. La adenda usa el mismo encabezado con la tabla de cambios.
  */
 
 const SPEC = { code: 'REH-REG-014', title: 'CALENDARIZACIÓN DE VACACIONES DEL PERSONAL', valid_from: '24/07/2026', revision_label: '1 (Uno)' };
+
+/** Pie minimo pegado al borde: el resto de la hoja es para el contenido. */
+const FOOTER = { size: 4.5, y: 19 };
+/** Franja de firmas, fija al pie de todas las hojas. */
+const SIGNATURES = { top: 59, headH: 9.5, signH: 22.5 };
+const PAGE_BOTTOM = SIGNATURES.top + 5;
 
 const COLORS = {
   HOLIDAY: rgb(1, 0.9, 0.6),
@@ -76,7 +79,7 @@ export const initialsByDay = (
 };
 
 const REQUESTED_COLOR = rgb(0.76, 0.25, 0.05);
-const INITIALS_SIZES = [6, 5.5, 5, 4.5, 4];
+const INITIALS_SIZES = [5, 4.5, 4];
 const DAY_NUMBER_H = 8;
 
 /** Iniciales de un dia bajo su numero: baja la letra hasta que quepan todas; si aun asi no caben, cierra con «+N». */
@@ -205,7 +208,7 @@ const drawCalendar = (kit: FormPdfKit, grid: MonthGridDay[], initials: Map<strin
   const gap = 8;
   const w = (FORM_CONTENT_W - gap * 2) / 3;
   const weeks = rows.map((row) => Math.max(...row.map(weeksOf)));
-  const cellH = (kit.y() - FORM_BOTTOM - gap - MONTH_HEAD_H * rows.length) / weeks.reduce((sum, value) => sum + value, 0);
+  const cellH = (kit.y() - PAGE_BOTTOM - gap - MONTH_HEAD_H * rows.length) / weeks.reduce((sum, value) => sum + value, 0);
   rows.forEach((row, index) => {
     row.forEach((days, column) => drawMonth(kit, days, initials, FORM_MARGIN + column * (w + gap), kit.y(), w, cellH));
     kit.advance(MONTH_HEAD_H + weeks[index]! * cellH + gap);
@@ -215,7 +218,7 @@ const drawCalendar = (kit: FormPdfKit, grid: MonthGridDay[], initials: Map<strin
 const tableRow = (kit: FormPdfKit, values: string[], widths: number[], header: boolean) => {
   const lines = Math.max(1, ...values.map((value, index) => kit.wrap(value, header ? kit.bold : kit.regular, 6.5, widths[index]! - 5).length));
   const h = Math.min(4, lines) * 8 + 5;
-  if (kit.y() - h < FORM_BOTTOM) kit.newPage();
+  if (kit.y() - h < PAGE_BOTTOM) kit.newPage();
   let x = FORM_MARGIN;
   values.forEach((value, index) => {
     kit.box(x, kit.y(), widths[index]!, h, header ? FORM_COLORS.GRAY : undefined);
@@ -263,6 +266,31 @@ const drawRequestedTable = (kit: FormPdfKit, rows: PreviewVacationRow[], both: b
   }
 };
 
+interface PageSigner {
+  heading: string;
+  name: string;
+  image: PDFImage | null;
+  signedAt: string | null;
+}
+
+/** Firmas en una franja compacta: cargo arriba; firma y nombre debajo. */
+const drawPageSignatures = (kit: FormPdfKit, signers: PageSigner[]) => {
+  const { top, headH, signH } = SIGNATURES;
+  const w = FORM_CONTENT_W / signers.length;
+  signers.forEach((signer, index) => {
+    const x = FORM_MARGIN + index * w;
+    kit.box(x, top, w, headH, FORM_COLORS.BLUE_ROLE);
+    kit.cell(signer.heading, x, top, w, headH, { font: kit.bold, size: 5 });
+    kit.box(x, top - headH, w, signH);
+    if (signer.image) kit.image(signer.image, x, top - headH, w, signH - 7, 1);
+    if (signer.image && signer.signedAt) {
+      const stamp = kit.safe(`Firma registrada el ${formatFormDate(signer.signedAt.slice(0, 10))}`);
+      kit.page().drawText(stamp, { x: x + w - 4 - kit.widthOf(stamp, kit.regular, 4.5), y: top - headH - 6, size: 4.5, font: kit.regular, color: FORM_COLORS.MUTED });
+    }
+    kit.cell(signer.name, x, top - headH - signH + 8, w, 8, { size: 5.5 });
+  });
+};
+
 interface DrawableDocument {
   doc_type: DocType;
   sequence: number;
@@ -280,7 +308,26 @@ const PREVIEW_LABEL = 'VISTA PREVIA';
 
 const drawVacationDocument = async (doc: DrawableDocument): Promise<FormPdfKit> => {
   const snapshot = doc.snapshot;
-  const kit = await createFormPdfKit(`${SPEC.code} ${doc.folio}`);
+  const base = await createFormPdfKit(`${SPEC.code} ${doc.folio}`);
+  const signature = readSignaturePng(doc.signature_path);
+  const signers: PageSigner[] = [
+    { heading: 'ELABORÓ · Coordinación de Recursos Humanos', name: snapshot.generated_by ?? '', image: null, signedAt: null },
+    {
+      heading: 'AUTORIZÓ · Director General',
+      name: doc.authorizer,
+      image: signature ? await base.doc.embedPng(signature).catch(() => null) : null,
+      signedAt: doc.signed_at,
+    },
+  ];
+  // Cada hoja nace ya con sus firmas.
+  const kit: FormPdfKit = {
+    ...base,
+    newPage: () => {
+      base.newPage();
+      drawPageSignatures(base, signers);
+    },
+  };
+  drawPageSignatures(kit, signers);
   const layout = columnLayout([3, 10, 2.2, 1.6]);
   drawFormHeader(kit, SPEC, layout.widths[0]!, layout.widths[2]!, layout.widths[3]!);
   const periodTitle = `${snapshot.semester.half === 1 ? 'PRIMER' : 'SEGUNDO'} PERIODO VACACIONAL ${snapshot.semester.year}`;
@@ -334,27 +381,7 @@ const drawVacationDocument = async (doc: DrawableDocument): Promise<FormPdfKit> 
     }
   }
 
-  kit.advance(10);
-  const signature = readSignaturePng(doc.signature_path);
-  const image = signature ? await kit.doc.embedPng(signature).catch(() => null) : null;
-  const captured: Array<CapturedFormSigner | null> = [
-    null,
-    image ? { name: doc.authorizer, role: 'Director General', image, signedAt: doc.signed_at } : null,
-  ];
-  drawFormSignatures(
-    kit,
-    [
-      { heading: 'ELABORÓ', name: snapshot.generated_by ?? 'Coordinación de Recursos Humanos', role: 'Coordinación de Recursos Humanos' },
-      {
-        heading: 'AUTORIZÓ',
-        name: doc.authorizer,
-        role: 'Director General',
-      },
-    ],
-    [FORM_CONTENT_W / 2, FORM_CONTENT_W / 2],
-    captured,
-  );
-  kit.footer(`${SPEC.code} ${doc.folio}`, new Date(snapshot.generated_at));
+  kit.footer(`${SPEC.code} ${doc.folio}`, new Date(snapshot.generated_at), FOOTER);
   return kit;
 };
 
@@ -368,12 +395,11 @@ export const renderVacationDocumentPdf = async (documentId: number): Promise<{ p
 /** REH-REG-014 como saldria hoy, sin folio y con «VISTA PREVIA» en el pie: no se guarda ni se envia a firma. */
 export const renderVacationPreviewPdf = async (
   semesterId: number,
-  days: PreviewDays,
-  branchId: number | null,
+  options: PreviewOptions,
   userId: string,
 ): Promise<{ pdf: Buffer; fileName: string }> => {
-  const preview = await previewDocument(semesterId, days, branchId, userId);
-  const kit = await drawVacationDocument({ ...preview, folio: preview.branch_name ? `${PREVIEW_LABEL} · ${preview.branch_name}` : PREVIEW_LABEL, authorizer: 'Pendiente de firma', signature_path: null, signed_at: null, preview });
+  const preview = await previewDocument(semesterId, options, userId);
+  const kit = await drawVacationDocument({ ...preview, folio: preview.branch_name ? `${PREVIEW_LABEL} · ${preview.branch_name}` : PREVIEW_LABEL, authorizer: preview.director_name ?? 'Pendiente de firma', signature_path: null, signed_at: null, preview });
   const { year, half } = preview.snapshot.semester;
   return { pdf: Buffer.from(await kit.doc.save()), fileName: `${SPEC.code}-${year}-${half}-vista-previa.pdf` };
 };

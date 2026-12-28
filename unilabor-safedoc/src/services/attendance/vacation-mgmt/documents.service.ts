@@ -281,6 +281,14 @@ const buildSnapshot = async (
 const nextAddendumSequence = (docs: Array<{ doc_type: DocType; sequence: number }>): number =>
   docs.filter((doc) => doc.doc_type === 'addendum').reduce((max, doc) => Math.max(max, doc.sequence), 0) + 1;
 
+export interface PreviewOptions {
+  days: PreviewDays;
+  /** Unidad; null = todas. */
+  branchId: number | null;
+  /** Director General elegido para firmar; null = aun sin elegir. */
+  directorId: number | null;
+}
+
 export interface DocumentPreview {
   doc_type: DocType;
   sequence: number;
@@ -288,6 +296,7 @@ export interface DocumentPreview {
   days: PreviewDays;
   /** Unidad elegida; null = todas. */
   branch_name: string | null;
+  director_name: string | null;
   rows: PreviewVacationRow[];
 }
 
@@ -295,10 +304,12 @@ export interface DocumentPreview {
  * Vista previa de lo que se enviaria a firma hoy: la calendarizacion o, si ya
  * esta firmada, la siguiente adenda. Solo lee: no crea documento ni folio.
  */
-export const previewDocument = async (semesterId: number, days: PreviewDays, branchId: number | null, userId: string): Promise<DocumentPreview> => {
+export const previewDocument = async (semesterId: number, { days, branchId, directorId }: PreviewOptions, userId: string): Promise<DocumentPreview> => {
   const semester = await getSemester(semesterId);
   const branch = branchId === null ? null : (await pool.query<{ name: string }>('SELECT name FROM public.helpdesk_asset_units WHERE id = $1', [branchId])).rows[0];
   if (branch === undefined) return notFound('Unidad no encontrada.');
+  const director = directorId === null ? null : (await pool.query<{ full_name: string }>('SELECT full_name FROM public.employees WHERE id = $1', [directorId])).rows[0];
+  if (director === undefined) return notFound('Director General no encontrado.');
   const docs = (await listDocuments(semesterId)).filter((doc) => doc.status !== 'cancelled');
   const docType: DocType = docs.some((doc) => doc.doc_type === 'calendar' && doc.status === 'signed') ? 'addendum' : 'calendar';
   const changes = docType === 'addendum' ? await loadUndocumentedChanges(semesterId, branchId, pool) : [];
@@ -309,6 +320,7 @@ export const previewDocument = async (semesterId: number, days: PreviewDays, bra
     sequence: docType === 'calendar' ? 0 : nextAddendumSequence(docs),
     days,
     branch_name: branch?.name ?? null,
+    director_name: director?.full_name ?? null,
     rows: mergePreviewRows(authorized, requested, days),
     snapshot: await buildSnapshot(semester, authorized, changes.map(({ id: _id, ...change }) => change), userId, pool),
   };

@@ -268,8 +268,8 @@ export const cancelDocumentHandler = handle('No se pudo cancelar el documento', 
 
 /** Vista previa del REH-REG-014 (o de la siguiente adenda): solo lectura, no llega al Buzon de firmas. */
 export const documentPreviewPdf = handle('No se pudo generar la vista previa', async (req, res) => {
-  const { days, branch_id: branchId } = parseQuery(documentPreviewQuerySchema, req);
-  const rendered = await renderVacationPreviewPdf(idParam(req), days, branchId ?? null, userIdOf(req));
+  const { days, branch_id: branchId, director_employee_id: directorId } = parseQuery(documentPreviewQuerySchema, req);
+  const rendered = await renderVacationPreviewPdf(idParam(req), { days, branchId: branchId ?? null, directorId: directorId ?? null }, userIdOf(req));
   sendPdf(res, rendered.pdf, rendered.fileName);
 });
 

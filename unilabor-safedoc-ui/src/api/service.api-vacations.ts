@@ -152,8 +152,8 @@ export type PreviewDays = 'authorized' | 'requested' | 'both';
 
 export const VACATION_PATHS = {
   requestPdf: (id: number) => `${BASE}/requests/${id}/pdf`,
-  documentPreview: (semesterId: number, days: PreviewDays, branchId = '') =>
-    `${BASE}/semesters/${semesterId}/documents/preview?days=${days}${branchId ? `&branch_id=${branchId}` : ''}`,
+  documentPreview: (semesterId: number, days: PreviewDays, branchId = '', directorId?: number) =>
+    `${BASE}/semesters/${semesterId}/documents/preview?days=${days}${branchId ? `&branch_id=${branchId}` : ''}${directorId ? `&director_employee_id=${directorId}` : ''}`,
   documentPdf: (id: number) => `${BASE}/documents/${id}/pdf`,
   accountingExcel: (id: number) => `${BASE}/accounting/${id}/excel`,
   importTemplate: `${BASE}/imports/template`,

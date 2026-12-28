@@ -145,6 +145,7 @@ export const calendarDaysRetireSchema = z.object({
 export const documentPreviewQuerySchema = z.object({
   days: z.enum(['authorized', 'requested', 'both']).default('authorized'),
   branch_id: z.coerce.number().int().positive().optional(),
+  director_employee_id: z.coerce.number().int().positive().optional(),
 });
 
 export const calendarRangeQuerySchema = z.object({ from: dateString, to: dateString });

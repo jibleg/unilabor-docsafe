@@ -47,4 +47,15 @@ describe('DocumentsPanel · vista previa', () => {
     expect(branchProps.onBranchChange).toHaveBeenCalledWith('');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Vista previa' })).toBeEnabled());
   });
+
+  it('el Director elegido viaja en la vista previa', async () => {
+    vi.mocked(listDocuments).mockResolvedValue([
+      { id: 1, folio: 'REH-REG-014-2027-1', doc_type: 'calendar', status: 'in_signature', director: { id: 9, full_name: 'Guillermo' } },
+    ] as unknown as Awaited<ReturnType<typeof listDocuments>>);
+    render(<DocumentsPanel {...branchProps} semester={semester} canManage onChanged={vi.fn()} />);
+    await screen.findByText('REH-REG-014-2027-1');
+    fireEvent.click(screen.getByRole('button', { name: 'Vista previa' }));
+    await waitFor(() => expect(openAttendanceFile).toHaveBeenCalledWith(expect.stringMatching(/days=authorized&director_employee_id=9$/)));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Vista previa' })).toBeEnabled());
+  });
 });

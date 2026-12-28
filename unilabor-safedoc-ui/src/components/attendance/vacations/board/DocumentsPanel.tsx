@@ -69,7 +69,7 @@ export const DocumentsPanel = ({ semester, branches, branchId, onBranchChange, c
   const preview = async () => {
     setPreviewing(true);
     try {
-      await openAttendanceFile(VACATION_PATHS.documentPreview(semester.id, calendarSigned ? 'authorized' : previewDays, branchId));
+      await openAttendanceFile(VACATION_PATHS.documentPreview(semester.id, calendarSigned ? 'authorized' : previewDays, branchId, director?.id));
     } catch (err) {
       notifyError(getApiErrorMessage(err, 'No se pudo generar la vista previa.'));
     } finally {
