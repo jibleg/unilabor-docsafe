@@ -8,6 +8,7 @@ import {
   normalizePositionKey,
   semesterRange,
   type CalendarMark,
+  type DailyLimit,
   type DraftEvaluation,
   type VacationRequestKind,
 } from '../engine/vacation-rules';
@@ -147,6 +148,37 @@ const loadRejectedDays = async (employeeId: number, semesterId: number, db: Quer
 };
 
 /**
+ * Dias de vacaciones entre $2 y $3 de los colaboradores que cumplen `who`
+ * (condicion sobre $1): autorizados (no colectivos) y de solicitudes sin resolver.
+ */
+const absenceDaysSql = (who: string): string => `
+       SELECT i.employee_id, d::date::text AS day, TRUE AS authorized
+         FROM attendance.incidents i
+         JOIN attendance.incident_types t ON t.id = i.incident_type_id
+         LEFT JOIN attendance.vacation_requests r ON r.id = i.vacation_request_id
+         CROSS JOIN LATERAL generate_series(GREATEST(i.start_date, $2::date), LEAST(i.end_date, $3::date), interval '1 day') AS d
+        WHERE i.employee_id ${who} AND i.incident_status = 'authorized' AND t.deducts_vacation AND NOT t.is_hourly
+          AND COALESCE(r.kind, '') <> 'collective' AND i.end_date >= $2::date AND i.start_date <= $3::date
+       UNION
+       SELECT r.employee_id, d.day_date::text, FALSE
+         FROM attendance.vacation_request_days d JOIN attendance.vacation_requests r ON r.id = d.request_id
+        WHERE r.employee_id ${who} AND r.status = 'submitted' AND d.operation = 'add' AND d.decision = 'pending'
+          AND d.day_date BETWEEN $2::date AND $3::date`;
+
+/** Limite de colaboradores por dia y cuantas OTRAS personas activas ya tienen cada fecha. */
+export const loadDailyLimit = async (employeeId: number, from: string, to: string, db: Queryable = pool): Promise<DailyLimit> => {
+  const { vacations_daily_limit: max, vacations_daily_limit_action: action } = await getAttendanceSettings();
+  if (max === 0) return { max, action, taken: new Map() };
+  const { rows } = await db.query<{ day: string; authorized: number; total: number }>(
+    `SELECT x.day, COUNT(DISTINCT x.employee_id) FILTER (WHERE x.authorized)::int AS authorized, COUNT(DISTINCT x.employee_id)::int AS total
+       FROM (${absenceDaysSql('<> $1::bigint')}) x
+       JOIN public.employees e ON e.id = x.employee_id AND e.is_active GROUP BY x.day`,
+    [employeeId, from, to],
+  );
+  return { max, action, taken: new Map(rows.map((row) => [row.day, { authorized: row.authorized, total: row.total }])) };
+};
+
+/**
  * Ausencias de otras personas con el mismo puesto principal, en todas las
  * sucursales, por fecha: vacaciones autorizadas (no colectivas) y dias de
  * solicitudes sin resolver.
@@ -167,20 +199,7 @@ export const loadSameRoleAbsences = async (
   const ids = colleagues.rows.map((row) => Number(row.id));
   if (ids.length === 0) return { byDate, people };
   const { rows } = await db.query<{ day: string; full_name: string }>(
-    `SELECT DISTINCT x.day, e.full_name FROM (
-       SELECT i.employee_id, d::date::text AS day
-         FROM attendance.incidents i
-         JOIN attendance.incident_types t ON t.id = i.incident_type_id
-         LEFT JOIN attendance.vacation_requests r ON r.id = i.vacation_request_id
-         CROSS JOIN LATERAL generate_series(GREATEST(i.start_date, $2::date), LEAST(i.end_date, $3::date), interval '1 day') AS d
-        WHERE i.employee_id = ANY($1::bigint[]) AND i.incident_status = 'authorized' AND t.deducts_vacation AND NOT t.is_hourly
-          AND COALESCE(r.kind, '') <> 'collective' AND i.end_date >= $2::date AND i.start_date <= $3::date
-       UNION
-       SELECT r.employee_id, d.day_date::text
-         FROM attendance.vacation_request_days d JOIN attendance.vacation_requests r ON r.id = d.request_id
-        WHERE r.employee_id = ANY($1::bigint[]) AND r.status = 'submitted' AND d.operation = 'add' AND d.decision = 'pending'
-          AND d.day_date BETWEEN $2::date AND $3::date
-     ) x JOIN public.employees e ON e.id = x.employee_id`,
+    `SELECT DISTINCT x.day, e.full_name FROM (${absenceDaysSql('= ANY($1::bigint[])')}) x JOIN public.employees e ON e.id = x.employee_id`,
     [ids, from, to],
   );
   for (const row of rows) {
@@ -245,6 +264,7 @@ export const evaluateEmployeeDraft = async (draft: DraftRequest, db: Queryable =
   const rejected = await loadRejectedDays(profile.id, semester.id, db);
   const sameRole = await loadSameRoleAbsences(profile, from, to, db);
   const quota = await loadPositionQuota(profile, db);
+  const dailyLimit = await loadDailyLimit(profile.id, from, to, db);
 
   const applicable = new Map<string, CalendarMark[]>();
   for (const mark of marks) {
@@ -284,6 +304,8 @@ export const evaluateEmployeeDraft = async (draft: DraftRequest, db: Queryable =
     legalAvailable: roundTo(legalAvailable + selfPending, 1),
     sameRoleAbsences: sameRole.byDate,
     positionQuota: quota,
+    dailyLimit,
+    underReview: draft.excludeRequestId != null,
     settings: {
       maxConsecutiveDays: settings.vacations_max_consecutive_days,
       privilegedNoticeDays: settings.vacations_privileged_notice_days,

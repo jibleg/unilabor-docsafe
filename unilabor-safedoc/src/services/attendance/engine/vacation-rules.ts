@@ -12,6 +12,9 @@ import { addDays, daysBetween, isoWeekday, type DateString } from './time';
  *     privilegio, y para las acciones de RH, el bloqueo es solo advertencia.
  *   * Fuera de la ventana (solicitud extemporanea) solo pide un colaborador con
  *     privilegio, con 1 dia de anticipacion; dentro de la ventana no aplica.
+ *   * Limite de colaboradores por dia (configurable): el dia lleno con vacaciones
+ *     autorizadas se bloquea o solo avisa (para RH y con privilegio, siempre
+ *     aviso); si se llena contando solicitudes por resolver, solo avisa.
  *   * No solo sabado, tope de dias continuos, cupo del semestre y cupo por puesto.
  */
 
@@ -117,6 +120,23 @@ export interface DraftSettings {
   privilegedNoticeDays: number;
 }
 
+/** Limite de colaboradores de vacaciones por dia, entre todas las sucursales. */
+export interface DailyLimit {
+  /** 0 = sin limite. */
+  max: number;
+  action: 'block' | 'warn';
+  /** Otras personas con ese dia: autorizado, y en total (autorizado o por resolver). */
+  taken: ReadonlyMap<DateString, { authorized: number; total: number }>;
+}
+
+/** full: el limite se alcanzo con dias autorizados; requested: solo contando las solicitudes por resolver. */
+export const dailyLimitLevel = (limit: DailyLimit, date: DateString): 'full' | 'requested' | null => {
+  const taken = limit.taken.get(date);
+  if (limit.max === 0 || !taken) return null;
+  if (taken.authorized >= limit.max) return 'full';
+  return taken.total >= limit.max ? 'requested' : null;
+};
+
 export interface DraftInput {
   kind: VacationRequestKind;
   today: DateString;
@@ -150,6 +170,9 @@ export interface DraftInput {
   /** Otras personas del mismo puesto y sucursal ausentes ese dia (autorizadas o por resolver). */
   sameRoleAbsences: ReadonlyMap<DateString, number>;
   positionQuota: number;
+  dailyLimit: DailyLimit;
+  /** RH revisa una solicitud ya enviada: el limite por dia solo se avisa. */
+  underReview: boolean;
   settings: DraftSettings;
 }
 
@@ -362,6 +385,18 @@ export const evaluateDraft = (input: DraftInput): DraftEvaluation => {
     warnings.push(
       `En ${listDates(crowded)} ya hay ${input.positionQuota === 1 ? 'otra persona' : `${input.positionQuota} personas`} con el mismo puesto principal de vacaciones (en cualquier sucursal): RH decide.`,
     );
+  }
+
+  const limitText = `${input.dailyLimit.max} ${input.dailyLimit.max === 1 ? 'colaborador' : 'colaboradores'} por dia`;
+  const full = addWorking.filter((date) => dailyLimitLevel(input.dailyLimit, date) === 'full');
+  if (full.length) {
+    const message = `Limite de vacaciones alcanzado (${limitText}) en: ${listDates(full)}.`;
+    if (input.dailyLimit.action === 'warn' || blocksAreWarnings || input.underReview) warnings.push(`${message} RH decide.`);
+    else errors.push(`${message} Elige otra fecha.`);
+  }
+  const requested = addWorking.filter((date) => dailyLimitLevel(input.dailyLimit, date) === 'requested');
+  if (requested.length) {
+    warnings.push(`Con las solicitudes por resolver se llega al limite de vacaciones (${limitText}) en: ${listDates(requested)}. RH decide.`);
   }
 
   const notice = noticeIssue(input, [...addDates, ...removeDates].sort()[0] ?? null);

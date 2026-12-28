@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../config/db', () => ({ default: { query: vi.fn() } }));
 
+import { initialsByDay } from './pdf/calendar.pdf';
 import { mergePreviewRows, type CalendarVacationRow, type RequestedRow } from './documents.service';
 
 const person = (id: number, name: string, branch: string | null = 'CENTRO') => ({
@@ -32,5 +33,17 @@ describe('mergePreviewRows', () => {
         { start: '2027-03-10', end: '2027-03-10', days: 1 },
       ],
     });
+  });
+});
+
+describe('initialsByDay', () => {
+  const rows = mergePreviewRows(authorized, requested, 'both');
+  const text = (show: Parameters<typeof initialsByDay>[1], date: string) =>
+    (initialsByDay(rows, show).get(date) ?? []).map((item) => `${item.code}${item.requested ? '?' : ''}`).join(' ');
+
+  it('pone las iniciales en cada día del rango, según el filtro', () => {
+    expect(['2027-02-01', '2027-02-02', '2027-02-03'].map((date) => text('both', date))).toEqual(['E1', 'E1', '']);
+    expect([text('both', '2027-03-05'), text('both', '2027-03-06')]).toEqual(['E3?', 'E1?']);
+    expect([text('authorized', '2027-03-06'), text('requested', '2027-02-01')]).toEqual(['', '']);
   });
 });

@@ -76,6 +76,10 @@ export const RequestWizard = ({ overview, semesterId, requestOpen, calendar, onS
   const approved = useMemo(() => new Set(calendar?.approved ?? []), [calendar]);
   const collective = useMemo(() => new Set(calendar?.collective ?? []), [calendar]);
   const pending = useMemo(() => new Set(calendar?.pending ?? []), [calendar]);
+  const dailyLimit = useMemo(() => {
+    const limit = calendar?.daily_limit;
+    return { max: limit?.max ?? 0, action: limit?.action ?? ('block' as const), full: new Set(limit?.full_days ?? []), requested: new Set(limit?.requested_days ?? []) };
+  }, [calendar]);
   const current = overview.semesters.find((item) => item.semester.id === semesterId);
 
   const state: WizardState = {
@@ -107,9 +111,13 @@ export const RequestWizard = ({ overview, semesterId, requestOpen, calendar, onS
   };
 
   const onDayClick = (date: string, day: GridDay) => {
-    const action = dayClickAction(date, day, { kind, privileged: overview.privileged, approved, collective, pending });
+    const action = dayClickAction(date, day, { kind, privileged: overview.privileged, approved, collective, pending, dailyLimit });
     if (action.type === 'error') notifyError(action.message);
-    else if (action.type === 'toggleAdd') setAddDays((set) => toggleInSet(set, date));
+    else if (action.type === 'toggleAdd') {
+      // El aviso sale al elegir el día, no al quitarlo de la selección.
+      if (action.warning && !addDays.has(date)) notifyWarning(action.warning);
+      setAddDays((set) => toggleInSet(set, date));
+    }
     else if (action.type === 'toggleRemove') setRemoveDays((set) => toggleInSet(set, date));
   };
 
@@ -203,6 +211,7 @@ export const RequestWizard = ({ overview, semesterId, requestOpen, calendar, onS
             approved={approved}
             collective={collective}
             pending={pending}
+            dailyLimit={dailyLimit}
             netDays={preview.loading || !preview.evaluation ? (chosen ? null : 0) : preview.evaluation.net_days}
             onDayClick={onDayClick}
             onUnselect={(date) => {

@@ -1,5 +1,5 @@
 import type { GridDay } from '../../../types/vacations';
-import { MONTH_NAMES, TONE_CLASSES, TONE_LEGEND, dayTooltip, groupByMonth, toneOf, weekColumn } from './vacationFormat';
+import { MONTH_NAMES, TONE_CLASSES, TONE_LEGEND, dayTooltip, fullDayMessage, groupByMonth, requestedDayMessage, toneOf, weekColumn } from './vacationFormat';
 
 interface SemesterCalendarProps {
   days: GridDay[];
@@ -10,6 +10,8 @@ interface SemesterCalendarProps {
   approved?: ReadonlySet<string>;
   collective?: ReadonlySet<string>;
   pending?: ReadonlySet<string>;
+  /** Limite de colaboradores por dia: llenos con dias autorizados y llenos contando solicitudes por resolver. */
+  limit?: { max: number; full: ReadonlySet<string>; requested: ReadonlySet<string> };
   onDayClick?: (date: string, day: GridDay) => void;
   /** Bloquea los dias pasados o de hoy. */
   minDate?: string;
@@ -27,6 +29,7 @@ export const SemesterCalendar = ({
   approved,
   collective,
   pending,
+  limit,
   onDayClick,
   minDate,
   columns = 3,
@@ -40,6 +43,16 @@ export const SemesterCalendar = ({
             <span className={`h-3 w-3 rounded ${TONE_CLASSES[tone]}`} aria-hidden="true" /> {label}
           </span>
         ))}
+        {limit?.full.size ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded bg-orange-300" aria-hidden="true" /> Límite por día alcanzado
+          </span>
+        ) : null}
+        {limit?.requested.size ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-3 w-3 rounded bg-orange-100 ring-1 ring-orange-300" aria-hidden="true" /> Con muchas solicitudes (se puede pedir)
+          </span>
+        ) : null}
         {approved ? (
           <span className="inline-flex items-center gap-1.5">
             <span className="h-3 w-3 rounded bg-emerald-500" aria-hidden="true" /> Vacaciones aprobadas
@@ -90,6 +103,8 @@ export const SemesterCalendar = ({
                   const isCollective = collective?.has(day.date);
                   const isApproved = !isCollective && approved?.has(day.date);
                   const isPending = pending?.has(day.date);
+                  const isFull = !day.holiday && limit?.full.has(day.date);
+                  const isRequested = !day.holiday && limit?.requested.has(day.date);
                   const past = minDate ? day.date <= minDate : false;
                   const base = isRemove
                     ? 'bg-rose-500 text-white line-through'
@@ -99,10 +114,14 @@ export const SemesterCalendar = ({
                         ? 'bg-sky-500 text-white'
                         : isApproved
                           ? 'bg-emerald-500 text-white'
+                          : isFull
+                            ? 'bg-orange-300'
                           : tone
                             ? TONE_CLASSES[tone]
-                            : 'bg-white';
-                  const tooltip = [dayTooltip(day), isCollective ? 'Día colectivo: no se puede quitar' : '', isApproved ? 'Vacaciones' : '', isPending ? 'En análisis' : '']
+                            : isRequested
+                              ? 'bg-orange-100'
+                              : 'bg-white';
+                  const tooltip = [dayTooltip(day), isFull && limit ? fullDayMessage(limit.max) : '', isRequested && limit ? requestedDayMessage(limit.max) : '', isCollective ? 'Día colectivo: no se puede quitar' : '', isApproved ? 'Vacaciones' : '', isPending ? 'En análisis' : '']
                     .filter(Boolean)
                     .join(' · ');
                   return (

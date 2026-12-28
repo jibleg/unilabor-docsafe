@@ -42,6 +42,8 @@ const base = (overrides: Partial<DraftInput> = {}): DraftInput => ({
   legalAvailable: 15,
   sameRoleAbsences: new Map(),
   positionQuota: 1,
+  dailyLimit: { max: 0, action: 'block', taken: new Map() },
+  underReview: false,
   settings: { maxConsecutiveDays: 6, privilegedNoticeDays: 1 },
   ...overrides,
 });
@@ -239,5 +241,49 @@ describe('selfVisibleSemesters', () => {
     expect(selfVisibleSemesters(published, '2027-12-07').map((x) => x.year)).toEqual([2027, 2028]);
     // 2026-2 sigue vigente; de 2027 solo Ene–Jun, que ya tiene la ventana abierta.
     expect(selfVisibleSemesters(all, '2026-12-07').map((x) => `${x.year}-${x.start_date.slice(5, 7)}`)).toEqual(['2026-07', '2027-01']);
+  });
+});
+
+describe('evaluateDraft · límite de colaboradores por día', () => {
+  // Lunes 5 y martes 6 de abril de 2027.
+  const days = ['2027-04-05', '2027-04-06'];
+  const limit = (max: number, action: 'block' | 'warn' = 'block') => ({ max, action, taken: new Map([['2027-04-05', { authorized: 3, total: 3 }], ['2027-04-06', { authorized: 2, total: 2 }]]) });
+  const message = /Limite de vacaciones alcanzado \(3 colaboradores por dia\) en: 05\/04\/2027\./;
+
+  it('bloquea solo el día que ya tiene N personas', () => {
+    const result = evaluateDraft(base({ addDays: days, dailyLimit: limit(3) }));
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toMatch(message);
+  });
+
+  it('sin límite (0) o por debajo de él no dice nada', () => {
+    for (const max of [0, 4]) {
+      const result = evaluateDraft(base({ addDays: days, dailyLimit: limit(max) }));
+      expect([...result.errors, ...result.warnings].join()).not.toMatch(/Limite de vacaciones/);
+    }
+  });
+
+  it.each<[string, Partial<DraftInput>]>([
+    ['configurado como «Advertir»', { dailyLimit: limit(3, 'warn') }],
+    ['colaborador con privilegio', { privileged: true }],
+    ['asignación directa de RH', { kind: 'direct_assignment' }],
+    ['solicitud ya enviada que RH revisa', { underReview: true }],
+  ])('solo avisa: %s', (_name, overrides) => {
+    const result = evaluateDraft(base({ addDays: days, dailyLimit: limit(3), ...overrides }));
+    expect(result.errors).toEqual([]);
+    expect(result.warnings.some((warning) => message.test(warning))).toBe(true);
+  });
+
+  it('si se llega al límite contando solicitudes por resolver, avisa y deja solicitar', () => {
+    const taken = new Map([['2027-04-05', { authorized: 2, total: 5 }]]);
+    const result = evaluateDraft(base({ addDays: days, dailyLimit: { max: 3, action: 'block', taken } }));
+    expect(result.errors).toEqual([]);
+    expect(result.warnings.join()).toMatch(/Con las solicitudes por resolver se llega al limite de vacaciones \(3 colaboradores por dia\) en: 05\/04\/2027\. RH decide/);
+  });
+
+  it('un día de descanso no cuenta para el límite', () => {
+    const working = mondayToSaturday('2027-01-01', '2027-06-30');
+    working.delete('2027-04-05');
+    expect(evaluateDraft(base({ addDays: days, workingDays: working, dailyLimit: limit(3) })).errors).toEqual([]);
   });
 });

@@ -60,6 +60,8 @@ export interface AttendanceSettings {
   vacations_max_consecutive_days: number;
   vacations_privileged_notice_days: number;
   vacations_default_position_quota: number;
+  vacations_daily_limit: number;
+  vacations_daily_limit_action: 'block' | 'warn';
   vacations_holiday_adjacent_days: number;
   vacations_rh_addressee: string;
   vacations_start_year: number;
@@ -241,6 +243,16 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     key: 'vacations_default_position_quota', type: 'integer', default: 1, min: 1, max: 20, group: 'vacations',
     label: 'Cupo por puesto',
     description: 'Personas con el mismo puesto principal que pueden estar de vacaciones a la vez, en todas las sucursales (RH puede autorizar mas).',
+  },
+  {
+    key: 'vacations_daily_limit', type: 'integer', default: 5, min: 0, max: 200, unit: 'colaboradores', group: 'vacations',
+    label: 'Límite de colaboradores por día',
+    description: 'Colaboradores que pueden coincidir de vacaciones un mismo día, entre todas las sucursales y puestos. Lo que bloquea son los días autorizados; si se llega al límite contando solicitudes por resolver, solo se avisa. 0 = sin límite.',
+  },
+  {
+    key: 'vacations_daily_limit_action', type: 'enum', default: 'block', options: ['block', 'warn'], group: 'vacations',
+    label: 'Al llegar al límite con días autorizados',
+    description: 'Bloquear: el colaborador ya no puede pedir ese día (con privilegio, y para RH, es solo un aviso). Advertir: puede pedirlo con un aviso y RH decide.',
   },
   {
     key: 'vacations_holiday_adjacent_days', type: 'integer', default: 1, min: 0, max: 3, unit: 'dias', group: 'vacations',

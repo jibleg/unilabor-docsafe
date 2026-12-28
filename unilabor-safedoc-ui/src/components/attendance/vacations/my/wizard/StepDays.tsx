@@ -3,7 +3,7 @@ import type { Allotment, GridDay, MyCalendar } from '../../../../../types/vacati
 import { SemesterCalendar } from '../../SemesterCalendar';
 import { fmtDays } from '../useCountUp';
 import { DayChips } from './DayChips';
-import type { MyKind } from './wizardLogic';
+import type { DailyLimitDays, MyKind } from './wizardLogic';
 
 interface StepDaysProps {
   calendar: MyCalendar | null;
@@ -17,6 +17,7 @@ interface StepDaysProps {
   approved: ReadonlySet<string>;
   collective: ReadonlySet<string>;
   pending: ReadonlySet<string>;
+  dailyLimit: DailyLimitDays;
   /** Días que descontaría la selección según la revisión en línea (null mientras revisa). */
   netDays: number | null;
   onDayClick: (date: string, day: GridDay) => void;
@@ -44,6 +45,7 @@ export const StepDays = ({
   approved,
   collective,
   pending,
+  dailyLimit,
   netDays,
   onDayClick,
   onUnselect,
@@ -84,6 +86,7 @@ export const StepDays = ({
           approved={approved}
           collective={collective}
           pending={pending}
+          limit={dailyLimit}
           addSelected={addDays}
           removeSelected={removeDays}
           onDayClick={onDayClick}

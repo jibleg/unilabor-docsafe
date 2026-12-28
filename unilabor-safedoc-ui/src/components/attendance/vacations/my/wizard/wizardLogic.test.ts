@@ -33,6 +33,7 @@ const context = (over: Partial<Parameters<typeof dayClickAction>[2]> = {}) => ({
   approved: new Set<string>(),
   collective: new Set<string>(),
   pending: new Set<string>(),
+  dailyLimit: { max: 0, action: 'block' as const, full: new Set<string>(), requested: new Set<string>() },
   ...over,
 });
 
@@ -124,5 +125,31 @@ describe('dayClickAction', () => {
       expect(closedNotice(sem('draft'), '2026-12-08')).toMatch(/aún no abre/);
       expect(closedNotice(sem('closed'), '2026-12-08')).toMatch(/ya cerró/);
     });
+  });
+});
+
+describe('dayClickAction · límite por día', () => {
+  const date = '2027-04-05';
+  const dailyLimit = { max: 3, action: 'block' as 'block' | 'warn', full: new Set([date]), requested: new Set(['2027-04-07']) };
+
+  it('avisa y no elige el día lleno', () => {
+    expect(dayClickAction(date, day(date), context({ dailyLimit }))).toEqual({
+      type: 'error',
+      message: 'Este día ya alcanzó el límite de 3 colaboradores de vacaciones. Elige otra fecha.',
+    });
+    expect(dayClickAction('2027-04-06', day('2027-04-06'), context({ dailyLimit }))).toEqual({ type: 'toggleAdd' });
+  });
+
+  it('lleno solo por solicitudes sin resolver: avisa y sí se elige', () => {
+    expect(dayClickAction('2027-04-07', day('2027-04-07'), context({ dailyLimit }))).toEqual({
+      type: 'toggleAdd',
+      warning: 'Con las solicitudes por resolver, este día llega al límite de 3 colaboradores. Puedes solicitarlo; RH decide.',
+    });
+  });
+
+  it('con privilegio o en modo «Advertir» sí se elige, con aviso', () => {
+    const allowed = { type: 'toggleAdd', warning: 'Este día ya alcanzó el límite de 3 colaboradores de vacaciones. Puedes solicitarlo; RH decide.' };
+    expect(dayClickAction(date, day(date), context({ dailyLimit, privileged: true }))).toEqual(allowed);
+    expect(dayClickAction(date, day(date), context({ dailyLimit: { ...dailyLimit, action: 'warn' } }))).toEqual(allowed);
   });
 });

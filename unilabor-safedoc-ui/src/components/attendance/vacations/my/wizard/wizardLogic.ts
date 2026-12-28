@@ -1,6 +1,6 @@
 import { CalendarDays, CalendarRange, ClipboardCheck, PenLine, Send, type LucideIcon } from 'lucide-react';
 import type { DraftEvaluation, GridDay, Semester } from '../../../../../types/vacations';
-import { COLLECTIVE_DAY_MESSAGE, fmtDate, isDgBlocked } from '../../vacationFormat';
+import { COLLECTIVE_DAY_MESSAGE, fmtDate, fullDayMessage, isDgBlocked, requestedDayMessage } from '../../vacationFormat';
 
 export type MyKind = 'request' | 'privileged_change' | 'force_majeure';
 
@@ -101,13 +101,22 @@ export const furthestReachable = (target: number, state: WizardState): number =>
   return target;
 };
 
-export type DayClickAction = { type: 'ignore' } | { type: 'error'; message: string } | { type: 'toggleAdd' } | { type: 'toggleRemove' };
+export type DayClickAction = { type: 'ignore' } | { type: 'error'; message: string } | { type: 'toggleAdd'; warning?: string } | { type: 'toggleRemove' };
+
+export interface DailyLimitDays {
+  max: number;
+  action: 'block' | 'warn';
+  /** Llenos con días autorizados. */
+  full: ReadonlySet<string>;
+  /** Llenos solo contando solicitudes por resolver. */
+  requested: ReadonlySet<string>;
+}
 
 /** Qué hace un toque en el calendario, con las mismas reglas que la solicitud anterior. */
 export const dayClickAction = (
   date: string,
   day: GridDay,
-  context: { kind: MyKind; privileged: boolean; approved: ReadonlySet<string>; collective: ReadonlySet<string>; pending: ReadonlySet<string> },
+  context: { kind: MyKind; privileged: boolean; approved: ReadonlySet<string>; collective: ReadonlySet<string>; pending: ReadonlySet<string>; dailyLimit: DailyLimitDays },
 ): DayClickAction => {
   if (context.collective.has(date)) return { type: 'error', message: COLLECTIVE_DAY_MESSAGE };
   if (context.pending.has(date)) return { type: 'ignore' };
@@ -120,6 +129,13 @@ export const dayClickAction = (
       ? { type: 'error', message: 'Ese día ya es vacaciones aprobadas: para quitarlo elige un cambio.' }
       : { type: 'toggleRemove' };
   }
+  const { max, action, full, requested } = context.dailyLimit;
+  if (full.has(date)) {
+    return action === 'block' && !context.privileged
+      ? { type: 'error', message: `${fullDayMessage(max)} Elige otra fecha.` }
+      : { type: 'toggleAdd', warning: `${fullDayMessage(max)} Puedes solicitarlo; RH decide.` };
+  }
+  if (requested.has(date)) return { type: 'toggleAdd', warning: `${requestedDayMessage(max)} Puedes solicitarlo; RH decide.` };
   return { type: 'toggleAdd' };
 };
 
