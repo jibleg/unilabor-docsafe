@@ -61,6 +61,7 @@ router.get(`${base}/semesters/:id/unscheduled`, read, setup.unscheduled);
 router.post(`${base}/years/calculate`, manage, validate(yearCalculateSchema), setup.calculateYearHandler);
 router.post(`${base}/semesters/:id/collective`, manage, setup.applyCollective);
 router.get(`${base}/semesters/:id/documents`, read, setup.documents);
+router.get(`${base}/semesters/:id/documents/preview`, read, setup.documentPreviewPdf);
 router.post(`${base}/semesters/:id/documents`, manage, validate(documentSchema), setup.createDocumentHandler);
 router.post(`${base}/allotments/:id/adjust`, manage, validate(allotmentAdjustSchema), setup.adjustAllotmentHandler);
 router.post(`${base}/allotment-transfers`, manage, validate(allotmentTransferSchema), setup.createTransferHandler);

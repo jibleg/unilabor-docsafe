@@ -27,7 +27,15 @@ export interface CalendarVacationRow {
   branch_name: string | null;
   ranges: Array<{ start: string; end: string; days: number }>;
   total_days: number;
-  collective_days: number;
+}
+
+/** Que dias lista la vista previa: autorizados, solicitados (aun sin resolver) o ambos. */
+export type PreviewDays = 'authorized' | 'requested' | 'both';
+
+/** Fila de la vista previa: suma a lo autorizado los dias que esperan resolucion. */
+export interface PreviewVacationRow extends CalendarVacationRow {
+  requested_ranges: Array<{ start: string; end: string; days: number }>;
+  requested_days: number;
 }
 
 export interface AddendumChangeRow {
@@ -121,43 +129,92 @@ export const getDocument = async (id: number, db: Queryable = pool): Promise<Vac
   return { ...toView(row), snapshot: row.snapshot, signature_path: row.signature_path };
 };
 
-const loadVacationRows = async (semester: SemesterView, db: Queryable): Promise<CalendarVacationRow[]> => {
+/** Quien sale de vacaciones y cuando; los dias colectivos aplican a todos y van solo en el calendario (verde). */
+const loadVacationRows = async (semester: SemesterView, branchId: number | null, db: Queryable): Promise<CalendarVacationRow[]> => {
   const { rows } = await db.query<{
     employee_id: string; full_name: string; employee_code: string; position: string | null; branch_name: string | null;
-    start_date: string; end_date: string; days: number | null; collective: boolean;
+    start_date: string; end_date: string; days: number | null;
   }>(
     `SELECT i.employee_id::text, e.full_name, e.employee_code, COALESCE(pp.name, e.position) AS position, u.name AS branch_name,
-            i.start_date::text, i.end_date::text, i.days::float8, (r.kind = 'collective' OR t.code = 'company_rest') AS collective
+            i.start_date::text, i.end_date::text, i.days::float8
        FROM attendance.incidents i
        JOIN attendance.incident_types t ON t.id = i.incident_type_id
        JOIN public.employees e ON e.id = i.employee_id AND e.is_active
        LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
        LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
        LEFT JOIN attendance.vacation_requests r ON r.id = i.vacation_request_id
-      WHERE i.incident_status = 'authorized' AND (t.deducts_vacation OR t.code = 'company_rest') AND NOT t.is_hourly
+      WHERE i.incident_status = 'authorized' AND t.deducts_vacation AND t.code <> 'company_rest' AND NOT t.is_hourly
+        AND r.kind IS DISTINCT FROM 'collective'
         AND i.start_date <= $2::date AND i.end_date >= $1::date
+        AND ($3::bigint IS NULL OR e.branch_id = $3)
       ORDER BY u.name NULLS LAST, e.full_name, i.start_date`,
-    [semester.start_date, semester.end_date],
+    [semester.start_date, semester.end_date, branchId],
   );
   const byEmployee = new Map<number, CalendarVacationRow>();
   for (const row of rows) {
     const id = Number(row.employee_id);
     const current = byEmployee.get(id) ?? {
       employee_id: id, full_name: row.full_name, employee_code: row.employee_code, position: row.position,
-      branch_name: row.branch_name, ranges: [], total_days: 0, collective_days: 0,
+      branch_name: row.branch_name, ranges: [], total_days: 0,
     };
-    if (row.collective) current.collective_days += row.days ?? 0;
-    else {
-      current.ranges.push({ start: row.start_date, end: row.end_date, days: row.days ?? 0 });
-      current.total_days += row.days ?? 0;
-    }
+    current.ranges.push({ start: row.start_date, end: row.end_date, days: row.days ?? 0 });
+    current.total_days += row.days ?? 0;
     byEmployee.set(id, current);
   }
-  // El REH-REG-014 lista a quien sale de vacaciones; los dias colectivos aplican a todos (leyenda azul).
-  return [...byEmployee.values()].filter((row) => row.ranges.length > 0);
+  return [...byEmployee.values()];
 };
 
-const loadUndocumentedChanges = async (semesterId: number, db: Queryable): Promise<Array<AddendumChangeRow & { id: number }>> => {
+type PersonRow = Pick<CalendarVacationRow, 'employee_id' | 'full_name' | 'employee_code' | 'position' | 'branch_name'>;
+export type RequestedRow = PersonRow & { days: Array<{ date: string; working: boolean }> };
+
+/** Dias pedidos en solicitudes sin resolver (en una resuelta por rondas, solo los que faltan). */
+const loadRequestedRows = async (semester: SemesterView, branchId: number | null, db: Queryable): Promise<RequestedRow[]> => {
+  const { rows } = await db.query<{
+    employee_id: string; full_name: string; employee_code: string; position: string | null; branch_name: string | null;
+    days: Array<{ date: string; working: boolean }>;
+  }>(
+    `SELECT e.id::text AS employee_id, e.full_name, e.employee_code, COALESCE(pp.name, e.position) AS position, u.name AS branch_name,
+            jsonb_agg(jsonb_build_object('date', d.day_date::text, 'working', d.is_working_day) ORDER BY d.day_date) AS days
+       FROM attendance.vacation_requests r
+       JOIN attendance.vacation_request_days d ON d.request_id = r.id AND d.operation = 'add' AND d.decision = 'pending'
+       JOIN public.employees e ON e.id = r.employee_id AND e.is_active
+       LEFT JOIN public.rh_positions pp ON pp.id = e.primary_position_id
+       LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
+      WHERE r.status = 'submitted' AND d.day_date BETWEEN $1::date AND $2::date
+        AND ($3::bigint IS NULL OR e.branch_id = $3)
+      GROUP BY e.id, e.full_name, e.employee_code, COALESCE(pp.name, e.position), u.name`,
+    [semester.start_date, semester.end_date, branchId],
+  );
+  return rows.map((row) => ({ ...row, employee_id: Number(row.employee_id) }));
+};
+
+/** Une por colaborador lo autorizado y lo solicitado, y deja solo a quien tiene dias del filtro elegido. */
+export const mergePreviewRows = (authorized: CalendarVacationRow[], requested: RequestedRow[], days: PreviewDays): PreviewVacationRow[] => {
+  const byEmployee = new Map<number, PreviewVacationRow>(
+    authorized.map((row) => [row.employee_id, { ...row, requested_ranges: [], requested_days: 0 }]),
+  );
+  for (const { days: pending, ...person } of requested) {
+    const current = byEmployee.get(person.employee_id) ?? { ...person, ranges: [], total_days: 0, requested_ranges: [], requested_days: 0 };
+    const working = new Set(pending.filter((day) => day.working).map((day) => day.date));
+    current.requested_ranges = contiguousRanges(pending.map((day) => day.date)).map(([start, end]) => ({
+      start,
+      end,
+      days: [...working].filter((date) => date >= start && date <= end).length,
+    }));
+    current.requested_days = working.size;
+    byEmployee.set(person.employee_id, current);
+  }
+  return [...byEmployee.values()]
+    .filter((row) => (days !== 'requested' && row.ranges.length > 0) || (days !== 'authorized' && row.requested_ranges.length > 0))
+    .sort(
+      (a, b) =>
+        Number(a.branch_name === null) - Number(b.branch_name === null) ||
+        (a.branch_name ?? '').localeCompare(b.branch_name ?? '', 'es') ||
+        a.full_name.localeCompare(b.full_name, 'es'),
+    );
+};
+
+const loadUndocumentedChanges = async (semesterId: number, branchId: number | null, db: Queryable): Promise<Array<AddendumChangeRow & { id: number }>> => {
   const { rows } = await db.query<{
     id: string; folio: string | null; kind: keyof typeof KIND_LABELS; full_name: string; position: string | null; branch_name: string | null;
     approved_days: number | null; resolved_at: Date | null; resolution_notes: string | null; added: string[]; removed: string[];
@@ -172,8 +229,9 @@ const loadUndocumentedChanges = async (semesterId: number, db: Queryable): Promi
        LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
       WHERE r.semester_id = $1 AND r.addendum_document_id IS NULL
         AND r.status IN ('approved', 'partially_approved', 'applied')
+        AND ($2::bigint IS NULL OR e.branch_id = $2)
       ORDER BY r.resolved_at, r.id`,
-    [semesterId],
+    [semesterId, branchId],
   );
   return rows.map((row) => ({
     id: Number(row.id),
@@ -201,6 +259,61 @@ const assertDirector = async (directorEmployeeId: number, db: Queryable): Promis
   if (!director!.user_id) invalid('El Director General elegido no tiene usuario: no podria abrir su Buzon de firmas.');
 };
 
+/** Foto del documento con los datos del momento: la misma para la vista previa y para el envio a firma. */
+const buildSnapshot = async (
+  semester: SemesterView,
+  authorized: CalendarVacationRow[],
+  changes: AddendumChangeRow[],
+  userId: string,
+  db: Queryable,
+): Promise<DocumentSnapshot> => {
+  const author = await db.query<{ full_name: string | null }>('SELECT full_name FROM public.users WHERE id = $1', [userId]);
+  return {
+    semester: { id: semester.id, label: semester.label, start_date: semester.start_date, end_date: semester.end_date, year: semester.year, half: semester.half },
+    generated_at: new Date().toISOString(),
+    generated_by: author.rows[0]?.full_name ?? null,
+    grid: await buildCalendarGrid(semester.start_date, semester.end_date, db),
+    vacations: authorized,
+    changes,
+  };
+};
+
+const nextAddendumSequence = (docs: Array<{ doc_type: DocType; sequence: number }>): number =>
+  docs.filter((doc) => doc.doc_type === 'addendum').reduce((max, doc) => Math.max(max, doc.sequence), 0) + 1;
+
+export interface DocumentPreview {
+  doc_type: DocType;
+  sequence: number;
+  snapshot: DocumentSnapshot;
+  days: PreviewDays;
+  /** Unidad elegida; null = todas. */
+  branch_name: string | null;
+  rows: PreviewVacationRow[];
+}
+
+/**
+ * Vista previa de lo que se enviaria a firma hoy: la calendarizacion o, si ya
+ * esta firmada, la siguiente adenda. Solo lee: no crea documento ni folio.
+ */
+export const previewDocument = async (semesterId: number, days: PreviewDays, branchId: number | null, userId: string): Promise<DocumentPreview> => {
+  const semester = await getSemester(semesterId);
+  const branch = branchId === null ? null : (await pool.query<{ name: string }>('SELECT name FROM public.helpdesk_asset_units WHERE id = $1', [branchId])).rows[0];
+  if (branch === undefined) return notFound('Unidad no encontrada.');
+  const docs = (await listDocuments(semesterId)).filter((doc) => doc.status !== 'cancelled');
+  const docType: DocType = docs.some((doc) => doc.doc_type === 'calendar' && doc.status === 'signed') ? 'addendum' : 'calendar';
+  const changes = docType === 'addendum' ? await loadUndocumentedChanges(semesterId, branchId, pool) : [];
+  const [authorized, requested] =
+    docType === 'calendar' ? await Promise.all([loadVacationRows(semester, branchId, pool), loadRequestedRows(semester, branchId, pool)]) : [[], []];
+  return {
+    doc_type: docType,
+    sequence: docType === 'calendar' ? 0 : nextAddendumSequence(docs),
+    days,
+    branch_name: branch?.name ?? null,
+    rows: mergePreviewRows(authorized, requested, days),
+    snapshot: await buildSnapshot(semester, authorized, changes.map(({ id: _id, ...change }) => change), userId, pool),
+  };
+};
+
 /** Genera el REH-REG-014 (calendarizacion) o una adenda y la envia a firma del Director General. */
 export const createDocument = async (semesterId: number, docType: DocType, directorEmployeeId: number, userId: string): Promise<VacationDocumentView> => {
   const semester = await getSemester(semesterId);
@@ -224,18 +337,12 @@ export const createDocument = async (semesterId: number, docType: DocType, direc
     } else if (!calendarSigned) {
       conflict('La adenda se genera despues de firmada la calendarizacion del semestre.');
     }
-    const changes = await loadUndocumentedChanges(semesterId, client);
+    const changes = await loadUndocumentedChanges(semesterId, null, client);
     if (docType === 'addendum' && changes.length === 0) conflict('No hay cambios nuevos que documentar en una adenda.');
-    const author = await client.query<{ full_name: string | null }>('SELECT full_name FROM public.users WHERE id = $1', [userId]);
-    const snapshot: DocumentSnapshot = {
-      semester: { id: semester.id, label: semester.label, start_date: semester.start_date, end_date: semester.end_date, year: semester.year, half: semester.half },
-      generated_at: new Date().toISOString(),
-      generated_by: author.rows[0]?.full_name ?? null,
-      grid: await buildCalendarGrid(semester.start_date, semester.end_date, client),
-      vacations: docType === 'calendar' ? await loadVacationRows(semester, client) : [],
-      changes: docType === 'addendum' ? changes.map(({ id: _id, ...change }) => change) : [],
-    };
-    const sequence = docType === 'calendar' ? 0 : existing.rows.filter((row) => row.doc_type === 'addendum').reduce((max, row) => Math.max(max, row.sequence), 0) + 1;
+    const authorized = docType === 'calendar' ? await loadVacationRows(semester, null, client) : [];
+    const documented = docType === 'addendum' ? changes.map(({ id: _id, ...change }) => change) : [];
+    const snapshot = await buildSnapshot(semester, authorized, documented, userId, client);
+    const sequence = docType === 'calendar' ? 0 : nextAddendumSequence(existing.rows);
     const base = `REH-REG-014-${semester.year}-${semester.half}`;
     const cancelledSame = await client.query<{ count: string }>(
       'SELECT COUNT(*)::text AS count FROM attendance.vacation_documents WHERE semester_id = $1 AND doc_type = $2 AND sequence = $3',

@@ -142,6 +142,11 @@ export const calendarDaysRetireSchema = z.object({
   ids: z.array(positiveId).min(1, 'Elige al menos un dia').max(400, 'Maximo 400 dias por retiro'),
 });
 
+export const documentPreviewQuerySchema = z.object({
+  days: z.enum(['authorized', 'requested', 'both']).default('authorized'),
+  branch_id: z.coerce.number().int().positive().optional(),
+});
+
 export const calendarRangeQuerySchema = z.object({ from: dateString, to: dateString });
 
 export const privilegeSchema = z.object({

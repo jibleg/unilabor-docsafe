@@ -26,7 +26,7 @@ import {
 } from '../../services/attendance/vacation-mgmt/config.service';
 import { cancelDocument, createDocument, listDocuments } from '../../services/attendance/vacation-mgmt/documents.service';
 import { cancelTransfer, createTransfer } from '../../services/attendance/vacation-mgmt/transfers.service';
-import { renderVacationDocumentPdf } from '../../services/attendance/vacation-mgmt/pdf/calendar.pdf';
+import { renderVacationDocumentPdf, renderVacationPreviewPdf } from '../../services/attendance/vacation-mgmt/pdf/calendar.pdf';
 import {
   adjustAllotment,
   closeWindow,
@@ -39,7 +39,7 @@ import {
   remindWithoutRequest,
   updateSemesterWindow,
 } from '../../services/attendance/vacation-mgmt/semesters.service';
-import { calendarRangeQuerySchema } from '../../schemas/attendance/vacation-mgmt.schema';
+import { calendarRangeQuerySchema, documentPreviewQuerySchema } from '../../schemas/attendance/vacation-mgmt.schema';
 import { audit, handle, idParam, parseQuery, sendPdf, userIdOf } from './vacation-http';
 
 /** Configuracion y documentos de la gestion de vacaciones (solo RH con control total). */
@@ -264,6 +264,13 @@ export const cancelDocumentHandler = handle('No se pudo cancelar el documento', 
   const doc = await cancelDocument(id, (req.body as { reason: string }).reason, userIdOf(req));
   audit(req, 'attendance_vacation_document_cancelled', { type: 'attendance_vacation_document', id }, { folio: doc.folio, reason: doc.cancel_reason });
   res.json(doc);
+});
+
+/** Vista previa del REH-REG-014 (o de la siguiente adenda): solo lectura, no llega al Buzon de firmas. */
+export const documentPreviewPdf = handle('No se pudo generar la vista previa', async (req, res) => {
+  const { days, branch_id: branchId } = parseQuery(documentPreviewQuerySchema, req);
+  const rendered = await renderVacationPreviewPdf(idParam(req), days, branchId ?? null, userIdOf(req));
+  sendPdf(res, rendered.pdf, rendered.fileName);
 });
 
 export const documentPdf = handle('No se pudo generar el PDF', async (req, res) => {

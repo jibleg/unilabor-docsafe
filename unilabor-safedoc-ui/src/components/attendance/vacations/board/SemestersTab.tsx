@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BellRing, CalendarCheck2, Calculator, DoorClosed, DoorOpen, Loader2, Save, Sun } from 'lucide-react';
 import { applyCollective, calculateYearVacations, closeWindow, listUnscheduled, openWindow, remindWindow, saveWindow } from '../../../../api/service.api-vacations';
+import type { AttendanceBranch } from '../../../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import type { Semester, UnscheduledEmployee } from '../../../../types/vacations';
 import { confirmAction } from '../../../../utils/confirm';
@@ -13,6 +14,10 @@ import { DateField } from '../../../DateField';
 
 interface SemestersTabProps {
   semester: Semester;
+  branches: AttendanceBranch[];
+  /** Unidad elegida en el encabezado ('' = todas); la vista previa usa la misma. */
+  branchId: string;
+  onBranchChange: (branchId: string) => void;
   canManage: boolean;
   onChanged: () => void;
 }
@@ -22,7 +27,7 @@ interface SemestersTabProps {
  * subventanas: en la 1.a gana la antiguedad y en la 2.a la fecha de solicitud.
  * Cupos, dias colectivos, quien tiene dias sin programar, REH-REG-014 y Contabilidad.
  */
-export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabProps) => {
+export const SemestersTab = ({ semester, branches, branchId, onBranchChange, canManage, onChanged }: SemestersTabProps) => {
   const [opens, setOpens] = useState(semester.window_opens_on ?? '');
   const [closes, setCloses] = useState(semester.window_closes_on ?? '');
   const [opens2, setOpens2] = useState(semester.window2_opens_on ?? '');
@@ -227,7 +232,7 @@ export const SemestersTab = ({ semester, canManage, onChanged }: SemestersTabPro
           </ul>
         </div>
       ) : null}
-      <DocumentsPanel semester={semester} canManage={canManage} onChanged={onChanged} />
+      <DocumentsPanel semester={semester} branches={branches} branchId={branchId} onBranchChange={onBranchChange} canManage={canManage} onChanged={onChanged} />
       <AccountingPanel canManage={canManage} />
     </div>
   );

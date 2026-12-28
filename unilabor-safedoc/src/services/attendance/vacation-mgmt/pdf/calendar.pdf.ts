@@ -14,7 +14,7 @@ import {
   type FormPdfKit,
 } from '../../../rh-form-pdf.kit';
 import { isoWeekday } from '../../engine/time';
-import { getDocument } from '../documents.service';
+import { getDocument, previewDocument, type DocType, type DocumentSnapshot, type PreviewDays, type PreviewVacationRow } from '../documents.service';
 import type { MonthGridDay } from '../calendar.service';
 
 /**
@@ -28,7 +28,8 @@ const SPEC = { code: 'REH-REG-014', title: 'CALENDARIZACIÓN DE VACACIONES DEL P
 
 const COLORS = {
   HOLIDAY: rgb(1, 0.9, 0.6),
-  COLLECTIVE: rgb(0.74, 0.84, 0.93),
+  /** Verde: el azul claro se confundia con el renglon de los dias de la semana. */
+  COLLECTIVE: rgb(0.45, 0.8, 0.5),
   BLOCKED: rgb(0.82, 0.82, 0.82),
   POSITION: rgb(1, 0.55, 0.55),
   DG: rgb(0.66, 0.55, 0.93),
@@ -124,8 +125,57 @@ const tableRow = (kit: FormPdfKit, values: string[], widths: number[], header: b
 const rangesText = (ranges: Array<{ start: string; end: string; days: number }>): string =>
   ranges.map((range) => (range.start === range.end ? formatFormDate(range.start) : `${formatFormDate(range.start)} al ${formatFormDate(range.end)}`)).join(', ');
 
-export const renderVacationDocumentPdf = async (documentId: number): Promise<{ pdf: Buffer; folio: string }> => {
-  const doc = await getDocument(documentId);
+const drawAuthorizedTable = (kit: FormPdfKit, rows: DocumentSnapshot['vacations']) => {
+  kit.band('VACACIONES AUTORIZADAS POR COLABORADOR', FORM_MARGIN, kit.y(), FORM_CONTENT_W, 12);
+  kit.advance(12);
+  const widths = columnLayout([5, 4, 2.5, 10.3, 1.2]).widths;
+  tableRow(kit, ['Colaborador', 'Puesto', 'Sucursal', 'Fechas', 'Días'], widths, true);
+  if (rows.length === 0) tableRow(kit, ['Sin vacaciones autorizadas', '', '', '', ''], widths, false);
+  for (const row of rows) {
+    tableRow(
+      kit,
+      [`${row.full_name} (${row.employee_code})`, row.position ?? '', row.branch_name ?? '', rangesText(row.ranges) || '—', String(row.total_days)],
+      widths,
+      false,
+    );
+  }
+};
+
+/** Tabla de la vista previa cuando incluye dias solicitados que RH aun no resuelve. */
+const drawRequestedTable = (kit: FormPdfKit, rows: PreviewVacationRow[], both: boolean) => {
+  kit.band(`VACACIONES ${both ? 'AUTORIZADAS Y ' : ''}SOLICITADAS (SIN RESOLVER) POR COLABORADOR`, FORM_MARGIN, kit.y(), FORM_CONTENT_W, 12);
+  kit.advance(12);
+  const widths = columnLayout(both ? [5, 4, 2.5, 5.5, 1.2, 5.5, 1.2] : [5, 4, 2.5, 9, 1.2]).widths;
+  const line = (person: string[], authorized: string[], requested: string[], header: boolean) =>
+    tableRow(kit, [...person, ...(both ? authorized : []), ...requested], widths, header);
+  line(['Colaborador', 'Puesto', 'Sucursal'], ['Autorizadas', 'Días'], ['Solicitadas', 'Días'], true);
+  if (rows.length === 0) line([both ? 'Sin vacaciones' : 'Sin solicitudes por resolver', '', ''], ['', ''], ['', ''], false);
+  for (const row of rows) {
+    line(
+      [`${row.full_name} (${row.employee_code})`, row.position ?? '', row.branch_name ?? ''],
+      [rangesText(row.ranges) || '—', String(row.total_days)],
+      [rangesText(row.requested_ranges) || '—', String(row.requested_days)],
+      false,
+    );
+  }
+};
+
+interface DrawableDocument {
+  doc_type: DocType;
+  sequence: number;
+  folio: string;
+  snapshot: DocumentSnapshot;
+  /** Nombre que va en AUTORIZÓ. */
+  authorizer: string;
+  signature_path: string | null;
+  signed_at: string | null;
+  /** Solo en la vista previa: filtro de dias y sus filas. */
+  preview?: { days: PreviewDays; rows: PreviewVacationRow[] };
+}
+
+const PREVIEW_LABEL = 'VISTA PREVIA';
+
+const drawVacationDocument = async (doc: DrawableDocument): Promise<FormPdfKit> => {
   const snapshot = doc.snapshot;
   const kit = await createFormPdfKit(`${SPEC.code} ${doc.folio}`);
   const layout = columnLayout([3, 10, 2.2, 1.6]);
@@ -149,24 +199,14 @@ export const renderVacationDocumentPdf = async (documentId: number): Promise<{ p
     drawLegend(kit);
     drawCalendar(kit, snapshot.grid);
     kit.newPage();
-    kit.band('VACACIONES AUTORIZADAS POR COLABORADOR', FORM_MARGIN, kit.y(), FORM_CONTENT_W, 12);
-    kit.advance(12);
-    const widths = columnLayout([5, 4, 2.5, 9, 1.2, 1.3]).widths;
-    tableRow(kit, ['Colaborador', 'Puesto', 'Sucursal', 'Fechas', 'Días', 'Colectivos'], widths, true);
-    if (snapshot.vacations.length === 0) tableRow(kit, ['Sin vacaciones autorizadas', '', '', '', '', ''], widths, false);
-    for (const row of snapshot.vacations) {
-      tableRow(
-        kit,
-        [`${row.full_name} (${row.employee_code})`, row.position ?? '', row.branch_name ?? '', rangesText(row.ranges) || '—', String(row.total_days), String(row.collective_days)],
-        widths,
-        false,
-      );
-    }
+    if (doc.preview && doc.preview.days !== 'authorized') drawRequestedTable(kit, doc.preview.rows, doc.preview.days === 'both');
+    else drawAuthorizedTable(kit, snapshot.vacations);
   } else {
     kit.band('CAMBIOS AUTORIZADOS DESPUÉS DE PUBLICADA LA CALENDARIZACIÓN', FORM_MARGIN, kit.y(), FORM_CONTENT_W, 12);
     kit.advance(12);
     const widths = columnLayout([2.6, 3, 4.5, 4, 4.5, 4.5, 1.2, 2, 5]).widths;
     tableRow(kit, ['Folio', 'Tipo', 'Colaborador', 'Puesto / sucursal', 'Se agregan', 'Se quitan', 'Días', 'Resuelto', 'Motivo'], widths, true);
+    if (snapshot.changes.length === 0) tableRow(kit, ['', '', 'Sin cambios nuevos', '', '', '', '', '', ''], widths, false);
     for (const change of snapshot.changes) {
       tableRow(
         kit,
@@ -192,7 +232,7 @@ export const renderVacationDocumentPdf = async (documentId: number): Promise<{ p
   const image = signature ? await kit.doc.embedPng(signature).catch(() => null) : null;
   const captured: Array<CapturedFormSigner | null> = [
     null,
-    image ? { name: doc.director.full_name, role: 'Director General', image, signedAt: doc.signed_at } : null,
+    image ? { name: doc.authorizer, role: 'Director General', image, signedAt: doc.signed_at } : null,
   ];
   drawFormSignatures(
     kit,
@@ -200,7 +240,7 @@ export const renderVacationDocumentPdf = async (documentId: number): Promise<{ p
       { heading: 'ELABORÓ', name: snapshot.generated_by ?? 'Coordinación de Recursos Humanos', role: 'Coordinación de Recursos Humanos' },
       {
         heading: 'AUTORIZÓ',
-        name: doc.status === 'signed' ? doc.director.full_name : `${doc.director.full_name} (pendiente de firma)`,
+        name: doc.authorizer,
         role: 'Director General',
       },
     ],
@@ -208,5 +248,25 @@ export const renderVacationDocumentPdf = async (documentId: number): Promise<{ p
     captured,
   );
   kit.footer(`${SPEC.code} ${doc.folio}`, new Date(snapshot.generated_at));
+  return kit;
+};
+
+export const renderVacationDocumentPdf = async (documentId: number): Promise<{ pdf: Buffer; folio: string }> => {
+  const doc = await getDocument(documentId);
+  const name = doc.director.full_name;
+  const kit = await drawVacationDocument({ ...doc, authorizer: doc.status === 'signed' ? name : `${name} (pendiente de firma)` });
   return { pdf: Buffer.from(await kit.doc.save()), folio: doc.folio };
+};
+
+/** REH-REG-014 como saldria hoy, con «VISTA PREVIA» en lugar del folio: no se guarda ni se envia a firma. */
+export const renderVacationPreviewPdf = async (
+  semesterId: number,
+  days: PreviewDays,
+  branchId: number | null,
+  userId: string,
+): Promise<{ pdf: Buffer; fileName: string }> => {
+  const preview = await previewDocument(semesterId, days, branchId, userId);
+  const kit = await drawVacationDocument({ ...preview, folio: preview.branch_name ? `${PREVIEW_LABEL} · ${preview.branch_name}` : PREVIEW_LABEL, authorizer: 'Pendiente de firma', signature_path: null, signed_at: null, preview });
+  const { year, half } = preview.snapshot.semester;
+  return { pdf: Buffer.from(await kit.doc.save()), fileName: `${SPEC.code}-${year}-${half}-vista-previa.pdf` };
 };

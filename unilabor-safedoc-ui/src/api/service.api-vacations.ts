@@ -147,8 +147,13 @@ export const previewVacationImport = async (file: File, year: number): Promise<V
 export const applyVacationImport = async (payload: VacationImportPayload): Promise<VacationImportResult> =>
   (await api.post(`${BASE}/imports`, payload)).data;
 
+/** Días que lista la vista previa del REH-REG-014. */
+export type PreviewDays = 'authorized' | 'requested' | 'both';
+
 export const VACATION_PATHS = {
   requestPdf: (id: number) => `${BASE}/requests/${id}/pdf`,
+  documentPreview: (semesterId: number, days: PreviewDays, branchId = '') =>
+    `${BASE}/semesters/${semesterId}/documents/preview?days=${days}${branchId ? `&branch_id=${branchId}` : ''}`,
   documentPdf: (id: number) => `${BASE}/documents/${id}/pdf`,
   accountingExcel: (id: number) => `${BASE}/accounting/${id}/excel`,
   importTemplate: `${BASE}/imports/template`,

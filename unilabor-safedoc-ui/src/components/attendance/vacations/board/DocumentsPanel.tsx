@@ -1,22 +1,40 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Ban, FileText, Loader2, Send } from 'lucide-react';
-import { cancelDocument, createDocument, listDocuments, VACATION_PATHS } from '../../../../api/service.api-vacations';
-import { openAttendanceFile } from '../../../../api/service.api-attendance-common';
+import { Ban, Eye, FileText, Loader2, Send } from 'lucide-react';
+import { cancelDocument, createDocument, listDocuments, VACATION_PATHS, type PreviewDays } from '../../../../api/service.api-vacations';
+import { openAttendanceFile, type AttendanceBranch } from '../../../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import type { Semester, VacationDocument } from '../../../../types/vacations';
 import { notifyError, notifySuccess } from '../../../../utils/notify';
 import { EmployeePicker, type PickedEmployee } from '../../employees/EmployeePicker';
-import { cardClass, iconButtonClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../employees/ui';
+import { cardClass, iconButtonClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../../employees/ui';
 import { ReasonModal } from '../ReasonModal';
 import { fmtDate } from '../vacationFormat';
 
 const STATUS = { in_signature: 'En firma del Director', signed: 'Firmado', cancelled: 'Cancelado' } as const;
 
+const PREVIEW_DAYS: Array<[PreviewDays, string]> = [
+  ['authorized', 'Autorizados'],
+  ['requested', 'Solicitados'],
+  ['both', 'Ambos'],
+];
+
+interface DocumentsPanelProps {
+  semester: Semester;
+  branches: AttendanceBranch[];
+  /** Unidad de la vista previa ('' = todas): la misma del encabezado. */
+  branchId: string;
+  onBranchChange: (branchId: string) => void;
+  canManage: boolean;
+  onChanged: () => void;
+}
+
 /** REH-REG-014 del semestre y sus adendas: generar, enviar a firma del Director General, ver y cancelar. */
-export const DocumentsPanel = ({ semester, canManage, onChanged }: { semester: Semester; canManage: boolean; onChanged: () => void }) => {
+export const DocumentsPanel = ({ semester, branches, branchId, onBranchChange, canManage, onChanged }: DocumentsPanelProps) => {
   const [docs, setDocs] = useState<VacationDocument[]>([]);
   const [director, setDirector] = useState<PickedEmployee | null>(null);
   const [busy, setBusy] = useState(false);
+  const [previewDays, setPreviewDays] = useState<PreviewDays>('authorized');
+  const [previewing, setPreviewing] = useState(false);
   const [cancelling, setCancelling] = useState<VacationDocument | null>(null);
 
   const load = useCallback(() => {
@@ -48,9 +66,51 @@ export const DocumentsPanel = ({ semester, canManage, onChanged }: { semester: S
     }
   };
 
+  const preview = async () => {
+    setPreviewing(true);
+    try {
+      await openAttendanceFile(VACATION_PATHS.documentPreview(semester.id, calendarSigned ? 'authorized' : previewDays, branchId));
+    } catch (err) {
+      notifyError(getApiErrorMessage(err, 'No se pudo generar la vista previa.'));
+    } finally {
+      setPreviewing(false);
+    }
+  };
+
   return (
     <div className={cardClass}>
-      <h2 className="text-sm font-bold text-[var(--color-brand-700)]">Calendarización REH-REG-014 y adendas</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-bold text-[var(--color-brand-700)]">Calendarización REH-REG-014 y adendas</h2>
+        <div className="flex flex-wrap items-center sm:flex-nowrap gap-2">
+          <div className="w-64">
+            <select className={`${inputClass} h-9`} value={branchId} onChange={(event) => onBranchChange(event.target.value)} aria-label="Unidad de la vista previa">
+              <option value="">Todas las unidades</option>
+              {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
+            </select>
+          </div>
+          {!calendarSigned ? (
+            <div className="inline-flex overflow-hidden rounded-xl border border-[rgba(15,23,42,0.18)] bg-white" role="radiogroup" aria-label="Días en la vista previa">
+              {PREVIEW_DAYS.map(([value, label], index) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={previewDays === value}
+                  onClick={() => setPreviewDays(value)}
+                  className={`h-[34px] px-3 text-xs font-semibold transition ${index > 0 ? 'border-l border-[rgba(15,23,42,0.12)]' : ''} ${
+                    previewDays === value ? 'bg-[var(--color-brand-700)] text-white' : 'text-[var(--color-brand-700)] hover:bg-slate-50'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <button type="button" className={`${secondaryButtonClass} h-9 whitespace-nowrap`} disabled={previewing} onClick={() => void preview()}>
+            {previewing ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />} {calendarSigned ? 'Vista previa de adenda' : 'Vista previa'}
+          </button>
+        </div>
+      </div>
       <p className="mb-3 text-[11px] text-[var(--unilabor-neutral)]">
         Al cerrar la ventana y resolver las solicitudes, la calendarización va a firma del Director General. Después, los cambios se reúnen en adendas que firma en la revisión quincenal.
       </p>
