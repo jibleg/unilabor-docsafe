@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Search, X } from 'lucide-react';
 import { getCalendar, listPositionKeys } from '../../../../api/service.api-vacations';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import { SearchableSelect } from '../../../SearchableSelect';
 import type { SemesterCalendarView } from '../../../../types/vacations';
 import { notifyError } from '../../../../utils/notify';
-import { cardClass } from '../../employees/ui';
+import { cardClass, inputClass } from '../../employees/ui';
 import { MONTH_COLORS, MONTH_NAMES, groupByMonth } from '../vacationFormat';
+import { filterPeopleByName } from './calendarSearch';
 import { DayRequestsPanel } from './DayRequestsPanel';
 import { MonthButtonGroup, MonthCalendar } from './MonthCalendar';
 import { SemesterOverview } from './SemesterOverview';
@@ -31,6 +32,7 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, today, canManage,
   const [view, setView] = useState<SemesterCalendarView | null>(null);
   const [positions, setPositions] = useState<Array<{ value: string; label: string; hint?: string }>>([]);
   const [position, setPosition] = useState('');
+  const [search, setSearch] = useState('');
   const [focused, setFocused] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [month, setMonth] = useState<string | null>(null);
@@ -66,22 +68,24 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, today, canManage,
 
   const overQuota = useMemo(() => new Set(Object.keys(view?.over_quota ?? {})), [view]);
   const months = useMemo(() => groupByMonth(view?.days ?? []), [view]);
+  // La busqueda filtra celdas y conteos; el panel del dia sigue mostrando a todos.
+  const shownPeople = useMemo(() => filterPeopleByName(view?.people ?? {}, search), [view, search]);
   const periodPeople = useMemo(() => {
     const ids = new Set<number>();
-    Object.values(view?.people ?? {}).forEach((list) => list.filter((person) => person.status !== 'collective').forEach((person) => ids.add(person.employee_id)));
+    Object.values(shownPeople).forEach((list) => list.filter((person) => person.status !== 'collective').forEach((person) => ids.add(person.employee_id)));
     return ids.size;
-  }, [view]);
+  }, [shownPeople]);
   const peopleByMonth = useMemo(() => {
     const result: Record<string, number> = {};
     for (const { month: key } of months) {
       const ids = new Set<number>();
-      Object.entries(view?.people ?? {})
+      Object.entries(shownPeople)
         .filter(([date]) => date.startsWith(key))
         .forEach(([, list]) => list.filter((person) => person.status !== 'collective').forEach((person) => ids.add(person.employee_id)));
       result[key] = ids.size;
     }
     return result;
-  }, [months, view]);
+  }, [months, shownPeople]);
   // Mes por defecto: el actual si cae en el semestre; si no, el primero.
   const thisMonth = new Date().toISOString().slice(0, 7);
   const shownMonth = month ?? months.find((item) => item.month === thisMonth)?.month ?? months[0]?.month ?? null;
@@ -120,16 +124,39 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, today, canManage,
           </div>
         ) : null}
         <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="relative w-72">
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--unilabor-neutral)]" aria-hidden="true" />
+            <input
+              className={`${inputClass} h-[42px] pl-9 pr-9`}
+              placeholder="Buscar colaborador…"
+              aria-label="Buscar colaborador por nombre"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            {search ? (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--unilabor-neutral)] transition hover:bg-slate-100"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
           <div className="w-72">
             <SearchableSelect value={position} options={positions} onChange={setPosition} placeholder="Todos los puestos" emptyLabel="Todos los puestos" />
           </div>
           {loading ? <Loader2 size={16} className="animate-spin text-[var(--unilabor-neutral)]" aria-hidden="true" /> : null}
           <span className="text-[11px] text-[var(--unilabor-neutral)]">Verde: autorizadas. Ámbar: pendientes de autorizar. Punto rojo: un puesto rebasa su cupo.</span>
         </div>
+        {view && search.trim() && Object.keys(shownPeople).length === 0 ? (
+          <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Nadie con ese nombre tiene vacaciones en este periodo.</p>
+        ) : null}
         {view && showAll ? (
           <SemesterOverview
             months={months}
-            people={view.people}
+            people={shownPeople}
             overQuota={overQuota}
             focused={focused}
             onDayClick={(date) => setFocused(date)}
@@ -139,7 +166,7 @@ export const CalendarTab = ({ semesterId, branchId, reloadKey, today, canManage,
         {view && shownMonth && !showAll ? (
           <MonthCalendar
             days={months[monthIndex]?.days ?? []}
-            people={view.people}
+            people={shownPeople}
             overQuota={overQuota}
             focused={focused}
             accent={accent}
