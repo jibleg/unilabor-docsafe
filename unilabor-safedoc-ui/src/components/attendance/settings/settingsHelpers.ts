@@ -38,6 +38,8 @@ const OPTION_LABELS: Record<string, string> = {
   never: 'Nunca (se conservan)',
   validity: 'Al terminar la vigencia',
   authorized: 'Solo autorizadas',
+  with_pending: 'Autorizados y por resolver',
+  authorized_only: 'Solo autorizados',
   automatic: 'Automáticas',
   business: 'Hábiles',
   calendar: 'Naturales',

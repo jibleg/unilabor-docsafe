@@ -42,7 +42,7 @@ const base = (overrides: Partial<DraftInput> = {}): DraftInput => ({
   legalAvailable: 15,
   sameRoleAbsences: new Map(),
   positionQuota: 1,
-  dailyLimit: { max: 0, action: 'block', taken: new Map() },
+  dailyLimit: { max: 0, counts: 'with_pending', action: 'block', taken: new Map() },
   underReview: false,
   settings: { maxConsecutiveDays: 6, privilegedNoticeDays: 1 },
   ...overrides,
@@ -247,7 +247,7 @@ describe('selfVisibleSemesters', () => {
 describe('evaluateDraft · límite de colaboradores por día', () => {
   // Lunes 5 y martes 6 de abril de 2027.
   const days = ['2027-04-05', '2027-04-06'];
-  const limit = (max: number, action: 'block' | 'warn' = 'block') => ({ max, action, taken: new Map([['2027-04-05', { authorized: 3, total: 3 }], ['2027-04-06', { authorized: 2, total: 2 }]]) });
+  const limit = (max: number, action: 'block' | 'warn' = 'block') => ({ max, counts: 'with_pending' as const, action, taken: new Map([['2027-04-05', { authorized: 3, total: 3 }], ['2027-04-06', { authorized: 2, total: 2 }]]) });
   const message = /Limite de vacaciones alcanzado \(3 colaboradores por dia\) en: 05\/04\/2027\./;
 
   it('bloquea solo el día que ya tiene N personas', () => {
@@ -274,9 +274,16 @@ describe('evaluateDraft · límite de colaboradores por día', () => {
     expect(result.warnings.some((warning) => message.test(warning))).toBe(true);
   });
 
-  it('si se llega al límite contando solicitudes por resolver, avisa y deja solicitar', () => {
+  it('las solicitudes por resolver también ocupan lugar y bloquean', () => {
+    const taken = new Map([['2027-04-05', { authorized: 1, total: 3 }], ['2027-04-06', { authorized: 1, total: 2 }]]);
+    const result = evaluateDraft(base({ addDays: days, dailyLimit: { max: 3, counts: 'with_pending', action: 'block', taken } }));
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toMatch(message);
+  });
+
+  it('con «Solo autorizados», las solicitudes por resolver avisan y dejan solicitar', () => {
     const taken = new Map([['2027-04-05', { authorized: 2, total: 5 }]]);
-    const result = evaluateDraft(base({ addDays: days, dailyLimit: { max: 3, action: 'block', taken } }));
+    const result = evaluateDraft(base({ addDays: days, dailyLimit: { max: 3, counts: 'authorized_only', action: 'block', taken } }));
     expect(result.errors).toEqual([]);
     expect(result.warnings.join()).toMatch(/Con las solicitudes por resolver se llega al limite de vacaciones \(3 colaboradores por dia\) en: 05\/04\/2027\. RH decide/);
   });

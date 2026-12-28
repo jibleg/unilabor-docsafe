@@ -167,15 +167,15 @@ const absenceDaysSql = (who: string): string => `
 
 /** Limite de colaboradores por dia y cuantas OTRAS personas activas ya tienen cada fecha. */
 export const loadDailyLimit = async (employeeId: number, from: string, to: string, db: Queryable = pool): Promise<DailyLimit> => {
-  const { vacations_daily_limit: max, vacations_daily_limit_action: action } = await getAttendanceSettings();
-  if (max === 0) return { max, action, taken: new Map() };
+  const { vacations_daily_limit: max, vacations_daily_limit_counts: counts, vacations_daily_limit_action: action } = await getAttendanceSettings();
+  if (max === 0) return { max, counts, action, taken: new Map() };
   const { rows } = await db.query<{ day: string; authorized: number; total: number }>(
     `SELECT x.day, COUNT(DISTINCT x.employee_id) FILTER (WHERE x.authorized)::int AS authorized, COUNT(DISTINCT x.employee_id)::int AS total
        FROM (${absenceDaysSql('<> $1::bigint')}) x
        JOIN public.employees e ON e.id = x.employee_id AND e.is_active GROUP BY x.day`,
     [employeeId, from, to],
   );
-  return { max, action, taken: new Map(rows.map((row) => [row.day, { authorized: row.authorized, total: row.total }])) };
+  return { max, counts, action, taken: new Map(rows.map((row) => [row.day, { authorized: row.authorized, total: row.total }])) };
 };
 
 /**

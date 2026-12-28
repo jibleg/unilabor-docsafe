@@ -106,7 +106,7 @@ export type DayClickAction = { type: 'ignore' } | { type: 'error'; message: stri
 export interface DailyLimitDays {
   max: number;
   action: 'block' | 'warn';
-  /** Llenos con días autorizados. */
+  /** Llenos según lo que cuenta la regla (Parámetros). */
   full: ReadonlySet<string>;
   /** Llenos solo contando solicitudes por resolver. */
   requested: ReadonlySet<string>;

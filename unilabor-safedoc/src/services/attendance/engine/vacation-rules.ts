@@ -124,16 +124,18 @@ export interface DraftSettings {
 export interface DailyLimit {
   /** 0 = sin limite. */
   max: number;
+  /** with_pending: las solicitudes por resolver tambien ocupan lugar; authorized_only: solo lo autorizado. */
+  counts: 'with_pending' | 'authorized_only';
   action: 'block' | 'warn';
   /** Otras personas con ese dia: autorizado, y en total (autorizado o por resolver). */
   taken: ReadonlyMap<DateString, { authorized: number; total: number }>;
 }
 
-/** full: el limite se alcanzo con dias autorizados; requested: solo contando las solicitudes por resolver. */
+/** full: el limite se alcanzo con lo que cuenta segun la regla; requested: solo contando ademas las solicitudes por resolver. */
 export const dailyLimitLevel = (limit: DailyLimit, date: DateString): 'full' | 'requested' | null => {
   const taken = limit.taken.get(date);
   if (limit.max === 0 || !taken) return null;
-  if (taken.authorized >= limit.max) return 'full';
+  if ((limit.counts === 'with_pending' ? taken.total : taken.authorized) >= limit.max) return 'full';
   return taken.total >= limit.max ? 'requested' : null;
 };
 

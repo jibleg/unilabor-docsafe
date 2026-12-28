@@ -37,6 +37,9 @@ const nextFolio = async (db: Queryable): Promise<string> => {
 
 const lockEmployee = (db: Queryable, employeeId: number) => db.query('SELECT pg_advisory_xact_lock(7102, $1::int)', [employeeId]);
 
+/** Una solicitud a la vez: dos personas no pueden tomar juntas el ultimo lugar de un dia (limite por dia). */
+const lockDailyLimit = (db: Queryable) => db.query('SELECT pg_advisory_xact_lock(7106, 1)');
+
 const failOnErrors = (result: DraftContextResult): void => {
   if (result.evaluation.errors.length) {
     invalid(result.evaluation.errors.join(' '), { errors: result.evaluation.errors, warnings: result.evaluation.warnings });
@@ -111,6 +114,7 @@ export const submitRequest = async (input: SubmitInput): Promise<SubmitResult> =
     await lockEmployee(client, input.employeeId);
     // Candado del aviso de privacidad. La captura de RH (formato en papel) no lo lleva.
     if (!input.onBehalf) await assertNoticeSigned(input.employeeId, client);
+    await lockDailyLimit(client);
     const context = await evaluateEmployeeDraft({ employeeId: input.employeeId, kind: input.kind, addDays: input.addDays, removeDays: input.removeDays }, client);
     if (!context.profile.is_active) invalid('El colaborador esta dado de baja.');
     failOnErrors(context);
