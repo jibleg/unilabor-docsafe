@@ -3,8 +3,8 @@ import {
   buildAccountingWorkbook,
   generateAccountingReport,
   listAccountingReports,
-  markAccountingReportSent,
   nextFortnight,
+  sendAccountingReport,
 } from '../../services/attendance/vacation-mgmt/accounting.service';
 import {
   buildCalendarGrid,
@@ -298,10 +298,10 @@ export const accountingExcel = handle('No se pudo generar el Excel', async (req,
   res.send(buffer);
 });
 
-export const accountingSent = handle('No se pudo registrar el envio', async (req, res) => {
+export const sendAccounting = handle('No se pudo enviar el correo', async (req, res) => {
   const id = idParam(req);
-  const body = req.body as { sent_to: string };
-  await markAccountingReportSent(id, body.sent_to, userIdOf(req));
+  const body = req.body as { email: string; message: string };
+  await sendAccountingReport(id, body.email, body.message, userIdOf(req));
   audit(req, 'attendance_vacation_accounting_sent', { type: 'attendance_vacation_accounting', id }, body);
   res.json({ ok: true });
 });

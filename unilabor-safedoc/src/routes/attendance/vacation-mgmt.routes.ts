@@ -7,7 +7,7 @@ import * as importer from '../../controllers/attendance/vacation-import.controll
 import { uploadImportWorkbook } from '../../middlewares/attendance-upload.middleware';
 import {
   accountingSchema,
-  accountingSentSchema,
+  accountingSendSchema,
   allotmentAdjustSchema,
   allotmentTransferSchema,
   authoritySchema,
@@ -93,6 +93,6 @@ router.put(`${base}/employees/:id/primary-position`, manage, validate(primaryPos
 router.get(`${base}/accounting`, read, setup.accountingReports);
 router.post(`${base}/accounting`, manage, validate(accountingSchema), setup.generateAccounting);
 router.get(`${base}/accounting/:id/excel`, read, setup.accountingExcel);
-router.post(`${base}/accounting/:id/sent`, manage, validate(accountingSentSchema), setup.accountingSent);
+router.post(`${base}/accounting/:id/send`, manage, validate(accountingSendSchema), setup.sendAccounting);
 
 export default router;

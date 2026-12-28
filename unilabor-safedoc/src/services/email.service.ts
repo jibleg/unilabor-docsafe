@@ -21,6 +21,13 @@ interface EmailAttachment {
   cid?: string;
 }
 
+/** Archivo generado en memoria (p. ej. un Excel) que va adjunto al correo. */
+export interface EmailFile {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+}
+
 const mimeByExtension = (filePath: string): string => {
   const ext = path.extname(filePath).toLowerCase();
   if (ext === '.png') return 'image/png';
@@ -43,6 +50,7 @@ const stripHtml = (html: string): string =>
  * usa el SMTP configurado (Nodemailer) como respaldo. Las imagenes con `cid`
  * (p. ej. el logo) se mandan como inline_images en la API de SparkPost.
  * Cada intento (exito o fallo) queda registrado en la bandeja de salida.
+ * Devuelve false si los envios estan deshabilitados (no salio nada).
  */
 const deliverEmail = async (
   to: string,
@@ -50,7 +58,8 @@ const deliverEmail = async (
   html: string,
   attachments: EmailAttachment[] = [],
   meta: EmailMeta = {},
-): Promise<void> => {
+  files: EmailFile[] = [],
+): Promise<boolean> => {
   if (!isOutboundNotifyEnabled()) {
     await recordOutbound({
       channel: 'email',
@@ -62,10 +71,10 @@ const deliverEmail = async (
       status: 'skipped',
       error: 'notify_disabled',
     });
-    return;
+    return false;
   }
   try {
-    await sendEmailTransport(to, subject, html, attachments);
+    await sendEmailTransport(to, subject, html, attachments, files);
     await recordOutbound({
       channel: 'email',
       recipient: to,
@@ -75,6 +84,7 @@ const deliverEmail = async (
       assignmentId: meta.assignmentId ?? null,
       status: 'sent',
     });
+    return true;
   } catch (error) {
     await recordOutbound({
       channel: 'email',
@@ -96,6 +106,7 @@ const sendEmailTransport = async (
   subject: string,
   html: string,
   attachments: EmailAttachment[] = [],
+  files: EmailFile[] = [],
 ): Promise<void> => {
   const sparkpost = getSparkpostConfig();
   const from = getEmailFrom();
@@ -108,6 +119,7 @@ const sendEmailTransport = async (
       const item = { type: mimeByExtension(attachment.path), name: attachment.cid || attachment.filename, data };
       (attachment.cid ? inlineImages : apiAttachments).push(item);
     }
+    for (const file of files) apiAttachments.push({ type: file.contentType, name: file.filename, data: file.content.toString('base64') });
     const response = await fetch(`${sparkpost.apiBase}/transmissions`, {
       method: 'POST',
       headers: { Authorization: sparkpost.apiKey, 'Content-Type': 'application/json' },
@@ -134,7 +146,7 @@ const sendEmailTransport = async (
     to,
     subject,
     html,
-    attachments,
+    attachments: [...attachments, ...files],
   });
 };
 
@@ -152,7 +164,7 @@ interface EmailBrandAssets {
   attachments: Array<{ filename: string; path: string; cid: string }>;
 }
 
-const escapeHtml = (value: string): string =>
+export const escapeHtml = (value: string): string =>
   value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -357,6 +369,21 @@ export const sendGenericEmail = async (
     assignmentId: meta.assignmentId ?? null,
     bodyText: meta.bodyText ?? stripHtml(bodyHtml).slice(0, 2000),
   });
+};
+
+/**
+ * Correo con diseno propio y archivos adjuntos. `buildHtml` recibe el `src` del
+ * logo (null si no se encontro). Devuelve false si los envios estan apagados.
+ */
+export const sendDesignedEmail = async (
+  to: string,
+  subject: string,
+  buildHtml: (logoSrc: string | null) => string,
+  files: EmailFile[],
+  meta: { template: string; bodyText: string },
+): Promise<boolean> => {
+  const brand = resolveLogoAsset();
+  return deliverEmail(to, subject, buildHtml(brand.hasLogo ? 'cid:unilabor-logo' : null), brand.attachments, meta, files);
 };
 
 export const sendWelcomeEmail = async (email: string, name: string, tempPass: string) => {

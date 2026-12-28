@@ -1,12 +1,17 @@
-import ExcelJS from 'exceljs';
 import pool from '../../../config/db';
+import { withTransaction } from '../../../utils/transaction';
+import { sendDesignedEmail } from '../../email.service';
 import { conflict, invalid, notFound } from '../attendance-errors';
-import { addDays } from '../engine/time';
+import { addDays, roundTo } from '../engine/time';
+import { accountingEmailSubject, buildAccountingEmail } from './accounting-email';
+import { buildAccountingSheet } from './accounting-workbook';
+import { loadYearSummaries } from './year-summary.service';
 
 /**
  * Relacion quincenal para Contabilidad (REH-INS-002: la prima vacacional del 25 %
- * se paga una quincena antes). Lista las vacaciones autorizadas que inician en el
- * rango; RH la descarga y registra a quien y cuando la envio (evidencia).
+ * se paga una quincena antes). Lista a cada colaborador una sola vez por semestre:
+ * en el rango donde inicia su primera vacacion autorizada del semestre. RH la
+ * manda por correo y queda a quien y cuando se envio (evidencia).
  */
 
 export interface AccountingRow {
@@ -16,7 +21,12 @@ export interface AccountingRow {
   position: string | null;
   start_date: string;
   end_date: string;
-  days: number;
+  /** Dias que le tocan en el semestre, sin colectivos: autorizados + solicitados + no solicitados. */
+  semester_days: number | null;
+  authorized_days: number | null;
+  /** Solicitados que RH aun no resuelve. */
+  requested_days: number | null;
+  unrequested_days: number | null;
   folio: string | null;
 }
 
@@ -43,10 +53,15 @@ export const nextFortnight = (today: string): { from: string; to: string } => {
   return { from: `${next}-01`, to: `${next}-15` };
 };
 
-const loadRows = async (from: string, to: string): Promise<AccountingRow[]> => {
-  const { rows } = await pool.query<AccountingRow & { days: number | null }>(
-    `SELECT e.employee_code, e.full_name, u.name AS branch_name, COALESCE(pp.name, e.position) AS position, i.start_date::text, i.end_date::text,
-            COALESCE(i.days, 0)::float8 AS days, r.folio
+/** Primer dia del semestre (1-ene o 1-jul) de una fecha. */
+export const semesterStart = (date: string): string => `${date.slice(0, 4)}-${date.slice(5, 7) <= '06' ? '01' : '07'}-01`;
+
+/** Inicio, fin y folio son de la primera vacacion; los dias son el saldo del semestre, igual que en la ficha. */
+export const loadAccountingRows = async (from: string, to: string): Promise<AccountingRow[]> => {
+  const { rows } = await pool.query<Omit<AccountingRow, 'semester_days' | 'authorized_days' | 'requested_days' | 'unrequested_days'> & { employee_id: string }>(
+    `SELECT first.employee_id, first.employee_code, first.full_name, first.branch_name, first.position, first.start_date::text, first.end_date::text, first.folio
+       FROM (
+     SELECT DISTINCT ON (e.id) e.id::text AS employee_id, e.employee_code, e.full_name, u.name AS branch_name, COALESCE(pp.name, e.position) AS position, i.start_date, i.end_date, r.folio
        FROM attendance.incidents i
        JOIN attendance.incident_types t ON t.id = i.incident_type_id
        JOIN public.employees e ON e.id = i.employee_id
@@ -54,11 +69,29 @@ const loadRows = async (from: string, to: string): Promise<AccountingRow[]> => {
        LEFT JOIN public.helpdesk_asset_units u ON u.id = e.branch_id
        LEFT JOIN attendance.vacation_requests r ON r.id = i.vacation_request_id
       WHERE i.incident_status = 'authorized' AND t.deducts_vacation AND NOT t.is_hourly
-        AND i.start_date BETWEEN $1::date AND $2::date
-      ORDER BY i.start_date, e.full_name`,
-    [from, to],
+        AND i.start_date BETWEEN $3::date AND $2::date
+      ORDER BY e.id, i.start_date, i.id
+       ) first
+      WHERE first.start_date >= $1::date`,
+    [from, to, semesterStart(from)],
   );
-  return rows.map((row) => ({ ...row, days: row.days ?? 0 }));
+  if (rows.length === 0) return [];
+  const summaries = await loadYearSummaries(Number(from.slice(0, 4)));
+  const half = from.slice(5, 7) <= '06' ? 1 : 2;
+  // Alfabetico en español: los acentos no alteran el orden.
+  rows.sort((a, b) => a.full_name.localeCompare(b.full_name, 'es'));
+  return rows.map(({ employee_id: employeeId, folio, ...row }) => {
+    // Sin resumen (colaborador dado de baja) los dias quedan vacios.
+    const semester = summaries.get(Number(employeeId))?.semesters.find((item) => item.half === half);
+    return {
+      ...row,
+      semester_days: semester ? roundTo(semester.used_days + semester.pending_days + semester.available_days, 1) : null,
+      authorized_days: semester?.used_days ?? null,
+      requested_days: semester?.pending_days ?? null,
+      unrequested_days: semester?.available_days ?? null,
+      folio,
+    };
+  });
 };
 
 export const listAccountingReports = async (): Promise<AccountingReportView[]> => {
@@ -88,7 +121,8 @@ export const listAccountingReports = async (): Promise<AccountingReportView[]> =
 
 export const generateAccountingReport = async (from: string, to: string, userId: string): Promise<number> => {
   if (to < from) invalid('La fecha final no puede ser anterior a la inicial.');
-  const rows = await loadRows(from, to);
+  if (semesterStart(from) !== semesterStart(to)) invalid('El periodo debe quedar dentro de un mismo semestre.');
+  const rows = await loadAccountingRows(from, to);
   const { rows: inserted } = await pool.query<{ id: string }>(
     `INSERT INTO attendance.vacation_accounting_reports (period_from, period_to, snapshot, generated_by_user_id)
      VALUES ($1::date, $2::date, $3, $4) RETURNING id::text`,
@@ -97,15 +131,40 @@ export const generateAccountingReport = async (from: string, to: string, userId:
   return Number(inserted[0]?.id);
 };
 
-export const markAccountingReportSent = async (id: number, sentTo: string, userId: string): Promise<void> => {
-  const recipient = sentTo.trim();
-  if (recipient.length < 3) invalid('Indica a quien se envio (persona o correo de Contabilidad).');
-  const { rowCount } = await pool.query(
-    `UPDATE attendance.vacation_accounting_reports SET sent_at = NOW(), sent_to = $2, sent_by_user_id = $3
-      WHERE id = $1 AND sent_at IS NULL`,
-    [id, recipient, userId],
-  );
-  if (!rowCount) conflict('La relacion no existe o ya se registro como enviada.');
+/**
+ * Manda la relacion por correo con el Excel adjunto y registra a quien y cuando
+ * (evidencia). Si el correo no sale, la relacion sigue «Sin enviar». El bloqueo
+ * del renglon evita que un doble clic la mande dos veces.
+ */
+export const sendAccountingReport = async (id: number, email: string, message: string, userId: string): Promise<void> => {
+  const { buffer, fileName } = await buildAccountingWorkbook(id);
+  await withTransaction(async (client) => {
+    const { rows } = await client.query<{ period_from: string; period_to: string; snapshot: AccountingRow[]; sent_at: Date | null; sender: string | null }>(
+      `SELECT a.period_from::text, a.period_to::text, a.snapshot, a.sent_at, (SELECT full_name FROM public.users WHERE id = $2) AS sender
+         FROM attendance.vacation_accounting_reports a WHERE a.id = $1 FOR UPDATE OF a`,
+      [id, userId],
+    );
+    const report = rows[0];
+    if (!report) return notFound('Relacion no encontrada.');
+    if (report.sent_at) conflict('Esta relación ya se envió.');
+    const input = { ...report, rows: report.snapshot, message, sender: report.sender ?? 'Coordinación' };
+    const subject = accountingEmailSubject(input);
+    const sent = await sendDesignedEmail(
+      email,
+      subject,
+      (logoSrc) => buildAccountingEmail(input, logoSrc),
+      [{ filename: fileName, content: buffer, contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }],
+      { template: 'vacation_accounting', bodyText: `${subject}. ${report.snapshot.length} colaboradores. Adjunto: ${fileName}` },
+    ).catch((error: unknown) => {
+      console.error('[vacaciones] correo a Contabilidad:', error);
+      return conflict('El correo no se pudo enviar. Revisa la dirección e intenta de nuevo.');
+    });
+    if (!sent) conflict('El envío de correos está desactivado en este servidor.');
+    await client.query(
+      'UPDATE attendance.vacation_accounting_reports SET sent_at = NOW(), sent_to = $2, sent_by_user_id = $3 WHERE id = $1',
+      [id, email, userId],
+    );
+  });
 };
 
 export const buildAccountingWorkbook = async (id: number): Promise<{ buffer: Buffer; fileName: string }> => {
@@ -115,22 +174,6 @@ export const buildAccountingWorkbook = async (id: number): Promise<{ buffer: Buf
   );
   const report = rows[0];
   if (!report) return notFound('Relacion no encontrada.');
-  const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'UNILABOR · SafeDoc';
-  const sheet = workbook.addWorksheet('Vacaciones');
-  sheet.addRow([`Relación de vacaciones para prima vacacional · del ${report.period_from} al ${report.period_to}`]).font = { bold: true, size: 12 };
-  sheet.addRow([]);
-  const header = sheet.addRow(['No. empleado', 'Colaborador', 'Sucursal', 'Puesto', 'Inicio', 'Fin', 'Días', 'Folio']);
-  header.font = { bold: true };
-  header.eachCell((cell) => {
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9E2F3' } };
-  });
-  for (const row of report.snapshot) {
-    sheet.addRow([row.employee_code, row.full_name, row.branch_name ?? '', row.position ?? '', row.start_date, row.end_date, row.days, row.folio ?? '']);
-  }
-  [14, 38, 22, 30, 12, 12, 8, 20].forEach((width, index) => {
-    sheet.getColumn(index + 1).width = width;
-  });
-  const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
+  const buffer = await buildAccountingSheet(report);
   return { buffer, fileName: `Vacaciones-Contabilidad-${report.period_from}-${report.period_to}.xlsx` };
 };

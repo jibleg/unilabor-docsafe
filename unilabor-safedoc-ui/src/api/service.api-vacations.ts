@@ -132,7 +132,8 @@ export const cancelDocument = async (id: number, reason: string) => (await api.p
 export const listAccounting = async (): Promise<{ reports: AccountingReport[]; suggested: { from: string; to: string } }> => (await api.get(`${BASE}/accounting`)).data;
 export const generateAccounting = async (periodFrom: string, periodTo: string) =>
   (await api.post(`${BASE}/accounting`, { period_from: periodFrom, period_to: periodTo })).data as { id: number };
-export const markAccountingSent = async (id: number, sentTo: string) => (await api.post(`${BASE}/accounting/${id}/sent`, { sent_to: sentTo })).data;
+export const sendAccounting = async (id: number, email: string, message: string) =>
+  (await api.post(`${BASE}/accounting/${id}/send`, { email, message })).data;
 
 // --- Importacion del Excel de vacaciones -------------------------------------------
 

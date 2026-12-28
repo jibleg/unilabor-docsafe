@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { FileSpreadsheet, MailCheck, Plus } from 'lucide-react';
-import { generateAccounting, listAccounting, markAccountingSent, VACATION_PATHS } from '../../../../api/service.api-vacations';
+import { FileSpreadsheet, Plus, Send } from 'lucide-react';
+import { generateAccounting, listAccounting, VACATION_PATHS } from '../../../../api/service.api-vacations';
 import { downloadAttendanceFile } from '../../../../api/service.api-attendance-common';
 import { getApiErrorMessage } from '../../../../api/service.parsers';
 import type { AccountingReport } from '../../../../types/vacations';
 import { notifyError, notifySuccess } from '../../../../utils/notify';
 import { cardClass, iconButtonClass, inputClass, labelClass, secondaryButtonClass } from '../../employees/ui';
-import { ReasonModal } from '../ReasonModal';
+import { AccountingSendModal } from './AccountingSendModal';
 import { fmtDate } from '../vacationFormat';
 import { DateField } from '../../../DateField';
 
-/** Relacion quincenal para Contabilidad (prima vacacional) con registro de a quien y cuando se envio. */
+/** Relacion quincenal para Contabilidad (prima vacacional) que se manda por correo con el Excel adjunto. */
 export const AccountingPanel = ({ canManage }: { canManage: boolean }) => {
   const [reports, setReports] = useState<AccountingReport[]>([]);
   const [from, setFrom] = useState('');
@@ -41,7 +41,7 @@ export const AccountingPanel = ({ canManage }: { canManage: boolean }) => {
   return (
     <div className={cardClass}>
       <h2 className="text-sm font-bold text-[var(--color-brand-700)]">Relación para Contabilidad</h2>
-      <p className="mb-3 text-[11px] text-[var(--unilabor-neutral)]">Vacaciones que inician en la quincena elegida, para pagar la prima vacacional una quincena antes.</p>
+      <p className="mb-3 text-[11px] text-[var(--unilabor-neutral)]">Colaboradores cuya primera vacación del semestre inicia en la quincena elegida, para pagar la prima vacacional una quincena antes. Cada uno aparece una sola vez por semestre.</p>
       {canManage ? (
         <div className="mb-3 flex flex-wrap items-end gap-2">
           <div>
@@ -59,7 +59,7 @@ export const AccountingPanel = ({ canManage }: { canManage: boolean }) => {
       ) : null}
       <table className="w-full text-xs">
         <thead className="text-left text-[10px] uppercase text-[var(--unilabor-neutral)]">
-          <tr><th className="py-1">Periodo</th><th>Vacaciones</th><th>Generó</th><th>Envío</th><th /></tr>
+          <tr><th className="py-1">Periodo</th><th>Colaboradores</th><th>Generó</th><th>Envío</th><th /></tr>
         </thead>
         <tbody>
           {reports.map((report) => (
@@ -73,8 +73,8 @@ export const AccountingPanel = ({ canManage }: { canManage: boolean }) => {
                   <FileSpreadsheet size={14} aria-hidden="true" />
                 </button>
                 {canManage && !report.sent_at ? (
-                  <button type="button" className={iconButtonClass} title="Registrar envío a Contabilidad" onClick={() => setSending(report)}>
-                    <MailCheck size={14} aria-hidden="true" />
+                  <button type="button" className={iconButtonClass} title="Enviar por correo" onClick={() => setSending(report)}>
+                    <Send size={14} aria-hidden="true" />
                   </button>
                 ) : null}
               </td>
@@ -84,22 +84,11 @@ export const AccountingPanel = ({ canManage }: { canManage: boolean }) => {
         </tbody>
       </table>
       {sending ? (
-        <ReasonModal
-          title="Registrar envío a Contabilidad"
-          confirmLabel="Registrar"
-          reasonLabel="Enviada a (persona o correo)"
-          minLength={3}
+        <AccountingSendModal
+          report={sending}
+          defaultEmail={reports.find((report) => report.sent_to?.includes('@'))?.sent_to ?? ''}
           onClose={() => setSending(null)}
-          onConfirm={async (recipient) => {
-            try {
-              await markAccountingSent(sending.id, recipient);
-              notifySuccess('Envío registrado.');
-              load();
-              return null;
-            } catch (err) {
-              return getApiErrorMessage(err, 'No se pudo registrar.');
-            }
-          }}
+          onSent={load}
         />
       ) : null}
     </div>

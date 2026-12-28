@@ -178,7 +178,10 @@ export const documentSchema = z.object({
 
 export const accountingSchema = z.object({ period_from: dateString, period_to: dateString });
 
-export const accountingSentSchema = z.object({ sent_to: z.string().trim().min(3).max(200) });
+export const accountingSendSchema = z.object({
+  email: z.string().trim().max(200).email('Escribe un correo válido.'),
+  message: z.string().trim().max(1000).default(''),
+});
 
 export const certificateQuerySchema = z.object({ year: z.coerce.number().int().min(2020).max(2100) });
 
