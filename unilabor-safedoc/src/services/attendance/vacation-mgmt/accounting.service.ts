@@ -147,6 +147,10 @@ export const sendAccountingReport = async (id: number, email: string, message: s
     const report = rows[0];
     if (!report) return notFound('Relacion no encontrada.');
     if (report.sent_at) conflict('Esta relación ya se envió.');
+    // Las generadas antes del desglose de dias repiten colaboradores y no traen esos datos.
+    if (report.snapshot.some((row) => row.semester_days === undefined)) {
+      conflict('Esta relación es de una versión anterior y no trae el desglose de días. Genera una nueva del mismo periodo y envía esa.');
+    }
     const input = { ...report, rows: report.snapshot, message, sender: report.sender ?? 'Coordinación' };
     const subject = accountingEmailSubject(input);
     const sent = await sendDesignedEmail(

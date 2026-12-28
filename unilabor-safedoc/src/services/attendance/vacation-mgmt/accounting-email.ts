@@ -34,7 +34,7 @@ const cell = (value: string, extra = ''): string =>
 const head = (value: string, extra = ''): string =>
   `<th align="left" style="${FONT}padding:9px 10px;background:#EAF1F8;font-size:11px;color:${BLUE};${extra}">${value}</th>`;
 
-const number = (value: number | null, extra = ''): string => cell(value === null ? '—' : String(value), `text-align:right;${extra}`);
+const number = (value: number | null | undefined, extra = ''): string => cell(value == null ? '—' : String(value), `text-align:right;${extra}`);
 
 const rowsTable = (rows: AccountingRow[]): string => {
   if (rows.length === 0) {

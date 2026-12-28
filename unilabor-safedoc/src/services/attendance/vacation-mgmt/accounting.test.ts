@@ -95,6 +95,15 @@ describe('correo a Contabilidad', () => {
     expect(updates()).toHaveLength(0);
   });
 
+  it('no manda una relación anterior al desglose de días', async () => {
+    const { semester_days: _days, ...oldRow } = row;
+    query.mockResolvedValue({ rows: [{ ...report, snapshot: [oldRow] }] });
+    await expect(sendAccountingReport(1, 'c@example.com', '', 'u')).rejects.toThrow('versión anterior');
+    expect(sendDesignedEmail).not.toHaveBeenCalled();
+    expect(updates()).toHaveLength(0);
+    expect(buildAccountingEmail({ ...report, rows: [oldRow as typeof row], message: '', sender: 'RH' }, null)).not.toContain('undefined');
+  });
+
   it('no manda dos veces la misma relación', async () => {
     query.mockResolvedValue({ rows: [{ ...report, sent_at: new Date() }] });
     await expect(sendAccountingReport(1, 'c@example.com', '', 'u')).rejects.toThrow('ya se envió');
