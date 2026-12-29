@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Search, Users } from 'lucide-react';
 import type { LiveBoard } from '../../../api/service.api-attendance-boards';
 import { Pagination } from '../../Pagination';
@@ -6,6 +6,7 @@ import { formatTime } from '../shared/format';
 import { LIVE_STATUS_META, sortPeopleByStatus } from './boardHelpers';
 import { EmptyNote, SectionCard, StatusDot } from './BoardParts';
 import { inputClass, tdClass, thClass } from './boardStyles';
+import { PersonPunchesModal } from './PersonPunchesModal';
 import { matchesSearch } from '../../../utils/search';
 
 const PAGE_SIZES = [10, 20, 30] as const;
@@ -21,6 +22,21 @@ export const LivePeopleTable = ({ board }: { board: LiveBoard }) => {
   const totalPages = Math.max(1, Math.ceil(people.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const visible = people.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  // El orden se congela al abrir: el refresco por minuto reordena la tabla y saltaria colaboradores.
+  const [detail, setDetail] = useState<{ order: number[]; employeeId: number } | null>(null);
+  const detailPeople = useMemo(() => {
+    const byId = new Map(board.people.map((p) => [p.employee_id, p]));
+    return (detail?.order ?? []).flatMap((id) => byId.get(id) ?? []);
+  }, [board.people, detail?.order]);
+  const detailIndex = detailPeople.findIndex((p) => p.employee_id === detail?.employeeId);
+  const detailPerson = detailPeople[detailIndex];
+  const openDetail = (employeeId: number) => setDetail({ order: people.map((p) => p.employee_id), employeeId });
+  const moveDetail = (step: number) => {
+    const target = detailPeople[detailIndex + step];
+    if (target) setDetail((current) => current && { ...current, employeeId: target.employee_id });
+  };
+  const closeDetail = useCallback(() => setDetail(null), []);
 
   return (
     <SectionCard title="¿Quién está?" icon={<Users size={18} />}
@@ -52,9 +68,13 @@ export const LivePeopleTable = ({ board }: { board: LiveBoard }) => {
               {visible.map((person) => {
                 const meta = LIVE_STATUS_META[person.status] ?? LIVE_STATUS_META.no_schedule;
                 return (
-                  <tr key={person.employee_id}>
+                  <tr key={person.employee_id} onClick={() => openDetail(person.employee_id)}
+                    className="cursor-pointer transition hover:bg-[color-mix(in_srgb,var(--color-brand-200)_20%,transparent)]">
                     <td className={tdClass}>
-                      <span className="block max-w-[13rem] truncate whitespace-nowrap font-semibold text-[var(--color-brand-700)]" title={person.full_name}>{person.full_name}</span>
+                      <button type="button" aria-haspopup="dialog" title={person.full_name}
+                        className="block max-w-[13rem] truncate whitespace-nowrap text-left font-semibold text-[var(--color-brand-700)] hover:underline">
+                        {person.full_name}
+                      </button>
                       <span className="block text-xs text-[var(--unilabor-neutral)]">
                         {person.code}{person.area ? ` · ${person.area}` : ''}{person.branch_name ? ` · ${person.branch_name}` : ''}
                       </span>
@@ -93,6 +113,17 @@ export const LivePeopleTable = ({ board }: { board: LiveBoard }) => {
           </div>
         </div>
       )}
+      {detailPerson ? (
+        <PersonPunchesModal
+          person={detailPerson}
+          board={board}
+          position={detailIndex + 1}
+          total={detailPeople.length}
+          onPrevious={() => moveDetail(-1)}
+          onNext={() => moveDetail(1)}
+          onClose={closeDetail}
+        />
+      ) : null}
     </SectionCard>
   );
 };

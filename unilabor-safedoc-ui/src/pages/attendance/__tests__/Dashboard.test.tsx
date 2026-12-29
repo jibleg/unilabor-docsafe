@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { AttendanceDashboardPage } from '../AttendanceDashboardPage';
-import { callsTo, emptyAll, emptyBodies, expectNoBrokenText, failAllReads, httpError, installHarness, networkError, pending, renderPage, respond } from './harness';
+import { callsTo, emptyAll, emptyBodies, expectNoBrokenText, failAllReads, fx, httpError, installHarness, networkError, pending, renderPage, respond } from './harness';
 
 vi.mock('../../../api/axios', async () => (await import('./harness')).axiosModule());
 installHarness();
@@ -85,5 +85,35 @@ describe('Dashboard (Hoy en vivo)', () => {
     respond('GET', '/attendance/board/live', () => { throw networkError(); });
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('clic en un colaborador abre sus checadas del dia y permite pasar al siguiente y al anterior', async () => {
+    const punches = fx<{ data: Array<Record<string, unknown>> }>('punches');
+    const base = punches.data[1]!;
+    respond('GET', '/attendance/punches', (c: { params?: Record<string, unknown> }) => ({
+      ...punches,
+      data: c.params?.employee_id === '3'
+        ? [{ ...base, id: 2, punch_type: 'out', punched_at: '2026-10-12T21:00:00.000Z' }, { ...base, id: 1, punched_at: '2026-10-12T18:01:42.000Z' }]
+        : [],
+    }));
+    await page('?date=2026-10-12');
+    fireEvent.click(await screen.findByRole('button', { name: 'Ana Torres Ruiz' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Ana Torres Ruiz' });
+    const rows = within(await within(dialog).findByRole('list', { name: 'Checadas del día' })).getAllByRole('listitem');
+    expect(rows.map((row) => /Entrada|Salida/.exec(row.textContent ?? '')?.[0])).toEqual(['Entrada', 'Salida']);
+    expect(callsTo('GET', '/attendance/punches').at(-1)?.params).toMatchObject({ from: '2026-10-12', to: '2026-10-12', employee_id: '3' });
+    expect(screen.getByRole('button', { name: 'Anterior colaborador' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente colaborador' }));
+    expect(await screen.findByRole('dialog', { name: 'Beto Salas Mora' })).toBeInTheDocument();
+    expect(await screen.findByText('Sin checadas este día.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente colaborador' }));
+    expect(screen.getByRole('button', { name: 'Siguiente colaborador' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Anterior colaborador' }));
+    expect(await screen.findByRole('dialog', { name: 'Beto Salas Mora' })).toBeInTheDocument();
+    await screen.findByText('Sin checadas este día.');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
