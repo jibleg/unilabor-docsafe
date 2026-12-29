@@ -16,6 +16,11 @@ export default defineConfig(({ mode }) => {
           target: apiProxyTarget,
           changeOrigin: true,
           secure: false,
+          // SafeDoc no usa cookies. Las de otros proyectos en localhost se acumulan
+          // y el backend las rechazaria con 431 (encabezados demasiado grandes).
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('cookie'))
+          },
         },
       },
     },
