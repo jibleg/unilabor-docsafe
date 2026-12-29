@@ -45,6 +45,7 @@ import { startProviderDocumentReminderScheduler } from './services/provider-docu
 import { startClientDocumentReminderScheduler } from './services/client-document-scheduler.service';
 import { startAttendanceScheduler } from './services/attendance/attendance-scheduler.service';
 import { startAnalyticalReminderScheduler } from './services/analytical/reminder-scheduler.service';
+import { startIndicatorReminderScheduler } from './services/quality-indicators/reminder-scheduler.service';
 import { resolveUploadLimitMb } from './middlewares/upload.middleware';
 
 dotenv.config();
@@ -160,6 +161,8 @@ const server = app.listen(PORT, () => {
   startAttendanceScheduler();
   // Recordatorios de desempeno analitico (captura del mes y resumen semanal). Guardado por env.
   startAnalyticalReminderScheduler();
+  // Recordatorio de captura de los indicadores del SGC (3 dias antes de vencer). Guardado por env.
+  startIndicatorReminderScheduler();
 });
 
 // Si no se pudo tomar el puerto (p. ej. otra instancia ya corre), el proceso

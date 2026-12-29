@@ -27,7 +27,7 @@ import { auditIndicators, INDICATOR_COLUMNS, loadAccess } from './shared';
 /** Una autorización fuera de plazo no puede durar más que esto. */
 const MAX_UNLOCK_DAYS = 31;
 
-interface BaseRow extends Indicator {
+export interface BaseRow extends Indicator {
   branch_indicator_id: number;
   branch_id: number;
   due_days: number | null;
@@ -65,7 +65,7 @@ export interface CaptureItem extends BaseRow {
   warnings: string[];
 }
 
-const loadBase = async (filter: { branchId?: number; id?: number; onlyUserId?: string | null }): Promise<BaseRow[]> => {
+export const loadBase = async (filter: { branchId?: number; id?: number; onlyUserId?: string | null }): Promise<BaseRow[]> => {
   const { rows } = await pool.query<BaseRow>(
     `SELECT ${INDICATOR_COLUMNS}, bi.id::int AS branch_indicator_id, bi.branch_id::int AS branch_id,
             bi.due_days::int AS due_days, to_char(bi.start_month, 'YYYY-MM') AS start_month
@@ -85,7 +85,7 @@ const loadBase = async (filter: { branchId?: number; id?: number; onlyUserId?: s
 const byPeriod = <T extends { branch_indicator_id: number; period: string }>(rows: T[]) =>
   new Map(rows.map((row) => [`${row.branch_indicator_id}|${row.period}`, row]));
 
-const loadResults = async (ids: number[], from: string, to: string) => {
+export const loadResults = async (ids: number[], from: string, to: string) => {
   const { rows } = await pool.query<StoredResult & { branch_indicator_id: number; period: string }>(
     `SELECT r.branch_indicator_id::int AS branch_indicator_id, to_char(r.period_start, 'YYYY-MM') AS period,
             r.numerator::float8 AS numerator, r.denominator::float8 AS denominator, r.notes, r.version,
