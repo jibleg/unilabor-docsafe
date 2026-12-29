@@ -44,6 +44,7 @@ const base = (overrides: Partial<DraftInput> = {}): DraftInput => ({
   positionQuota: 1,
   dailyLimit: { max: 0, counts: 'with_pending', action: 'block', taken: new Map() },
   underReview: false,
+  bySelf: false,
   settings: { maxConsecutiveDays: 6, privilegedNoticeDays: 1 },
   ...overrides,
 });
@@ -151,6 +152,23 @@ describe('evaluateDraft', () => {
     expect(text).toMatch(/cupo disponible del semestre/);
     expect(text).toMatch(/manera consecutiva \(6 dias\)/);
     expect(text).toMatch(/mismo puesto/);
+  });
+
+  it('el colaborador no puede pedir mas que su cupo, ni con privilegio; los descansos no cuentan', () => {
+    // 10 sabado, 11 domingo (descanso), 12 lunes
+    const three = { addDays: ['2027-04-09', '2027-04-10', '2027-04-11', '2027-04-12'], quotaAvailable: 3, bySelf: true };
+    expect(evaluateDraft(base(three)).errors).toEqual([]);
+    for (const privileged of [false, true]) {
+      const result = evaluateDraft(base({ ...three, addDays: [...three.addDays, '2027-04-13'], privileged }));
+      expect(result.errors).toEqual(['Solo tienes 3 dias disponibles en este periodo y elegiste 4: quita 1.']);
+    }
+    expect(evaluateDraft(base({ ...three, quotaAvailable: 0 })).errors).toEqual(['Ya no tienes dias disponibles en este periodo.']);
+  });
+
+  it('un cambio con privilegio solo cuenta lo que agrega de mas', () => {
+    const change = { kind: 'privileged_change' as const, privileged: true, bySelf: true, quotaAvailable: 0, approvedDays: new Set(['2027-04-20']), removeDays: ['2027-04-20'] };
+    expect(evaluateDraft(base({ ...change, addDays: ['2027-04-12'] })).errors).toEqual([]);
+    expect(evaluateDraft(base({ ...change, addDays: ['2027-04-12', '2027-04-13'] })).errors).toEqual(['Ya no tienes dias disponibles en este periodo.']);
   });
 
   it('festivos y descansos no descuentan', () => {

@@ -18,7 +18,7 @@ import { StepSign } from './StepSign';
 import { useDraftPreview } from './useDraftPreview';
 import { WizardStepper } from './WizardStepper';
 import { WizardSuccess } from './WizardSuccess';
-import { WIZARD_STEPS, closedNotice, dayClickAction, furthestReachable, stepIssue, type MyKind, type WizardState } from './wizardLogic';
+import { WIZARD_STEPS, closedNotice, dayClickAction, furthestReachable, quotaUse, stepIssue, type MyKind, type WizardState } from './wizardLogic';
 
 interface RequestWizardProps {
   overview: MyVacationsOverview;
@@ -80,7 +80,9 @@ export const RequestWizard = ({ overview, semesterId, requestOpen, calendar, onS
     const limit = calendar?.daily_limit;
     return { max: limit?.max ?? 0, action: limit?.action ?? ('block' as const), full: new Set(limit?.full_days ?? []), requested: new Set(limit?.requested_days ?? []) };
   }, [calendar]);
+  const restDays = useMemo(() => new Set(calendar?.rest_days ?? []), [calendar]);
   const current = overview.semesters.find((item) => item.semester.id === semesterId);
+  const quota = quotaUse(kind, current?.allotment ?? null, addList, removeList, restDays);
 
   const state: WizardState = {
     semesterId,
@@ -89,6 +91,7 @@ export const RequestWizard = ({ overview, semesterId, requestOpen, calendar, onS
     closedNotice: current ? closedNotice(current.semester, overview.today) : '',
     kind,
     chosen,
+    quota,
     previewLoading: preview.loading,
     previewError: preview.error,
     evaluation: preview.evaluation,
@@ -111,11 +114,10 @@ export const RequestWizard = ({ overview, semesterId, requestOpen, calendar, onS
   };
 
   const onDayClick = (date: string, day: GridDay) => {
-    const action = dayClickAction(date, day, { kind, privileged: overview.privileged, approved, collective, pending, dailyLimit });
+    const action = dayClickAction(date, day, { kind, privileged: overview.privileged, approved, collective, pending, dailyLimit, selected: addDays, quota });
     if (action.type === 'error') notifyError(action.message);
     else if (action.type === 'toggleAdd') {
-      // El aviso sale al elegir el día, no al quitarlo de la selección.
-      if (action.warning && !addDays.has(date)) notifyWarning(action.warning);
+      if (action.warning) notifyWarning(action.warning);
       setAddDays((set) => toggleInSet(set, date));
     }
     else if (action.type === 'toggleRemove') setRemoveDays((set) => toggleInSet(set, date));
@@ -212,6 +214,7 @@ export const RequestWizard = ({ overview, semesterId, requestOpen, calendar, onS
             collective={collective}
             pending={pending}
             dailyLimit={dailyLimit}
+            quota={quota}
             netDays={preview.loading || !preview.evaluation ? (chosen ? null : 0) : preview.evaluation.net_days}
             onDayClick={onDayClick}
             onUnselect={(date) => {

@@ -23,6 +23,40 @@ export const WIZARD_STEPS: WizardStep[] = [
   { id: 'confirm', label: 'Enviar', icon: Send, color: '#10b981' },
 ];
 
+/** Cupo del periodo frente a lo elegido. */
+export interface QuotaUse {
+  /** Días que aún puede pedir; null = sin tope en el calendario (fuerza mayor, que no agrega días, o cupo sin calcular: lo revisa el servidor). */
+  free: number | null;
+  /** Días que gasta la selección: agregados menos quitados, sin descansos. */
+  used: number;
+  /** Descansos y festivos: no gastan cupo. */
+  rest: ReadonlySet<string>;
+}
+
+export const quotaUse = (
+  kind: MyKind,
+  allotment: { eligible: boolean; available_days: number } | null,
+  addList: readonly string[],
+  removeList: readonly string[],
+  rest: ReadonlySet<string>,
+): QuotaUse => {
+  const spend = (dates: readonly string[]) => dates.filter((date) => !rest.has(date)).length;
+  return {
+    free: kind === 'force_majeure' || !allotment?.eligible ? null : Math.max(0, allotment.available_days),
+    used: spend(addList) - spend(removeList),
+    rest,
+  };
+};
+
+const availableText = (days: number): string => `${days} ${days === 1 ? 'día disponible' : 'días disponibles'}`;
+
+/** Por qué no cabe otro día en el cupo del periodo. */
+export const quotaFullMessage = (free: number, kind: MyKind): string => {
+  if (kind !== 'request') return 'No te quedan días libres: quita primero un día aprobado para moverlo.';
+  if (free < 1) return 'Ya no tienes días disponibles en este periodo.';
+  return `Ya elegiste ${free === 1 ? 'el único día disponible' : `los ${Math.floor(free)} días disponibles`} de este periodo. Quita uno para cambiarlo.`;
+};
+
 export interface WizardState {
   semesterId: number | null;
   /** RH tiene abierta hoy la ventana de solicitud del periodo. */
@@ -32,6 +66,7 @@ export interface WizardState {
   closedNotice: string;
   kind: MyKind;
   chosen: number;
+  quota: QuotaUse;
   previewLoading: boolean;
   previewError: string;
   evaluation: DraftEvaluation | null;
@@ -79,7 +114,10 @@ export const stepIssue = (step: WizardStepId, state: WizardState): string | null
       if (!state.semesterId) return 'Recursos Humanos aún no habilita un periodo.';
       return state.kind === 'request' && !state.requestOpen && !state.privileged ? state.closedNotice : null;
     case 'days':
-      return state.chosen > 0 ? null : 'Elige al menos un día.';
+      if (state.chosen === 0) return 'Elige al menos un día.';
+      return state.quota.free !== null && state.quota.used > Math.max(0, state.quota.free)
+        ? `Tienes ${availableText(state.quota.free)} y elegiste ${state.quota.used}.`
+        : null;
     case 'review':
       if (state.previewLoading) return 'Revisando fechas…';
       if (state.previewError) return state.previewError;
@@ -116,7 +154,7 @@ export interface DailyLimitDays {
 export const dayClickAction = (
   date: string,
   day: GridDay,
-  context: { kind: MyKind; privileged: boolean; approved: ReadonlySet<string>; collective: ReadonlySet<string>; pending: ReadonlySet<string>; dailyLimit: DailyLimitDays },
+  context: { kind: MyKind; privileged: boolean; approved: ReadonlySet<string>; collective: ReadonlySet<string>; pending: ReadonlySet<string>; dailyLimit: DailyLimitDays; selected: ReadonlySet<string>; quota: QuotaUse },
 ): DayClickAction => {
   if (context.collective.has(date)) return { type: 'error', message: COLLECTIVE_DAY_MESSAGE };
   if (context.pending.has(date)) return { type: 'ignore' };
@@ -130,6 +168,10 @@ export const dayClickAction = (
       ? { type: 'error', message: 'Ese día ya es vacaciones aprobadas: para quitarlo elige un cambio.' }
       : { type: 'toggleRemove' };
   }
+  // Quitar un día de la selección siempre se puede.
+  if (context.selected.has(date)) return { type: 'toggleAdd' };
+  const { free, used, rest } = context.quota;
+  if (free !== null && !rest.has(date) && used + 1 > free) return { type: 'error', message: quotaFullMessage(free, context.kind) };
   const { max, action, full, requested } = context.dailyLimit;
   if (full.has(date)) {
     return action === 'block' && !context.privileged

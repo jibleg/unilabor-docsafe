@@ -1,9 +1,9 @@
-import { Eraser, Loader2, MousePointerClick } from 'lucide-react';
+import { CheckCircle2, Eraser, Loader2, MousePointerClick } from 'lucide-react';
 import type { Allotment, GridDay, MyCalendar } from '../../../../../types/vacations';
 import { SemesterCalendar } from '../../SemesterCalendar';
 import { fmtDays } from '../useCountUp';
 import { DayChips } from './DayChips';
-import type { DailyLimitDays, MyKind } from './wizardLogic';
+import { quotaFullMessage, type DailyLimitDays, type MyKind, type QuotaUse } from './wizardLogic';
 
 interface StepDaysProps {
   calendar: MyCalendar | null;
@@ -18,6 +18,7 @@ interface StepDaysProps {
   collective: ReadonlySet<string>;
   pending: ReadonlySet<string>;
   dailyLimit: DailyLimitDays;
+  quota: QuotaUse;
   /** Días que descontaría la selección según la revisión en línea (null mientras revisa). */
   netDays: number | null;
   onDayClick: (date: string, day: GridDay) => void;
@@ -46,12 +47,15 @@ export const StepDays = ({
   collective,
   pending,
   dailyLimit,
+  quota,
   netDays,
   onDayClick,
   onUnselect,
   onClear,
 }: StepDaysProps) => {
   const chosen = addList.length + removeList.length;
+  // Mismo criterio que bloquea el siguiente toque en el calendario.
+  const full = kind === 'request' && quota.free !== null && quota.used + 1 > quota.free;
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -60,7 +64,14 @@ export const StepDays = ({
         <Counter label="Libres" value={allotment?.eligible ? fmtDays(allotment.available_days) : '—'} color="#8b5cf6" />
       </div>
 
-      {chosen === 0 ? (
+      {full && quota.free !== null ? (
+        <p className="flex items-center gap-2 rounded-2xl bg-violet-50 px-4 py-3 text-xs font-medium text-violet-900" role="status">
+          <CheckCircle2 size={18} className="shrink-0 text-violet-500" aria-hidden="true" />
+          {quotaFullMessage(quota.free, kind)}
+        </p>
+      ) : null}
+
+      {chosen === 0 && full ? null : chosen === 0 ? (
         <p className="flex items-center gap-2 rounded-2xl bg-sky-50 px-4 py-3 text-xs font-medium text-sky-800">
           <MousePointerClick size={18} className="shrink-0 text-sky-500" aria-hidden="true" />
           {kind === 'request' ? 'Toca los días libres del calendario.' : 'Toca un día aprobado (verde) para quitarlo y un día libre para agregarlo.'}

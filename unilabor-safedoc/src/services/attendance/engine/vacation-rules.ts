@@ -16,6 +16,8 @@ import { addDays, daysBetween, isoWeekday, type DateString } from './time';
  *     autorizadas se bloquea o solo avisa (para RH y con privilegio, siempre
  *     aviso); si se llena contando solicitudes por resolver, solo avisa.
  *   * No solo sabado, tope de dias continuos, cupo del semestre y cupo por puesto.
+ *   * El colaborador no puede pedir mas dias que su cupo disponible, ni con
+ *     privilegio; el adelanto solo lo registra o lo autoriza RH.
  */
 
 export type VacationRequestKind =
@@ -175,6 +177,8 @@ export interface DraftInput {
   dailyLimit: DailyLimit;
   /** RH revisa una solicitud ya enviada: el limite por dia solo se avisa. */
   underReview: boolean;
+  /** Lo pide el propio colaborador: exceder el cupo del semestre es error (para RH es aviso). */
+  bySelf: boolean;
   settings: DraftSettings;
 }
 
@@ -378,9 +382,16 @@ export const evaluateDraft = (input: DraftInput): DraftEvaluation => {
 
   const net = addWorking.length - removeWorking;
   if (net > 0 && net > input.quotaAvailable) {
-    warnings.push(
-      `Excede el cupo disponible del semestre (${Math.max(0, input.quotaAvailable)} dias) por ${net - Math.max(0, input.quotaAvailable)}: solo RH puede autorizarlo como adelanto.`,
-    );
+    const free = Math.max(0, input.quotaAvailable);
+    if (input.bySelf) {
+      errors.push(
+        free === 0
+          ? 'Ya no tienes dias disponibles en este periodo.'
+          : `Solo tienes ${free} ${free === 1 ? 'dia disponible' : 'dias disponibles'} en este periodo y elegiste ${net}: quita ${net - free}.`,
+      );
+    } else {
+      warnings.push(`Excede el cupo disponible del semestre (${free} dias) por ${net - free}: solo RH puede autorizarlo como adelanto.`);
+    }
   }
   if (net > 0 && net > input.legalAvailable) {
     warnings.push(`Excede el saldo de vacaciones del año (${Math.max(0, input.legalAvailable)} dias).`);

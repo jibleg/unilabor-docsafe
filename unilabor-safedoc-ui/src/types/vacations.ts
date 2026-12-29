@@ -501,6 +501,8 @@ export interface MyCalendar {
   approved: string[];
   collective: string[];
   pending: string[];
+  /** Descansos y festivos según su horario: elegirlos no gasta cupo. */
+  rest_days?: string[];
   /** Límite de colaboradores por día (max 0 = sin límite): fechas llenas según lo que cuenta la regla y, si solo cuentan los autorizados, fechas que se llenan con las solicitudes por resolver. */
   daily_limit: { max: number; action: 'block' | 'warn'; full_days: string[]; requested_days: string[] };
 }

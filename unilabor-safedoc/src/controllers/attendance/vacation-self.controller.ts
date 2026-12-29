@@ -5,6 +5,7 @@ import { AttendanceError, invalid } from '../../services/attendance/attendance-e
 import { getMyPrivacy, getMySignedNotice, grantConsent } from '../../services/attendance/biometric-consent.service';
 import { dailyLimitLevel, markApplies, selfVisibleSemesters } from '../../services/attendance/engine/vacation-rules';
 import { getPendingNotice, signNotice } from '../../services/attendance/privacy-notice.service';
+import { getWorkingDaySet } from '../../services/attendance/working-days.service';
 import { attendanceToday } from '../../services/attendance/vacation-periods.service';
 import { buildCalendarGrid } from '../../services/attendance/vacation-mgmt/calendar.service';
 import { evaluateEmployeeDraft, loadDailyLimit, loadEmployeeVacationDays } from '../../services/attendance/vacation-mgmt/context.service';
@@ -104,6 +105,7 @@ export const calendar = handle('No se pudo cargar el calendario', async (req, re
   const mine = await loadEmployeeVacationDays(employeeId, semester.start_date, semester.end_date);
   const limit = await loadDailyLimit(employeeId, semester.start_date, semester.end_date);
   const limitDays = (level: 'full' | 'requested') => [...limit.taken.keys()].filter((date) => dailyLimitLevel(limit, date) === level).sort();
+  const workingDays = await getWorkingDaySet(employeeId, semester.start_date, semester.end_date);
   const pending = await pool.query<{ day: string }>(
     `SELECT d.day_date::text AS day FROM attendance.vacation_request_days d JOIN attendance.vacation_requests r ON r.id = d.request_id
       WHERE r.employee_id = $1 AND r.status = 'submitted' AND d.operation = 'add' AND d.decision = 'pending'`,
@@ -118,6 +120,8 @@ export const calendar = handle('No se pudo cargar el calendario', async (req, re
     approved: [...mine.approved],
     collective: [...mine.collective],
     pending: pending.rows.map((row) => row.day),
+    // Descansos y festivos segun mi horario: elegirlos no gasta mi cupo.
+    rest_days: grid.map((day) => day.date).filter((date) => !workingDays.has(date)),
     // Solo fechas: el colaborador no ve quien las tiene.
     daily_limit: { max: limit.max, action: limit.action, full_days: limitDays('full'), requested_days: limitDays('requested') },
   });
@@ -126,7 +130,7 @@ export const calendar = handle('No se pudo cargar el calendario', async (req, re
 export const preview = handle('No se pudo revisar tu solicitud', async (req, res) => {
   const employeeId = await myEmployeeId(req);
   const body = req.body as { kind: 'request' | 'privileged_change' | 'force_majeure'; add_days: string[]; remove_days: string[] };
-  const result = await evaluateEmployeeDraft({ employeeId, kind: body.kind, addDays: body.add_days, removeDays: body.remove_days });
+  const result = await evaluateEmployeeDraft({ employeeId, kind: body.kind, addDays: body.add_days, removeDays: body.remove_days, bySelf: true });
   res.json({ ...result.evaluation, allotment: result.allotment, privileged: result.privileged, semester: result.semester });
 });
 

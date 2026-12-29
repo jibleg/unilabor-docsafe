@@ -227,6 +227,8 @@ export interface DraftRequest {
   removeDays: string[];
   /** Solicitud que se esta resolviendo (no cuenta como pendiente de si misma). */
   excludeRequestId?: number | null;
+  /** Lo pide el propio colaborador (no RH): no puede exceder su cupo. */
+  bySelf?: boolean;
 }
 
 export interface DraftContextResult {
@@ -306,6 +308,7 @@ export const evaluateEmployeeDraft = async (draft: DraftRequest, db: Queryable =
     positionQuota: quota,
     dailyLimit,
     underReview: draft.excludeRequestId != null,
+    bySelf: draft.bySelf ?? false,
     settings: {
       maxConsecutiveDays: settings.vacations_max_consecutive_days,
       privilegedNoticeDays: settings.vacations_privileged_notice_days,

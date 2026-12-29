@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DraftEvaluation, GridDay } from '../../../../../types/vacations';
 import type { Semester } from '../../../../../types/vacations';
 import { COLLECTIVE_DAY_MESSAGE } from '../../vacationFormat';
-import { closedNotice, dayClickAction, furthestReachable, reasonIsValid, requestPeriod, stepIssue, type WizardState } from './wizardLogic';
+import { closedNotice, dayClickAction, furthestReachable, quotaUse, reasonIsValid, requestPeriod, stepIssue, type WizardState } from './wizardLogic';
 
 const evaluation = (errors: string[] = []): DraftEvaluation => ({ errors, warnings: [] }) as unknown as DraftEvaluation;
 
@@ -13,6 +13,7 @@ const ready: WizardState = {
   closedNotice: 'Recursos Humanos aún no abre el periodo para solicitar vacaciones.',
   kind: 'request',
   chosen: 2,
+  quota: { free: null, used: 2, rest: new Set() },
   previewLoading: false,
   previewError: '',
   evaluation: evaluation(),
@@ -34,6 +35,8 @@ const context = (over: Partial<Parameters<typeof dayClickAction>[2]> = {}) => ({
   collective: new Set<string>(),
   pending: new Set<string>(),
   dailyLimit: { max: 0, action: 'block' as const, full: new Set<string>(), requested: new Set<string>() },
+  selected: new Set<string>(),
+  quota: { free: null, used: 0, rest: new Set<string>() },
   ...over,
 });
 
@@ -163,5 +166,49 @@ describe('dayClickAction · límite por día', () => {
     const allowed = { type: 'toggleAdd', warning: 'Este día ya alcanzó el límite de 3 colaboradores de vacaciones. Puedes solicitarlo; RH decide.' };
     expect(dayClickAction(date, day(date), context({ dailyLimit, privileged: true }))).toEqual(allowed);
     expect(dayClickAction(date, day(date), context({ dailyLimit: { ...dailyLimit, action: 'warn' } }))).toEqual(allowed);
+  });
+});
+
+describe('cupo del periodo', () => {
+  const rest = new Set(['2027-02-07']);
+  const allotment = { eligible: true, available_days: 3 };
+  const picked = ['2027-02-08', '2027-02-09', '2027-02-10'];
+  const next = '2027-02-11';
+
+  it('con 3 disponibles deja elegir 3 y no el cuarto, ni con privilegio', () => {
+    const two = quotaUse('request', allotment, picked.slice(0, 2), [], rest);
+    expect(dayClickAction(picked[2]!, day(picked[2]!), context({ quota: two }))).toEqual({ type: 'toggleAdd' });
+    const three = quotaUse('request', allotment, picked, [], rest);
+    for (const privileged of [false, true]) {
+      expect(dayClickAction(next, day(next), context({ quota: three, selected: new Set(picked), privileged }))).toEqual({
+        type: 'error',
+        message: 'Ya elegiste los 3 días disponibles de este periodo. Quita uno para cambiarlo.',
+      });
+    }
+  });
+
+  it('con el cupo lleno sí se quita uno elegido y se toca un descanso', () => {
+    const quota = quotaUse('request', allotment, picked, [], rest);
+    const full = context({ quota, selected: new Set(picked) });
+    expect(dayClickAction(picked[0]!, day(picked[0]!), full)).toEqual({ type: 'toggleAdd' });
+    expect(dayClickAction('2027-02-07', day('2027-02-07'), full)).toEqual({ type: 'toggleAdd' });
+    expect(quotaUse('request', allotment, [...picked, '2027-02-07'], [], rest).used).toBe(3);
+  });
+
+  it('sin días disponibles no se elige ninguno', () => {
+    const quota = quotaUse('request', { eligible: true, available_days: -1 }, [], [], rest);
+    expect(dayClickAction(next, day(next), context({ quota }))).toEqual({ type: 'error', message: 'Ya no tienes días disponibles en este periodo.' });
+  });
+
+  it('en un cambio con privilegio se mueve tras quitar un día aprobado; por fuerza mayor no hay tope aquí', () => {
+    const none = { eligible: true, available_days: 0 };
+    expect(dayClickAction(next, day(next), context({ kind: 'privileged_change', privileged: true, quota: quotaUse('privileged_change', none, [], [], rest) })).type).toBe('error');
+    expect(dayClickAction(next, day(next), context({ kind: 'privileged_change', privileged: true, quota: quotaUse('privileged_change', none, [], picked.slice(0, 1), rest) })).type).toBe('toggleAdd');
+    expect(quotaUse('force_majeure', none, [], [], rest).free).toBeNull();
+  });
+
+  it('no avanza si lo elegido supera el cupo', () => {
+    expect(stepIssue('days', { ...ready, chosen: 4, quota: quotaUse('request', allotment, [...picked, next], [], rest) })).toBe('Tienes 3 días disponibles y elegiste 4.');
+    expect(stepIssue('days', { ...ready, chosen: 3, quota: quotaUse('request', allotment, picked, [], rest) })).toBeNull();
   });
 });

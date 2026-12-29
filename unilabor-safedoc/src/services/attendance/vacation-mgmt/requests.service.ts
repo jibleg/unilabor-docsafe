@@ -115,7 +115,10 @@ export const submitRequest = async (input: SubmitInput): Promise<SubmitResult> =
     // Candado del aviso de privacidad. La captura de RH (formato en papel) no lo lleva.
     if (!input.onBehalf) await assertNoticeSigned(input.employeeId, client);
     await lockDailyLimit(client);
-    const context = await evaluateEmployeeDraft({ employeeId: input.employeeId, kind: input.kind, addDays: input.addDays, removeDays: input.removeDays }, client);
+    const context = await evaluateEmployeeDraft(
+      { employeeId: input.employeeId, kind: input.kind, addDays: input.addDays, removeDays: input.removeDays, bySelf: !input.onBehalf },
+      client,
+    );
     if (!context.profile.is_active) invalid('El colaborador esta dado de baja.');
     failOnErrors(context);
     const warnings = [...context.evaluation.warnings];
