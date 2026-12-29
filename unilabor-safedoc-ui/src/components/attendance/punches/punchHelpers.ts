@@ -7,7 +7,7 @@ export const PUNCH_TYPE_LABEL: Record<PunchType, string> = {
   break_end: 'Fin descanso',
 };
 
-export const punchTypeLabel = (type: PunchType | null | undefined): string => (type ? PUNCH_TYPE_LABEL[type] : 'Sin tipo');
+export const punchTypeLabel = (type: PunchType | null | undefined): string => (type ? PUNCH_TYPE_LABEL[type] : 'Checada');
 
 export const METHOD_LABEL: Record<VerificationMethod, string> = {
   face: 'Rostro',

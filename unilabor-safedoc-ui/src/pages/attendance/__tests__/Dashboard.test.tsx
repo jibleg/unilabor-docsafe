@@ -93,14 +93,14 @@ describe('Dashboard (Hoy en vivo)', () => {
     respond('GET', '/attendance/punches', (c: { params?: Record<string, unknown> }) => ({
       ...punches,
       data: c.params?.employee_id === '3'
-        ? [{ ...base, id: 2, punch_type: 'out', punched_at: '2026-10-12T21:00:00.000Z' }, { ...base, id: 1, punched_at: '2026-10-12T18:01:42.000Z' }]
+        ? [{ ...base, id: 3, punch_type: null, punched_at: '2026-10-12T22:00:00.000Z' }, { ...base, id: 2, punch_type: 'out', punched_at: '2026-10-12T21:00:00.000Z' }, { ...base, id: 1, punched_at: '2026-10-12T18:01:42.000Z' }]
         : [],
     }));
     await page('?date=2026-10-12');
     fireEvent.click(await screen.findByRole('button', { name: 'Ana Torres Ruiz' }));
     const dialog = await screen.findByRole('dialog', { name: 'Ana Torres Ruiz' });
     const rows = within(await within(dialog).findByRole('list', { name: 'Checadas del día' })).getAllByRole('listitem');
-    expect(rows.map((row) => /Entrada|Salida/.exec(row.textContent ?? '')?.[0])).toEqual(['Entrada', 'Salida']);
+    expect(rows.map((row) => /Entrada|Salida|Checada/.exec(row.textContent ?? '')?.[0])).toEqual(['Entrada', 'Salida', 'Checada']);
     expect(callsTo('GET', '/attendance/punches').at(-1)?.params).toMatchObject({ from: '2026-10-12', to: '2026-10-12', employee_id: '3' });
     expect(screen.getByRole('button', { name: 'Anterior colaborador' })).toBeDisabled();
 
@@ -115,5 +115,26 @@ describe('Dashboard (Hoy en vivo)', () => {
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('«En línea» abre el portal del reloj en otra pestaña; con varios relojes hay un enlace por reloj', async () => {
+    const board = fx('board-live');
+    board.devices[0].agent.online = true;
+    respond('GET', '/attendance/board/live', () => board);
+    const overview = fx('devices-overview');
+    const branch = overview.branches.find((b: { branch_id: number }) => b.branch_id === 1);
+    const base = { ...branch.terminals[0], is_active: true };
+    branch.terminals = [{ ...base, id: 1, name: 'Reloj A', local_ip: '192.168.1.50' }, { ...base, id: 2, name: 'Sin IP', local_ip: null }];
+    respond('GET', '/attendance/devices/overview', () => overview);
+    const view = await page();
+    const link = await screen.findByRole('link', { name: /^En línea: abrir el portal de Reloj A/ });
+    expect(link).toHaveAttribute('href', 'http://192.168.1.50');
+    expect(link).toHaveAttribute('target', '_blank');
+    view.unmount();
+
+    branch.terminals[1].local_ip = '192.168.1.51';
+    await page();
+    expect(await screen.findByRole('link', { name: /^Sin IP: abrir/ })).toHaveAttribute('href', 'http://192.168.1.51');
+    expect(screen.queryByRole('link', { name: /^En línea/ })).not.toBeInTheDocument();
   });
 });
