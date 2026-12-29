@@ -85,13 +85,9 @@ export const LoginPage = () => {
         return;
       }
 
-      if (availableModules.length <= 1) {
-        const targetModule = availableModules[0]?.code ?? 'QUALITY';
-        navigate(getModuleHomePath(targetModule), { replace: true });
-        return;
-      }
-
-      navigate('/select-module', { replace: true });
+      // El unico modulo o el ultimo que uso; el selector solo si aun no hay ultimo.
+      const targetModule = useAuthStore.getState().activeModule ?? (availableModules.length === 0 ? 'QUALITY' : null);
+      navigate(targetModule ? getModuleHomePath(targetModule) : '/select-module', { replace: true });
     } catch (err: unknown) {
       setError(getApiErrorMessage(err, 'Error al conectar con el servidor'));
     } finally {

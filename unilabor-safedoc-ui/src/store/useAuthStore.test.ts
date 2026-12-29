@@ -9,6 +9,7 @@ const access = (code: string, role = 'ADMIN'): ModuleAccess =>
 
 beforeEach(() => {
   useAuthStore.getState().logout();
+  useAuthStore.setState({ lastModules: {} });
   localStorage.clear();
 });
 
@@ -28,6 +29,31 @@ describe('useAuthStore', () => {
 
   it('setAuth no fija modulo activo cuando hay varios', () => {
     useAuthStore.getState().setAuth('tok', user, [access('HELPDESK'), access('RH')]);
+    expect(useAuthStore.getState().activeModule).toBeNull();
+  });
+
+  it('al volver a entrar abre el ultimo modulo del mismo usuario', () => {
+    const modules = [access('HELPDESK'), access('RH')];
+    const { setAuth, setActiveModule, logout } = useAuthStore.getState();
+    setAuth('tok', user, modules);
+    setActiveModule('RH');
+    // «Cambiar de modulo» limpia el activo, no el recuerdo.
+    setActiveModule(null);
+    logout();
+    setAuth('tok2', user, modules);
+    expect(useAuthStore.getState().activeModule).toBe('RH');
+
+    logout();
+    setAuth('tok3', { ...user, id: 'u2' }, modules);
+    expect(useAuthStore.getState().activeModule).toBeNull();
+  });
+
+  it('si ya no tiene acceso al ultimo modulo, vuelve a elegir', () => {
+    const { setAuth, setActiveModule, logout } = useAuthStore.getState();
+    setAuth('tok', user, [access('HELPDESK'), access('RH')]);
+    setActiveModule('RH');
+    logout();
+    setAuth('tok2', user, [access('HELPDESK'), access('QUALITY')]);
     expect(useAuthStore.getState().activeModule).toBeNull();
   });
 

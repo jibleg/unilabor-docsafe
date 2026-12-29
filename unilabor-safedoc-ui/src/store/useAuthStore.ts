@@ -10,6 +10,8 @@ interface AuthState {
   // sidebar/rutas; se rellena en login y se refresca via GET /auth/me/access.
   permissions: string[];
   activeModule: ModuleCode | null;
+  /** Ultimo modulo usado por cada usuario en este navegador; sobrevive al cierre de sesion. */
+  lastModules: Record<string, ModuleCode>;
   setAuth: (
     token: string,
     user: User,
@@ -32,15 +34,19 @@ export const useAuthStore = create<AuthState>()(
       availableModules: [],
       permissions: [],
       activeModule: null,
+      lastModules: {},
       setAuth: (token, user, availableModules = [], permissions = []) =>
-        set({
+        set((state) => ({
           token,
           user,
           availableModules,
           permissions,
+          // Entra directo al ultimo modulo que uso, si todavia tiene acceso.
           activeModule:
-            availableModules.length === 1 ? availableModules[0].code : null,
-        }),
+            availableModules.length === 1
+              ? availableModules[0].code
+              : (availableModules.find((moduleAccess) => moduleAccess.code === state.lastModules[user.id])?.code ?? null),
+        })),
       setUser: (user) => set({ user }),
       setAvailableModules: (availableModules) =>
         set((state) => ({
@@ -53,7 +59,11 @@ export const useAuthStore = create<AuthState>()(
                 : null,
         })),
       setPermissions: (permissions) => set({ permissions }),
-      setActiveModule: (activeModule) => set({ activeModule }),
+      setActiveModule: (activeModule) =>
+        set((state) => ({
+          activeModule,
+          lastModules: activeModule && state.user ? { ...state.lastModules, [state.user.id]: activeModule } : state.lastModules,
+        })),
       setMustChangePassword: (value) =>
         set((state) => ({
           user: state.user ? { ...state.user, mustChangePassword: value } : state.user,
